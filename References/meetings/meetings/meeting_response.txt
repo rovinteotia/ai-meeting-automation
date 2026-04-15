@@ -1,0 +1,170 @@
+Calendar Events
+===============
+Found 70 event(s).
+1. Agentic AI Syncup (2025-12-18T05:30:00.0000000 to 2025-12-18T06:00:00.0000000)
+2. Canceled: AI Hub - Daily Tasks & Prioritization (2025-12-18T08:30:00.0000000 to 2025-12-18T08:45:00.0000000)
+3. AgenticAi Team Daily Sync (2025-12-18T10:00:00.0000000 to 2025-12-18T10:30:00.0000000)
+4. Agentic AI Syncup (2025-12-19T05:30:00.0000000 to 2025-12-19T06:00:00.0000000)
+5. Canceled: AI Hub - Daily Tasks & Prioritization (2025-12-19T08:30:00.0000000 to 2025-12-19T08:45:00.0000000)
+6. AgenticAi Team Daily Sync (2025-12-19T10:00:00.0000000 to 2025-12-19T10:30:00.0000000)
+7. Apache Airflow Walkthrough Session (2025-12-19T11:30:00.0000000 to 2025-12-19T12:30:00.0000000)
+8. “Don’t forget—Quarks Annual Celebration 2025 is coming up! (2025-12-20T00:00:00.0000000 to 2025-12-22T00:00:00.0000000)
+9. Business Update & R&R celebration during Annual Offsite – 20 Dec 2025 (2025-12-20T14:00:00.0000000 to 2025-12-20T16:00:00.0000000)
+10. Agentic AI Syncup (2025-12-22T05:30:00.0000000 to 2025-12-22T06:00:00.0000000)
+11. Canceled: AI Hub - Daily Tasks & Prioritization (2025-12-22T08:30:00.0000000 to 2025-12-22T08:45:00.0000000)
+12. AgenticAi Team Daily Sync (2025-12-22T10:00:00.0000000 to 2025-12-22T10:30:00.0000000)
+13. Agentic AI Syncup (2025-12-23T05:30:00.0000000 to 2025-12-23T06:00:00.0000000)
+14. Canceled: AI Hub - Daily Tasks & Prioritization (2025-12-23T08:30:00.0000000 to 2025-12-23T08:45:00.0000000)
+15. AgenticAi Team Daily Sync (2025-12-23T10:00:00.0000000 to 2025-12-23T10:30:00.0000000)
+16. Agentic AI Syncup (2025-12-24T05:30:00.0000000 to 2025-12-24T06:00:00.0000000)
+17. Canceled: AI Hub - Daily Tasks & Prioritization (2025-12-24T08:30:00.0000000 to 2025-12-24T08:45:00.0000000)
+18. AgenticAi Team Daily Sync (2025-12-24T10:00:00.0000000 to 2025-12-24T10:30:00.0000000)
+19. Agentic AI Syncup (2025-12-25T05:30:00.0000000 to 2025-12-25T06:00:00.0000000)
+20. Canceled: AI Hub - Daily Tasks & Prioritization (2025-12-25T08:30:00.0000000 to 2025-12-25T08:45:00.0000000)
+21. AgenticAi Team Daily Sync (2025-12-25T10:00:00.0000000 to 2025-12-25T10:30:00.0000000)
+22. Agentic AI Syncup (2025-12-26T05:30:00.0000000 to 2025-12-26T06:00:00.0000000)
+23. Canceled: AI Hub - Daily Tasks & Prioritization (2025-12-26T08:30:00.0000000 to 2025-12-26T08:45:00.0000000)
+24. AgenticAi Team Daily Sync (2025-12-26T10:00:00.0000000 to 2025-12-26T10:30:00.0000000)
+25. Agentic AI Syncup (2025-12-29T05:30:00.0000000 to 2025-12-29T06:00:00.0000000)
+26. AgenticAi Team Daily Sync (2025-12-29T10:00:00.0000000 to 2025-12-29T10:30:00.0000000)
+27. Agentic AI Syncup (2025-12-30T05:30:00.0000000 to 2025-12-30T06:00:00.0000000)
+28. Canceled: AI Hub - Daily Tasks & Prioritization (2025-12-30T08:30:00.0000000 to 2025-12-30T08:45:00.0000000)
+29. AgenticAi Team Daily Sync (2025-12-30T10:00:00.0000000 to 2025-12-30T10:30:00.0000000)
+30. Agentic AI Syncup (2025-12-31T05:30:00.0000000 to 2025-12-31T06:00:00.0000000)
+31. Canceled: AI Hub - Daily Tasks & Prioritization (2025-12-31T08:30:00.0000000 to 2025-12-31T08:45:00.0000000)
+32. AgenticAi Team Daily Sync (2025-12-31T10:00:00.0000000 to 2025-12-31T10:30:00.0000000)
+33. Agentic AI Syncup (2026-01-01T05:30:00.0000000 to 2026-01-01T06:00:00.0000000)
+34. Canceled: AI Hub - Daily Tasks & Prioritization (2026-01-01T08:30:00.0000000 to 2026-01-01T08:45:00.0000000)
+35. Agentic AI Syncup (2026-01-02T05:30:00.0000000 to 2026-01-02T06:00:00.0000000)
+36. Canceled: AI Hub - Daily Tasks & Prioritization (2026-01-02T08:30:00.0000000 to 2026-01-02T08:45:00.0000000)
+37. Agentic AI Syncup (2026-01-05T05:30:00.0000000 to 2026-01-05T06:00:00.0000000)
+38. Canceled: AI Hub - Daily Tasks & Prioritization (2026-01-05T08:30:00.0000000 to 2026-01-05T08:45:00.0000000)
+39. AgenticAi Team Daily Sync (2026-01-05T10:00:00.0000000 to 2026-01-05T10:30:00.0000000)
+40. Agentic AI Syncup (2026-01-06T05:30:00.0000000 to 2026-01-06T06:00:00.0000000)
+41. Canceled: AI Hub - Daily Tasks & Prioritization (2026-01-06T08:30:00.0000000 to 2026-01-06T08:45:00.0000000)
+42. AgenticAi Team Daily Sync (2026-01-06T10:00:00.0000000 to 2026-01-06T10:30:00.0000000)
+43. Agentic AI Syncup (2026-01-07T05:30:00.0000000 to 2026-01-07T06:00:00.0000000)
+44. Canceled: AI Hub - Daily Tasks & Prioritization (2026-01-07T08:30:00.0000000 to 2026-01-07T08:45:00.0000000)
+45. AgenticAi Team Daily Sync (2026-01-07T10:00:00.0000000 to 2026-01-07T10:30:00.0000000)
+46. Agentic AI Syncup (2026-01-08T05:30:00.0000000 to 2026-01-08T06:00:00.0000000)
+47. Agent Hub Custom Adapter PR Review (2026-01-08T06:30:00.0000000 to 2026-01-08T07:00:00.0000000)
+48. Canceled: AI Hub - Daily Tasks & Prioritization (2026-01-08T08:30:00.0000000 to 2026-01-08T08:45:00.0000000)
+49. AgenticAi Team Daily Sync (2026-01-08T10:00:00.0000000 to 2026-01-08T10:30:00.0000000)
+50. Agentic AI Syncup (2026-01-09T05:30:00.0000000 to 2026-01-09T06:00:00.0000000)
+51. Canceled: AI Hub - Daily Tasks & Prioritization (2026-01-09T08:30:00.0000000 to 2026-01-09T08:45:00.0000000)
+52. AgenticAi Team Daily Sync (2026-01-09T10:00:00.0000000 to 2026-01-09T10:30:00.0000000)
+53. Agentic AI Syncup (2026-01-12T05:30:00.0000000 to 2026-01-12T06:00:00.0000000)
+54. Canceled: AI Hub - Daily Tasks & Prioritization (2026-01-12T08:30:00.0000000 to 2026-01-12T08:45:00.0000000)
+55. AgenticAi Team Daily Sync (2026-01-12T10:00:00.0000000 to 2026-01-12T10:30:00.0000000)
+56. Agentic AI Syncup (2026-01-13T05:30:00.0000000 to 2026-01-13T06:00:00.0000000)
+57. Canceled: AI Hub - Daily Tasks & Prioritization (2026-01-13T08:30:00.0000000 to 2026-01-13T08:45:00.0000000)
+58. AgenticAi Team Daily Sync (2026-01-13T10:00:00.0000000 to 2026-01-13T10:30:00.0000000)
+59. Agentic AI Syncup (2026-01-14T05:30:00.0000000 to 2026-01-14T06:00:00.0000000)
+60. Canceled: Monthly All Hands Meeting of Data Engg and Data Science Practice (2026-01-14T07:00:00.0000000 to 2026-01-14T07:30:00.0000000)
+61. Canceled: AI Hub - Daily Tasks & Prioritization (2026-01-14T08:30:00.0000000 to 2026-01-14T08:45:00.0000000)
+62. AgenticAi Team Daily Sync (2026-01-14T10:00:00.0000000 to 2026-01-14T10:30:00.0000000)
+63. Agentic AI Syncup (2026-01-15T05:30:00.0000000 to 2026-01-15T06:00:00.0000000)
+64. Canceled: AI Hub - Daily Tasks & Prioritization (2026-01-15T08:30:00.0000000 to 2026-01-15T08:45:00.0000000)
+65. AgenticAi Team Daily Sync (2026-01-15T10:00:00.0000000 to 2026-01-15T10:30:00.0000000)
+66. Agentic AI Syncup (2026-01-16T05:30:00.0000000 to 2026-01-16T06:00:00.0000000)
+67. Canceled: AI Hub - Daily Tasks & Prioritization (2026-01-16T08:30:00.0000000 to 2026-01-16T08:45:00.0000000)
+68. AgenticAi Team Daily Sync (2026-01-16T10:00:00.0000000 to 2026-01-16T10:30:00.0000000)
+69. Weekly Sync up : Wolken Project - AI Team  (2026-01-16T11:00:00.0000000 to 2026-01-16T11:30:00.0000000)
+70. Agentic AI Team Discussion (2026-01-16T11:30:00.0000000 to 2026-01-16T12:00:00.0000000)
+
+Online Meetings
+===============
+Resolved 9 meeting(s).
+1. AgenticAi Team Daily Sync (2026-01-15T10:00:00Z to 2026-01-15T10:30:00Z, id: MSo3MTFiZDcwOC0wZmU1LTQ1OTYtYWI3Yy1mMGZiODVlMTE0NTcqMCoqMTk6bWVldGluZ19NR1l4WmpFNE9ERXRaRE13TmkwMFlXRmxMV0kzTW1RdFlqTTRORFJtTXpjd1lUQTBAdGhyZWFkLnYy)
+2. Agentic AI Team Discussion (2026-01-16T11:30:00Z to 2026-01-16T12:00:00Z, id: MSo3YjY1ZTJiMS0zZTdhLTQ3YjctYmNjOS1jNGYyZmZlZTJmYTIqMCoqMTk6bWVldGluZ19Nams1WlRJd05EWXRPR0ZtWWkwMFkyRTVMVGsxT1RJdE5qaGhabUU1WWpNMk16SXpAdGhyZWFkLnYy)
+3. Agentic AI Syncup (2025-09-10T05:30:00Z to 2025-09-10T06:00:00Z, id: MSo3YjY1ZTJiMS0zZTdhLTQ3YjctYmNjOS1jNGYyZmZlZTJmYTIqMCoqMTk6bWVldGluZ19ObUkxTURabE9EQXRNMlV6TlMwMFkySTBMVGsxTTJNdFlqWXlZVGMyTVRVek9XVm1AdGhyZWFkLnYy)
+4. Weekly Sync up : Wolken Project - AI Team  (2026-01-16T11:00:00Z to 2026-01-16T11:30:00Z, id: MSo2MTM4ODFjMy03ZTBiLTQ5NDktYjY5Yi1mOTY1OTY2MjY4NGUqMCoqMTk6bWVldGluZ19ObUpqWVRFMVlqWXRZVFl6WmkwME9XRmhMV0ZqWkRrdFpHWTNNVFF6TXpjMlkyRmhAdGhyZWFkLnYy)
+5. AI Hub - Daily Tasks & Prioritization (2025-08-20T08:30:00Z to 2025-08-20T08:45:00Z, id: MSpkMDhmMzY4NS1iOTJmLTQ1MGEtOTQwMi00MzZjZDczODgzYWMqMCoqMTk6bWVldGluZ19PRFprWm1Zd01tSXRaVE5pTmkwME1EZzJMV0poTkdRdFpqSm1aREJpTkdKa05qbGxAdGhyZWFkLnYy)
+6. Apache Airflow Walkthrough Session (2025-12-19T11:30:00Z to 2025-12-19T12:30:00Z, id: MSo3YzI5OGIzYi1jMTllLTQ1ODItYTg3OC0xOGI0ODNkNjIzZjYqMCoqMTk6bWVldGluZ19ZMlppTXpjek56WXRPRGswT0MwME9ETTNMVGhqTXpZdE9ERXpaV1l3TWpobU1EQTRAdGhyZWFkLnYy)
+7. Business Update & R&R celebration during Annual Offsite – 20 Dec 2025 (2025-12-20T14:00:00Z to 2025-12-20T16:00:00Z, id: MSpiNGEzMWM5YS1lNTIyLTQ4YzktODNlMi1lYjMxM2E1NTI5ZDcqMCoqMTk6bWVldGluZ19ZVEV5TnpsbVptWXROekZpT1MwME5qSXhMV0l5WldRdE16QXdOMkl6WWpFMllUZGhAdGhyZWFkLnYy)
+8. Monthly All Hands Meeting of Data Engg and Data Science Practice (2025-10-08T07:00:00Z to 2025-10-08T07:30:00Z, id: MSpjZjliYzExNC1mNTgwLTRiNzEtYWM4Yi01NWUwMTY5YzJkZWMqMCoqMTk6bWVldGluZ19ZalkzTkRZd016SXRPV1V4TmkwMFpEZ3pMVGszTUdVdE0yWmpNelUzTmpCaFl6VTRAdGhyZWFkLnYy)
+9. Agent Hub Custom Adapter PR Review (2026-01-08T06:30:00Z to 2026-01-08T07:00:00Z, id: MSo3YjY1ZTJiMS0zZTdhLTQ3YjctYmNjOS1jNGYyZmZlZTJmYTIqMCoqMTk6bWVldGluZ19aVEZtT1RVNU5HRXRPR1ppTUMwME5XRm1MVGhsTURjdE9URmhNRGhtTldNMk0yWTJAdGhyZWFkLnYy)
+
+Transcripts
+===========
+Found 6 transcript(s).
+1. Meeting MSo3MTFiZDcwOC0wZmU1LTQ1OTYtYWI3Yy1mMGZiODVlMTE0NTcqMCoqMTk6bWVldGluZ19NR1l4WmpFNE9ERXRaRE13TmkwMFlXRmxMV0kzTW1RdFlqTTRORFJtTXpjd1lUQTBAdGhyZWFkLnYy, transcript ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2Tw1M2ZlNjk1NS1kZmY0LTQ3MjAtODQyZS1iODNiZmJjOGI1ZmItMTc2ODIxMjY3My1UcmFuc2NyaXB0VjI=, created 2026-01-12T10:11:13.6182103Z
+Preview: WEBVTT
+
+00:00:04.620 --> 00:00:20.060
+<v Chitresh Gyanani>And I've thrown into as well. And after that he has assigned me something else, something related to data architecture as an agent. So I'm.</v>
+
+00:00:09.380 --> 00:00:09.980
+<v Sahil Madaan>Mm-hmm.</v>
+
+00:00:13.900 --> 00:00:14.500
+<v Sahil Madaan>Mm-hmm.</v>
+
+00:00:17.660 --> 00:00:17.900
+<v Sahil Madaan>Thank you.</v>
+
+...
+2. Meeting MSo3MTFiZDcwOC0wZmU1LTQ1OTYtYWI3Yy1mMGZiODVlMTE0NTcqMCoqMTk6bWVldGluZ19NR1l4WmpFNE9ERXRaRE13TmkwMFlXRmxMV0kzTW1RdFlqTTRORFJtTXpjd1lUQTBAdGhyZWFkLnYy, transcript ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2Tw1YWU4OTY0MC1jMzA0LTRkYjktYjZkMC0xZjMyMGY3Y2UzZTAtMTc2Nzk1Mjk5Ny1UcmFuc2NyaXB0VjI=, created 2026-01-09T10:03:17.1894017Z
+Preview: WEBVTT
+
+00:00:03.508 --> 00:00:12.068
+<v Aru Saxena>Testing it, testing different scenarios, and if we find errors and I'm working with to resolve them.</v>
+
+00:00:04.028 --> 00:00:04.148
+<v Sahil Madaan>OK.</v>
+
+00:00:05.588 --> 00:00:05.708
+<v Sahil Madaan>Yeah.</v>
+
+00:00:07.988 --> 00:00:08.108
+<v Prashant Verma>Yeah.</v>
+
+00:00:16.068 --> 00:00:17.508
+<v Aru Saxena>So we wer...
+3. Meeting MSo3MTFiZDcwOC0wZmU1LTQ1OTYtYWI3Yy1mMGZiODVlMTE0NTcqMCoqMTk6bWVldGluZ19NR1l4WmpFNE9ERXRaRE13TmkwMFlXRmxMV0kzTW1RdFlqTTRORFJtTXpjd1lUQTBAdGhyZWFkLnYy, transcript ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2TxiNmY1MGVmYi0xZDc3LTRhYTEtYjA5MS1lNDkwMDEyMWRiMDAtMTc2Nzg2NjYwNi1UcmFuc2NyaXB0VjI=, created 2026-01-08T10:03:26.1742769Z
+Preview: WEBVTT
+
+00:00:04.147 --> 00:00:19.987
+<v Aru Saxena>So in the use cases that I've been working, the vendor and business unit were not independently independent values before. So I've I've done the required changes and just now I'm working on the formula so it will.</v>
+
+00:00:20.787 --> 00:00:29.067
+<v Aru Saxena>Get display to the user on UI and also get updated on the database screen. S...
+4. Meeting MSo3MTFiZDcwOC0wZmU1LTQ1OTYtYWI3Yy1mMGZiODVlMTE0NTcqMCoqMTk6bWVldGluZ19NR1l4WmpFNE9ERXRaRE13TmkwMFlXRmxMV0kzTW1RdFlqTTRORFJtTXpjd1lUQTBAdGhyZWFkLnYy, transcript ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2TwzMjhiNTMwNS03YzdkLTRiZjgtYTAwMC02OTU1MjBkYWEzNTktMTc2Nzc4MDE4Ny1UcmFuc2NyaXB0VjI=, created 2026-01-07T10:03:07.4815595Z
+Preview: WEBVTT
+
+00:00:03.819 --> 00:00:04.979
+<v Achman Saxena>Who I'm aligned with this.</v>
+
+00:00:06.499 --> 00:00:14.899
+<v Sahil Madaan>OK, so are these are those the things which will go into production today or they are related to the next day?</v>
+
+00:00:17.379 --> 00:00:18.259
+<v Achman Saxena>I don't know soon.</v>
+
+00:00:18.979 --> 00:00:25.059
+<v Sahil Madaan>OK, OK, any blocker...
+5. Meeting MSo3MTFiZDcwOC0wZmU1LTQ1OTYtYWI3Yy1mMGZiODVlMTE0NTcqMCoqMTk6bWVldGluZ19NR1l4WmpFNE9ERXRaRE13TmkwMFlXRmxMV0kzTW1RdFlqTTRORFJtTXpjd1lUQTBAdGhyZWFkLnYy, transcript ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2Tw2ODhiYzQ5MC01M2RmLTQwMmQtOTc0Yi1kNjE1YWEzZDdiMmQtMTc2NzY5Mzc3Ni1UcmFuc2NyaXB0VjI=, created 2026-01-06T10:02:56.6654603Z
+Preview: WEBVTT
+
+00:00:03.389 --> 00:00:03.669
+<v Saurabh Yadav>Yes.</v>
+
+00:00:09.869 --> 00:00:25.149
+<v Saurabh Yadav>So I'll start. OK. So side mostly to I was working on that SQL migration was my Ek table Kaishu Hai from my side.</v>
+
+00:00:10.149 --> 00:00:16.189
+<v Sahil Madaan>Yeah, I'll check. Yeah. OK. You started? Yeah, sure. So yeah. Yeah, sure.</v>
+
+00:00:25.549 --> 00:00:41.389...
+6. Meeting MSo3YzI5OGIzYi1jMTllLTQ1ODItYTg3OC0xOGI0ODNkNjIzZjYqMCoqMTk6bWVldGluZ19ZMlppTXpjek56WXRPRGswT0MwME9ETTNMVGhqTXpZdE9ERXpaV1l3TWpobU1EQTRAdGhyZWFkLnYy, transcript ktVizInGAAAAivEdlATZRTE5Om1lZXRpbmdfWTJaaU16Y3pOell0T0RrME9DMDBPRE0zTFRoak0UAPBJRXpaV1l3TWpobU1EQTRAdGhyZWFkLnYyoTDZPDAzNWM2MmM0LWJjZTQtNDkwYi04ZDk2LTFmZjlkM2QxZTA3Ny0xNzY2MTQ0MDI2LVRyYW5zY3JpcHRWMg==, created 2025-12-19T11:33:46.0984353Z
+Preview: WEBVTT
+
+00:00:03.642 --> 00:00:21.842
+<v Ranjit Kodavala>Introduction about the Apache Airflow. I think whoever is more interested on the Airflow and what is it? Why people are using multiple places, right? What is Apache Airflow?</v>
+
+00:00:21.882 --> 00:00:39.842
+<v Ranjit Kodavala>And sometime we were listening some stuff from the the people like they are using Airflow and they they ar...
+
+Warnings
+========
+None.

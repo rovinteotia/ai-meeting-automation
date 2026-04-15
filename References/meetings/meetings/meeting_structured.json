@@ -1,0 +1,842 @@
+{
+  "ingested_at": null,
+  "model_id": "gemini-3-flash-preview",
+  "source_file": "meeting_response.json",
+  "records": [
+    {
+      "meta": {
+        "meeting_id": "MSo3MTFiZDcwOC0wZmU1LTQ1OTYtYWI3Yy1mMGZiODVlMTE0NTcqMCoqMTk6bWVldGluZ19NR1l4WmpFNE9ERXRaRE13TmkwMFlXRmxMV0kzTW1RdFlqTTRORFJtTXpjd1lUQTBAdGhyZWFkLnYy",
+        "transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2Tw1M2ZlNjk1NS1kZmY0LTQ3MjAtODQyZS1iODNiZmJjOGI1ZmItMTc2ODIxMjY3My1UcmFuc2NyaXB0VjI=",
+        "meeting_subject": "AgenticAi Team Daily Sync",
+        "meeting_start": "2026-01-15T10:00:00Z",
+        "meeting_end": "2026-01-15T10:30:00Z",
+        "created_at": "2026-01-12T10:11:13.6182103Z",
+        "source": "microsoft_graph"
+      },
+      "summary": "The AgenticAi team held a daily sync to discuss project progress. Chitresh Gyanani provided an update on research for a data architecture agent and the preparation of a demo for a prospective stream, with delivery expected around March. Prayag Dutta reported on the development of an AI checklist for transitioning from the idea to the diagnose phase, noting that deployment is currently blocked by service account credential issues.",
+      "events": [
+        {
+          "type": "meeting_transcript",
+          "timestamp": "2026-01-15T10:00:00Z",
+          "title": "AgenticAi Team Daily Sync",
+          "description": "Daily status update meeting covering data architecture research, AI checklist development, and deployment blockers.",
+          "participants": [
+            "Piyush Gupta",
+            "Vaibhav Pandey",
+            "Saurabh Yadav",
+            "Chitresh Gyanani",
+            "Tarun Garg",
+            "Aru Saxena",
+            "Achman Saxena",
+            "Rahul Agrawal",
+            "Prayag Dutta",
+            "Kshitij Singh",
+            "Shiv Pandey",
+            "Sahil Madaan",
+            "Prashant Verma"
+          ],
+          "source_transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2Tw1M2ZlNjk1NS1kZmY0LTQ3MjAtODQyZS1iODNiZmJjOGI1ZmItMTc2ODIxMjY3My1UcmFuc2NyaXB0VjI="
+        }
+      ],
+      "people": [
+        {
+          "name": "Piyush Gupta",
+          "email": "piyush.gupta@qtsolv.com",
+          "role": "organizer",
+          "confidence": 1.0
+        },
+        {
+          "name": "Sahil Madaan",
+          "email": "sahil.madaan@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Chitresh Gyanani",
+          "email": "chitresh.gyanani@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Prayag Dutta",
+          "email": "prayag.dutta@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        }
+      ],
+      "projects": [
+        {
+          "name": "AgenticAi",
+          "confidence": 1.0,
+          "evidence": "Meeting subject: AgenticAi Team Daily Sync"
+        },
+        {
+          "name": "AI Checklist",
+          "confidence": 1.0,
+          "evidence": "Prayag Dutta mentioned working on AI checklist list."
+        },
+        {
+          "name": "Data Architecture Agent",
+          "confidence": 0.9,
+          "evidence": "Chitresh Gyanani mentioned working on data architecture as an agent."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "Research for data architecture agent",
+          "owner": "Chitresh Gyanani",
+          "due_date": null,
+          "status": "open",
+          "confidence": 0.9
+        },
+        {
+          "title": "Build demo for prospective stream",
+          "owner": "Chitresh Gyanani",
+          "due_date": "2026-03-01T00:00:00Z",
+          "status": "open",
+          "confidence": 0.8
+        },
+        {
+          "title": "Develop AI checklist front-end",
+          "owner": "Prayag Dutta",
+          "due_date": null,
+          "status": "open",
+          "confidence": 1.0
+        },
+        {
+          "title": "Develop AI checklist back-end scheduling",
+          "owner": "Prayag Dutta",
+          "due_date": null,
+          "status": "open",
+          "confidence": 1.0
+        },
+        {
+          "title": "Resolve service account credential issues for deployment",
+          "owner": "Prayag Dutta",
+          "due_date": null,
+          "status": "blocked",
+          "confidence": 1.0
+        }
+      ],
+      "edges": [
+        {
+          "from": "Chitresh Gyanani",
+          "to": "Data Architecture Agent",
+          "relation": "works_on",
+          "evidence": "Chitresh mentioned being assigned something related to data architecture as an agent.",
+          "confidence": 1.0
+        },
+        {
+          "from": "Prayag Dutta",
+          "to": "AI Checklist",
+          "relation": "works_on",
+          "evidence": "Prayag stated he is working on the AI checklist list.",
+          "confidence": 1.0
+        },
+        {
+          "from": "Sahil Madaan",
+          "to": "Chitresh Gyanani",
+          "relation": "communicates_with",
+          "evidence": "Sahil facilitates the sync and asks Chitresh for updates.",
+          "confidence": 1.0
+        },
+        {
+          "from": "Sahil Madaan",
+          "to": "Prayag Dutta",
+          "relation": "communicates_with",
+          "evidence": "Sahil asks Prayag to go next for his update.",
+          "confidence": 1.0
+        }
+      ],
+      "checkpoints": {
+        "person": [
+          {
+            "person": "Chitresh Gyanani",
+            "summary": "Conducting research on a data architecture agent and preparing a demo for a prospective stream targeted for March.",
+            "confidence": 1.0
+          },
+          {
+            "person": "Prayag Dutta",
+            "summary": "Working on the AI checklist (idea-to-diagnose phase) across front-end and back-end; deployment is currently blocked by service account issues.",
+            "confidence": 1.0
+          }
+        ],
+        "project": [
+          {
+            "project": "AI Checklist",
+            "summary": "Development is focused on phase movement checkpoints and automated scheduling, but deployment is stalled due to missing service account passwords.",
+            "confidence": 1.0
+          }
+        ]
+      },
+      "watermarks": {
+        "transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2Tw1M2ZlNjk1NS1kZmY0LTQ3MjAtODQyZS1iODNiZmJjOGI1ZmItMTc2ODIxMjY3My1UcmFuc2NyaXB0VjI=",
+        "created_at": "2026-01-12T10:11:13.6182103Z"
+      }
+    },
+    {
+      "meta": {
+        "meeting_id": "MSo3MTFiZDcwOC0wZmU1LTQ1OTYtYWI3Yy1mMGZiODVlMTE0NTcqMCoqMTk6bWVldGluZ19NR1l4WmpFNE9ERXRaRE13TmkwMFlXRmxMV0kzTW1RdFlqTTRORFJtTXpjd1lUQTBAdGhyZWFkLnYy",
+        "transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2Tw1YWU4OTY0MC1jMzA0LTRkYjktYjZkMC0xZjMyMGY3Y2UzZTAtMTc2Nzk1Mjk5Ny1UcmFuc2NyaXB0VjI=",
+        "meeting_subject": "AgenticAi Team Daily Sync",
+        "meeting_start": "2026-01-15T10:00:00Z",
+        "meeting_end": "2026-01-15T10:30:00Z",
+        "created_at": "2026-01-09T10:03:17.1894017Z",
+        "source": "microsoft_graph"
+      },
+      "summary": "The AgenticAi team held a daily sync to discuss testing, deployment, and feature development. Aru Saxena is testing historical database scenarios and resolving errors. Prayag Dutta is coordinating a deployment with Britta, implementing a use case transition checklist suggested by Krishna, and working with Aru on automating agent parts and modifying adaptive cards.",
+      "events": [
+        {
+          "type": "meeting_transcript",
+          "timestamp": "2026-01-15T10:00:00Z",
+          "title": "AgenticAi Team Daily Sync",
+          "description": "Daily synchronization meeting to discuss project status, testing blockers, and upcoming deployments.",
+          "participants": [
+            "Piyush Gupta",
+            "Aru Saxena",
+            "Sahil Madaan",
+            "Prayag Dutta",
+            "Prashant Verma"
+          ],
+          "source_transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2Tw1YWU4OTY0MC1jMzA0LTRkYjktYjZkMC0xZjMyMGY3Y2UzZTAtMTc2Nzk1Mjk5Ny1UcmFuc2NyaXB0VjI="
+        }
+      ],
+      "people": [
+        {
+          "name": "Piyush Gupta",
+          "email": "piyush.gupta@qtsolv.com",
+          "role": "organizer",
+          "confidence": 1.0
+        },
+        {
+          "name": "Aru Saxena",
+          "email": "aru.saxena@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Sahil Madaan",
+          "email": "sahil.madaan@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Prayag Dutta",
+          "email": "prayag.dutta@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Prashant Verma",
+          "email": "prashant.verma@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Britta",
+          "email": null,
+          "role": "unknown",
+          "confidence": 0.8
+        },
+        {
+          "name": "Krishna",
+          "email": null,
+          "role": "unknown",
+          "confidence": 0.8
+        }
+      ],
+      "projects": [
+        {
+          "name": "AgenticAi",
+          "confidence": 1.0,
+          "evidence": "Meeting subject: AgenticAi Team Daily Sync"
+        },
+        {
+          "name": "Historical Database",
+          "confidence": 0.9,
+          "evidence": "Aru Saxena mentioned working on the historical database."
+        },
+        {
+          "name": "Automate Agent",
+          "confidence": 0.9,
+          "evidence": "Prayag Dutta mentioned working on the automate agent part."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "Deploy existing changes in test environment",
+          "owner": "Prayag Dutta",
+          "due_date": null,
+          "status": "open",
+          "confidence": 0.9
+        },
+        {
+          "title": "Implement use case movement checklist",
+          "owner": "Prayag Dutta",
+          "due_date": null,
+          "status": "open",
+          "confidence": 0.9
+        },
+        {
+          "title": "Modify adaptive cards for agent",
+          "owner": "Prayag Dutta",
+          "due_date": null,
+          "status": "open",
+          "confidence": 0.9
+        },
+        {
+          "title": "Resolve errors in historical database testing",
+          "owner": "Aru Saxena",
+          "due_date": null,
+          "status": "open",
+          "confidence": 0.9
+        }
+      ],
+      "edges": [
+        {
+          "from": "Aru Saxena",
+          "to": "Historical Database",
+          "relation": "works_on",
+          "evidence": "Aru is testing different scenarios on the historical database.",
+          "confidence": 1.0
+        },
+        {
+          "from": "Prayag Dutta",
+          "to": "Automate Agent",
+          "relation": "works_on",
+          "evidence": "Prayag is working on the automate agent part.",
+          "confidence": 1.0
+        },
+        {
+          "from": "Prayag Dutta",
+          "to": "Aru Saxena",
+          "relation": "communicates_with",
+          "evidence": "Prayag is working with Aru on changes for the automate agent part.",
+          "confidence": 1.0
+        },
+        {
+          "from": "Prayag Dutta",
+          "to": "Britta",
+          "relation": "communicates_with",
+          "evidence": "Prayag connected with Britta regarding testing and deployment.",
+          "confidence": 1.0
+        },
+        {
+          "from": "Krishna",
+          "to": "Prayag Dutta",
+          "relation": "requests",
+          "evidence": "Krishna suggested the checklist part for use case movement.",
+          "confidence": 0.9
+        }
+      ],
+      "checkpoints": {
+        "person": [
+          {
+            "person": "Aru Saxena",
+            "summary": "Testing historical database scenarios and resolving identified errors.",
+            "confidence": 1.0
+          },
+          {
+            "person": "Prayag Dutta",
+            "summary": "Coordinating deployment with Britta, developing a transition checklist for use cases, and modifying adaptive cards for the automate agent feature.",
+            "confidence": 1.0
+          }
+        ],
+        "project": [
+          {
+            "project": "Historical Database",
+            "summary": "Currently in the testing phase with active error resolution.",
+            "confidence": 0.9
+          },
+          {
+            "project": "Automate Agent",
+            "summary": "Development involves modifying adaptive cards and implementing a mandatory checklist for use case stage transitions.",
+            "confidence": 0.9
+          }
+        ]
+      },
+      "watermarks": {
+        "transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2Tw1YWU4OTY0MC1jMzA0LTRkYjktYjZkMC0xZjMyMGY3Y2UzZTAtMTc2Nzk1Mjk5Ny1UcmFuc2NyaXB0VjI=",
+        "created_at": "2026-01-09T10:03:17.1894017Z"
+      }
+    },
+    {
+      "meta": {
+        "meeting_id": "MSo3MTFiZDcwOC0wZmU1LTQ1OTYtYWI3Yy1mMGZiODVlMTE0NTcqMCoqMTk6bWVldGluZ19NR1l4WmpFNE9ERXRaRE13TmkwMFlXRmxMV0kzTW1RdFlqTTRORFJtTXpjd1lUQTBAdGhyZWFkLnYy",
+        "transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2TxiNmY1MGVmYi0xZDc3LTRhYTEtYjA5MS1lNDkwMDEyMWRiMDAtMTc2Nzg2NjYwNi1UcmFuc2NyaXB0VjI=",
+        "meeting_subject": "AgenticAi Team Daily Sync",
+        "meeting_start": "2026-01-15T10:00:00Z",
+        "meeting_end": "2026-01-15T10:30:00Z",
+        "created_at": "2026-01-08T10:03:26.1742769Z",
+        "source": "microsoft_graph"
+      },
+      "summary": "The AgenticAi team held a daily sync to discuss progress and blockers. Aru Saxena is updating vendor and business unit formulas for UI and database integration. Prashant Verma is currently blocked by a local Docker setup issue where browser sessions crash within the container, despite previous debugging efforts with Vaibhav. Sahil Madaan suggested a follow-up call to resolve the infrastructure blocker and prevent project delays.",
+      "events": [
+        {
+          "type": "meeting_transcript",
+          "timestamp": "2026-01-15T10:00:00Z",
+          "title": "AgenticAi Team Daily Sync",
+          "description": "Daily team synchronization to discuss task progress and technical blockers regarding UI updates and local development environments.",
+          "participants": [
+            "Aru Saxena",
+            "Prashant Verma",
+            "Sahil Madaan",
+            "Saurabh Yadav",
+            "Vaibhav Pandey"
+          ],
+          "source_transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2TxiNmY1MGVmYi0xZDc3LTRhYTEtYjA5MS1lNDkwMDEyMWRiMDAtMTc2Nzg2NjYwNi1UcmFuc2NyaXB0VjI="
+        }
+      ],
+      "people": [
+        {
+          "name": "Piyush Gupta",
+          "email": "piyush.gupta@qtsolv.com",
+          "role": "organizer",
+          "confidence": 1.0
+        },
+        {
+          "name": "Aru Saxena",
+          "email": "aru.saxena@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Prashant Verma",
+          "email": "prashant.verma@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Sahil Madaan",
+          "email": "sahil.madaan@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Saurabh Yadav",
+          "email": "saurabh.yadav@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Vaibhav Pandey",
+          "email": "vaibhav.pandey@qtsolv.com",
+          "role": "attendee",
+          "confidence": 0.9
+        }
+      ],
+      "projects": [
+        {
+          "name": "AgenticAi",
+          "confidence": 1.0,
+          "evidence": "Meeting subject: AgenticAi Team Daily Sync"
+        }
+      ],
+      "tasks": [
+        {
+          "title": "Update vendor and business unit formulas for UI and database",
+          "owner": "Aru Saxena",
+          "due_date": "2026-01-15T23:59:59Z",
+          "status": "open",
+          "confidence": 0.9
+        },
+        {
+          "title": "Resolve local Docker setup browser crash issue",
+          "owner": "Prashant Verma",
+          "due_date": null,
+          "status": "blocked",
+          "confidence": 1.0
+        },
+        {
+          "title": "Set up debugging call with Vaibhav and Prashant",
+          "owner": "Sahil Madaan",
+          "due_date": null,
+          "status": "open",
+          "confidence": 0.8
+        }
+      ],
+      "edges": [
+        {
+          "from": "Aru Saxena",
+          "to": "AgenticAi",
+          "relation": "works_on",
+          "evidence": "Aru is working on use cases involving vendor and business unit values for the project.",
+          "confidence": 1.0
+        },
+        {
+          "from": "Prashant Verma",
+          "to": "AgenticAi",
+          "relation": "works_on",
+          "evidence": "Prashant is working on local setup for the project environment.",
+          "confidence": 1.0
+        },
+        {
+          "from": "Sahil Madaan",
+          "to": "Prashant Verma",
+          "relation": "communicates_with",
+          "evidence": "Sahil is coordinating with Prashant regarding his blockers.",
+          "confidence": 1.0
+        },
+        {
+          "from": "Vaibhav Pandey",
+          "to": "Prashant Verma",
+          "relation": "communicates_with",
+          "evidence": "Vaibhav and Prashant were on a debugging call for the local setup issue.",
+          "confidence": 0.9
+        }
+      ],
+      "checkpoints": {
+        "person": [
+          {
+            "person": "Aru Saxena",
+            "summary": "Working on independent values for vendor and business units and updating UI/database formulas.",
+            "confidence": 1.0
+          },
+          {
+            "person": "Prashant Verma",
+            "summary": "Blocked by a Docker container issue where the Chrome browser session crashes on his local machine.",
+            "confidence": 1.0
+          }
+        ],
+        "project": [
+          {
+            "project": "AgenticAi",
+            "summary": "The team is focusing on UI data consistency and resolving environment setup blockers to maintain the development schedule.",
+            "confidence": 0.9
+          }
+        ]
+      },
+      "watermarks": {
+        "transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2TxiNmY1MGVmYi0xZDc3LTRhYTEtYjA5MS1lNDkwMDEyMWRiMDAtMTc2Nzg2NjYwNi1UcmFuc2NyaXB0VjI=",
+        "created_at": "2026-01-08T10:03:26.1742769Z"
+      }
+    },
+    {
+      "meta": {
+        "meeting_id": "MSo3MTFiZDcwOC0wZmU1LTQ1OTYtYWI3Yy1mMGZiODVlMTE0NTcqMCoqMTk6bWVldGluZ19NR1l4WmpFNE9ERXRaRE13TmkwMFlXRmxMV0kzTW1RdFlqTTRORFJtTXpjd1lUQTBAdGhyZWFkLnYy",
+        "transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2TwzMjhiNTMwNS03YzdkLTRiZjgtYTAwMC02OTU1MjBkYWEzNTktMTc2Nzc4MDE4Ny1UcmFuc2NyaXB0VjI=",
+        "meeting_subject": "AgenticAi Team Daily Sync",
+        "meeting_start": "2026-01-15T10:00:00Z",
+        "meeting_end": "2026-01-15T10:30:00Z",
+        "created_at": "2026-01-07T10:03:07.4815595Z",
+        "source": "microsoft_graph"
+      },
+      "summary": "The AgenticAi team held a daily sync to discuss progress on the AI Hub project. Chitresh Gyanani is working on integrating a specific agent into the AI Hub UI and front-end. Saurabh Yadav shared feedback from a recent demo with Krishnan regarding AI Hub notifications. Prayag Dutta is currently addressing these notification modifications and will coordinate with Aru Saxena to push the updates.",
+      "events": [
+        {
+          "type": "meeting_transcript",
+          "timestamp": "2026-01-15T10:00:00Z",
+          "title": "AgenticAi Team Daily Sync",
+          "description": "Daily synchronization meeting to discuss AI Hub development, UI integration, and notification feedback from stakeholders.",
+          "participants": [
+            "piyush.gupta@qtsolv.com",
+            "vaibhav.pandey@qtsolv.com",
+            "saurabh.yadav@qtsolv.com",
+            "chitresh.gyanani@qtsolv.com",
+            "tarun.garg@qtsolv.com",
+            "aru.saxena@qtsolv.com",
+            "achman.saxena@qtsolv.com",
+            "rahul.agrawal@qtsolv.com",
+            "prayag.dutta@qtsolv.com",
+            "kshitij.singh@qtsolv.com",
+            "shiv.pandey@qtsolv.com",
+            "sahil.madaan@qtsolv.com",
+            "prashant.verma@qtsolv.com"
+          ],
+          "source_transcript_id": "MSo3MTFiZDcwOC0wZmU1LTQ1OTYtYWI3Yy1mMGZiODVlMTE0NTcqMCoqMTk6bWVldGluZ19NR1l4WmpFNE9ERXRaRE13TmkwMFlXRmxMV0kzTW1RdFlqTTRORFJtTXpjd1lUQTBAdGhyZWFkLnYy"
+        }
+      ],
+      "people": [
+        {
+          "name": "Piyush Gupta",
+          "email": "piyush.gupta@qtsolv.com",
+          "role": "organizer",
+          "confidence": 1.0
+        },
+        {
+          "name": "Sahil Madaan",
+          "email": "sahil.madaan@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Achman Saxena",
+          "email": "achman.saxena@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Chitresh Gyanani",
+          "email": "chitresh.gyanani@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Saurabh Yadav",
+          "email": "saurabh.yadav@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Prayag Dutta",
+          "email": "prayag.dutta@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Aru Saxena",
+          "email": "aru.saxena@qtsolv.com",
+          "role": "attendee",
+          "confidence": 1.0
+        }
+      ],
+      "projects": [
+        {
+          "name": "AI Hub",
+          "confidence": 1.0,
+          "evidence": "Mentioned as the core focus for UI integration and notification feedback."
+        },
+        {
+          "name": "AgenticAi",
+          "confidence": 0.9,
+          "evidence": "Meeting subject title."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "Integrate AI Hub specific agent into UI and front-end",
+          "owner": "chitresh.gyanani@qtsolv.com",
+          "due_date": null,
+          "status": "open",
+          "confidence": 1.0
+        },
+        {
+          "title": "Implement AI Hub notification modifications based on demo feedback",
+          "owner": "prayag.dutta@qtsolv.com",
+          "due_date": null,
+          "status": "open",
+          "confidence": 1.0
+        },
+        {
+          "title": "Push notification updates to production/environment",
+          "owner": "aru.saxena@qtsolv.com",
+          "due_date": null,
+          "status": "open",
+          "confidence": 0.8
+        }
+      ],
+      "edges": [
+        {
+          "from": "chitresh.gyanani@qtsolv.com",
+          "to": "AI Hub",
+          "relation": "works_on",
+          "evidence": "Integrating the agent that is specific to AI hub inside the UI.",
+          "confidence": 1.0
+        },
+        {
+          "from": "prayag.dutta@qtsolv.com",
+          "to": "AI Hub",
+          "relation": "works_on",
+          "evidence": "Working on existing AI hub notifications related feedback.",
+          "confidence": 1.0
+        },
+        {
+          "from": "saurabh.yadav@qtsolv.com",
+          "to": "prayag.dutta@qtsolv.com",
+          "relation": "communicates_with",
+          "evidence": "Saurabh passing feedback from Krishnan to Prayag.",
+          "confidence": 0.9
+        }
+      ],
+      "checkpoints": {
+        "person": [
+          {
+            "person": "chitresh.gyanani@qtsolv.com",
+            "summary": "Working on integrating an AI Hub specific agent into the front-end UI to manipulate the interface.",
+            "confidence": 1.0
+          },
+          {
+            "person": "prayag.dutta@qtsolv.com",
+            "summary": "Addressing feedback regarding AI Hub notifications and completing missing entry values.",
+            "confidence": 1.0
+          }
+        ],
+        "project": [
+          {
+            "project": "AI Hub",
+            "summary": "Current development focus includes UI agent integration and refining the notification system based on stakeholder feedback.",
+            "confidence": 1.0
+          }
+        ]
+      },
+      "watermarks": {
+        "transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2TwzMjhiNTMwNS03YzdkLTRiZjgtYTAwMC02OTU1MjBkYWEzNTktMTc2Nzc4MDE4Ny1UcmFuc2NyaXB0VjI=",
+        "created_at": "2026-01-07T10:03:07.4815595Z"
+      }
+    },
+    {
+      "meta": {
+        "meeting_id": "MSo3MTFiZDcwOC0wZmU1LTQ1OTYtYWI3Yy1mMGZiODVlMTE0NTcqMCoqMTk6bWVldGluZ19NR1l4WmpFNE9ERXRaRE13TmkwMFlXRmxMV0kzTW1RdFlqTTRORFJtTXpjd1lUQTBAdGhyZWFkLnYy",
+        "transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2Tw2ODhiYzQ5MC01M2RmLTQwMmQtOTc0Yi1kNjE1YWEzZDdiMmQtMTc2NzY5Mzc3Ni1UcmFuc2NyaXB0VjI=",
+        "meeting_subject": "AgenticAi Team Daily Sync",
+        "meeting_start": "2026-01-15T10:00:00Z",
+        "meeting_end": "2026-01-15T10:30:00Z",
+        "created_at": "2026-01-06T10:02:56.6654603Z",
+        "source": "microsoft_graph"
+      },
+      "summary": "The AgenticAi team held a daily sync to discuss the status of SQL migration and the upcoming backend API development. Saurabh Yadav reported being near completion of the SQL migration, pending one table issue. The team plans to finalize the API structure and testing this week, targeting full integration by January 20th. Achman Saxena is currently working on code cross-checking and API screens.",
+      "events": [
+        {
+          "type": "meeting_transcript",
+          "timestamp": "2026-01-15T10:00:00Z",
+          "title": "AgenticAi Team Daily Sync",
+          "description": "Daily progress update on SQL migration, backend API development, and front-end integration planning.",
+          "participants": [
+            "Piyush Gupta",
+            "Saurabh Yadav",
+            "Sahil Madaan",
+            "Achman Saxena",
+            "Vaibhav Pandey",
+            "Chitresh Gyanani",
+            "Tarun Garg",
+            "Aru Saxena",
+            "Rahul Agrawal",
+            "Prayag Dutta",
+            "Kshitij Singh",
+            "Shiv Pandey",
+            "Sahil Madaan",
+            "Prashant Verma"
+          ],
+          "source_transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2Tw2ODhiYzQ5MC01M2RmLTQwMmQtOTc0Yi1kNjE1YWEzZDdiMmQtMTc2NzY5Mzc3Ni1UcmFuc2NyaXB0VjI="
+        }
+      ],
+      "people": [
+        {
+          "name": "Piyush Gupta",
+          "email": "piyush.gupta@qtsolv.com",
+          "role": "organizer",
+          "confidence": 1.0
+        },
+        {
+          "name": "Saurabh Yadav",
+          "email": "saurabh.yadav@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Sahil Madaan",
+          "email": "sahil.madaan@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        },
+        {
+          "name": "Achman Saxena",
+          "email": "achman.saxena@qtsolv.com",
+          "role": "speaker",
+          "confidence": 1.0
+        }
+      ],
+      "projects": [
+        {
+          "name": "AgenticAi",
+          "confidence": 1.0,
+          "evidence": "Meeting subject: AgenticAi Team Daily Sync"
+        },
+        {
+          "name": "SQL Migration",
+          "confidence": 1.0,
+          "evidence": "Saurabh mentioned working on SQL migration and resolving a table issue."
+        },
+        {
+          "name": "Backend API Development",
+          "confidence": 1.0,
+          "evidence": "Discussion regarding building API structure, response structures, and integration."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "Resolve SQL migration table issue",
+          "owner": "Saurabh Yadav",
+          "due_date": null,
+          "status": "open",
+          "confidence": 0.9
+        },
+        {
+          "title": "Build backend API structure and response structure",
+          "owner": "Saurabh Yadav",
+          "due_date": null,
+          "status": "open",
+          "confidence": 0.9
+        },
+        {
+          "title": "Full piece integration",
+          "owner": null,
+          "due_date": "2026-01-20T00:00:00Z",
+          "status": "open",
+          "confidence": 0.8
+        },
+        {
+          "title": "Code cross-check and API screen development",
+          "owner": "Achman Saxena",
+          "due_date": null,
+          "status": "open",
+          "confidence": 0.9
+        }
+      ],
+      "edges": [
+        {
+          "from": "Saurabh Yadav",
+          "to": "SQL Migration",
+          "relation": "works_on",
+          "evidence": "Saurabh stated he was working on SQL migration.",
+          "confidence": 1.0
+        },
+        {
+          "from": "Saurabh Yadav",
+          "to": "Backend API Development",
+          "relation": "works_on",
+          "evidence": "Saurabh is planning the backend API structure and integration.",
+          "confidence": 1.0
+        },
+        {
+          "from": "Achman Saxena",
+          "to": "Backend API Development",
+          "relation": "works_on",
+          "evidence": "Achman is cross-checking code and working on API screens.",
+          "confidence": 0.9
+        }
+      ],
+      "checkpoints": {
+        "person": [
+          {
+            "person": "Saurabh Yadav",
+            "summary": "Resolving final SQL migration issues and moving into backend API structure design and testing.",
+            "confidence": 1.0
+          },
+          {
+            "person": "Achman Saxena",
+            "summary": "Performing code reviews and developing screens for API endpoints.",
+            "confidence": 0.9
+          }
+        ],
+        "project": [
+          {
+            "project": "SQL Migration",
+            "summary": "Nearly complete; currently resolving a specific table issue before moving to the next phase.",
+            "confidence": 1.0
+          },
+          {
+            "project": "Backend API Development",
+            "summary": "Planning phase for response structures and integration, with a target for full completion by January 20th.",
+            "confidence": 1.0
+          }
+        ]
+      },
+      "watermarks": {
+        "transcript_id": "ktVizInGAAAAi_B6lATZRTE5Om1lZXRpbmdfTUdZeFpqRTRPREV0WkRNd05pMDBZV0ZsTFdJM01tUXRZak00TkRSbU16Y3dZVEEwQHRocmVhZC52MqEw2Tw2ODhiYzQ5MC01M2RmLTQwMmQtOTc0Yi1kNjE1YWEzZDdiMmQtMTc2NzY5Mzc3Ni1UcmFuc2NyaXB0VjI=",
+        "created_at": "2026-01-06T10:02:56.6654603Z"
+      }
+    }
+  ],
+  "warnings": []
+}

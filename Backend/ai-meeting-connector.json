@@ -1,0 +1,99 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "AI Meeting Automation Backend",
+    "version": "1.0.0",
+    "description": "Custom Connector for identifying and processing Teams meeting transcripts via main1.py"
+  },
+  "host": "localhost:8000",
+  "basePath": "/",
+  "schemes": ["http"],
+  "paths": {
+    "/fetch-upcoming-meetings": {
+      "get": {
+        "operationId": "FetchUpcomingMeetings",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "default": "Agentic",
+            "description": "Keyword to filter calendar events"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of meetings metadata and transcripts found on Graph",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "meetings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "meeting_id": { "type": "string" },
+                      "subject": { "type": "string" },
+                      "transcript": { "type": "string" },
+                      "join_url": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/process-meeting": {
+      "post": {
+        "operationId": "ProcessMeeting",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "meeting_id": { "type": "string" },
+                "transcript": { "type": "string" }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AI-extracted insights saved to database",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "processed_successfully": { "type": "boolean" },
+                "db_entry_id": { "type": "integer" },
+                "extracted_insights": {
+                  "type": "object",
+                  "properties": {
+                    "summary": { "type": "string" },
+                    "decisions": { "type": "array", "items": { "type": "string" } },
+                    "tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": { "type": "string" },
+                          "owner": { "type": "string" },
+                          "due_date": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
