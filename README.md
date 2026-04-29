@@ -64,7 +64,6 @@ The web application and API endpoints will be available at `http://localhost:300
   - `app/api/`: Backend API routes handling LLM processing and Microsoft Graph integration.
   - `app/`: Frontend React components and pages.
   - `lib/`: Shared utilities including the `better-sqlite3` database connection configuration.
-- `Backend/`: (Legacy) Original FastAPI backend, retained for reference.
 - `References/`: Development notes and sample JSON outputs.
 - `documentation/`: Implementation guides and roadmap.
 
