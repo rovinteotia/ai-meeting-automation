@@ -14,5 +14,11 @@ node_modules/
 dist/
 out/
 
+# Database
+*.db
+*.sqlite
+*.sqlite3
+*-journal
+
 # System
 .DS_Store

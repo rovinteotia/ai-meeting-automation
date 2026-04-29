@@ -1,8 +1,0 @@
-msal
-requests
-psycopg2-binary
-fastapi
-pydantic
-python-dotenv
-uvicorn
-openai

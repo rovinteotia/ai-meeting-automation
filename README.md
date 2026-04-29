@@ -6,77 +6,65 @@ An end-to-end automation platform that leverages Large Language Models (LLMs) to
 
 - **Automated Ingestion**: Seamlessly fetch meeting transcripts via Microsoft Graph and Power Automate.
 - **AI-Powered Analysis**: High-speed transcript processing using Cerebras, Gemini, or OpenAI API.
-- **Structured Storage**: Automatically stores summaries, action items, and meeting metadata in a PostgreSQL/SQLite database.
+- **Structured Storage**: Automatically stores summaries, action items, and meeting metadata in a local SQLite database.
 - **Actionable Insights**: Generates structured JSON outputs including attendee lists, key decisions, and follow-up tasks.
 
 ## 🛠️ Technology Stack
 
-- **Frontend**: [Next.js](https://nextjs.org/) (App Router, React), Tailwind CSS, shadcn/ui
-- **Backend**: [FastAPI](https://fastapi.tiangolo.com/) (Python 3.10+)
+- **Full-Stack Framework**: [Next.js](https://nextjs.org/) (App Router, React, API Routes)
+- **Styling**: Tailwind CSS, shadcn/ui
+- **Database**: SQLite (via `better-sqlite3`)
 - **LLM Engine**: [Cerebras](https://cerebras.ai/) / [Google Gemini](https://ai.google.dev/)
-- **Database**: PostgreSQL (Production) / SQLite (Development)
-- **Integration**: Microsoft Graph API, MSAL Authentication, Power Automate
+- **Integration**: Microsoft Graph API, Azure AD
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- Python 3.10 or higher
-- A `.env` file with necessary API credentials ([Sample Configuration](#configuration))
+- Node.js 18+ and npm
+- An Azure AD App Registration (Client ID, Tenant ID, Secret)
+- API Keys for Cerebras/Gemini
 
 ### Installation
 
 1. **Clone the repository**:
    ```bash
    git clone https://bitbucket.org/qtsolv/ai-meeting-automation.git
-   cd ai-meeting-automation
+   cd ai-meeting-automation/frontend
    ```
 
-2. **Set up Virtual Environment**:
+2. **Install Dependencies**:
    ```bash
-   cd Backend
-   python -m venv venv
-   # Windows:
-   .\venv\Scripts\activate
-   # Mac/Linux:
-   source venv/bin/activate
-   ```
-
-3. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
+   npm install
    ```
 
 ### Configuration
 
-Create a `.env` file in the `Backend/` directory:
+Create a `.env.local` file in the `frontend/` directory:
 ```env
-CEREBRAS_API_KEY=your_key_here
-GEMINI_API_KEY=your_key_here
-DATABASE_URL=postgresql://user:password@localhost/dbname
+LLM_BASE_URL="https://api.cerebras.ai/v1" 
+LLM_API_KEY="your_cerebras_key"
+LLM_MODEL_NAME="llama3.1-8b"
+AZURE_CLIENT_ID="your_client_id"
+AZURE_TENANT_ID="your_tenant_id"
+MICROSOFT_CLIENT_SECRET="your_client_secret"
 ```
 
 ### Running the Application
 
-**Backend Server:**
-Start the FastAPI server:
+Start the Next.js development server (ensure you are inside the `frontend` folder):
 ```bash
-uvicorn main1:app --reload
-```
-The API documentation will be available at `http://localhost:8000/docs`.
-
-**Frontend Server:**
-Start the Next.js development server:
-```bash
-cd frontend
 npm run dev
 ```
-The web application will be available at `http://localhost:3000`.
+The web application and API endpoints will be available at `http://localhost:3000`.
 
 ## 📂 Project Structure
 
-- `frontend/`: Next.js web application with Tailwind CSS and shadcn/ui.
-- `Backend/`: API routes, models, and core logic.
+- `frontend/`: The core Next.js application.
+  - `app/api/`: Backend API routes handling LLM processing and Microsoft Graph integration.
+  - `app/`: Frontend React components and pages.
+  - `lib/`: Shared utilities including the `better-sqlite3` database connection configuration.
+- `Backend/`: (Legacy) Original FastAPI backend, retained for reference.
 - `References/`: Development notes and sample JSON outputs.
 - `documentation/`: Implementation guides and roadmap.
 
