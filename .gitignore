@@ -1,9 +1,18 @@
+# Python
 __pycache__/
 *.py[cod]
-.env
 venv/
 .venv/
+
+# Environment
+.env
+.env.local
+
+# Node.js & Next.js
 node_modules/
 .next/
 dist/
+out/
+
+# System
 .DS_Store

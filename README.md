@@ -11,6 +11,7 @@ An end-to-end automation platform that leverages Large Language Models (LLMs) to
 
 ## 🛠️ Technology Stack
 
+- **Frontend**: [Next.js](https://nextjs.org/) (App Router, React), Tailwind CSS, shadcn/ui
 - **Backend**: [FastAPI](https://fastapi.tiangolo.com/) (Python 3.10+)
 - **LLM Engine**: [Cerebras](https://cerebras.ai/) / [Google Gemini](https://ai.google.dev/)
 - **Database**: PostgreSQL (Production) / SQLite (Development)
@@ -57,14 +58,24 @@ DATABASE_URL=postgresql://user:password@localhost/dbname
 
 ### Running the Application
 
+**Backend Server:**
 Start the FastAPI server:
 ```bash
 uvicorn main1:app --reload
 ```
-The documentation will be available at `http://localhost:8000/docs`.
+The API documentation will be available at `http://localhost:8000/docs`.
+
+**Frontend Server:**
+Start the Next.js development server:
+```bash
+cd frontend
+npm run dev
+```
+The web application will be available at `http://localhost:3000`.
 
 ## 📂 Project Structure
 
+- `frontend/`: Next.js web application with Tailwind CSS and shadcn/ui.
 - `Backend/`: API routes, models, and core logic.
 - `References/`: Development notes and sample JSON outputs.
 - `documentation/`: Implementation guides and roadmap.
