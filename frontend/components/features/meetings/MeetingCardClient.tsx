@@ -3,7 +3,7 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
+
 import {
   Dialog,
   DialogContent,
@@ -12,28 +12,63 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import type { OutlookEvent, LocalMeetingInfo } from "@/types/meeting";
+import { useState } from "react";
+import { Loader2 } from "lucide-react";
+import type { OutlookEvent } from "@/types/meeting";
 
 interface MeetingCardClientProps {
   meeting: OutlookEvent;
-  localData?: LocalMeetingInfo;
 }
 
-export function MeetingCardClient({ meeting, localData }: MeetingCardClientProps) {
-  const startDate = new Date(meeting.start.dateTime);
-  const endDate = new Date(meeting.end.dateTime);
-  const isToday = startDate.toDateString() === new Date().toDateString();
+export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
+  const [summary, setSummary] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleTranscriptClick = () => {
-    if (!localData) {
-      toast("Transcript feature is not enabled", {
-        description:
-          "This meeting has no processed transcript or has not been processed yet.",
-        action: {
-          label: "Dismiss",
-          onClick: () => {},
-        },
+  const getCorrectDate = (dateStr: string, timeZone: string) => {
+    if (timeZone === "UTC" && !dateStr.endsWith("Z")) {
+      return new Date(dateStr + "Z");
+    }
+    return new Date(dateStr);
+  };
+
+  const startDate = getCorrectDate(meeting.start.dateTime, meeting.start.timeZone);
+  const endDate = getCorrectDate(meeting.end.dateTime, meeting.end.timeZone);
+  const isToday = startDate.toDateString() === new Date().toDateString();
+  const hasStarted = new Date() > startDate;
+
+  const fetchTranscript = async () => {
+    // Only fetch if we don't have a summary, it's an online meeting, and it has started
+    if (summary || isLoading || !meeting.onlineMeeting?.joinUrl || !hasStarted) return;
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/meetings/transcript", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          joinUrl: meeting.onlineMeeting.joinUrl,
+          subject: meeting.subject,
+          startTime: startDate.toISOString(),
+          endTime: endDate.toISOString(),
+        }),
       });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to fetch transcript");
+      }
+
+      setSummary(data.summary);
+    } catch (err: unknown) {
+      console.error("[FetchTranscript Error]", err);
+      const errorMessage = err instanceof Error ? err.message : "Failed to fetch transcript";
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -55,40 +90,27 @@ export function MeetingCardClient({ meeting, localData }: MeetingCardClientProps
       <CardContent className="pt-4 space-y-4 flex-1 flex flex-col justify-between">
         <div className="space-y-4">
           <div className="space-y-1">
-            <div className="text-sm font-medium text-foreground">
-              {startDate.toLocaleDateString(undefined, {
-                weekday: "short",
+            <div className="text-sm font-semibold text-foreground">
+              {startDate.toLocaleDateString("en-IN", {
+                weekday: "long",
                 month: "short",
                 day: "numeric",
+                year: "numeric",
+                timeZone: "Asia/Kolkata",
               })}
             </div>
-            <div className="text-sm text-muted-foreground">
-              {startDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} -{" "}
-              {endDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+            <div className="text-base font-medium text-muted-foreground">
+              {startDate.toLocaleTimeString("en-IN", { 
+                hour: "2-digit", 
+                minute: "2-digit",
+                timeZone: "Asia/Kolkata",
+              })} -{" "}
+              {endDate.toLocaleTimeString("en-IN", { 
+                hour: "2-digit", 
+                minute: "2-digit",
+                timeZone: "Asia/Kolkata",
+              })}
             </div>
-          </div>
-
-          <div className="pt-2 flex flex-wrap gap-2">
-            {meeting.isOnlineMeeting ? (
-              <Badge
-                variant="secondary"
-                className="bg-blue-100 text-blue-800 hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-300"
-              >
-                {meeting.onlineMeetingProvider === "teamsForBusiness"
-                  ? "Microsoft Teams"
-                  : meeting.onlineMeetingProvider || "Online Meeting"}
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="text-muted-foreground">
-                In-Person
-              </Badge>
-            )}
-
-            {localData && (
-              <Badge variant="default" className="bg-purple-600 hover:bg-purple-700 text-white">
-                Transcript Ready
-              </Badge>
-            )}
           </div>
         </div>
 
@@ -104,79 +126,60 @@ export function MeetingCardClient({ meeting, localData }: MeetingCardClientProps
             </a>
           )}
 
-          {!localData ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleTranscriptClick}
-              className="ml-auto"
-            >
-              View Transcript
-            </Button>
-          ) : (
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button
-                  variant="default"
-                  size="sm"
-                  className="ml-auto bg-purple-600 hover:bg-purple-700 text-white"
-                >
-                  View Summary
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>{meeting.subject}</DialogTitle>
-                  <DialogDescription>AI Generated Transcript Summary</DialogDescription>
-                </DialogHeader>
+          <Dialog onOpenChange={(open) => open && fetchTranscript()}>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="ml-auto"
+                disabled={!meeting.onlineMeeting?.joinUrl || !hasStarted}
+              >
+                {!meeting.onlineMeeting?.joinUrl 
+                  ? "No Online Link" 
+                  : !hasStarted 
+                    ? "Not started" 
+                    : "Show transcript"}
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-3xl max-h-[85vh] overflow-hidden flex flex-col">
+              <DialogHeader>
+                <DialogTitle>{meeting.subject}</DialogTitle>
+                <DialogDescription>AI-Generated Meeting Summary & Transcript Analysis</DialogDescription>
+              </DialogHeader>
 
-                <div className="space-y-6 pt-4">
-                  <div>
-                    <h4 className="text-sm font-semibold mb-2 uppercase tracking-wider text-muted-foreground">
-                      Summary
-                    </h4>
-                    <p className="text-sm leading-relaxed">{localData.summary}</p>
+              <div className="flex-1 overflow-y-auto mt-4 pr-2">
+                {isLoading ? (
+                  <div className="flex flex-col items-center justify-center py-12 space-y-4">
+                    <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                    <p className="text-sm text-muted-foreground animate-pulse">
+                      Analyzing transcript with Cerebras AI...
+                    </p>
                   </div>
-
-                  {localData.action_items && localData.action_items.length > 0 && (
-                    <div>
-                      <h4 className="text-sm font-semibold mb-2 uppercase tracking-wider text-muted-foreground">
-                        Action Items
-                      </h4>
-                      <ul className="space-y-2">
-                        {localData.action_items.map((item) => (
-                          <li
-                            key={item.id}
-                            className="text-sm flex justify-between bg-muted/50 p-3 rounded-md"
-                          >
-                            <span>{item.task}</span>
-                            <Badge variant="outline">{item.assignee}</Badge>
-                          </li>
-                        ))}
-                      </ul>
+                ) : error ? (
+                  <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+                    <p className="font-semibold mb-1">Could not process transcript</p>
+                    <p>{error}</p>
+                    <p className="mt-4 text-xs text-red-500 italic">
+                      Note: Transcripts are only available for meetings that were recorded and transcribed in Microsoft Teams.
+                    </p>
+                  </div>
+                ) : summary ? (
+                  <div className="prose prose-sm max-w-none dark:prose-invert">
+                    <div className="p-6 bg-slate-50 dark:bg-slate-900 rounded-xl border shadow-sm whitespace-pre-wrap leading-relaxed">
+                      {summary}
                     </div>
-                  )}
-
-                  {localData.decisions && localData.decisions.length > 0 && (
-                    <div>
-                      <h4 className="text-sm font-semibold mb-2 uppercase tracking-wider text-muted-foreground">
-                        Decisions
-                      </h4>
-                      <ul className="list-disc pl-5 space-y-1">
-                        {localData.decisions.map((decision) => (
-                          <li key={decision.id} className="text-sm">
-                            {decision.decision_text}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              </DialogContent>
-            </Dialog>
-          )}
+                  </div>
+                ) : (
+                  <div className="p-8 text-center bg-muted/30 rounded-xl border border-dashed text-muted-foreground">
+                    <p>No processed transcript data available for this meeting.</p>
+                  </div>
+                )}
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </CardContent>
     </Card>
   );
 }
+

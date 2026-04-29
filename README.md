@@ -1,23 +1,21 @@
 # AI Meeting Automation 🎙️🤖
 
-An end-to-end automation platform that leverages Large Language Models (LLMs) to transform meeting transcripts into structured, actionable insights — surfaced through a modern Next.js dashboard.
+A modern Next.js platform that leverages Microsoft Graph API to surface your meeting transcripts directly through a high-performance dashboard.
 
 ## ✨ Key Features
 
-- **Automated Ingestion**: Fetch meeting transcripts via Microsoft Graph API and Power Automate.
-- **AI-Powered Analysis**: High-speed transcript processing using Cerebras, Gemini, or any OpenAI-compatible LLM.
-- **Structured Storage**: Automatically stores summaries, action items, and decisions in a local SQLite database.
-- **Dashboard**: A real-time calendar view of Outlook meetings with per-meeting transcript summaries, action items, and decisions displayed in a modal dialog.
+- **Direct Ingestion**: Fetch meeting events and transcripts directly via Microsoft Graph API.
+- **Real-Time Dashboard**: A clean calendar view of your Outlook meetings with on-demand transcript access.
+- **Azure AD Integration**: Secure authentication and authorization using NextAuth.js and Azure AD.
+- **Modern UI**: Responsive, premium dashboard built with Tailwind CSS and shadcn/ui.
 
 ## 🛠️ Technology Stack
 
 | Layer | Technology |
 |---|---|
-| Full-Stack Framework | [Next.js](https://nextjs.org/) (App Router, Server Components, API Routes) |
+| Full-Stack Framework | [Next.js](https://nextjs.org/) (App Router, Server Components) |
 | Styling | Tailwind CSS v4, [shadcn/ui](https://ui.shadcn.com/) |
-| Database | SQLite via [`better-sqlite3`](https://github.com/WiseLibs/better-sqlite3) |
 | Auth | [NextAuth.js](https://next-auth.js.org/) with Azure AD provider |
-| LLM | [Cerebras](https://cerebras.ai/) / [Google Gemini](https://ai.google.dev/) (OpenAI-compatible) |
 | Graph Integration | Microsoft Graph API v1.0 |
 
 ## 🚀 Getting Started
@@ -26,7 +24,6 @@ An end-to-end automation platform that leverages Large Language Models (LLMs) to
 
 - Node.js 18+ and npm
 - An Azure AD App Registration (Client ID, Tenant ID, Client Secret)
-- An LLM API key (Cerebras, Gemini, or OpenAI)
 
 ### Installation
 
@@ -46,11 +43,6 @@ An end-to-end automation platform that leverages Large Language Models (LLMs) to
 Create a `.env.local` file inside the `frontend/` directory:
 
 ```env
-# LLM Configuration (OpenAI-compatible endpoint)
-LLM_BASE_URL="https://api.cerebras.ai/v1"
-LLM_API_KEY="your_cerebras_or_openai_key"
-LLM_MODEL_NAME="llama3.1-8b"
-
 # Azure AD (Microsoft Graph / NextAuth)
 AZURE_CLIENT_ID="your_azure_client_id"
 AZURE_TENANT_ID="your_azure_tenant_id"
@@ -80,16 +72,12 @@ AI Meeting Automation/
 │   ├── implementation.md
 │   └── roadmap.md
 │
-├── frontend/                          # Next.js full-stack application
+├── frontend/                          # Next.js application
 │   ├── app/
 │   │   ├── api/
-│   │   │   ├── auth/[...nextauth]/    # NextAuth OAuth handler
-│   │   │   └── process-meeting/
-│   │   │       └── route.ts           # POST: LLM analysis + SQLite write
+│   │   │   └── auth/[...nextauth]/    # NextAuth OAuth handler
 │   │   ├── dashboard/
 │   │   │   └── page.tsx               # Protected calendar page (Server Component)
-│   │   ├── favicon.ico
-│   │   ├── globals.css
 │   │   ├── layout.tsx                 # Root layout (AuthProvider + Toaster)
 │   │   └── page.tsx                   # Landing / sign-in page
 │   │
@@ -99,39 +87,37 @@ AI Meeting Automation/
 │   │   │       ├── MeetingCardClient.tsx
 │   │   │       ├── DateFilterClient.tsx
 │   │   │       └── index.ts           # Barrel export
+│   │   ├── providers/
+│   │   │   └── AuthProvider.tsx       # SessionProvider wrapper
 │   │   └── ui/                        # shadcn/ui primitives (auto-generated)
-│   │
-│   ├── context/
-│   │   └── AuthProvider.tsx           # SessionProvider wrapper
 │   │
 │   ├── lib/
 │   │   ├── auth.ts                    # NextAuth config & Azure AD token refresh
-│   │   ├── db.ts                      # SQLite connection & schema initialization
 │   │   └── utils.ts                   # Shared utility helpers (cn, etc.)
 │   │
 │   ├── services/
-│   │   └── meetings.ts                # Graph API + SQLite data-fetching layer
+│   │   └── meetings.ts                # Graph API data-fetching layer
 │   │
 │   └── types/
-│       ├── meeting.ts                 # Shared types: OutlookEvent, LocalMeetingInfo
+│       ├── meeting.ts                 # Shared types: OutlookEvent
 │       └── next-auth.d.ts             # NextAuth Session type augmentation
 │
 ├── .gitignore
 └── README.md
 ```
 
-## 🔌 API Endpoints
+## 🗺️ Roadmap
 
-| Method | Path | Description |
-|---|---|---|
-| `POST` | `/api/process-meeting` | Accepts a meeting transcript, runs LLM analysis, and persists results to SQLite |
-| `GET/POST` | `/api/auth/[...nextauth]` | Handles Azure AD OAuth flow (managed by NextAuth) |
+- [ ] Real-time AI meeting transcription via Graph API streaming
+- [ ] AI-powered meeting summarization and action item extraction
+- [ ] Multi-tenant dashboard for team-wide meeting analytics
+- [ ] Slack / Microsoft Teams notification support
+- [ ] Export meeting transcripts to PDF or Word
 
-### `POST /api/process-meeting` — Request Body
+---
 
-```json
-{
-  "subject": "Q2 Planning Call",
+Developed by **Achman Saxena**
+: "Q2 Planning Call",
   "meeting_id": "<Graph API event ID>",
   "transcript": "Full transcript text..."
 }
