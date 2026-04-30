@@ -132,7 +132,7 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
                     : "Show transcript"}
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-3xl max-h-[85vh] overflow-hidden flex flex-col">
+            <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
               <DialogHeader>
                 <DialogTitle>{meeting.subject}</DialogTitle>
                 <DialogDescription>AI-Generated Meeting Summary & Transcript Analysis</DialogDescription>

@@ -57,7 +57,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
 
   return (
     <main className="flex min-h-screen flex-col items-center p-8 md:p-12 space-y-8 bg-background">
-      <div className="w-full max-w-7xl space-y-8">
+      <div className="w-full max-w-[1400px] space-y-8">
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="space-y-1">
             <h1 className="text-3xl font-bold tracking-tight">Your Meetings</h1>

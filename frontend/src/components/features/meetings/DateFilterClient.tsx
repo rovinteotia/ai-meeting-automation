@@ -2,6 +2,9 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { DateRange } from "react-day-picker";
+import { Calendar as CalendarIcon } from "lucide-react";
+
 import {
   Select,
   SelectContent,
@@ -27,7 +30,6 @@ export function DateFilterClient() {
   const [customStart, setCustomStart] = React.useState<Date | undefined>(undefined);
   const [customEnd, setCustomEnd] = React.useState<Date | undefined>(undefined);
 
-  // Read current filter from URL query params
   const currentFilter = searchParams.get("filter") || "upcoming";
 
   const handleFilterChange = (value: string) => {
@@ -38,8 +40,6 @@ export function DateFilterClient() {
 
     const params = new URLSearchParams(searchParams.toString());
     params.set("filter", value);
-
-    // Clear custom date params when switching to a preset
     params.delete("start");
     params.delete("end");
 
@@ -53,7 +53,6 @@ export function DateFilterClient() {
     params.set("filter", "custom");
     params.set("start", customStart.toISOString());
 
-    // Include the full end day
     const endOfDay = new Date(customEnd);
     endOfDay.setHours(23, 59, 59, 999);
     params.set("end", endOfDay.toISOString());
@@ -78,14 +77,24 @@ export function DateFilterClient() {
       </Select>
 
       <Dialog open={isCustomOpen} onOpenChange={setIsCustomOpen}>
-        <DialogContent className="max-w-3xl">
+        {/*
+          max-w-2xl  — wide enough for two calendars side by side without overflow.
+          w-full     — lets it shrink on small viewports before hitting the max.
+        */}
+        <DialogContent className="w-full max-w-2xl">
           <DialogHeader>
             <DialogTitle>Select Custom Date Range</DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col md:flex-row gap-8 py-4 justify-center">
-            <div className="flex flex-col space-y-2">
-              <span className="text-sm font-medium">Start Date</span>
-              <div className="border rounded-md p-2">
+
+          {/*
+            gap-6  — reduced from gap-12 (too wide, pushed 2nd calendar off-screen).
+            py-4   — reduced from py-10 (excessive vertical padding).
+            items-start — align calendars to top so heights don't stretch.
+          */}
+          <div className="flex flex-col md:flex-row gap-6 py-4 justify-center items-start">
+            <div className="flex flex-col space-y-2 flex-1">
+              <span className="text-sm font-semibold px-1">Start Date</span>
+              <div className="border rounded-xl p-3 bg-muted/10 shadow-sm">
                 <Calendar
                   mode="single"
                   selected={customStart}
@@ -94,24 +103,34 @@ export function DateFilterClient() {
                 />
               </div>
             </div>
-            <div className="flex flex-col space-y-2">
-              <span className="text-sm font-medium">End Date</span>
-              <div className="border rounded-md p-2">
+
+            {/* Subtle vertical divider visible on md+ screens */}
+            <div className="hidden md:block w-px self-stretch bg-border mx-1" />
+
+            <div className="flex flex-col space-y-2 flex-1">
+              <span className="text-sm font-semibold px-1">End Date</span>
+              <div className="border rounded-xl p-3 bg-muted/10 shadow-sm">
                 <Calendar
                   mode="single"
                   selected={customEnd}
                   onSelect={setCustomEnd}
                   className="rounded-md"
-                  disabled={(date) => (customStart ? date < customStart : false)}
+                  disabled={(date) =>
+                    customStart ? date < customStart : false
+                  }
                 />
               </div>
             </div>
           </div>
+
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsCustomOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={applyCustomDate} disabled={!customStart || !customEnd}>
+            <Button
+              onClick={applyCustomDate}
+              disabled={!customStart || !customEnd}
+            >
               Apply Filter
             </Button>
           </DialogFooter>
