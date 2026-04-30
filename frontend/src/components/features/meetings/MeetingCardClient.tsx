@@ -141,7 +141,7 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
               <div className="flex-1 overflow-y-auto mt-4 pr-2">
                 {isLoading ? (
                   <div className="flex flex-col items-center justify-center py-12 space-y-4">
-                    <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                    {/* <Loader2 className="h-8 w-8 animate-spin text-blue-600" /> */}
                     <p className="text-sm text-muted-foreground animate-pulse">
                       Analyzing transcript with Cerebras AI...
                     </p>

@@ -41,6 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 # Database
-*.db
-*.sqlite
-*.sqlite3
+# *.db
+# *.sqlite
+# *.sqlite3
