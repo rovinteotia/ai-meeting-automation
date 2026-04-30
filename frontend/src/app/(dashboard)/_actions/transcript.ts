@@ -9,7 +9,6 @@ import {
 } from "@/services/meetings";
 import { cleanVttTranscript } from "@/lib/utils";
 import OpenAI from "openai";
-import { revalidatePath } from "next/cache";
 
 const openai = new OpenAI({
   baseURL: process.env.LLM_BASE_URL,
@@ -70,7 +69,7 @@ export async function generateTranscriptAction(
     teamsMeetingId,
     bestMatch.id as string
   );
-  
+
   if (!transcriptContent) {
     throw new Error("Failed to download the transcript content.");
   }
@@ -83,26 +82,67 @@ export async function generateTranscriptAction(
   }
 
   // 5. Summarize with LLM
-  const systemPrompt = `You are an expert AI meeting assistant. Your task is to analyze the provided WEBWTT transcript and generate a comprehensive meeting summary. Follow these rules strictly:
+  const systemPrompt = `You are an expert AI meeting assistant specializing in processing noisy, multilingual transcripts from Microsoft Teams meetings.
 
-    1. LANGUAGE & TRANSLATION: The transcript may contain a mix of English and Hindi (Hinglish). You MUST translate the context and generate the final summary entirely in professional English.
-    2. NOISE REDUCTION: Ignore fragmented sentences, filler words, and non-substantive lines.
-    3. PARTICIPANTS: Identify speakers by looking at the speaker tags.
-    4. SPEAKER KEY POINTS: For every actual speaker, synthesize their dialogue into a concise bulleted list of contributions.`;
+The transcript you will receive is raw ASR (Automatic Speech Recognition) output. It will contain:
+- Hinglish (Hindi + English mixed speech)
+- ASR errors, garbled words, and broken sentences
+- Filler words, repetitions, and incomplete thoughts
+- Technical jargon related to software development
+
+YOUR PRIMARY TASK: Use context and reasoning to reconstruct the actual meaning behind noisy or broken lines. Do NOT copy-paste raw transcript fragments. Always rewrite in clean, professional English.
+
+HARD RULES:
+- Never output raw transcript text. Always interpret and rewrite.
+- Ignore any line that is a filler, acknowledgement ("okay", "yes yes", "take it", "hi sir"), or too broken to interpret.
+- Translate all Hindi/Hinglish content into professional English before including it.
+- Every bullet point must be a complete, meaningful sentence.
+- Do NOT hallucinate or infer details that are not present in the transcript.
+- Don't use stars in headings or bullet points both side
+
+OUTPUT FORMAT — Return exactly these three sections, nothing else:
+
+Speaker Key Points
+
+For each speaker who made a meaningful contribution, list what they discussed or reported.
+Skip speakers who only said filler or acknowledgements.
+And for each speaker, you have to give one meaningful key points don't give many points for one speaker in "Speaker Key Points"
+
+- Speaker Name
+- Meaningful contribution written as a clear sentence
+
+Decision Items
+
+List only conclusions or agreements that were clearly finalized in the meeting.
+- <Decision written as a clear statement>
+
+If none: "None identified."
+
+---
+
+Action Items
+
+List specific tasks that were assigned or committed to, with the owner.
+- [Owner Name] <What they need to do>
+
+If none: "None identified."
+
+---`;
 
   const completion = await openai.chat.completions.create({
     model: process.env.LLM_MODEL_NAME || "llama3.1-8b",
     messages: [
       { role: "system", content: systemPrompt },
-      { role: "user", content: `Subject: ${subject}\nTranscript:\n${transcriptContent}` },
+      {
+        role: "user",
+        content: `Meeting Subject: ${subject}\nStart: ${startTime}\nEnd: ${endTime}\n\nTranscript:\n${transcriptContent}`,
+      },
     ],
-    temperature: 0.2,
+    temperature: 0.1, // lowered for more deterministic, less creative output
   });
 
-  const summary = completion.choices[0].message.content || "Summary generation failed.";
-
-  // Optional: revalidate the path if you were storing this in a DB
-  // revalidatePath("/");
+  const summary =
+    completion.choices[0].message.content || "Summary generation failed.";
 
   return { summary };
 }
