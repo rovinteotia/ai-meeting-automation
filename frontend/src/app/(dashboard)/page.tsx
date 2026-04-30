@@ -62,7 +62,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
           <div className="space-y-1">
             <h1 className="text-3xl font-bold tracking-tight">Your Meetings</h1>
             <p className="text-muted-foreground">
-              Hello, {session.user?.name.split(" ")[0]}. You have {meetings.length} meetings in this view.
+              Hello, {(session.user?.name ?? "User").split(" ")[0]}. You have {meetings.length} meetings in this view.
             </p>
           </div>
 

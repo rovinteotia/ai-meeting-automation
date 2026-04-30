@@ -1,4 +1,5 @@
 import type { OutlookEvent } from "@/types/meeting";
+import { API } from "@/lib/constants";
 
 // ---------------------------------------------------------------------------
 // Custom Error Class
@@ -66,7 +67,7 @@ export async function getMeetings(
   
   // CalendarView requires startDateTime and endDateTime as query parameters, not $filter.
   // It automatically expands recurring meetings into individual instances.
-  const baseUrl = "https://graph.microsoft.com/v1.0/me/calendarView";
+  const baseUrl = `${API.GRAPH_BASE_URL}/me/calendarView`;
   
   const params = new URLSearchParams({
     startDateTime: startFilter || now.toISOString(),
@@ -119,7 +120,7 @@ export async function getOnlineMeetingByUrl(
   joinUrl: string
 ): Promise<Record<string, unknown> | null> {
   // We use filter on joinWebUrl. Note: joinWebUrl must be exactly as in Graph.
-  const url = `https://graph.microsoft.com/v1.0/me/onlineMeetings?$filter=joinWebUrl eq '${joinUrl}'`;
+  const url = `${API.GRAPH_BASE_URL}/me/onlineMeetings?$filter=joinWebUrl eq '${joinUrl}'`;
   
   const res = await fetchWithRetry(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -145,7 +146,7 @@ export async function getTranscripts(
   accessToken: string,
   meetingId: string
 ): Promise<Record<string, unknown>[]> {
-  const url = `https://graph.microsoft.com/v1.0/me/onlineMeetings/${meetingId}/transcripts`;
+  const url = `${API.GRAPH_BASE_URL}/me/onlineMeetings/${meetingId}/transcripts`;
   
   const res = await fetchWithRetry(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -173,7 +174,7 @@ export async function getTranscriptContent(
   meetingId: string,
   transcriptId: string
 ): Promise<string> {
-  const url = `https://graph.microsoft.com/v1.0/me/onlineMeetings/${meetingId}/transcripts/${transcriptId}/content?$format=text/vtt`;
+  const url = `${API.GRAPH_BASE_URL}/me/onlineMeetings/${meetingId}/transcripts/${transcriptId}/content?$format=text/vtt`;
   
   const res = await fetchWithRetry(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
