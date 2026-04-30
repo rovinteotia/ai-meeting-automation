@@ -15,6 +15,7 @@ import {
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import type { OutlookEvent } from "@/types/meeting";
+import { generateTranscriptAction } from "@/app/(dashboard)/_actions/transcript";
 
 interface MeetingCardClientProps {
   meeting: OutlookEvent;
@@ -45,24 +46,14 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
     setError(null);
 
     try {
-      const response = await fetch("/api/meetings/transcript", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          joinUrl: meeting.onlineMeeting.joinUrl,
-          subject: meeting.subject,
-          startTime: startDate.toISOString(),
-          endTime: endDate.toISOString(),
-        }),
-      });
+      const result = await generateTranscriptAction(
+        meeting.onlineMeeting!.joinUrl!,
+        meeting.subject,
+        startDate.toISOString(),
+        endDate.toISOString()
+      );
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to fetch transcript");
-      }
-
-      setSummary(data.summary);
+      setSummary(result.summary);
     } catch (err: unknown) {
       console.error("[FetchTranscript Error]", err);
       const errorMessage = err instanceof Error ? err.message : "Failed to fetch transcript";
