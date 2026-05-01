@@ -6,11 +6,13 @@ import { DateFilterClient } from "@/components/features/meetings/DateFilterClien
 import { MeetingList } from "./_components/MeetingList";
 import type { OutlookEvent } from "@/types/meeting";
 import type { Metadata } from "next";
+import { getFilterParams } from "@/lib/date-filters";
 
 export const metadata: Metadata = {
   title: "Dashboard | AI Meeting Automation",
   description: "View and analyze your Microsoft Teams meeting transcripts.",
 };
+
 
 interface PageProps {
   searchParams: Promise<{ [key: string]: string | undefined }>;
@@ -35,7 +37,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
 
   // ── Dashboard Logic ────────────────────────────────────────────────────────
   const filter = params?.filter ?? "upcoming";
-  const { startFilter, endFilter, order } = getFilterParams(filter, params);
+  const { startFilter, endFilter, order, description } = getFilterParams(filter, params);
 
   let meetings: OutlookEvent[] = [];
   try {
@@ -59,11 +61,17 @@ export default async function DashboardPage({ searchParams }: PageProps) {
     <main className="flex min-h-screen flex-col items-center p-8 md:p-12 space-y-8 bg-background">
       <div className="w-full max-w-[1400px] space-y-8">
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div className="space-y-1">
+          <div className="space-y-2">
             <h1 className="text-3xl font-bold tracking-tight">Your Meetings</h1>
-            <p className="text-muted-foreground">
-              Hello, {(session.user?.name ?? "User").split(" ")[0]}. You have {meetings.length} meetings in this view.
-            </p>
+            <div className="space-y-1">
+              <p className="text-muted-foreground">
+                Hello, {(session.user?.name ?? "User").split(" ")[0]}. You have{" "}
+                <span className="font-semibold text-foreground">{meetings.length}</span> meetings in this view.
+              </p>
+              <p className="text-sm font-medium text-purple-600 dark:text-purple-400">
+                {description}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
@@ -79,54 +87,4 @@ export default async function DashboardPage({ searchParams }: PageProps) {
       </div>
     </main>
   );
-}
-
-// ── Helper: Date Filtering ───────────────────────────────────────────────────
-function getFilterParams(filter: string, params: Record<string, string | undefined>) {
-  const now = new Date();
-  const endOfToday = new Date(now);
-  endOfToday.setHours(23, 59, 59, 999);
-
-  let startFilter = "";
-  let endFilter = "";
-  let order = "start/dateTime asc";
-
-  switch (filter) {
-    case "upcoming":
-      startFilter = now.toISOString();
-      break;
-
-    case "prev_week": {
-      const d = new Date(now);
-      d.setDate(now.getDate() - 7);
-      d.setHours(0, 0, 0, 0); 
-      startFilter = d.toISOString();
-      endFilter = endOfToday.toISOString();
-      order = "start/dateTime desc";
-      break;
-    }
-
-    case "prev_month": {
-      const d = new Date(now);
-      d.setMonth(now.getMonth() - 1);
-      d.setHours(0, 0, 0, 0);
-      startFilter = d.toISOString();
-      endFilter = endOfToday.toISOString();
-      order = "start/dateTime desc";
-      break;
-    }
-
-    case "custom": {
-      const start = params?.start ? new Date(params.start) : null;
-      const end = params?.end ? new Date(params.end) : null;
-      if (start) start.setHours(0, 0, 0, 0);
-      if (end) end.setHours(23, 59, 59, 999);
-      startFilter = start?.toISOString() ?? "";
-      endFilter = end?.toISOString() ?? "";
-      order = "start/dateTime desc";
-      break;
-    }
-  }
-
-  return { startFilter, endFilter, order };
 }

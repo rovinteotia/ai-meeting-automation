@@ -102,7 +102,7 @@ HARD RULES:
 
 OUTPUT FORMAT — Return exactly these three sections, nothing else:
 
-Speaker Key Points
+Key Points
 
 For each speaker who made a meaningful contribution, list what they discussed or reported.
 Skip speakers who only said filler or acknowledgements.

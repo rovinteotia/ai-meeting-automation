@@ -1,6 +1,6 @@
 export { default } from "next-auth/middleware";
 
 export const config = {
-  // Protect all routes except auth, static files, and images
-  matcher: ["/((?!api/auth|_next/static|_next/image|favicon.ico).*)"],
+  // Protect all routes except auth, static files, images, and the login page
+  matcher: ["/((?!api/auth|login|_next/static|_next/image|favicon.ico).*)"],
 };
