@@ -3,19 +3,11 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { useState } from "react";
-import { Loader2, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import type { OutlookEvent } from "@/types/meeting";
 import { generateTranscriptAction } from "@/actions/meetings";
+import { TranscriptDialog } from "./TranscriptDialog";
 
 interface MeetingCardClientProps {
   meeting: OutlookEvent;
@@ -35,8 +27,14 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
 
   const startDate = getCorrectDate(meeting.start.dateTime, meeting.start.timeZone);
   const endDate = getCorrectDate(meeting.end.dateTime, meeting.end.timeZone);
-  const isToday = startDate.toDateString() === new Date().toDateString();
-  const hasStarted = new Date() > startDate;
+  
+  const now = new Date();
+  const isToday = startDate.toDateString() === now.toDateString();
+  const hasStarted = now > startDate;
+  
+  // A "past day" is a meeting whose date is strictly before today
+  const isPastDay = new Date(startDate.toDateString()) < new Date(now.toDateString());
+  
   const joinUrl = meeting.onlineMeeting?.joinUrl;
 
   const fetchTranscript = async () => {
@@ -105,27 +103,40 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
           </div>
         </div>
 
-        <div className="pt-4 mt-auto flex flex-col gap-3 border-t border-slate-100 border-dashed">
-          {!hasStarted ? (
-            // Upcoming Meeting View: Only Join Meeting Button
-            joinUrl ? (
-              <Button
-                asChild
-                className="w-full font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/10"
-              >
-                <a href={joinUrl} target="_blank" rel="noopener noreferrer">
-                  Join Meeting
-                  <ExternalLink className="ml-2 h-4 w-4" />
-                </a>
-              </Button>
-            ) : (
-              <Button variant="outline" disabled className="w-full border-dashed">
-                No Online Link
-              </Button>
-            )
+        <div className="pt-4 mt-auto border-t border-slate-100 border-dashed">
+          {isPastDay ? (
+            // 1. Past Days View: ONLY "Show transcript" button
+            <div className="flex justify-end pt-2">
+              <TranscriptDialog
+                subject={meeting.subject}
+                isLoading={isLoading}
+                error={error}
+                summary={summary}
+                onOpen={fetchTranscript}
+              />
+            </div>
+          ) : !hasStarted ? (
+            // 2. Upcoming Meeting View (Today or Future): ONLY "Join Meeting" button
+            <div className="pt-2">
+              {joinUrl ? (
+                <Button
+                  asChild
+                  className="w-full font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/10"
+                >
+                  <a href={joinUrl} target="_blank" rel="noopener noreferrer">
+                    Join Meeting
+                    <ExternalLink className="ml-2 h-4 w-4" />
+                  </a>
+                </Button>
+              ) : (
+                <Button variant="outline" disabled className="w-full border-dashed">
+                  No Online Link
+                </Button>
+              )}
+            </div>
           ) : (
-            // Ongoing or Past Meeting View: Show Transcript Button and Join Link
-            <div className="flex items-center justify-between">
+            // 3. Ongoing Today View: Show both Join link and Transcript button
+            <div className="flex items-center justify-between pt-2">
               {joinUrl && (
                 <a
                   href={joinUrl}
@@ -137,52 +148,13 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
                 </a>
               )}
 
-              <Dialog onOpenChange={(open) => open && fetchTranscript()}>
-                <DialogTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="ml-auto font-semibold border-slate-200 hover:bg-slate-50"
-                  >
-                    Show transcript
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col bg-white">
-                  <DialogHeader>
-                    <DialogTitle className="text-2xl font-bold text-slate-900">{meeting.subject}</DialogTitle>
-                    <DialogDescription className="text-slate-500">AI-Generated Meeting Summary & Transcript Analysis</DialogDescription>
-                  </DialogHeader>
-
-                  <div className="flex-1 overflow-y-auto mt-4 pr-2">
-                    {isLoading ? (
-                      <div className="flex flex-col items-center justify-center py-12 space-y-4">
-                        <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
-                        <p className="text-sm text-slate-600 font-medium">
-                          Analyzing transcript with AI...
-                        </p>
-                      </div>
-                    ) : error ? (
-                      <div className="p-6 bg-red-50 border border-red-100 rounded-xl text-sm text-red-700">
-                        <p className="font-bold mb-1">Could not process transcript</p>
-                        <p>{error}</p>
-                        <p className="mt-4 text-xs text-red-500 italic">
-                          Note: Transcripts are only available for meetings that were recorded and transcribed in Microsoft Teams.
-                        </p>
-                      </div>
-                    ) : summary ? (
-                      <div className="prose prose-slate max-w-none">
-                        <div className="p-8 bg-slate-50 rounded-2xl border border-slate-100 shadow-sm whitespace-pre-wrap leading-relaxed text-slate-800 font-medium">
-                          {summary}
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="p-12 text-center bg-slate-50/50 rounded-2xl border-2 border-dashed border-slate-200 text-slate-400">
-                        <p className="font-medium">No processed transcript data available for this meeting.</p>
-                      </div>
-                    )}
-                  </div>
-                </DialogContent>
-              </Dialog>
+              <TranscriptDialog
+                subject={meeting.subject}
+                isLoading={isLoading}
+                error={error}
+                summary={summary}
+                onOpen={fetchTranscript}
+              />
             </div>
           )}
         </div>

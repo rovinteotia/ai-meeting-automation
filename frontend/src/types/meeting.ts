@@ -1,6 +1,3 @@
-/**
- * Represents an event returned by the Microsoft Graph API (/me/events).
- */
 export type OutlookEvent = {
   id: string;
   subject: string;
