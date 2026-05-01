@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { Slot } from "radix-ui"
+import * as SlotPrimitive from "@radix-ui/react-slot"
 import { Loader2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -56,7 +56,7 @@ function Button({
     asChild?: boolean
     loading?: boolean
   }) {
-  const Comp = asChild ? Slot.Root : "button"
+  const Comp = asChild ? SlotPrimitive.Slot : "button"
 
   return (
     <Comp

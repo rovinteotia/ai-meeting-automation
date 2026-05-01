@@ -13,9 +13,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, ExternalLink } from "lucide-react";
 import type { OutlookEvent } from "@/types/meeting";
-import { generateTranscriptAction } from "@/app/(dashboard)/_actions/transcript";
+import { generateTranscriptAction } from "@/actions/meetings";
 
 interface MeetingCardClientProps {
   meeting: OutlookEvent;
@@ -37,17 +37,17 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
   const endDate = getCorrectDate(meeting.end.dateTime, meeting.end.timeZone);
   const isToday = startDate.toDateString() === new Date().toDateString();
   const hasStarted = new Date() > startDate;
+  const joinUrl = meeting.onlineMeeting?.joinUrl;
 
   const fetchTranscript = async () => {
-    // Only fetch if we don't have a summary, it's an online meeting, and it has started
-    if (summary || isLoading || !meeting.onlineMeeting?.joinUrl || !hasStarted) return;
+    if (summary || isLoading || !joinUrl || !hasStarted) return;
 
     setIsLoading(true);
     setError(null);
 
     try {
       const result = await generateTranscriptAction(
-        meeting.onlineMeeting!.joinUrl!,
+        joinUrl,
         meeting.subject,
         startDate.toISOString(),
         endDate.toISOString()
@@ -64,24 +64,24 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
   };
 
   return (
-    <Card className="flex flex-col hover:shadow-lg transition-all duration-300 border-muted bg-card text-card-foreground">
-      <CardHeader className="pb-4 border-b bg-muted/20">
+    <Card className="flex flex-col hover:shadow-lg transition-all duration-300 border-muted bg-white text-slate-900 overflow-hidden">
+      <CardHeader className="pb-4 border-b bg-slate-50/50">
         <div className="flex justify-between items-start gap-4">
-          <CardTitle className="text-lg font-semibold leading-tight line-clamp-2">
+          <CardTitle className="text-lg font-bold leading-tight line-clamp-2 text-slate-900">
             {meeting.subject || "Untitled Meeting"}
           </CardTitle>
           {isToday && (
-            <Badge variant="default" className="bg-green-600 text-white shrink-0">
+            <Badge variant="default" className="bg-green-600 text-white shrink-0 shadow-sm">
               Today
             </Badge>
           )}
         </div>
       </CardHeader>
 
-      <CardContent className="pt-4 space-y-4 flex-1 flex flex-col justify-between">
+      <CardContent className="pt-4 space-y-4 flex-1 flex flex-col justify-between bg-white">
         <div className="space-y-4">
           <div className="space-y-1">
-            <div className="text-sm font-semibold text-foreground">
+            <div className="text-sm font-bold text-slate-800">
               {startDate.toLocaleDateString("en-IN", {
                 weekday: "long",
                 month: "short",
@@ -90,7 +90,7 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
                 timeZone: "Asia/Kolkata",
               })}
             </div>
-            <div className="text-base font-medium text-muted-foreground">
+            <div className="text-base font-medium text-slate-500">
               {startDate.toLocaleTimeString("en-IN", { 
                 hour: "2-digit", 
                 minute: "2-digit",
@@ -105,72 +105,88 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
           </div>
         </div>
 
-        <div className="pt-4 mt-auto flex items-center justify-between border-t border-muted border-dashed">
-          {meeting.onlineMeeting?.joinUrl && (
-            <a
-              href={meeting.onlineMeeting.joinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-blue-600 hover:underline font-medium dark:text-blue-400"
-            >
-              Join Meeting
-            </a>
-          )}
-
-          <Dialog onOpenChange={(open) => open && fetchTranscript()}>
-            <DialogTrigger asChild>
+        <div className="pt-4 mt-auto flex flex-col gap-3 border-t border-slate-100 border-dashed">
+          {!hasStarted ? (
+            // Upcoming Meeting View: Only Join Meeting Button
+            joinUrl ? (
               <Button
-                variant="outline"
-                size="sm"
-                className="ml-auto"
-                disabled={!meeting.onlineMeeting?.joinUrl || !hasStarted}
+                asChild
+                className="w-full font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/10"
               >
-                {!meeting.onlineMeeting?.joinUrl 
-                  ? "No Online Link" 
-                  : !hasStarted 
-                    ? "Not started" 
-                    : "Show transcript"}
+                <a href={joinUrl} target="_blank" rel="noopener noreferrer">
+                  Join Meeting
+                  <ExternalLink className="ml-2 h-4 w-4" />
+                </a>
               </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
-              <DialogHeader>
-                <DialogTitle>{meeting.subject}</DialogTitle>
-                <DialogDescription>AI-Generated Meeting Summary & Transcript Analysis</DialogDescription>
-              </DialogHeader>
+            ) : (
+              <Button variant="outline" disabled className="w-full border-dashed">
+                No Online Link
+              </Button>
+            )
+          ) : (
+            // Ongoing or Past Meeting View: Show Transcript Button and Join Link
+            <div className="flex items-center justify-between">
+              {joinUrl && (
+                <a
+                  href={joinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-blue-600 hover:text-blue-700 hover:underline font-semibold transition-colors"
+                >
+                  Join Meeting
+                </a>
+              )}
 
-              <div className="flex-1 overflow-y-auto mt-4 pr-2">
-                {isLoading ? (
-                  <div className="flex flex-col items-center justify-center py-12 space-y-4">
-                    {/* <Loader2 className="h-8 w-8 animate-spin text-blue-600" /> */}
-                    <p className="text-sm text-muted-foreground animate-pulse">
-                      Analyzing transcript with Cerebras AI...
-                    </p>
+              <Dialog onOpenChange={(open) => open && fetchTranscript()}>
+                <DialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="ml-auto font-semibold border-slate-200 hover:bg-slate-50"
+                  >
+                    Show transcript
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col bg-white">
+                  <DialogHeader>
+                    <DialogTitle className="text-2xl font-bold text-slate-900">{meeting.subject}</DialogTitle>
+                    <DialogDescription className="text-slate-500">AI-Generated Meeting Summary & Transcript Analysis</DialogDescription>
+                  </DialogHeader>
+
+                  <div className="flex-1 overflow-y-auto mt-4 pr-2">
+                    {isLoading ? (
+                      <div className="flex flex-col items-center justify-center py-12 space-y-4">
+                        <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
+                        <p className="text-sm text-slate-600 font-medium">
+                          Analyzing transcript with AI...
+                        </p>
+                      </div>
+                    ) : error ? (
+                      <div className="p-6 bg-red-50 border border-red-100 rounded-xl text-sm text-red-700">
+                        <p className="font-bold mb-1">Could not process transcript</p>
+                        <p>{error}</p>
+                        <p className="mt-4 text-xs text-red-500 italic">
+                          Note: Transcripts are only available for meetings that were recorded and transcribed in Microsoft Teams.
+                        </p>
+                      </div>
+                    ) : summary ? (
+                      <div className="prose prose-slate max-w-none">
+                        <div className="p-8 bg-slate-50 rounded-2xl border border-slate-100 shadow-sm whitespace-pre-wrap leading-relaxed text-slate-800 font-medium">
+                          {summary}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-12 text-center bg-slate-50/50 rounded-2xl border-2 border-dashed border-slate-200 text-slate-400">
+                        <p className="font-medium">No processed transcript data available for this meeting.</p>
+                      </div>
+                    )}
                   </div>
-                ) : error ? (
-                  <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
-                    <p className="font-semibold mb-1">Could not process transcript</p>
-                    <p>{error}</p>
-                    <p className="mt-4 text-xs text-red-500 italic">
-                      Note: Transcripts are only available for meetings that were recorded and transcribed in Microsoft Teams.
-                    </p>
-                  </div>
-                ) : summary ? (
-                  <div className="prose prose-sm max-w-none dark:prose-invert">
-                    <div className="p-6 bg-slate-50 dark:bg-slate-900 rounded-xl border shadow-sm whitespace-pre-wrap leading-relaxed">
-                      {summary}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="p-8 text-center bg-muted/30 rounded-xl border border-dashed text-muted-foreground">
-                    <p>No processed transcript data available for this meeting.</p>
-                  </div>
-                )}
-              </div>
-            </DialogContent>
-          </Dialog>
+                </DialogContent>
+              </Dialog>
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>
   );
 }
-
