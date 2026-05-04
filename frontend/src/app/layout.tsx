@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { APP_CONFIG } from "@/config/constants";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -10,8 +11,8 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "AI Meeting Automation",
-  description: "AI-powered meeting summarization and insights dashboard.",
+  title: APP_CONFIG.NAME,
+  description: APP_CONFIG.DESCRIPTION,
 };
 
 export default function RootLayout({

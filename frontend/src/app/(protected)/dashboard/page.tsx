@@ -1,10 +1,6 @@
-import { redirect } from "next/navigation";
-import {
-  getMeetings,
-  GraphAuthError,
-} from "@/features/meetings/server/meetings.service";
-import { requireDashboardSession } from "./_lib/dashboard-auth";
-import { StatsCards } from "./_components/StatsCards";
+import { redirectOnGraphAuthError, requireDashboardSession } from "@/features/auth/server/dashboard-auth";
+import { StatsCards } from "@/features/dashboard/components/StatsCards";
+import { getMeetings } from "@/features/meetings/server/meetings.service";
 
 export default async function DashboardPage() {
   const session = await requireDashboardSession();
@@ -21,10 +17,7 @@ export default async function DashboardPage() {
       "start/dateTime asc"
     );
   } catch (error) {
-    if (error instanceof GraphAuthError) {
-      redirect("/login");
-    }
-
+    redirectOnGraphAuthError(error);
     throw error;
   }
 
@@ -33,7 +26,7 @@ export default async function DashboardPage() {
       <div className="flex flex-col gap-2">
         <h1 className="text-4xl font-bold tracking-tight">Dashboard Overview</h1>
         <p className="text-muted-foreground text-lg">
-          Welcome back, {session.user?.name}. Here&apos;s what&apos;s happening with your meetings.
+          Welcome back, {session.user?.name ?? "there"}. Here&apos;s what&apos;s happening with your meetings.
         </p>
       </div>
 

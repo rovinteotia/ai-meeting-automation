@@ -1,6 +1,6 @@
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Suspense } from "react";
-import { requireDashboardSession } from "./_lib/dashboard-auth";
+import { requireDashboardSession } from "@/features/auth/server/dashboard-auth";
 import Loading from "./loading";
 
 export default function DashboardLayout({

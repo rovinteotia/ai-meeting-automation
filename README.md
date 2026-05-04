@@ -29,7 +29,6 @@ Implemented today:
 
 Partially implemented or placeholder screens:
 
-- team page
 - settings page
 - some dashboard stats are still static placeholder values
 
@@ -160,17 +159,19 @@ Then open `http://localhost:3000`.
 ## Important Routes
 
 - `/login` - Microsoft sign-in page
-- `/` - dashboard overview
+- `/` - redirects to `/dashboard`
+- `/dashboard` - dashboard overview
 - `/calendar` - meeting browser and transcript access
 - `/projects` - AI-detected project/workstream gallery
-- `/team` - placeholder page
 - `/settings` - placeholder page
 
 ## Key Project Files
 
 - [`frontend/src/features/auth/server/auth-options.ts`](./frontend/src/features/auth/server/auth-options.ts) - Azure AD auth and token refresh
-- [`frontend/src/app/(dashboard)/calendar/page.tsx`](./frontend/src/app/(dashboard)/calendar/page.tsx) - meetings page
-- [`frontend/src/app/(dashboard)/_actions/transcript.ts`](./frontend/src/app/(dashboard)/_actions/transcript.ts) - transcript summarization action
+- [`frontend/src/app/(protected)/calendar/page.tsx`](./frontend/src/app/(protected)/calendar/page.tsx) - meetings page
+- [`frontend/src/app/(protected)/projects/page.tsx`](./frontend/src/app/(protected)/projects/page.tsx) - projects page
+- [`frontend/src/features/meetings/server/transcript.action.ts`](./frontend/src/features/meetings/server/transcript.action.ts) - transcript summarization action
+- [`frontend/src/features/auth/server/dashboard-auth.ts`](./frontend/src/features/auth/server/dashboard-auth.ts) - protected session helper
 - [`frontend/src/features/meetings/server/meetings.service.ts`](./frontend/src/features/meetings/server/meetings.service.ts) - Graph meeting/transcript API layer
 - [`frontend/src/features/projects/server/projects.service.ts`](./frontend/src/features/projects/server/projects.service.ts) - Teams chat to project pipeline
 - [`frontend/src/features/projects/server/project-ai.service.ts`](./frontend/src/features/projects/server/project-ai.service.ts) - LLM classification logic
@@ -179,7 +180,7 @@ Then open `http://localhost:3000`.
 ## Current Limitations
 
 - transcript analysis only works when Teams transcripts actually exist for that meeting
-- team and settings experiences are not built yet
+- settings experience is not built yet
 - dashboard stats are partly mocked
 - project detection depends on LLM quality and available chat context
 - the app currently centers on a single local frontend app; no separate backend service exists yet

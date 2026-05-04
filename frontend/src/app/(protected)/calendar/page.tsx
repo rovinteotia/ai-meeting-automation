@@ -1,16 +1,16 @@
-import { redirect } from "next/navigation";
+import { APP_CONFIG } from "@/config/constants";
 import {
-  getMeetings,
-  GraphAuthError,
-} from "@/features/meetings/server/meetings.service";
-import { DateFilterClient } from "../_components/DateFilterClient";
-import { MeetingList } from "../_components/MeetingList";
+  redirectOnGraphAuthError,
+  requireDashboardSession,
+} from "@/features/auth/server/dashboard-auth";
+import { DateFilterClient } from "@/features/meetings/components/DateFilterClient";
+import { MeetingList } from "@/features/meetings/components/MeetingList";
+import { getMeetings } from "@/features/meetings/server/meetings.service";
 import type { Metadata } from "next";
 import { getFilterParams } from "@/features/meetings/lib/date-filters";
-import { requireDashboardSession } from "../_lib/dashboard-auth";
 
 export const metadata: Metadata = {
-  title: "Calendar | AI Meeting Automation",
+  title: `Calendar | ${APP_CONFIG.NAME}`,
   description: "View and analyze your Microsoft Teams meeting transcripts.",
 };
 
@@ -30,10 +30,7 @@ export default async function CalendarPage({ searchParams }: PageProps) {
   try {
     meetings = await getMeetings(session.accessToken, startFilter, endFilter, order);
   } catch (error) {
-    if (error instanceof GraphAuthError) {
-      redirect("/login");
-    }
-
+    redirectOnGraphAuthError(error);
     throw error;
   }
 

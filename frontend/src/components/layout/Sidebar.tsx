@@ -10,13 +10,13 @@ import {
   LayoutDashboard, 
   LogOut, 
   Settings, 
-  Users, 
   Sparkles,
   ChevronLeft,
   ChevronRight
 } from "lucide-react"
 import { signOut } from "next-auth/react"
 
+import { APP_CONFIG, ROUTES } from "@/config/constants"
 import { cn, getInitials } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -26,27 +26,22 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 const sidebarItems = [
   {
     title: "Dashboard",
-    href: "/",
+    href: ROUTES.DASHBOARD,
     icon: LayoutDashboard,
   },
   {
     title: "Calendar",
-    href: "/calendar",
+    href: ROUTES.CALENDAR,
     icon: Calendar,
   },
   {
     title: "Projects",
-    href: "/projects",
+    href: ROUTES.PROJECTS,
     icon: FolderKanban,
   },
   {
-    title: "Team",
-    href: "/team",
-    icon: Users,
-  },
-  {
     title: "Settings",
-    href: "/settings",
+    href: ROUTES.SETTINGS,
     icon: Settings,
   },
 ]
@@ -58,6 +53,19 @@ interface SidebarProps {
 export function Sidebar({ user }: SidebarProps) {
   const pathname = usePathname()
   const [isCollapsed, setIsCollapsed] = React.useState(false)
+  const userName = user?.name ?? "User"
+  const userEmail = user?.email ?? ""
+  const signOutButton = (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="h-8 w-8 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+      onClick={() => signOut()}
+      title="Sign out"
+    >
+      <LogOut className="h-4 w-4" />
+    </Button>
+  )
 
   return (
     <div 
@@ -73,7 +81,7 @@ export function Sidebar({ user }: SidebarProps) {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-lg shadow-primary/20">
               <Sparkles className="h-5 w-5" />
             </div>
-            <span>Workspace.AI</span>
+            <span>{APP_CONFIG.NAME}</span>
           </div>
         )}
         {isCollapsed && (
@@ -118,42 +126,20 @@ export function Sidebar({ user }: SidebarProps) {
           )}>
             <div className="flex items-center gap-3 overflow-hidden">
               <Avatar className="h-8 w-8 border shadow-sm shrink-0">
-                <AvatarImage src={user.image ?? undefined} alt={user.name ?? "User"} />
+                <AvatarImage src={user.image ?? undefined} alt={userName} />
                 <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
-                  {getInitials(user.name)}
+                  {getInitials(userName)}
                 </AvatarFallback>
               </Avatar>
               {!isCollapsed && (
                 <div className="flex flex-col items-start overflow-hidden text-left min-w-0">
-                  <span className="text-sm font-semibold truncate w-full leading-none mb-1">{user.name}</span>
-                  <span className="text-[11px] text-muted-foreground truncate w-full leading-none">{user.email}</span>
+                  <span className="text-sm font-semibold truncate w-full leading-none mb-1">{userName}</span>
+                  <span className="text-[11px] text-muted-foreground truncate w-full leading-none">{userEmail}</span>
                 </div>
               )}
             </div>
             
-            {!isCollapsed && (
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
-                onClick={() => signOut()}
-                title="Sign out"
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
-            )}
-            
-            {isCollapsed && (
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
-                onClick={() => signOut()}
-                title="Sign out"
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
-            )}
+            {signOutButton}
           </div>
         ) : (
           <Button 
@@ -161,7 +147,7 @@ export function Sidebar({ user }: SidebarProps) {
             className={cn("w-full justify-start gap-3", isCollapsed && "justify-center px-0")}
             asChild
           >
-            <Link href="/login">
+            <Link href={ROUTES.LOGIN}>
               <LogOut className="h-5 w-5" />
               {!isCollapsed && <span>Sign In</span>}
             </Link>

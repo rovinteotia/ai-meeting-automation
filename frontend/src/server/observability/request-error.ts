@@ -1,3 +1,5 @@
+import { APP_LOG_PREFIX } from "@/config/constants";
+
 type RequestError = Error & { digest?: string };
 
 type RequestDetails = {
@@ -47,13 +49,13 @@ export async function reportRequestError(
   const payload = buildErrorPayload(error, request, context);
 
   if (process.env.NODE_ENV !== "production") {
-    console.error("[onRequestError]", payload);
+    console.error(`${APP_LOG_PREFIX} onRequestError`, payload);
     return;
   }
 
   const endpoint = process.env.OBSERVABILITY_ENDPOINT?.trim();
   if (!endpoint) {
-    console.error("[onRequestError] OBSERVABILITY_ENDPOINT is not configured", payload);
+    console.error(`${APP_LOG_PREFIX} onRequestError OBSERVABILITY_ENDPOINT is not configured`, payload);
     return;
   }
 
@@ -64,6 +66,6 @@ export async function reportRequestError(
       body: JSON.stringify(payload),
     });
   } catch (reportingError) {
-    console.error("[onRequestError] Failed to report error", reportingError);
+    console.error(`${APP_LOG_PREFIX} onRequestError failed to report error`, reportingError);
   }
 }

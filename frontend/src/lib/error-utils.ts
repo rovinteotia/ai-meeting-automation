@@ -1,3 +1,5 @@
+import { APP_LOG_PREFIX } from "@/config/constants";
+
 type ErrorMetadata = Record<string, string | number | boolean | null | undefined>;
 
 export function getUiErrorMessage(error: unknown, fallback: string) {
@@ -18,7 +20,7 @@ export function logErrorTrace(message: string, error: unknown, metadata?: ErrorM
         }
       : { value: error };
 
-  console.error("[Workspace.AI]", {
+  console.error(APP_LOG_PREFIX, {
     message,
     error: normalizedError,
     metadata,

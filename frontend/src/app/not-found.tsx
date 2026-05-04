@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ROUTES } from "@/config/constants";
 import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
@@ -10,7 +11,7 @@ export default function NotFound() {
         The page you are looking for doesn&apos;t exist or has been moved.
       </p>
       <Button asChild size="lg">
-        <Link href="/">Return Home</Link>
+        <Link href={ROUTES.DASHBOARD}>Return Home</Link>
       </Button>
     </div>
   );

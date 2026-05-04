@@ -1,5 +1,5 @@
 import type { OutlookEvent } from "@/features/meetings/meeting.types";
-import { API } from "@/config/constants";
+import { API, APP_LOG_PREFIX } from "@/config/constants";
 import {
   assertGraphAuth,
   fetchGraphWithRetry,
@@ -60,7 +60,7 @@ export async function getMeetings(
     // fetchGraphWithRetry (and the underlying fetch) throws a TypeError when
     // there is a low-level network failure (DNS, connection refused, etc.).
     // Surface a clear message instead of crashing the server component.
-    console.error("[Workspace.AI] Network error fetching calendar events:", networkError);
+    console.error(`${APP_LOG_PREFIX} Network error fetching calendar events:`, networkError);
     return [];
   }
 
@@ -69,7 +69,7 @@ export async function getMeetings(
 
   if (!res.ok) {
     const text = await res.text();
-    console.error(`[Workspace.AI] Graph API ${res.status} fetching calendar events:`, text);
+    console.error(`${APP_LOG_PREFIX} Graph API ${res.status} fetching calendar events:`, text);
     return [];
   }
 
@@ -98,14 +98,14 @@ export async function getOnlineMeetingByUrl(
       cache: "no-store",
     });
   } catch (networkError) {
-    console.error("[Workspace.AI] Network error fetching online meeting:", networkError);
+    console.error(`${APP_LOG_PREFIX} Network error fetching online meeting:`, networkError);
     return null;
   }
 
   await assertGraphAuth(res);
 
   if (!res.ok) {
-    console.error("[Workspace.AI] Graph API OnlineMeetings:", await res.text());
+    console.error(`${APP_LOG_PREFIX} Graph API OnlineMeetings:`, await res.text());
     return null;
   }
 
@@ -134,14 +134,14 @@ export async function getTranscripts(
       cache: "no-store",
     });
   } catch (networkError) {
-    console.error("[Workspace.AI] Network error fetching transcripts:", networkError);
+    console.error(`${APP_LOG_PREFIX} Network error fetching transcripts:`, networkError);
     return [];
   }
 
   await assertGraphAuth(res);
 
   if (!res.ok) {
-    console.error("[Workspace.AI] Graph API Transcripts:", await res.text());
+    console.error(`${APP_LOG_PREFIX} Graph API Transcripts:`, await res.text());
     return [];
   }
 
@@ -172,14 +172,14 @@ export async function getTranscriptContent(
       cache: "no-store",
     });
   } catch (networkError) {
-    console.error("[Workspace.AI] Network error fetching transcript content:", networkError);
+    console.error(`${APP_LOG_PREFIX} Network error fetching transcript content:`, networkError);
     return "";
   }
 
   await assertGraphAuth(res);
 
   if (!res.ok) {
-    console.error("[Workspace.AI] Graph API Transcript Content:", await res.text());
+    console.error(`${APP_LOG_PREFIX} Graph API Transcript Content:`, await res.text());
     return "";
   }
 

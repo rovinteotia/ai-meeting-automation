@@ -28,6 +28,7 @@ import {
 // Exceeding this returns HTTP 400 "The limit of '50' for Top query has been exceeded."
 const MAX_MESSAGES_PER_CHAT = 50;
 const MAX_MESSAGE_CHARS = 500;
+const PROJECT_ANALYSIS_CONCURRENCY = 3;
 
 function isNamedGroupChat(chat: GraphChat): boolean {
   return chat.chatType === "group" && Boolean(chat.topic?.trim());
@@ -173,48 +174,54 @@ export async function getProjects(accessToken: string): Promise<Project[]> {
   const chats = await getGroupChats(accessToken);
   const projects: Project[] = [];
 
-  for (const chat of chats) {
-    const chatTopic = chat.topic?.trim();
-    if (!chatTopic) {
-      continue;
-    }
+  for (let index = 0; index < chats.length; index += PROJECT_ANALYSIS_CONCURRENCY) {
+    const batch = chats.slice(index, index + PROJECT_ANALYSIS_CONCURRENCY);
+    const batchResults = await Promise.all(
+      batch.map(async (chat) => {
+        const chatTopic = chat.topic?.trim();
+        if (!chatTopic) {
+          return null;
+        }
 
-    let project: Project | null = null;
+        try {
+          const cachedProject = getStoredProjectInsight(chat.id, chat.lastUpdatedDateTime);
+          if (cachedProject) {
+            return cachedProject;
+          }
 
-    try {
-      project = getStoredProjectInsight(chat.id, chat.lastUpdatedDateTime);
+          const messages = await getChatMessageSnippets(accessToken, chat.id);
+          const project = await analyzeChatAsProject({
+            chatId: chat.id,
+            chatTopic,
+            createdDateTime: chat.createdDateTime,
+            lastUpdatedDateTime: chat.lastUpdatedDateTime,
+            webUrl: chat.webUrl,
+            messages,
+          });
 
+          if (project) {
+            storeProjectInsight(project);
+          }
+
+          return project;
+        } catch (error) {
+          if (error instanceof GraphAuthError) {
+            throw error;
+          }
+
+          logErrorTrace("Failed to analyze Teams chat as project", error, {
+            chatId: chat.id,
+            chatTopic,
+          });
+          return null;
+        }
+      })
+    );
+
+    for (const project of batchResults) {
       if (project) {
         projects.push(project);
-        continue;
       }
-
-      const messages = await getChatMessageSnippets(accessToken, chat.id);
-      project = await analyzeChatAsProject({
-        chatId: chat.id,
-        chatTopic,
-        createdDateTime: chat.createdDateTime,
-        lastUpdatedDateTime: chat.lastUpdatedDateTime,
-        webUrl: chat.webUrl,
-        messages,
-      });
-
-      if (project) {
-        storeProjectInsight(project);
-      }
-    } catch (error) {
-      if (error instanceof GraphAuthError) {
-        throw error;
-      }
-
-      logErrorTrace("Failed to analyze Teams chat as project", error, {
-        chatId: chat.id,
-        chatTopic,
-      });
-    }
-
-    if (project) {
-      projects.push(project);
     }
   }
 

@@ -104,20 +104,20 @@ The app is a Next.js 16 App Router project that:
 
 ### 4. Dashboard shell
 
-- `src/app/(dashboard)/layout.tsx` is the protected dashboard wrapper.
-- `src/app/(dashboard)/_lib/dashboard-auth.ts` calls `getServerSession` and redirects to `/login` if token/session is invalid.
+- `src/app/(protected)/layout.tsx` is the protected dashboard wrapper.
+- `src/features/auth/server/dashboard-auth.ts` calls `getServerSession` and redirects to `/login` if token/session is invalid.
 - `src/components/layout/Sidebar.tsx` renders left navigation and sign-out UI.
 
 ### 5. Meetings flow
 
-- `src/app/(dashboard)/calendar/page.tsx` reads query params, computes a date filter, fetches meetings from Graph, and renders them.
+- `src/app/(protected)/calendar/page.tsx` reads query params, computes a date filter, fetches meetings from Graph, and renders them.
 - `src/features/meetings/server/meetings.service.ts` talks to Microsoft Graph endpoints.
-- `src/app/(dashboard)/_components/MeetingCardClient.tsx` shows each meeting card and can request transcript analysis.
-- `src/app/(dashboard)/_actions/transcript.ts` fetches transcript content and sends cleaned text to the LLM.
+- `src/features/meetings/components/MeetingCardClient.tsx` shows each meeting card and can request transcript analysis.
+- `src/features/meetings/server/transcript.action.ts` fetches transcript content and sends cleaned text to the LLM.
 
 ### 6. Projects flow
 
-- `src/app/(dashboard)/projects/page.tsx` loads projects.
+- `src/app/(protected)/projects/page.tsx` loads projects.
 - `src/features/projects/server/projects.service.ts` reads Teams group chats and messages from Graph.
 - `src/features/projects/server/project-ai.service.ts` asks the LLM to classify a chat as a project/workstream and summarize it.
 - `src/features/projects/server/project-store.ts` caches project analysis in SQLite so the app does not re-analyze unchanged chats every time.
@@ -153,7 +153,7 @@ The app is a Next.js 16 App Router project that:
 ### `src/app/not-found.tsx`
 
 - Global 404 page.
-- Offers a button back to `/`.
+- Offers a button back to the dashboard route.
 
 ### `src/app/favicon.ico`
 
@@ -169,6 +169,7 @@ The app is a Next.js 16 App Router project that:
 - Login route entry point.
 - Uses `Suspense` because `searchParams` is async in this route signature.
 - Passes `callbackUrl` into `LoginForm`.
+- Defaults successful sign-in navigation to the dashboard route constant.
 
 ### `src/app/login/_components/LoginForm.tsx`
 
@@ -182,30 +183,35 @@ The app is a Next.js 16 App Router project that:
 - NextAuth route handler.
 - Exports GET and POST handlers using shared `authOptions`.
 
-### `src/app/(dashboard)/layout.tsx`
+### `src/app/(protected)/layout.tsx`
 
 - Protected layout for all dashboard pages.
 - Wraps children in `Suspense`.
 - Calls `requireDashboardSession()`.
 - Renders `Sidebar` and content container.
 
-### `src/app/(dashboard)/loading.tsx`
+### `src/app/(protected)/loading.tsx`
 
 - Fallback loading screen while protected dashboard shell resolves.
 
-### `src/app/(dashboard)/error.tsx`
+### `src/app/(protected)/error.tsx`
 
 - Dashboard-scoped error boundary UI.
 - Useful if one dashboard route fails without crashing the whole app shell.
 
-### `src/app/(dashboard)/page.tsx`
+### `src/app/page.tsx`
+
+- Root route redirect.
+- Redirects `/` to `/dashboard`.
+
+### `src/app/(protected)/dashboard/page.tsx`
 
 - Dashboard home page.
 - Fetches upcoming meetings for the next 7 days.
 - On Graph auth failure, redirects to login.
 - Displays welcome text and `StatsCards`.
 
-### `src/app/(dashboard)/calendar/page.tsx`
+### `src/app/(protected)/calendar/page.tsx`
 
 - Main meetings page.
 - Reads URL query params for timeframe filter.
@@ -213,38 +219,33 @@ The app is a Next.js 16 App Router project that:
 - Fetches meetings via `getMeetings()`.
 - Renders `DateFilterClient` and `MeetingList`.
 
-### `src/app/(dashboard)/calendar/loading.tsx`
+### `src/app/(protected)/calendar/loading.tsx`
 
 - Skeleton version of the meetings page while data is loading.
 
-### `src/app/(dashboard)/projects/page.tsx`
+### `src/app/(protected)/projects/page.tsx`
 
 - Projects dashboard page.
 - Calls `getProjects()` with the current Microsoft access token.
 - Shows AI-detected projects/workstreams extracted from Teams group chats.
 
-### `src/app/(dashboard)/projects/loading.tsx`
+### `src/app/(protected)/projects/loading.tsx`
 
 - Skeleton UI for project cards while projects are loading.
 
-### `src/app/(dashboard)/team/page.tsx`
+### `src/app/(protected)/settings/page.tsx`
 
 - Placeholder page.
 - Currently only displays a “coming soon” card.
 
-### `src/app/(dashboard)/settings/page.tsx`
-
-- Placeholder page.
-- Currently only displays a “coming soon” card.
-
-### `src/app/(dashboard)/_lib/dashboard-auth.ts`
+### `src/features/auth/server/dashboard-auth.ts`
 
 - Server-only auth helper for dashboard routes.
 - Gets server session from NextAuth.
 - Ensures `session.accessToken` exists and `session.error` is not set.
 - Redirects to `/login` if auth is missing or refresh failed.
 
-### `src/app/(dashboard)/_actions/transcript.ts`
+### `src/features/meetings/server/transcript.action.ts`
 
 - Server Action for transcript analysis.
 - Validates input using Zod.
@@ -258,19 +259,19 @@ The app is a Next.js 16 App Router project that:
 - Returns a discriminated union:
   success with summary, or failure with error message.
 
-### `src/app/(dashboard)/_components/StatsCards.tsx`
+### `src/features/dashboard/components/StatsCards.tsx`
 
 - Dashboard home metric cards.
 - Only `upcomingCount` is dynamic right now.
 - Other values are static placeholders.
 
-### `src/app/(dashboard)/_components/MeetingList.tsx`
+### `src/features/meetings/components/MeetingList.tsx`
 
 - Pure render component.
 - Shows empty state when no meetings exist.
 - Otherwise maps meetings into `MeetingCardClient`.
 
-### `src/app/(dashboard)/_components/MeetingCardClient.tsx`
+### `src/features/meetings/components/MeetingCardClient.tsx`
 
 - Client component for each meeting card.
 - Uses meeting time helpers to decide whether the meeting is upcoming, ongoing, or in the past.
@@ -280,13 +281,13 @@ The app is a Next.js 16 App Router project that:
 - Calls `generateTranscriptAction()` on demand.
 - Stores summary/loading/error in local state.
 
-### `src/app/(dashboard)/_components/TranscriptDialog.tsx`
+### `src/features/meetings/components/TranscriptDialog.tsx`
 
 - Client dialog for showing transcript summary.
 - Opens lazily and triggers `onOpen()` when the dialog opens.
 - Displays loading, error, empty, or summary state.
 
-### `src/app/(dashboard)/_components/DateFilterClient.tsx`
+### `src/features/meetings/components/DateFilterClient.tsx`
 
 - Client-side timeframe selector for meetings page.
 - Uses query params as state source.
@@ -389,6 +390,11 @@ These files are reusable building blocks. They mostly wrap Radix UI or similar l
 - Copies token info into session object for server components.
 - Redirect sign-in page is `/login`.
 
+### `src/features/dashboard/components/StatsCards.tsx`
+
+- Dashboard-specific presentational component.
+- Kept under `features/dashboard` so the route file stays thin and route-assembly focused.
+
 Important behavior:
 
 - If token is still valid with a 5-minute safety buffer, it is reused.
@@ -417,6 +423,26 @@ Important behavior:
 - Converts filter keys like `upcoming`, `prev_week`, `prev_month`, `prev_year`, `custom` into:
   `startFilter`, `endFilter`, `order`, `description`.
 - Keeps date filter logic out of route UI.
+
+### `src/features/meetings/components/DateFilterClient.tsx`
+
+- Client-side meetings filter control.
+- Lives with the meetings feature because it is domain UI, not route scaffolding.
+
+### `src/features/meetings/components/MeetingList.tsx`
+
+- Meetings list renderer.
+- Keeps list/empty-state presentation out of route files.
+
+### `src/features/meetings/components/MeetingCardClient.tsx`
+
+- Interactive meeting card UI.
+- Owns transcript fetch trigger and meeting-specific visual states.
+
+### `src/features/meetings/components/TranscriptDialog.tsx`
+
+- Shared meeting transcript modal used by the meeting card.
+- Encapsulates transcript result presentation.
 
 ### `src/features/meetings/server/meetings.service.ts`
 
@@ -457,7 +483,7 @@ Key design choices:
 - Zod schemas for Graph chat payload validation.
 - Validates chat objects, chat messages, and paginated collection responses from Graph.
 
-### `src/features/projects/ProjectsGallery.tsx`
+### `src/features/projects/components/ProjectsGallery.tsx`
 
 - Main UI renderer for project cards.
 - Shows empty state when no projects are found.
@@ -555,7 +581,7 @@ Contains:
 
 - Central constants file.
 - Defines:
-  `APP_CONFIG`, `ROUTES`, `API`, and `SECURITY_HEADERS`.
+  `APP_CONFIG`, `APP_LOG_PREFIX`, `ROUTES`, `API`, and `SECURITY_HEADERS`.
 - `ROUTES` is the single source for route path strings used across auth/middleware logic.
 - `API.GRAPH_BASE_URL` is reused by Graph service files.
 
@@ -605,14 +631,14 @@ Functions:
 ### `src/proxy.ts`
 
 - Authentication middleware.
-- Uses NextAuth `withAuth`.
+- Thin Next.js entrypoint that keeps the static `config.matcher` inline for Next.js parsing and delegates auth middleware setup to `features/auth/server`.
 - Protects all app routes except:
   `api/auth`, `login`, Next static/image routes, and direct file assets.
 
 ### `src/instrumentation.ts`
 
-- Hooks Next.js request-level error reporting into `reportRequestError()`.
-- Also exposes empty `register()` for future SDK initialization.
+- Thin Next.js entrypoint that delegates request-error hooks to `server/observability`.
+- Exposes `register()` for future SDK initialization.
 
 ---
 
@@ -640,16 +666,15 @@ Functions:
 
 ### Mostly static / placeholder today
 
-- `src/app/(dashboard)/team/page.tsx`
-- `src/app/(dashboard)/settings/page.tsx`
-- parts of `src/app/(dashboard)/_components/StatsCards.tsx`
+- `src/app/(protected)/settings/page.tsx`
+- parts of `src/features/dashboard/components/StatsCards.tsx`
 
 ### Dynamic and business-critical
 
 - `src/features/auth/server/auth-options.ts`
-- `src/app/(dashboard)/_lib/dashboard-auth.ts`
+- `src/features/auth/server/dashboard-auth.ts`
 - `src/features/meetings/server/meetings.service.ts`
-- `src/app/(dashboard)/_actions/transcript.ts`
+- `src/features/meetings/server/transcript.action.ts`
 - `src/features/projects/server/projects.service.ts`
 - `src/features/projects/server/project-ai.service.ts`
 - `src/features/projects/server/project-store.ts`
@@ -665,17 +690,17 @@ If you want to quickly remember the codebase, think of it like this:
 - `app/`
   Routes and page assembly.
 
-- `app/(dashboard)/_components`
-  Route-specific UI widgets for meetings/dashboard.
+- `features/dashboard`
+  Dashboard-specific view logic and components.
+
+- `features/meetings`
+  Calendar, transcript actions, and meeting UI.
 
 - `components/ui`
   Design-system style building blocks.
 
 - `features/auth`
   Login and token lifecycle.
-
-- `features/meetings`
-  Calendar + transcripts domain.
 
 - `features/projects`
   Teams chats -> AI project detection domain.
@@ -693,11 +718,11 @@ If you want to quickly remember the codebase, think of it like this:
 If your goal is full working knowledge, read in this order:
 
 1. `src/features/auth/server/auth-options.ts`
-2. `src/app/(dashboard)/_lib/dashboard-auth.ts`
-3. `src/app/(dashboard)/calendar/page.tsx`
+2. `src/features/auth/server/dashboard-auth.ts`
+3. `src/app/(protected)/dashboard/page.tsx`
 4. `src/features/meetings/server/meetings.service.ts`
-5. `src/app/(dashboard)/_actions/transcript.ts`
-6. `src/app/(dashboard)/projects/page.tsx`
+5. `src/features/meetings/server/transcript.action.ts`
+6. `src/app/(protected)/projects/page.tsx`
 7. `src/features/projects/server/projects.service.ts`
 8. `src/features/projects/server/project-ai.service.ts`
 9. `src/features/projects/server/project-store.ts`

@@ -5,11 +5,12 @@ export const APP_CONFIG = {
   VERSION: "0.1.0",
 } as const;
 
+export const APP_LOG_PREFIX = `[${APP_CONFIG.NAME}]` as const;
+
 export const ROUTES = {
-  DASHBOARD: "/",
+  DASHBOARD: "/dashboard",
   CALENDAR: "/calendar",
   PROJECTS: "/projects",
-  TEAM: "/team",
   SETTINGS: "/settings",
   LOGIN: "/login",
   AUTH_SIGN_IN: "/api/auth/signin",

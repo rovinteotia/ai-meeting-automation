@@ -6,10 +6,10 @@ import {
   getTranscripts,
   getTranscriptContent,
 } from "@/features/meetings/server/meetings.service";
+import { requireDashboardSession } from "@/features/auth/server/dashboard-auth";
 import { cleanVttTranscript } from "@/lib/utils";
 import { llmEnv } from "@/lib/env";
 import { openai } from "@/server/integrations/llm";
-import { requireDashboardSession } from "../_lib/dashboard-auth";
 
 // ---------------------------------------------------------------------------
 // Input Validation Schema

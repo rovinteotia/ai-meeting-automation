@@ -1,6 +1,7 @@
 import { NextAuthOptions } from "next-auth";
 import { JWT } from "next-auth/jwt";
 import AzureADProvider from "next-auth/providers/azure-ad";
+import { ROUTES } from "@/config/constants";
 import { authEnv } from "@/lib/env";
 
 // ---------------------------------------------------------------------------
@@ -131,7 +132,7 @@ export const authOptions: NextAuthOptions = {
   },
 
   pages: {
-    signIn: "/login",
+    signIn: ROUTES.LOGIN,
   },
   secret: authEnv.NEXTAUTH_SECRET,
 };

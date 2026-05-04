@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { APP_CONFIG } from "@/config/constants";
-import { ProjectsGallery } from "@/features/projects/ProjectsGallery";
+import {
+  redirectOnGraphAuthError,
+  requireDashboardSession,
+} from "@/features/auth/server/dashboard-auth";
+import { ProjectsGallery } from "@/features/projects/components/ProjectsGallery";
 import { getProjects } from "@/features/projects/server/projects.service";
-import { GraphAuthError } from "@/server/integrations/graph";
-import { requireDashboardSession } from "../_lib/dashboard-auth";
 
 export const metadata: Metadata = {
-  title: "Projects",
+  title: `Projects | ${APP_CONFIG.NAME}`,
   description: `View AI-detected project workstreams from Teams chats in ${APP_CONFIG.NAME}.`,
 };
 
@@ -19,10 +20,7 @@ export default async function ProjectsPage() {
   try {
     projects = await getProjects(session.accessToken);
   } catch (error) {
-    if (error instanceof GraphAuthError) {
-      redirect("/login");
-    }
-
+    redirectOnGraphAuthError(error);
     throw error;
   }
 

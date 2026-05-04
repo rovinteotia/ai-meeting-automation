@@ -1,14 +1,6 @@
-import { withAuth } from "next-auth/middleware";
-import { ROUTES } from "@/config/constants";
+import { authProxy } from "@/features/auth/server/proxy-config";
 
-export default withAuth({
-  pages: {
-    signIn: ROUTES.LOGIN,
-  },
-});
-
+export default authProxy;
 export const config = {
-  matcher: [
-    "/((?!api/auth|login|_next/static|_next/image|.*\\..*$).*)",
-  ],
+  matcher: ["/((?!api/auth|login|_next/static|_next/image|.*\\..*$).*)"],
 };

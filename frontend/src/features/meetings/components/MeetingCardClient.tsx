@@ -11,7 +11,7 @@ import {
   formatMeetingTime,
   getMeetingTimeState,
 } from "@/features/meetings/lib/meeting-time";
-import { generateTranscriptAction } from "@/app/(dashboard)/_actions/transcript";
+import { generateTranscriptAction } from "@/features/meetings/server/transcript.action";
 import { TranscriptDialog } from "./TranscriptDialog";
 
 interface MeetingCardClientProps {

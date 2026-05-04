@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ROUTES } from "@/config/constants";
 import { LoginForm } from "./_components/LoginForm";
 
 interface LoginPageProps {
@@ -16,9 +17,9 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 async function LoginContent({ searchParams }: LoginPageProps) {
   const params = await searchParams;
 
-  return <LoginForm callbackUrl={params.callbackUrl ?? "/"} />;
+  return <LoginForm callbackUrl={params.callbackUrl ?? ROUTES.DASHBOARD} />;
 }
 
 function LoginFallback() {
-  return <LoginForm callbackUrl="/" />;
+  return <LoginForm callbackUrl={ROUTES.DASHBOARD} />;
 }
