@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import { APP_CONFIG } from "@/config/constants";
-import {
-  redirectOnGraphAuthError,
-  requireDashboardSession,
-} from "@/features/auth/server/dashboard-auth";
 import { ProjectsGallery } from "@/features/projects/components/ProjectsGallery";
-import { getProjects } from "@/features/projects/server/projects.service";
+import { getProjectsPageData } from "@/features/projects/server/projects-page";
 
 export const metadata: Metadata = {
   title: `Projects | ${APP_CONFIG.NAME}`,
@@ -13,16 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ProjectsPage() {
-  const session = await requireDashboardSession();
-
-  let projects = [];
-
-  try {
-    projects = await getProjects(session.accessToken);
-  } catch (error) {
-    redirectOnGraphAuthError(error);
-    throw error;
-  }
+  const projects = await getProjectsPageData();
 
   return (
     <div className="space-y-8">

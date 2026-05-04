@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { FullscreenMessage } from "@/components/feedback/FullscreenMessage";
 import { Button } from "@/components/ui/button";
 
 export default function GlobalError({
@@ -15,14 +16,14 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-24 text-center">
-      <h2 className="text-4xl font-bold tracking-tight mb-4">Application Error</h2>
-      <p className="text-muted-foreground mb-8">
-        We&apos;ve encountered a critical error. Please try again.
-      </p>
-      <Button onClick={() => reset()} size="lg">
-        Try again
-      </Button>
-    </div>
+    <FullscreenMessage
+      title="Application Error"
+      description="We&apos;ve encountered a critical error. Please try again."
+      actions={
+        <Button onClick={() => reset()} size="lg">
+          Try again
+        </Button>
+      }
+    />
   );
 }

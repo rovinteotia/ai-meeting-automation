@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { ROUTES } from "@/config/constants";
-import { LoginForm } from "./_components/LoginForm";
+import { LoginForm } from "@/features/auth/components/LoginForm";
 
 interface LoginPageProps {
   searchParams: Promise<{ callbackUrl?: string }>;

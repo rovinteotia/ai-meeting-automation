@@ -4,6 +4,7 @@ import {
   assertGraphAuth,
   fetchGraphWithRetry,
   GraphAuthError,
+  logGraphApiFailure,
 } from "@/server/integrations/graph";
 
 // Re-export so callers don't need to import from two places.
@@ -68,8 +69,7 @@ export async function getMeetings(
   await assertGraphAuth(res);
 
   if (!res.ok) {
-    const text = await res.text();
-    console.error(`${APP_LOG_PREFIX} Graph API ${res.status} fetching calendar events:`, text);
+    await logGraphApiFailure("fetching calendar events", res);
     return [];
   }
 
@@ -105,7 +105,7 @@ export async function getOnlineMeetingByUrl(
   await assertGraphAuth(res);
 
   if (!res.ok) {
-    console.error(`${APP_LOG_PREFIX} Graph API OnlineMeetings:`, await res.text());
+    await logGraphApiFailure("fetching online meeting", res);
     return null;
   }
 
@@ -141,7 +141,7 @@ export async function getTranscripts(
   await assertGraphAuth(res);
 
   if (!res.ok) {
-    console.error(`${APP_LOG_PREFIX} Graph API Transcripts:`, await res.text());
+    await logGraphApiFailure("fetching transcripts", res);
     return [];
   }
 
@@ -179,7 +179,7 @@ export async function getTranscriptContent(
   await assertGraphAuth(res);
 
   if (!res.ok) {
-    console.error(`${APP_LOG_PREFIX} Graph API Transcript Content:`, await res.text());
+    await logGraphApiFailure("fetching transcript content", res);
     return "";
   }
 

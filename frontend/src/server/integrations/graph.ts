@@ -1,3 +1,5 @@
+import { APP_LOG_PREFIX } from "@/config/constants";
+
 // ---------------------------------------------------------------------------
 // Custom Error Class
 // ---------------------------------------------------------------------------
@@ -59,4 +61,23 @@ export async function assertGraphAuth(res: Response): Promise<void> {
 
   console.error("[GraphAuthError]", message);
   throw new GraphAuthError(401, message);
+}
+
+export async function getGraphErrorText(res: Response): Promise<string> {
+  return res.text().catch(() => "");
+}
+
+export function isGraphThrottleStatus(status: number): boolean {
+  return status === 429;
+}
+
+export async function logGraphApiFailure(context: string, res: Response): Promise<void> {
+  const text = await getGraphErrorText(res);
+
+  if (isGraphThrottleStatus(res.status)) {
+    console.warn(`${APP_LOG_PREFIX} Graph API ${res.status} throttled ${context}:`, text);
+    return;
+  }
+
+  console.error(`${APP_LOG_PREFIX} Graph API ${res.status} ${context}:`, text);
 }
