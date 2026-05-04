@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Calendar as CalendarIcon } from "lucide-react";
 
 import {
   Select,

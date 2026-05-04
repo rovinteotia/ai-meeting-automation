@@ -18,7 +18,7 @@ export default function TeamPage() {
           </div>
           <CardTitle>Team Management Coming Soon</CardTitle>
           <p className="text-muted-foreground">
-            We're working on features to help you collaborate and share insights with your entire team.
+            We&apos;re working on features to help you collaborate and share insights with your entire team.
           </p>
         </CardHeader>
         <CardContent className="pb-12" />

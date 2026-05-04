@@ -3,6 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import type { Session } from "next-auth"
 import { 
   Calendar, 
   LayoutDashboard, 
@@ -13,7 +14,7 @@ import {
   ChevronLeft,
   ChevronRight
 } from "lucide-react"
-import { signOut, useSession } from "next-auth/react"
+import { signOut } from "next-auth/react"
 
 import { cn, getInitials } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -44,12 +45,13 @@ const sidebarItems = [
   },
 ]
 
-export function Sidebar() {
-  const pathname = usePathname()
-  const { data: session } = useSession()
-  const [isCollapsed, setIsCollapsed] = React.useState(false)
+interface SidebarProps {
+  user?: Session["user"]
+}
 
-  const user = session?.user
+export function Sidebar({ user }: SidebarProps) {
+  const pathname = usePathname()
+  const [isCollapsed, setIsCollapsed] = React.useState(false)
 
   return (
     <div 
@@ -65,7 +67,7 @@ export function Sidebar() {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-lg shadow-primary/20">
               <Sparkles className="h-5 w-5" />
             </div>
-            <span>Meeting AI</span>
+            <span>Workspace.AI</span>
           </div>
         )}
         {isCollapsed && (

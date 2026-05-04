@@ -18,7 +18,7 @@ export default function SettingsPage() {
           </div>
           <CardTitle>Settings Coming Soon</CardTitle>
           <p className="text-muted-foreground">
-            We're building a comprehensive settings panel to give you full control over your meeting insights.
+            We&apos;re building a comprehensive settings panel to give you full control over your meeting insights.
           </p>
         </CardHeader>
         <CardContent className="pb-12" />

@@ -4,6 +4,7 @@ This repository contains a growing body of documentation about how to build robu
 
 The main documents in this repository include:
 
+* **NEXTJS16_2_4_BEST_PRACTICES.md** - the project-specific guide for this frontend's actual Next.js version (`16.2.4`).
 * **NEXTJS15_BEST_PRACTICES.md** – a nearly 1000 line guide describing recommended architecture and patterns for modern Next.js 15 projects.
 * **NEXT_BEST_PRACTICES_IMPLEMENTATION_PROGRESS.md** – a detailed checklist that tracks which parts of the guide have been implemented in a real codebase.
 * **PROMPT_TO_GENERATE_AND_REVISE_GUIDES.md** – the seed prompt used to research best practices and compile the guide.

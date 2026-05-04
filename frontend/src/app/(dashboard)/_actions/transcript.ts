@@ -1,15 +1,15 @@
 "use server";
 
 import { z } from "zod";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import {
   getOnlineMeetingByUrl,
   getTranscripts,
   getTranscriptContent,
 } from "@/services/meetings";
 import { cleanVttTranscript } from "@/lib/utils";
+import { llmEnv } from "@/lib/env";
 import OpenAI from "openai";
+import { requireDashboardSession } from "../_lib/dashboard-auth";
 
 // ---------------------------------------------------------------------------
 // Input Validation Schema
@@ -39,8 +39,8 @@ type ActionResult =
 // ---------------------------------------------------------------------------
 
 const openai = new OpenAI({
-  baseURL: process.env.LLM_BASE_URL,
-  apiKey: process.env.LLM_API_KEY,
+  baseURL: llmEnv.LLM_BASE_URL,
+  apiKey: llmEnv.LLM_API_KEY,
   timeout: 60000,
 });
 
@@ -62,10 +62,7 @@ export async function generateTranscriptAction(
     return { success: false, error: `Invalid input: ${message}` };
   }
 
-  const session = await getServerSession(authOptions);
-  if (!session?.accessToken) {
-    return { success: false, error: "Unauthorized: Please sign in again." };
-  }
+  const session = await requireDashboardSession();
 
   const meetingEnd = new Date(endTime).getTime();
 
@@ -192,7 +189,7 @@ If none: "None identified."
 ---`;
 
     const completion = await openai.chat.completions.create({
-      model: process.env.LLM_MODEL_NAME || "llama3.1-8b",
+      model: llmEnv.LLM_MODEL_NAME,
       messages: [
         { role: "system", content: systemPrompt },
         {

@@ -1,6 +1,7 @@
 import { NextAuthOptions } from "next-auth";
 import { JWT } from "next-auth/jwt";
 import AzureADProvider from "next-auth/providers/azure-ad";
+import { authEnv } from "@/lib/env";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -29,14 +30,14 @@ interface AppJWT {
  */
 async function refreshAccessToken(token: AppJWT): Promise<JWT> {
   try {
-    const url = `https://login.microsoftonline.com/${process.env.AZURE_TENANT_ID}/oauth2/v2.0/token`;
+    const url = `https://login.microsoftonline.com/${authEnv.AZURE_TENANT_ID}/oauth2/v2.0/token`;
 
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
-        client_id: process.env.AZURE_CLIENT_ID!,
-        client_secret: process.env.MICROSOFT_CLIENT_SECRET!,
+        client_id: authEnv.AZURE_CLIENT_ID,
+        client_secret: authEnv.MICROSOFT_CLIENT_SECRET,
         grant_type: "refresh_token",
         refresh_token: token.refreshToken!,
       }),
@@ -75,9 +76,9 @@ async function refreshAccessToken(token: AppJWT): Promise<JWT> {
 export const authOptions: NextAuthOptions = {
   providers: [
     AzureADProvider({
-      clientId: process.env.AZURE_CLIENT_ID!,
-      clientSecret: process.env.MICROSOFT_CLIENT_SECRET!,
-      tenantId: process.env.AZURE_TENANT_ID,
+      clientId: authEnv.AZURE_CLIENT_ID,
+      clientSecret: authEnv.MICROSOFT_CLIENT_SECRET,
+      tenantId: authEnv.AZURE_TENANT_ID,
       authorization: {
         params: {
           scope:
@@ -132,5 +133,5 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: "/login",
   },
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: authEnv.NEXTAUTH_SECRET,
 };

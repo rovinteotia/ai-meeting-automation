@@ -1,22 +1,29 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { getMeetings } from "@/services/meetings";
+import { redirect } from "next/navigation";
+import { getMeetings, GraphAuthError } from "@/services/meetings";
+import { requireDashboardSession } from "./_lib/dashboard-auth";
 import { StatsCards } from "./_components/StatsCards";
 
 export default async function DashboardPage() {
-  const session = await getServerSession(authOptions);
-  
-  if (!session?.accessToken) return null;
+  const session = await requireDashboardSession();
 
-  // Fetch some basic stats
   const now = new Date();
   const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-  const upcomingMeetings = await getMeetings(
-    session.accessToken, 
-    now.toISOString(), 
-    nextWeek.toISOString(), 
-    "start/dateTime asc"
-  );
+  let upcomingMeetings = [];
+
+  try {
+    upcomingMeetings = await getMeetings(
+      session.accessToken,
+      now.toISOString(),
+      nextWeek.toISOString(),
+      "start/dateTime asc"
+    );
+  } catch (error) {
+    if (error instanceof GraphAuthError) {
+      redirect("/login");
+    }
+
+    throw error;
+  }
 
   return (
     <div className="space-y-8">

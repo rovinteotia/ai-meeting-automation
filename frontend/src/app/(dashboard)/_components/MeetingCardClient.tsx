@@ -6,6 +6,11 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import type { OutlookEvent } from "@/types/meeting";
+import {
+  formatMeetingDate,
+  formatMeetingTime,
+  getMeetingTimeState,
+} from "@/lib/meeting-time";
 import { generateTranscriptAction } from "@/app/(dashboard)/_actions/transcript";
 import { TranscriptDialog } from "./TranscriptDialog";
 
@@ -18,23 +23,8 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const getCorrectDate = (dateStr: string, timeZone: string) => {
-    if (timeZone === "UTC" && !dateStr.endsWith("Z")) {
-      return new Date(dateStr + "Z");
-    }
-    return new Date(dateStr);
-  };
-
-  const startDate = getCorrectDate(meeting.start.dateTime, meeting.start.timeZone);
-  const endDate = getCorrectDate(meeting.end.dateTime, meeting.end.timeZone);
-  
-  const now = new Date();
-  const isToday = startDate.toDateString() === now.toDateString();
-  const hasStarted = now > startDate;
-  
-  // A "past day" is a meeting whose date is strictly before today
-  const isPastDay = new Date(startDate.toDateString()) < new Date(now.toDateString());
-  
+  const { startDate, endDate, isToday, hasStarted, isPastDay } =
+    getMeetingTimeState(meeting);
   const joinUrl = meeting.onlineMeeting?.joinUrl;
 
   const fetchTranscript = async () => {
@@ -86,25 +76,10 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
         <div className="space-y-4">
           <div className="space-y-1">
             <div className="text-sm font-bold text-slate-800">
-              {startDate.toLocaleDateString("en-IN", {
-                weekday: "long",
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-                timeZone: "Asia/Kolkata",
-              })}
+              {formatMeetingDate(startDate)}
             </div>
             <div className="text-base font-medium text-slate-500">
-              {startDate.toLocaleTimeString("en-IN", { 
-                hour: "2-digit", 
-                minute: "2-digit",
-                timeZone: "Asia/Kolkata",
-              })} -{" "}
-              {endDate.toLocaleTimeString("en-IN", { 
-                hour: "2-digit", 
-                minute: "2-digit",
-                timeZone: "Asia/Kolkata",
-              })}
+              {formatMeetingTime(startDate)} - {formatMeetingTime(endDate)}
             </div>
           </div>
         </div>
