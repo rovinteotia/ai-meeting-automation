@@ -18,7 +18,7 @@ export default function GlobalError({
     <div className="flex min-h-screen flex-col items-center justify-center p-24 text-center">
       <h2 className="text-4xl font-bold tracking-tight mb-4">Application Error</h2>
       <p className="text-muted-foreground mb-8">
-        We've encountered a critical error. Please try again.
+        We&apos;ve encountered a critical error. Please try again.
       </p>
       <Button onClick={() => reset()} size="lg">
         Try again

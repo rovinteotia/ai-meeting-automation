@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getMeetings } from "@/services/meetings";
 import { DateFilterClient } from "@/components/features/meetings/DateFilterClient";
-import { MeetingList } from "@/components/features/meetings/MeetingList";
+import { MeetingList } from "../_components/MeetingList";
 import type { Metadata } from "next";
 import { getFilterParams } from "@/lib/date-filters";
 
@@ -17,10 +17,10 @@ interface PageProps {
 
 export default async function CalendarPage({ searchParams }: PageProps) {
   const session = await getServerSession(authOptions);
-  const params = await searchParams;
-
+  
   if (!session?.accessToken) return null;
 
+  const params = await searchParams;
   const filter = params?.filter ?? "upcoming";
   const { startFilter, endFilter, order, description } = getFilterParams(filter, params);
 

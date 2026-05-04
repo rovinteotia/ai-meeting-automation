@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import type { OutlookEvent } from "@/types/meeting";
-import { generateTranscriptAction } from "@/actions/meetings";
+import { generateTranscriptAction } from "@/app/(dashboard)/_actions/transcript";
 import { TranscriptDialog } from "./TranscriptDialog";
 
 interface MeetingCardClientProps {

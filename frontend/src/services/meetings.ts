@@ -28,15 +28,20 @@ export class GraphAuthError extends Error {
  * A basic wrapper around fetch that implements a simple retry mechanism
  * for HTTP 429 (Too Many Requests) errors.
  */
-async function fetchWithRetry(url: string, options: RequestInit, retries = 2): Promise<Response> {
+async function fetchWithRetry(url: string, options: RequestInit, retries = 3, backoff = 2000): Promise<Response> {
   const res = await fetch(url, options);
   
   if (res.status === 429 && retries > 0) {
     const retryAfter = res.headers.get("Retry-After");
-    const delay = retryAfter ? parseInt(retryAfter) * 1000 : 2000;
-    console.warn(`[Graph API 429] Throttled. Retrying in ${delay}ms...`);
+    // Graph API might return Retry-After in seconds
+    let delay = retryAfter ? parseInt(retryAfter) * 1000 : backoff;
+    
+    // Add jitter to avoid thundering herd problem
+    delay = delay + Math.random() * 1000;
+    
+    console.warn(`[Graph API 429] Throttled. Retrying in ${Math.round(delay)}ms... (${retries} retries left)`);
     await new Promise(resolve => setTimeout(resolve, delay));
-    return fetchWithRetry(url, options, retries - 1);
+    return fetchWithRetry(url, options, retries - 1, backoff * 1.5);
   }
   
   return res;
