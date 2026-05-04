@@ -51,8 +51,14 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
         endDate.toISOString()
       );
 
-      setSummary(result.summary);
+      // generateTranscriptAction returns a typed union — no throws needed
+      if (result.success) {
+        setSummary(result.summary);
+      } else {
+        setError(result.error);
+      }
     } catch (err: unknown) {
+      // Catches unexpected network-level failures only
       console.error("[FetchTranscript Error]", err);
       const errorMessage = err instanceof Error ? err.message : "Failed to fetch transcript";
       setError(errorMessage);

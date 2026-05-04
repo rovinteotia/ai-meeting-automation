@@ -45,7 +45,7 @@ export function TranscriptDialog({
       <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col bg-white">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-slate-900">{subject}</DialogTitle>
-          <DialogDescription className="text-slate-500">AI-Generated Meeting Summary & Transcript Analysis</DialogDescription>
+          <DialogDescription className="text-slate-500">AI-Generated Meeting Summary &amp; Transcript Analysis</DialogDescription>
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto mt-4 pr-2">

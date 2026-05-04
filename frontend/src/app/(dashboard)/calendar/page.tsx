@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getMeetings } from "@/services/meetings";
-import { DateFilterClient } from "@/components/features/meetings/DateFilterClient";
+import { DateFilterClient } from "../_components/DateFilterClient";
 import { MeetingList } from "../_components/MeetingList";
 import type { Metadata } from "next";
 import { getFilterParams } from "@/lib/date-filters";

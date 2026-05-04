@@ -1,3 +1,6 @@
+// PPR is enabled globally via cacheComponents: true in next.config.ts (Next.js 16.x).
+// Per-route `experimental_ppr` exports are incompatible with the global flag — removed.
+// Ref: NEXTJS15_BEST_PRACTICES.md §1
 import { Sidebar } from "@/components/layout/Sidebar";
 
 export default function DashboardLayout({

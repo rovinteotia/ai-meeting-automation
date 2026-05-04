@@ -89,9 +89,11 @@ export async function getMeetings(
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
-    // Short revalidation window to keep data reasonably fresh
-    next: { revalidate: 10 },
-  } as RequestInit & { next: { revalidate: number } });
+    // Opt-in to caching with explicit tags.
+    // Use revalidateTag('meetings') in a Server Action to bust this cache.
+    // Ref: NEXTJS15_BEST_PRACTICES.md §2 — caching is explicit and opt-in in Next.js 15
+    next: { revalidate: 30, tags: ["meetings", "meetings:calendar"] },
+  } as RequestInit & { next: { revalidate: number; tags: string[] } });
 
   // --- Auth failure: surface as a typed error so the page can redirect -----
   if (res.status === 401) {
@@ -129,7 +131,9 @@ export async function getOnlineMeetingByUrl(
   
   const res = await fetchWithRetry(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
-  });
+    // Tag so on-demand revalidation of the online meeting lookup is possible
+    next: { tags: ["meetings", "meetings:online"] },
+  } as RequestInit & { next: { tags: string[] } });
 
   if (!res.ok) {
     console.error("[Graph API OnlineMeetings]", await res.text());
@@ -155,7 +159,9 @@ export async function getTranscripts(
   
   const res = await fetchWithRetry(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
-  });
+    // Tag so revalidateTag('meetings:transcripts') can purge transcript lists
+    next: { tags: ["meetings", "meetings:transcripts"] },
+  } as RequestInit & { next: { tags: string[] } });
 
   if (!res.ok) {
     console.error("[Graph API Transcripts]", await res.text());
