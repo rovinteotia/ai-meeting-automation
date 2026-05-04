@@ -2,7 +2,7 @@ import type { z } from "zod";
 import type {
   GraphChatMessageSchema,
   GraphChatSchema,
-} from "@/lib/validators/project";
+} from "@/features/projects/lib/project.schemas";
 
 export type GraphChat = z.infer<typeof GraphChatSchema>;
 export type GraphChatMessage = z.infer<typeof GraphChatMessageSchema>;

@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
-import { getMeetings, GraphAuthError } from "@/services/meetings";
+import {
+  getMeetings,
+  GraphAuthError,
+} from "@/features/meetings/server/meetings.service";
 import { DateFilterClient } from "../_components/DateFilterClient";
 import { MeetingList } from "../_components/MeetingList";
 import type { Metadata } from "next";
-import { getFilterParams } from "@/lib/date-filters";
+import { getFilterParams } from "@/features/meetings/lib/date-filters";
 import { requireDashboardSession } from "../_lib/dashboard-auth";
 
 export const metadata: Metadata = {

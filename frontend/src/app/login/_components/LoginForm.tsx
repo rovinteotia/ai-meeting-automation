@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { MicrosoftLogo } from "@/components/auth/MicrosoftLogo";
+import { MicrosoftLogo } from "@/features/auth/components/MicrosoftLogo";
 
 interface LoginFormProps {
   callbackUrl: string;

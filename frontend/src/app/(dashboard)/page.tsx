@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
-import { getMeetings, GraphAuthError } from "@/services/meetings";
+import {
+  getMeetings,
+  GraphAuthError,
+} from "@/features/meetings/server/meetings.service";
 import { requireDashboardSession } from "./_lib/dashboard-auth";
 import { StatsCards } from "./_components/StatsCards";
 

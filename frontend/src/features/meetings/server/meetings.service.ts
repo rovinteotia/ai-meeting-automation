@@ -1,6 +1,10 @@
-import type { OutlookEvent } from "@/types/meeting";
+import type { OutlookEvent } from "@/features/meetings/meeting.types";
 import { API } from "@/config/constants";
-import { assertGraphAuth, fetchGraphWithRetry, GraphAuthError } from "@/services/graph";
+import {
+  assertGraphAuth,
+  fetchGraphWithRetry,
+  GraphAuthError,
+} from "@/server/integrations/graph";
 
 // Re-export so callers don't need to import from two places.
 export { GraphAuthError };

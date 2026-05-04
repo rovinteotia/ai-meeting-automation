@@ -3,7 +3,7 @@ import "server-only";
 import Database from "better-sqlite3";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import type { Project } from "@/types/project";
+import type { Project } from "@/features/projects/project.types";
 
 type ProjectRow = {
   chat_id: string;

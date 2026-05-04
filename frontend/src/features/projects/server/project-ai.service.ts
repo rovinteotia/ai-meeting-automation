@@ -2,8 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 import { llmEnv } from "@/lib/env";
-import { openai } from "@/services/llm";
-import type { Project } from "@/types/project";
+import type { Project } from "@/features/projects/project.types";
+import { openai } from "@/server/integrations/llm";
 
 // ---------------------------------------------------------------------------
 // Types

@@ -17,7 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { Project } from "@/types/project";
+import type { Project } from "@/features/projects/project.types";
 
 interface ProjectsGalleryProps {
   projects: Project[];

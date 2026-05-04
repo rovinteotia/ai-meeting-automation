@@ -1,24 +1,28 @@
-import type { GraphChat, GraphChatMessage, Project } from "@/types/project";
+import type {
+  GraphChat,
+  GraphChatMessage,
+  Project,
+} from "@/features/projects/project.types";
 import { API } from "@/config/constants";
 import { logErrorTrace } from "@/lib/error-utils";
 import {
   GraphChatMessageSchema,
   GraphChatSchema,
   GraphCollectionResponseSchema,
-} from "@/lib/validators/project";
+} from "@/features/projects/lib/project.schemas";
 import {
   assertGraphAuth,
   fetchGraphWithRetry,
   GraphAuthError,
-} from "@/services/graph";
+} from "@/server/integrations/graph";
 import {
   analyzeChatAsProject,
   type ChatMessageSnippet,
-} from "@/services/project-ai";
+} from "@/features/projects/server/project-ai.service";
 import {
   getStoredProjectInsight,
   storeProjectInsight,
-} from "@/services/project-store";
+} from "@/features/projects/server/project-store";
 
 // Graph API hard-caps $top at 50 for the /me/chats/{id}/messages endpoint.
 // Exceeding this returns HTTP 400 "The limit of '50' for Top query has been exceeded."

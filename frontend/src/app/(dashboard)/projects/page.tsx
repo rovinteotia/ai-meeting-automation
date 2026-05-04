@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { APP_CONFIG } from "@/config/constants";
 import { ProjectsGallery } from "@/features/projects/ProjectsGallery";
-import { GraphAuthError } from "@/services/graph";
-import { getProjects } from "@/services/projects";
+import { getProjects } from "@/features/projects/server/projects.service";
+import { GraphAuthError } from "@/server/integrations/graph";
 import { requireDashboardSession } from "../_lib/dashboard-auth";
 
 export const metadata: Metadata = {

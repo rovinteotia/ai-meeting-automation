@@ -5,10 +5,10 @@ import {
   getOnlineMeetingByUrl,
   getTranscripts,
   getTranscriptContent,
-} from "@/services/meetings";
+} from "@/features/meetings/server/meetings.service";
 import { cleanVttTranscript } from "@/lib/utils";
 import { llmEnv } from "@/lib/env";
-import { openai } from "@/services/llm";
+import { openai } from "@/server/integrations/llm";
 import { requireDashboardSession } from "../_lib/dashboard-auth";
 
 // ---------------------------------------------------------------------------

@@ -5,12 +5,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
-import type { OutlookEvent } from "@/types/meeting";
+import type { OutlookEvent } from "@/features/meetings/meeting.types";
 import {
   formatMeetingDate,
   formatMeetingTime,
   getMeetingTimeState,
-} from "@/lib/meeting-time";
+} from "@/features/meetings/lib/meeting-time";
 import { generateTranscriptAction } from "@/app/(dashboard)/_actions/transcript";
 import { TranscriptDialog } from "./TranscriptDialog";
 
