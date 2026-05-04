@@ -61,6 +61,8 @@ const ProjectAnalysisSchema = z.object({
     )
     .max(4)
     .default([]),
+  // The inferred admin/organizer — optional because not all chats have a clear owner.
+  projectOwner: z.string().trim().max(80).optional().default(""),
 });
 
 // ---------------------------------------------------------------------------
@@ -127,7 +129,22 @@ async function callLlmWithRetry(
 
 Privacy rule: never quote or reproduce raw chat messages. Return only derived project metadata.
 
-Decide whether the chat is an active project/workstream or something else. Treat engineering delivery, product work, implementation updates, repos, blockers, stories, clients, releases, and recurring status around a concrete initiative as project/workstream evidence. Exclude purely personal, social, generic announcements, or one-off availability chatter unless it is attached to a clear project.
+## Activity Rule (STRICTLY ENFORCE)
+Only classify a chat as a project or workstream (isProject: true) if it shows RECENT, REGULAR activity:
+- At least one message must have been sent within the last 30 days from today.
+- Messages should appear consistently over time, not as a single one-off burst.
+- If the chat has gone silent (no messages in the last 30 days), set isProject to false and classification to "status-only" or "misc" — even if the topic sounds like a project.
+
+## Project Classification
+Treat engineering delivery, product work, implementation updates, repos, blockers, stories, clients, releases, and recurring status around a concrete initiative as project/workstream evidence.
+Exclude purely personal, social, generic announcements, or one-off availability chatter unless it is clearly attached to an active project.
+
+## Project Owner Rule
+The projectOwner is the group admin or organizer — the person who:
+- Created or set up the chat / named the group
+- Most frequently assigns tasks, sets agendas, shares deadlines, or directs others
+- Sends coordination messages like "please complete by...", "next steps:", "everyone please..."
+If multiple people share this role, pick the most dominant one. If it is genuinely unclear, return an empty string.
 
 Return compact JSON with exactly these fields — all fields are required:
 {
@@ -138,7 +155,8 @@ Return compact JSON with exactly these fields — all fields are required:
   "summary": string (1-700 chars),
   "currentWork": string[] (max 5 items, max 180 chars each),
   "blockers": string[] (max 4 items, max 180 chars each),
-  "participants": string[] (list all unique participants, max 80 chars each),
+  "participants": string[] (list all unique participant names, max 80 chars each),
+  "projectOwner": string (display name of the inferred admin/organizer, or "" if unclear),
   "signals": [{"label": string (max 60 chars), "detail": string (max 180 chars)}] (max 4 items)
 }
 
@@ -225,6 +243,8 @@ export async function analyzeChatAsProject(
     blockers: analysis.blockers,
     participants: analysis.participants,
     signals: analysis.signals,
+    // Empty string means the LLM could not determine an owner — treat as null.
+    projectOwner: analysis.projectOwner || null,
     messageWindow: getMessageWindow(input.messages),
     createdDateTime: input.createdDateTime,
     lastUpdatedDateTime: input.lastUpdatedDateTime,

@@ -23,6 +23,8 @@ export type Project = {
   blockers: string[];
   participants: string[];
   signals: ProjectSignal[];
+  /** The inferred admin/organizer of the group chat — detected from message patterns. */
+  projectOwner?: string | null;
   messageWindow: {
     messageCount: number;
     firstMessageAt?: string | null;
