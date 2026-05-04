@@ -1,12 +1,33 @@
 import type { z } from "zod";
-import type { GraphChatSchema } from "@/lib/validators/project";
+import type {
+  GraphChatMessageSchema,
+  GraphChatSchema,
+} from "@/lib/validators/project";
 
 export type GraphChat = z.infer<typeof GraphChatSchema>;
+export type GraphChatMessage = z.infer<typeof GraphChatMessageSchema>;
+
+export type ProjectSignal = {
+  label: string;
+  detail: string;
+};
 
 export type Project = {
   id: string;
   name: string;
   source: "teams-chat";
+  confidence: number;
+  classification: "project" | "workstream";
+  summary: string;
+  currentWork: string[];
+  blockers: string[];
+  participants: string[];
+  signals: ProjectSignal[];
+  messageWindow: {
+    messageCount: number;
+    firstMessageAt?: string | null;
+    lastMessageAt?: string | null;
+  };
   createdDateTime?: string | null;
   lastUpdatedDateTime?: string | null;
   webUrl?: string | null;

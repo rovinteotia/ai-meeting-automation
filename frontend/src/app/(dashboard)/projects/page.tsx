@@ -8,7 +8,7 @@ import { requireDashboardSession } from "../_lib/dashboard-auth";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: `View Teams group chats as ${APP_CONFIG.NAME} project workspaces.`,
+  description: `View AI-detected project workstreams from Teams chats in ${APP_CONFIG.NAME}.`,
 };
 
 export default async function ProjectsPage() {
@@ -31,7 +31,7 @@ export default async function ProjectsPage() {
       <header className="flex flex-col gap-2">
         <h1 className="text-4xl font-bold tracking-tight">Projects</h1>
         <p className="text-muted-foreground text-lg">
-          Teams group chats connected to your signed-in Microsoft account.
+          AI-detected project workstreams from your recent Teams group chats. Raw chat messages stay out of the project view.
         </p>
       </header>
 

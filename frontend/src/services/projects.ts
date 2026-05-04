@@ -1,37 +1,79 @@
-import type { GraphChat, Project } from "@/types/project";
+import type { GraphChat, GraphChatMessage, Project } from "@/types/project";
 import { API } from "@/lib/constants";
 import { logErrorTrace } from "@/lib/error-utils";
 import {
+  GraphChatMessageSchema,
   GraphChatSchema,
   GraphCollectionResponseSchema,
 } from "@/lib/validators/project";
-import { assertGraphAuth, fetchGraphWithRetry } from "@/services/graph";
+import {
+  assertGraphAuth,
+  fetchGraphWithRetry,
+  GraphAuthError,
+} from "@/services/graph";
+import {
+  analyzeChatAsProject,
+  type ChatMessageSnippet,
+} from "@/services/project-ai";
+import {
+  getStoredProjectInsight,
+  storeProjectInsight,
+} from "@/services/project-store";
 
-function mapChatToProject(chat: GraphChat): Project | null {
-  const name = chat.topic?.trim();
+const MAX_MESSAGES_PER_CHAT = 60;
+const MAX_MESSAGE_CHARS = 500;
 
-  if (chat.chatType !== "group" || !name) {
+function isNamedGroupChat(chat: GraphChat): boolean {
+  return chat.chatType === "group" && Boolean(chat.topic?.trim());
+}
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function sanitizeMessageContent(content?: string | null): string {
+  if (!content) {
+    return "";
+  }
+
+  return decodeHtmlEntities(
+    content
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/p>/gi, "\n")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+  ).slice(0, MAX_MESSAGE_CHARS);
+}
+
+function mapMessageToSnippet(message: GraphChatMessage): ChatMessageSnippet | null {
+  const content = sanitizeMessageContent(message.body?.content);
+
+  if (!content) {
     return null;
   }
 
   return {
-    id: chat.id,
-    name,
-    source: "teams-chat",
-    createdDateTime: chat.createdDateTime,
-    lastUpdatedDateTime: chat.lastUpdatedDateTime,
-    webUrl: chat.webUrl,
+    author: message.from?.user?.displayName?.trim() || "Unknown participant",
+    createdDateTime: message.createdDateTime,
+    content,
   };
 }
 
-export async function getProjects(accessToken: string): Promise<Project[]> {
+async function getGroupChats(accessToken: string): Promise<GraphChat[]> {
   const params = new URLSearchParams({
     "$select": "id,topic,chatType,createdDateTime,lastUpdatedDateTime,webUrl",
     "$top": "50",
   });
 
   let url = `${API.GRAPH_BASE_URL}/me/chats?${params.toString()}`;
-  const projects: Project[] = [];
+  const chats: GraphChat[] = [];
 
   while (url) {
     const res = await fetchGraphWithRetry(url, {
@@ -48,7 +90,7 @@ export async function getProjects(accessToken: string): Promise<Project[]> {
       logErrorTrace("Failed to load projects from Microsoft Graph", text, {
         status: res.status,
       });
-      return projects;
+      return chats;
     }
 
     const rawData = await res.json();
@@ -56,20 +98,125 @@ export async function getProjects(accessToken: string): Promise<Project[]> {
 
     if (!parsed.success) {
       logErrorTrace("Microsoft Graph returned an unexpected projects payload", parsed.error);
-      return projects;
+      return chats;
     }
 
     const data = parsed.data;
 
     for (const chat of data.value ?? []) {
-      const project = mapChatToProject(chat);
-      if (project) {
-        projects.push(project);
+      if (isNamedGroupChat(chat)) {
+        chats.push(chat);
       }
     }
 
     url = data["@odata.nextLink"] ?? "";
   }
 
-  return projects.sort((a, b) => a.name.localeCompare(b.name));
+  return chats.sort((a, b) =>
+    (b.lastUpdatedDateTime ?? "").localeCompare(a.lastUpdatedDateTime ?? "")
+  );
+}
+
+async function getChatMessageSnippets(
+  accessToken: string,
+  chatId: string
+): Promise<ChatMessageSnippet[]> {
+  const params = new URLSearchParams({
+    "$top": String(MAX_MESSAGES_PER_CHAT),
+  });
+
+  const url = `${API.GRAPH_BASE_URL}/me/chats/${encodeURIComponent(
+    chatId
+  )}/messages?${params.toString()}`;
+
+  const res = await fetchGraphWithRetry(url, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+    cache: "no-store",
+  });
+
+  await assertGraphAuth(res);
+
+  if (!res.ok) {
+    const text = await res.text();
+    logErrorTrace("Failed to load Teams chat messages from Microsoft Graph", text, {
+      chatId,
+      status: res.status,
+    });
+    return [];
+  }
+
+  const rawData = await res.json();
+  const parsed = GraphCollectionResponseSchema(GraphChatMessageSchema).safeParse(rawData);
+
+  if (!parsed.success) {
+    logErrorTrace("Microsoft Graph returned an unexpected chat messages payload", parsed.error, {
+      chatId,
+    });
+    return [];
+  }
+
+  return (parsed.data.value ?? [])
+    .map(mapMessageToSnippet)
+    .filter((message): message is ChatMessageSnippet => Boolean(message))
+    .reverse();
+}
+
+export async function getProjects(accessToken: string): Promise<Project[]> {
+  const chats = await getGroupChats(accessToken);
+  const projects: Project[] = [];
+
+  for (const chat of chats) {
+    const chatTopic = chat.topic?.trim();
+    if (!chatTopic) {
+      continue;
+    }
+
+    let project: Project | null = null;
+
+    try {
+      project = getStoredProjectInsight(chat.id, chat.lastUpdatedDateTime);
+
+      if (project) {
+        projects.push(project);
+        continue;
+      }
+
+      const messages = await getChatMessageSnippets(accessToken, chat.id);
+      project = await analyzeChatAsProject({
+        chatId: chat.id,
+        chatTopic,
+        createdDateTime: chat.createdDateTime,
+        lastUpdatedDateTime: chat.lastUpdatedDateTime,
+        webUrl: chat.webUrl,
+        messages,
+      });
+
+      if (project) {
+        storeProjectInsight(project);
+      }
+    } catch (error) {
+      if (error instanceof GraphAuthError) {
+        throw error;
+      }
+
+      logErrorTrace("Failed to analyze Teams chat as project", error, {
+        chatId: chat.id,
+        chatTopic,
+      });
+    }
+
+    if (project) {
+      projects.push(project);
+    }
+  }
+
+  return projects.sort((a, b) => {
+    if (b.confidence !== a.confidence) {
+      return b.confidence - a.confidence;
+    }
+
+    return (b.lastUpdatedDateTime ?? "").localeCompare(a.lastUpdatedDateTime ?? "");
+  });
 }

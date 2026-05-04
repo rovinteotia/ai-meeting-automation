@@ -8,7 +8,7 @@ import {
 } from "@/services/meetings";
 import { cleanVttTranscript } from "@/lib/utils";
 import { llmEnv } from "@/lib/env";
-import OpenAI from "openai";
+import { openai } from "@/services/llm";
 import { requireDashboardSession } from "../_lib/dashboard-auth";
 
 // ---------------------------------------------------------------------------
@@ -33,16 +33,6 @@ const TranscriptInputSchema = z.object({
 type ActionResult =
   | { success: true; summary: string }
   | { success: false; error: string };
-
-// ---------------------------------------------------------------------------
-// OpenAI Client (server-only singleton)
-// ---------------------------------------------------------------------------
-
-const openai = new OpenAI({
-  baseURL: llmEnv.LLM_BASE_URL,
-  apiKey: llmEnv.LLM_API_KEY,
-  timeout: 60000,
-});
 
 // ---------------------------------------------------------------------------
 // Server Action
