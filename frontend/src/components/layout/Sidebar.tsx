@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import type { Session } from "next-auth"
 import { 
   Calendar, 
+  FolderKanban,
   LayoutDashboard, 
   LogOut, 
   Settings, 
@@ -32,6 +33,11 @@ const sidebarItems = [
     title: "Calendar",
     href: "/calendar",
     icon: Calendar,
+  },
+  {
+    title: "Projects",
+    href: "/projects",
+    icon: FolderKanban,
   },
   {
     title: "Team",
