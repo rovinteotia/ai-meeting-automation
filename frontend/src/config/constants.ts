@@ -1,5 +1,5 @@
 export const APP_CONFIG = {
-  NAME: "AIExplorer",
+  NAME: "Workspace.AI",
   DESCRIPTION:
     "A production-grade workspace for exploring AI initiatives, meetings, and Microsoft Teams project signals.",
   VERSION: "0.1.0",

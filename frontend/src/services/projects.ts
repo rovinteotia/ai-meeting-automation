@@ -1,5 +1,5 @@
 import type { GraphChat, GraphChatMessage, Project } from "@/types/project";
-import { API } from "@/lib/constants";
+import { API } from "@/config/constants";
 import { logErrorTrace } from "@/lib/error-utils";
 import {
   GraphChatMessageSchema,
@@ -20,7 +20,9 @@ import {
   storeProjectInsight,
 } from "@/services/project-store";
 
-const MAX_MESSAGES_PER_CHAT = 60;
+// Graph API hard-caps $top at 50 for the /me/chats/{id}/messages endpoint.
+// Exceeding this returns HTTP 400 "The limit of '50' for Top query has been exceeded."
+const MAX_MESSAGES_PER_CHAT = 50;
 const MAX_MESSAGE_CHARS = 500;
 
 function isNamedGroupChat(chat: GraphChat): boolean {

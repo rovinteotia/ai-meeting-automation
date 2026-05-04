@@ -18,7 +18,7 @@ export function logErrorTrace(message: string, error: unknown, metadata?: ErrorM
         }
       : { value: error };
 
-  console.error("[AIExplorer]", {
+  console.error("[Workspace.AI]", {
     message,
     error: normalizedError,
     metadata,

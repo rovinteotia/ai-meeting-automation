@@ -1,51 +1,9 @@
 import type { OutlookEvent } from "@/types/meeting";
-import { API } from "@/lib/constants";
+import { API } from "@/config/constants";
+import { assertGraphAuth, fetchGraphWithRetry, GraphAuthError } from "@/services/graph";
 
-// ---------------------------------------------------------------------------
-// Custom Error Class
-// ---------------------------------------------------------------------------
-
-/**
- * Thrown when the Microsoft Graph API rejects the request due to an invalid
- * or expired access token (HTTP 401). The caller should redirect the user to
- * re-authenticate rather than treating this as a data error.
- */
-export class GraphAuthError extends Error {
-  public readonly status: number;
-
-  constructor(status: number, message: string) {
-    super(message);
-    this.name = "GraphAuthError";
-    this.status = status;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-/**
- * A basic wrapper around fetch that implements a simple retry mechanism
- * for HTTP 429 (Too Many Requests) errors.
- */
-async function fetchWithRetry(url: string, options: RequestInit, retries = 3, backoff = 2000): Promise<Response> {
-  const res = await fetch(url, options);
-  
-  if (res.status === 429 && retries > 0) {
-    const retryAfter = res.headers.get("Retry-After");
-    // Graph API might return Retry-After in seconds
-    let delay = retryAfter ? parseInt(retryAfter) * 1000 : backoff;
-    
-    // Add jitter to avoid thundering herd problem
-    delay = delay + Math.random() * 1000;
-    
-    console.warn(`[Graph API 429] Throttled. Retrying in ${Math.round(delay)}ms... (${retries} retries left)`);
-    await new Promise(resolve => setTimeout(resolve, delay));
-    return fetchWithRetry(url, options, retries - 1, backoff * 1.5);
-  }
-  
-  return res;
-}
+// Re-export so callers don't need to import from two places.
+export { GraphAuthError };
 
 // ---------------------------------------------------------------------------
 // Graph API Service
@@ -55,11 +13,14 @@ async function fetchWithRetry(url: string, options: RequestInit, retries = 3, ba
  * Fetches a list of calendar events from the Microsoft Graph API
  * with optional date range filtering and custom sort order.
  *
+ * Uses /me/calendarView which automatically expands recurring meeting
+ * instances — unlike /me/events which returns the series parent only.
+ *
  * @param accessToken - A valid Azure AD access token with Calendars.Read scope
  * @param startFilter - ISO 8601 start datetime string (optional)
  * @param endFilter   - ISO 8601 end datetime string (optional)
  * @param order       - OData $orderby clause string (e.g. "start/dateTime asc")
- * @returns An array of OutlookEvent objects
+ * @returns An array of OutlookEvent objects, or an empty array on non-auth errors
  * @throws {GraphAuthError} When the token is expired or invalid (HTTP 401)
  */
 export async function getMeetings(
@@ -69,84 +30,90 @@ export async function getMeetings(
   order: string
 ): Promise<OutlookEvent[]> {
   const now = new Date();
-  
-  // CalendarView requires startDateTime and endDateTime as query parameters, not $filter.
-  // It automatically expands recurring meetings into individual instances.
-  const baseUrl = `${API.GRAPH_BASE_URL}/me/calendarView`;
-  
+
   const params = new URLSearchParams({
     startDateTime: startFilter || now.toISOString(),
-    // If no end filter, look 7 days ahead by default
     endDateTime: endFilter || new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     "$select": "subject,start,end,isOnlineMeeting,onlineMeetingProvider,onlineMeeting,bodyPreview",
     "$orderby": order,
     "$top": "50",
   });
 
-  const url = `${baseUrl}?${params.toString()}`;
+  const url = `${API.GRAPH_BASE_URL}/me/calendarView?${params.toString()}`;
 
-  const res = await fetchWithRetry(url, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-    // Calendar data is private per user and token-bound, so keep it out of
-    // Next's persistent Data Cache.
-    cache: "no-store",
-  });
+  let res: Response;
 
-  // --- Auth failure: surface as a typed error so the page can redirect -----
-  if (res.status === 401) {
-    const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
-    const message: string =
-      body?.error?.message ?? "Access token is invalid or expired.";
-    console.error("[GraphAuthError]", message);
-    throw new GraphAuthError(401, message);
+  try {
+    res = await fetchGraphWithRetry(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+      // Calendar data is private and token-bound — keep it out of Next's
+      // persistent Data Cache to avoid stale results across users.
+      cache: "no-store",
+    });
+  } catch (networkError) {
+    // fetchGraphWithRetry (and the underlying fetch) throws a TypeError when
+    // there is a low-level network failure (DNS, connection refused, etc.).
+    // Surface a clear message instead of crashing the server component.
+    console.error("[Workspace.AI] Network error fetching calendar events:", networkError);
+    return [];
   }
 
-  // --- Other non-OK responses -----------------------------------------------
+  // Throws GraphAuthError so callers can redirect to /login.
+  await assertGraphAuth(res);
+
   if (!res.ok) {
     const text = await res.text();
-    console.error(`[Graph API ${res.status}]`, text);
+    console.error(`[Workspace.AI] Graph API ${res.status} fetching calendar events:`, text);
     return [];
   }
 
   const data = (await res.json()) as { value: OutlookEvent[] };
-  return data.value;
+  return data.value ?? [];
 }
 
 /**
- * Finds an online meeting by its JoinWebUrl.
- * 
+ * Finds an online meeting by its joinWebUrl.
+ *
  * @param accessToken - A valid Azure AD access token
- * @param joinUrl - The Teams join URL
+ * @param joinUrl     - The Teams join URL
  * @returns The online meeting object or null if not found
  */
 export async function getOnlineMeetingByUrl(
   accessToken: string,
   joinUrl: string
 ): Promise<Record<string, unknown> | null> {
-  // We use filter on joinWebUrl. Note: joinWebUrl must be exactly as in Graph.
   const url = `${API.GRAPH_BASE_URL}/me/onlineMeetings?$filter=joinWebUrl eq '${joinUrl}'`;
-  
-  const res = await fetchWithRetry(url, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-    cache: "no-store",
-  });
+
+  let res: Response;
+
+  try {
+    res = await fetchGraphWithRetry(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+  } catch (networkError) {
+    console.error("[Workspace.AI] Network error fetching online meeting:", networkError);
+    return null;
+  }
+
+  await assertGraphAuth(res);
 
   if (!res.ok) {
-    console.error("[Graph API OnlineMeetings]", await res.text());
+    console.error("[Workspace.AI] Graph API OnlineMeetings:", await res.text());
     return null;
   }
 
   const data = (await res.json()) as { value?: Record<string, unknown>[] };
-  return data.value?.[0] || null;
+  return data.value?.[0] ?? null;
 }
 
 /**
  * Lists transcripts for a specific online meeting.
- * 
+ *
  * @param accessToken - A valid Azure AD access token
- * @param meetingId - The onlineMeeting ID
+ * @param meetingId   - The onlineMeeting ID
  * @returns An array of transcript objects
  */
 export async function getTranscripts(
@@ -154,26 +121,35 @@ export async function getTranscripts(
   meetingId: string
 ): Promise<Record<string, unknown>[]> {
   const url = `${API.GRAPH_BASE_URL}/me/onlineMeetings/${meetingId}/transcripts`;
-  
-  const res = await fetchWithRetry(url, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-    cache: "no-store",
-  });
+
+  let res: Response;
+
+  try {
+    res = await fetchGraphWithRetry(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+  } catch (networkError) {
+    console.error("[Workspace.AI] Network error fetching transcripts:", networkError);
+    return [];
+  }
+
+  await assertGraphAuth(res);
 
   if (!res.ok) {
-    console.error("[Graph API Transcripts]", await res.text());
+    console.error("[Workspace.AI] Graph API Transcripts:", await res.text());
     return [];
   }
 
   const data = (await res.json()) as { value?: Record<string, unknown>[] };
-  return data.value || [];
+  return data.value ?? [];
 }
 
 /**
  * Downloads the content of a specific transcript in VTT format.
- * 
- * @param accessToken - A valid Azure AD access token
- * @param meetingId - The onlineMeeting ID
+ *
+ * @param accessToken  - A valid Azure AD access token
+ * @param meetingId    - The onlineMeeting ID
  * @param transcriptId - The transcript ID
  * @returns The VTT content as a string
  */
@@ -183,17 +159,25 @@ export async function getTranscriptContent(
   transcriptId: string
 ): Promise<string> {
   const url = `${API.GRAPH_BASE_URL}/me/onlineMeetings/${meetingId}/transcripts/${transcriptId}/content?$format=text/vtt`;
-  
-  const res = await fetchWithRetry(url, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-    cache: "no-store",
-  });
 
-  if (!res.ok) {
-    console.error("[Graph API Transcript Content]", await res.text());
+  let res: Response;
+
+  try {
+    res = await fetchGraphWithRetry(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+  } catch (networkError) {
+    console.error("[Workspace.AI] Network error fetching transcript content:", networkError);
     return "";
   }
 
-  return await res.text();
-}
+  await assertGraphAuth(res);
 
+  if (!res.ok) {
+    console.error("[Workspace.AI] Graph API Transcript Content:", await res.text());
+    return "";
+  }
+
+  return res.text();
+}
