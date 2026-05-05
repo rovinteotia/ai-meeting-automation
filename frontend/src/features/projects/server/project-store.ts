@@ -13,7 +13,7 @@ type ProjectRow = {
 };
 
 let db: Database.Database | null = null;
-const PROJECT_INSIGHT_ANALYSIS_VERSION = 3;
+const PROJECT_INSIGHT_ANALYSIS_VERSION = 5;
 
 function getDatabase(): Database.Database {
   if (db) {
@@ -65,6 +65,24 @@ export function getStoredProjectInsight(
     row.chat_last_updated_at !== (chatLastUpdatedAt ?? null) ||
     row.analysis_version !== PROJECT_INSIGHT_ANALYSIS_VERSION
   ) {
+    return null;
+  }
+
+  return JSON.parse(row.project_json) as Project;
+}
+
+export function getLatestStoredProjectInsight(chatId: string): Project | null {
+  const row = getDatabase()
+    .prepare(
+      `
+      SELECT chat_id, chat_last_updated_at, analysis_version, project_json
+      FROM project_insights
+      WHERE chat_id = ?
+      `
+    )
+    .get(chatId) as ProjectRow | undefined;
+
+  if (!row || row.analysis_version !== PROJECT_INSIGHT_ANALYSIS_VERSION) {
     return null;
   }
 

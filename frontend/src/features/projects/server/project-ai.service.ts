@@ -49,6 +49,7 @@ const MIN_PROJECT_CONFIDENCE = 55;
 const RECENT_ACTIVITY_WINDOW_DAYS = 14;
 const LLM_MAX_RETRIES = 3;
 const LLM_INITIAL_BACKOFF_MS = 5_000;
+let llmQueue: Promise<void> = Promise.resolve();
 const WORK_KEYWORDS = [
   "project",
   "workstream",
@@ -211,14 +212,15 @@ async function callLlmWithRetry(
   backoff = LLM_INITIAL_BACKOFF_MS
 ): Promise<string | null> {
   try {
-    const completion = await openai.chat.completions.create({
-      model: llmEnv.LLM_MODEL_NAME,
-      temperature: 0.1,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content: `You classify Microsoft Teams group chats for a project dashboard.
+    const completion = await runQueuedLlmCall(async () =>
+      openai.chat.completions.create({
+        model: llmEnv.LLM_MODEL_NAME,
+        temperature: 0.1,
+        response_format: { type: "json_object" },
+        messages: [
+          {
+            role: "system",
+            content: `You classify Microsoft Teams group chats for a project dashboard.
 
 Privacy rule: never quote or reproduce raw chat messages. Return only derived project metadata.
 
@@ -256,10 +258,11 @@ Important formatting rule:
 - currentWork and blockers must be short summarized bullets in professional English.
 - Do not copy raw chat lines, greetings, links, or verbatim sentences from messages.
 - Each bullet should be a clean derived summary of the work or blocker.`,
-        },
-        { role: "user", content: buildPrompt(input, recentMessages) },
-      ],
-    });
+          },
+          { role: "user", content: buildPrompt(input, recentMessages) },
+        ],
+      })
+    );
 
     return completion.choices[0]?.message.content ?? null;
   } catch (error) {
@@ -274,8 +277,22 @@ Important formatting rule:
       return callLlmWithRetry(input, recentMessages, retries - 1, backoff * 2);
     }
 
+    if (apiError?.status === 429) {
+      console.warn("[Project AI] LLM rate limit persisted after retries. Falling back to heuristics.");
+      return null;
+    }
+
     throw error;
   }
+}
+
+function runQueuedLlmCall<T>(task: () => Promise<T>): Promise<T> {
+  const run = llmQueue.then(task, task);
+  llmQueue = run.then(
+    () => undefined,
+    () => undefined
+  );
+  return run;
 }
 
 function countKeywordHits(text: string, keywords: string[]): number {

@@ -46,7 +46,53 @@ export function ProjectsGallery({ projects }: ProjectsGalleryProps) {
   );
 }
 
+function isFallbackProjectSummary(summary: string): boolean {
+  const normalizedSummary = summary.trim().toLocaleLowerCase();
+
+  return (
+    normalizedSummary.startsWith("recent chat activity suggests active delivery work around") &&
+    normalizedSummary.includes("this project was identified using deterministic activity signals")
+  );
+}
+
+function normalizeProjectManagerName(projectOwner?: string | null): string | null {
+  const normalizedOwner = projectOwner?.replace(/\s*\(Project Manager\)\s*$/i, "").trim();
+  return normalizedOwner ? normalizedOwner : null;
+}
+
+function getParticipantDisplayValues(project: Project): string[] {
+  const projectManagerName = normalizeProjectManagerName(project.projectOwner);
+  if (!projectManagerName) {
+    return project.participants;
+  }
+
+  const managerLabel = `${projectManagerName} (Project Manager)`;
+  let managerFound = false;
+
+  const participants = project.participants.map((participant) => {
+    const normalizedParticipant = participant
+      .replace(/\s*\(Project Manager\)\s*$/i, "")
+      .trim()
+      .toLocaleLowerCase();
+
+    if (normalizedParticipant === projectManagerName.toLocaleLowerCase()) {
+      managerFound = true;
+      return managerLabel;
+    }
+
+    return participant;
+  });
+
+  if (!managerFound) {
+    return [managerLabel, ...participants];
+  }
+
+  return participants;
+}
+
 function ProjectCard({ project }: { project: Project }) {
+  const showSummary = project.summary.trim().length > 0 && !isFallbackProjectSummary(project.summary);
+
   return (
     <Card className="h-fit self-start rounded-2xl border-border/70 shadow-sm">
       <CardHeader className="space-y-3 pb-4">
@@ -54,18 +100,17 @@ function ProjectCard({ project }: { project: Project }) {
           <FolderKanban className="h-5 w-5 shrink-0 text-primary" />
           <span className="line-clamp-2">{project.name}</span>
         </CardTitle>
-        <CardDescription className="text-sm leading-6">
-          {project.classification === "project" ? "Project" : "Workstream"} detected from Teams chat signals
-        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <p className="text-sm leading-7 text-muted-foreground">{project.summary}</p>
+        {showSummary ? (
+          <p className="text-sm leading-7 text-muted-foreground">{project.summary}</p>
+        ) : null}
 
         <div className="grid gap-3 text-sm">
           <InfoRow
             icon={<Users className="h-4 w-4" />}
             label="People"
-            values={project.participants}
+            values={getParticipantDisplayValues(project)}
             emptyValue="No participants identified."
           />
         </div>

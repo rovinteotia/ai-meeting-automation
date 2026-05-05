@@ -13,11 +13,8 @@ export default async function ProjectsPage() {
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-col gap-2">
+      <header>
         <h1 className="text-4xl font-bold tracking-tight">Projects</h1>
-        <p className="text-muted-foreground text-lg">
-          AI-detected project workstreams from your recent Teams group chats. Raw chat messages stay out of the project view.
-        </p>
       </header>
 
       <ProjectsGallery projects={projects} />

@@ -17,6 +17,7 @@ import {
   type ChatMessageSnippet,
 } from "@/features/projects/server/project-ai.service";
 import {
+  getLatestStoredProjectInsight,
   getStoredProjectInsight,
   storeProjectInsight,
 } from "@/features/projects/server/project-store";
@@ -29,7 +30,7 @@ import {
 
 const MAX_MESSAGES_PER_CHAT = 50;
 const MAX_MESSAGE_CHARS = 500;
-const PROJECT_ANALYSIS_CONCURRENCY = 3;
+const PROJECT_ANALYSIS_CONCURRENCY = 2;
 
 function isProjectEligibleChat(chat: GraphChat): boolean {
   return (chat.chatType === "group" || chat.chatType === "meeting") && Boolean(chat.topic?.trim());
@@ -89,24 +90,51 @@ function getParticipantNames(
   return [...new Set(messages.map((message) => message.author.trim()).filter(Boolean))];
 }
 
-function getEligibleOwnerNames(members: GraphChatMember[]): string[] {
-  return [
-    ...new Set(
-      members
-        .filter((member) =>
-          (member.roles ?? []).some((role) => {
-            const normalizedRole = role.trim().toLocaleLowerCase();
-            return (
-              normalizedRole.includes("owner") ||
-              normalizedRole.includes("organizer") ||
-              normalizedRole.includes("admin")
-            );
-          })
-        )
-        .map((member) => member.displayName?.trim())
-        .filter(Boolean)
-    ),
-  ];
+function getMemberRolePriority(member: GraphChatMember): number {
+  const normalizedRoles = (member.roles ?? []).map((role) => role.trim().toLocaleLowerCase());
+
+  if (normalizedRoles.some((role) => role.includes("owner"))) {
+    return 3;
+  }
+
+  if (normalizedRoles.some((role) => role.includes("organizer"))) {
+    return 2;
+  }
+
+  if (normalizedRoles.some((role) => role.includes("admin"))) {
+    return 1;
+  }
+
+  return 0;
+}
+
+function getProjectManagerName(members: GraphChatMember[]): string | null {
+  const rankedMembers = members
+    .map((member) => ({
+      name: member.displayName?.trim() ?? "",
+      priority: getMemberRolePriority(member),
+    }))
+    .filter((member) => member.name && member.priority > 0)
+    .sort((a, b) => b.priority - a.priority || a.name.localeCompare(b.name));
+
+  return rankedMembers[0]?.name ?? null;
+}
+
+function labelProjectManager(participants: string[], projectManagerName: string | null): string[] {
+  if (participants.length === 0 || !projectManagerName) {
+    return participants;
+  }
+
+  const normalizedProjectManagerName = projectManagerName.trim().toLocaleLowerCase();
+
+  return participants.map((participant) => {
+    const normalizedParticipant = participant.trim().toLocaleLowerCase();
+    if (normalizedParticipant !== normalizedProjectManagerName) {
+      return participant;
+    }
+
+    return `${participant} (Project Manager)`;
+  });
 }
 
 function parseChatMembersPayload(rawData: unknown, chatId: string): {
@@ -282,11 +310,8 @@ async function analyzeChat(
     return cachedProject;
   }
 
-  const [messages, members] = await Promise.all([
-    getChatMessageSnippets(accessToken, chat.id),
-    getChatMembers(accessToken, chat.id),
-  ]);
-
+  const staleCachedProject = getLatestStoredProjectInsight(chat.id);
+  const messages = await getChatMessageSnippets(accessToken, chat.id);
   const project = await analyzeChatAsProject({
     chatId: chat.id,
     chatTopic,
@@ -294,15 +319,34 @@ async function analyzeChat(
     lastUpdatedDateTime: chat.lastUpdatedDateTime,
     webUrl: chat.webUrl,
     messages,
-    participantNames: getParticipantNames(members, messages),
-    eligibleOwners: getEligibleOwnerNames(members),
+    participantNames: getParticipantNames([], messages),
+    eligibleOwners: [],
   });
 
-  if (project) {
-    storeProjectInsight(project);
+  if (!project) {
+    return staleCachedProject;
   }
 
-  return project;
+  const members = await getChatMembers(accessToken, chat.id);
+  const projectManagerName = getProjectManagerName(members);
+  const participants = labelProjectManager(
+    getParticipantNames(members, messages),
+    projectManagerName
+  );
+  const enrichedProject: Project = {
+    ...project,
+    participants,
+  };
+
+  if (!enrichedProject.projectOwner) {
+    if (projectManagerName) {
+      enrichedProject.projectOwner = `${projectManagerName} (Project Manager)`;
+    }
+  }
+
+  storeProjectInsight(enrichedProject);
+
+  return enrichedProject;
 }
 
 export async function getProjects(accessToken: string): Promise<Project[]> {
