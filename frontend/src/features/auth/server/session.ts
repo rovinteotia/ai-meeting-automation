@@ -1,0 +1,47 @@
+import "server-only";
+
+import type { Session } from "next-auth";
+import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/config/constants";
+import { authOptions } from "@/features/auth/server/auth-options";
+import { GraphAuthError } from "@/server/integrations/graph";
+
+export type DashboardSession = Session & {
+  accessToken: string;
+};
+
+export async function getAuthSession(): Promise<Session | null> {
+  return getServerSession(authOptions);
+}
+
+export function hasValidAccessToken(
+  session: Session | null | undefined
+): session is DashboardSession {
+  return Boolean(session?.accessToken && !session.error);
+}
+
+export async function requireDashboardSession(): Promise<DashboardSession> {
+  const session = await getAuthSession();
+
+  if (!hasValidAccessToken(session)) {
+    redirect(ROUTES.LOGIN);
+  }
+
+  return session;
+}
+
+export function redirectAuthenticatedUser(
+  session: Session | null | undefined,
+  destination = ROUTES.DASHBOARD
+): void {
+  if (hasValidAccessToken(session)) {
+    redirect(destination);
+  }
+}
+
+export function redirectOnGraphAuthError(error: unknown): void {
+  if (error instanceof GraphAuthError) {
+    redirect(ROUTES.LOGIN);
+  }
+}

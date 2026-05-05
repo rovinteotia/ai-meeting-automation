@@ -1,6 +1,29 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { ROUTES } from "@/config/constants";
+import {
+  getAuthSession,
+  hasValidAccessToken,
+} from "@/features/auth/server/session";
 
 export default function RootPage() {
-  redirect(ROUTES.DASHBOARD);
+  return (
+    <Suspense fallback={null}>
+      <RootRedirect />
+    </Suspense>
+  );
+}
+
+async function RootRedirect() {
+  await connection();
+  const session = await getAuthSession();
+
+  if (hasValidAccessToken(session)) {
+    redirect(ROUTES.DASHBOARD);
+  }
+
+  redirect(ROUTES.LOGIN);
+
+  return null;
 }
