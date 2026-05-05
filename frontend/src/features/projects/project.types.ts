@@ -1,11 +1,13 @@
 import type { z } from "zod";
 import type {
   GraphChatMessageSchema,
+  GraphChatMemberSchema,
   GraphChatSchema,
 } from "@/features/projects/lib/project.schemas";
 
 export type GraphChat = z.infer<typeof GraphChatSchema>;
 export type GraphChatMessage = z.infer<typeof GraphChatMessageSchema>;
+export type GraphChatMember = z.infer<typeof GraphChatMemberSchema>;
 
 export type ProjectSignal = {
   label: string;

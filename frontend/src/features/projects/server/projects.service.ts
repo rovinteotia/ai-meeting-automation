@@ -1,20 +1,17 @@
+import { z } from "zod";
 import type {
   GraphChat,
+  GraphChatMember,
   GraphChatMessage,
   Project,
 } from "@/features/projects/project.types";
 import { API } from "@/config/constants";
-import { logErrorTrace } from "@/lib/error-utils";
 import {
+  GraphChatMemberSchema,
   GraphChatMessageSchema,
   GraphChatSchema,
   GraphCollectionResponseSchema,
 } from "@/features/projects/lib/project.schemas";
-import {
-  assertGraphAuth,
-  fetchGraphWithRetry,
-  GraphAuthError,
-} from "@/server/integrations/graph";
 import {
   analyzeChatAsProject,
   type ChatMessageSnippet,
@@ -23,15 +20,19 @@ import {
   getStoredProjectInsight,
   storeProjectInsight,
 } from "@/features/projects/server/project-store";
+import { logErrorTrace } from "@/lib/error-utils";
+import {
+  assertGraphAuth,
+  fetchGraphWithRetry,
+  GraphAuthError,
+} from "@/server/integrations/graph";
 
-// Graph API hard-caps $top at 50 for the /me/chats/{id}/messages endpoint.
-// Exceeding this returns HTTP 400 "The limit of '50' for Top query has been exceeded."
 const MAX_MESSAGES_PER_CHAT = 50;
 const MAX_MESSAGE_CHARS = 500;
 const PROJECT_ANALYSIS_CONCURRENCY = 3;
 
-function isNamedGroupChat(chat: GraphChat): boolean {
-  return chat.chatType === "group" && Boolean(chat.topic?.trim());
+function isProjectEligibleChat(chat: GraphChat): boolean {
+  return (chat.chatType === "group" || chat.chatType === "meeting") && Boolean(chat.topic?.trim());
 }
 
 function decodeHtmlEntities(value: string): string {
@@ -73,6 +74,78 @@ function mapMessageToSnippet(message: GraphChatMessage): ChatMessageSnippet | nu
   };
 }
 
+function getParticipantNames(
+  members: GraphChatMember[],
+  messages: ChatMessageSnippet[]
+): string[] {
+  const memberNames = [
+    ...new Set(members.map((member) => member.displayName?.trim()).filter(Boolean)),
+  ];
+
+  if (memberNames.length > 0) {
+    return memberNames;
+  }
+
+  return [...new Set(messages.map((message) => message.author.trim()).filter(Boolean))];
+}
+
+function getEligibleOwnerNames(members: GraphChatMember[]): string[] {
+  return [
+    ...new Set(
+      members
+        .filter((member) =>
+          (member.roles ?? []).some((role) => {
+            const normalizedRole = role.trim().toLocaleLowerCase();
+            return (
+              normalizedRole.includes("owner") ||
+              normalizedRole.includes("organizer") ||
+              normalizedRole.includes("admin")
+            );
+          })
+        )
+        .map((member) => member.displayName?.trim())
+        .filter(Boolean)
+    ),
+  ];
+}
+
+function parseChatMembersPayload(rawData: unknown, chatId: string): {
+  members: GraphChatMember[];
+  nextLink: string;
+} {
+  const parsed = z
+    .object({
+      value: z.array(z.unknown()).optional(),
+      "@odata.nextLink": z.string().optional(),
+    })
+    .safeParse(rawData);
+
+  if (!parsed.success) {
+    logErrorTrace("Microsoft Graph returned an unexpected chat members payload shape", parsed.error, {
+      chatId,
+    });
+    return { members: [], nextLink: "" };
+  }
+
+  const members = (parsed.data.value ?? [])
+    .map((item) => GraphChatMemberSchema.safeParse(item))
+    .flatMap((result) => {
+      if (result.success) {
+        return [result.data];
+      }
+
+      logErrorTrace("Microsoft Graph returned an invalid chat member entry", result.error, {
+        chatId,
+      });
+      return [];
+    });
+
+  return {
+    members,
+    nextLink: parsed.data["@odata.nextLink"] ?? "",
+  };
+}
+
 async function getGroupChats(accessToken: string): Promise<GraphChat[]> {
   const params = new URLSearchParams({
     "$select": "id,topic,chatType,createdDateTime,lastUpdatedDateTime,webUrl",
@@ -84,9 +157,7 @@ async function getGroupChats(accessToken: string): Promise<GraphChat[]> {
 
   while (url) {
     const res = await fetchGraphWithRetry(url, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
+      headers: { Authorization: `Bearer ${accessToken}` },
       cache: "no-store",
     });
 
@@ -108,15 +179,13 @@ async function getGroupChats(accessToken: string): Promise<GraphChat[]> {
       return chats;
     }
 
-    const data = parsed.data;
-
-    for (const chat of data.value ?? []) {
-      if (isNamedGroupChat(chat)) {
+    for (const chat of parsed.data.value ?? []) {
+      if (isProjectEligibleChat(chat)) {
         chats.push(chat);
       }
     }
 
-    url = data["@odata.nextLink"] ?? "";
+    url = parsed.data["@odata.nextLink"] ?? "";
   }
 
   return chats.sort((a, b) =>
@@ -131,15 +200,10 @@ async function getChatMessageSnippets(
   const params = new URLSearchParams({
     "$top": String(MAX_MESSAGES_PER_CHAT),
   });
-
-  const url = `${API.GRAPH_BASE_URL}/me/chats/${encodeURIComponent(
-    chatId
-  )}/messages?${params.toString()}`;
+  const url = `${API.GRAPH_BASE_URL}/me/chats/${encodeURIComponent(chatId)}/messages?${params.toString()}`;
 
   const res = await fetchGraphWithRetry(url, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
+    headers: { Authorization: `Bearer ${accessToken}` },
     cache: "no-store",
   });
 
@@ -170,6 +234,77 @@ async function getChatMessageSnippets(
     .reverse();
 }
 
+async function getChatMembers(
+  accessToken: string,
+  chatId: string
+): Promise<GraphChatMember[]> {
+  let url = `${API.GRAPH_BASE_URL}/me/chats/${encodeURIComponent(chatId)}/members`;
+  const members: GraphChatMember[] = [];
+
+  while (url) {
+    const res = await fetchGraphWithRetry(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+
+    await assertGraphAuth(res);
+
+    if (!res.ok) {
+      const text = await res.text();
+      logErrorTrace("Failed to load Teams chat members from Microsoft Graph", text, {
+        chatId,
+        status: res.status,
+      });
+      return [];
+    }
+
+    const rawData = await res.json();
+    const parsedPayload = parseChatMembersPayload(rawData, chatId);
+
+    members.push(...parsedPayload.members);
+    url = parsedPayload.nextLink;
+  }
+
+  return members;
+}
+
+async function analyzeChat(
+  accessToken: string,
+  chat: GraphChat
+): Promise<Project | null> {
+  const chatTopic = chat.topic?.trim();
+  if (!chatTopic) {
+    return null;
+  }
+
+  const cachedProject = getStoredProjectInsight(chat.id, chat.lastUpdatedDateTime);
+  if (cachedProject) {
+    return cachedProject;
+  }
+
+  const [messages, members] = await Promise.all([
+    getChatMessageSnippets(accessToken, chat.id),
+    getChatMembers(accessToken, chat.id),
+  ]);
+
+  const project = await analyzeChatAsProject({
+    chatId: chat.id,
+    chatTopic,
+    createdDateTime: chat.createdDateTime,
+    lastUpdatedDateTime: chat.lastUpdatedDateTime,
+    webUrl: chat.webUrl,
+    messages,
+    participantNames: getParticipantNames(members, messages),
+    eligibleOwners: getEligibleOwnerNames(members),
+  });
+
+  if (project) {
+    storeProjectInsight(project);
+  }
+
+  return project;
+}
+
 export async function getProjects(accessToken: string): Promise<Project[]> {
   const chats = await getGroupChats(accessToken);
   const projects: Project[] = [];
@@ -178,32 +313,8 @@ export async function getProjects(accessToken: string): Promise<Project[]> {
     const batch = chats.slice(index, index + PROJECT_ANALYSIS_CONCURRENCY);
     const batchResults = await Promise.all(
       batch.map(async (chat) => {
-        const chatTopic = chat.topic?.trim();
-        if (!chatTopic) {
-          return null;
-        }
-
         try {
-          const cachedProject = getStoredProjectInsight(chat.id, chat.lastUpdatedDateTime);
-          if (cachedProject) {
-            return cachedProject;
-          }
-
-          const messages = await getChatMessageSnippets(accessToken, chat.id);
-          const project = await analyzeChatAsProject({
-            chatId: chat.id,
-            chatTopic,
-            createdDateTime: chat.createdDateTime,
-            lastUpdatedDateTime: chat.lastUpdatedDateTime,
-            webUrl: chat.webUrl,
-            messages,
-          });
-
-          if (project) {
-            storeProjectInsight(project);
-          }
-
-          return project;
+          return await analyzeChat(accessToken, chat);
         } catch (error) {
           if (error instanceof GraphAuthError) {
             throw error;
@@ -211,7 +322,7 @@ export async function getProjects(accessToken: string): Promise<Project[]> {
 
           logErrorTrace("Failed to analyze Teams chat as project", error, {
             chatId: chat.id,
-            chatTopic,
+            chatTopic: chat.topic?.trim(),
           });
           return null;
         }

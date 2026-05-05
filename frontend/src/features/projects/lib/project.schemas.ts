@@ -34,6 +34,12 @@ export const GraphChatMessageSchema = z.object({
     .optional(),
 });
 
+export const GraphChatMemberSchema = z.object({
+  id: z.string().optional().default(""),
+  displayName: z.string().nullable().optional(),
+  roles: z.array(z.string()).nullable().optional().default([]),
+}).passthrough();
+
 export const GraphCollectionResponseSchema = <T extends z.ZodTypeAny>(item: T) =>
   z.object({
     value: z.array(item).optional(),

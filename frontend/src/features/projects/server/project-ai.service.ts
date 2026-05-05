@@ -1,13 +1,9 @@
 import "server-only";
 
 import { z } from "zod";
+import type { Project, ProjectSignal } from "@/features/projects/project.types";
 import { llmEnv } from "@/lib/env";
-import type { Project } from "@/features/projects/project.types";
 import { openai } from "@/server/integrations/llm";
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
 
 export type ChatMessageSnippet = {
   author: string;
@@ -22,24 +18,10 @@ export type ProjectAnalysisInput = {
   lastUpdatedDateTime?: string | null;
   webUrl?: string | null;
   messages: ChatMessageSnippet[];
+  participantNames: string[];
+  eligibleOwners?: string[];
 };
 
-// ---------------------------------------------------------------------------
-// Schema
-// ---------------------------------------------------------------------------
-
-/**
- * Zod schema for the raw JSON returned by the LLM.
- *
- * Design decisions:
- * - `participants` cap raised to 20 — group chats can easily have >8 members
- *   and we must not discard valid payloads just because the chat is large.
- * - `signals[].detail` is optional (`.optional().default("")`) because some
- *   models return signals without the detail field when context is sparse.
- * - `projectName` falls back to "" and is coerced — the caller already
- *   falls back to chatTopic when projectName is empty.
- * - All string fields are `.trim()`-ed to guard against whitespace-only values.
- */
 const ProjectAnalysisSchema = z.object({
   isProject: z.boolean(),
   classification: z.enum(["project", "workstream", "status-only", "personal", "misc"]),
@@ -48,37 +30,98 @@ const ProjectAnalysisSchema = z.object({
   summary: z.string().trim().min(1).max(700),
   currentWork: z.array(z.string().trim().min(1).max(180)).max(5).default([]),
   blockers: z.array(z.string().trim().min(1).max(180)).max(4).default([]),
-  // Raised from 8 → 20: real group chats regularly exceed 8 participants.
   participants: z.array(z.string().trim().min(1).max(80)).max(20).default([]),
   signals: z
     .array(
       z.object({
         label: z.string().trim().min(1).max(60),
-        // detail is optional in LLM output — default to empty string to avoid
-        // "Invalid input: expected string, received undefined" ZodErrors.
         detail: z.string().trim().max(180).optional().default(""),
       })
     )
     .max(4)
     .default([]),
-  // The inferred admin/organizer — optional because not all chats have a clear owner.
   projectOwner: z.string().trim().max(80).optional().default(""),
 });
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
+type ParsedProjectAnalysis = z.infer<typeof ProjectAnalysisSchema>;
 
 const MIN_PROJECT_CONFIDENCE = 55;
-
-/** Max LLM retries on HTTP 429 (rate limit) before giving up for this chat. */
+const RECENT_ACTIVITY_WINDOW_DAYS = 14;
 const LLM_MAX_RETRIES = 3;
-/** Initial backoff in ms; doubles on each retry (exponential). */
 const LLM_INITIAL_BACKOFF_MS = 5_000;
+const WORK_KEYWORDS = [
+  "project",
+  "workstream",
+  "integration",
+  "deploy",
+  "deployment",
+  "release",
+  "api",
+  "repo",
+  "repository",
+  "testing",
+  "test",
+  "auth",
+  "bug",
+  "fix",
+  "issue",
+  "blocker",
+  "story",
+  "sprint",
+  "task",
+  "deadline",
+  "client",
+  "approval",
+  "migration",
+  "implementation",
+  "feature",
+  "frontend",
+  "backend",
+];
+const BLOCKER_KEYWORDS = ["blocker", "blocked", "issue", "error", "failure", "stuck", "delay"];
+const NON_PROJECT_KEYWORDS = ["birthday", "lunch", "leave", "holiday", "party", "weekend"];
+const SUMMARY_TOPIC_RULES = [
+  { keyword: "integration", summary: "Integration work is actively being coordinated." },
+  { keyword: "auth", summary: "Authentication and access setup are being worked through." },
+  { keyword: "testing", summary: "Testing and validation are part of the current delivery work." },
+  { keyword: "test", summary: "Testing and validation are part of the current delivery work." },
+  { keyword: "deploy", summary: "Deployment-related tasks are currently in progress." },
+  { keyword: "release", summary: "Release planning or rollout activity is underway." },
+  { keyword: "api", summary: "API-related implementation is part of the active workstream." },
+  { keyword: "frontend", summary: "Frontend implementation updates are being discussed." },
+  { keyword: "backend", summary: "Backend implementation work is currently active." },
+  { keyword: "client", summary: "Client-facing coordination or delivery updates are ongoing." },
+  { keyword: "approval", summary: "Approvals and dependencies are being tracked as part of delivery." },
+];
+const BLOCKER_SUMMARY_RULES = [
+  { keyword: "error", summary: "Recent discussion points to technical errors affecting progress." },
+  { keyword: "failure", summary: "Failure states or broken flows are blocking part of the work." },
+  { keyword: "blocked", summary: "Some tasks are currently blocked and need follow-up." },
+  { keyword: "blocker", summary: "Blockers have been raised in the recent project discussion." },
+  { keyword: "issue", summary: "Open issues are affecting ongoing delivery work." },
+  { keyword: "delay", summary: "Recent updates suggest delivery delays or follow-up dependencies." },
+];
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+function parseIsoDate(value?: string | null): Date | null {
+  if (!value) {
+    return null;
+  }
+
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function getRecentActivityCutoff(): Date {
+  return new Date(Date.now() - RECENT_ACTIVITY_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+}
+
+function getRecentMessages(messages: ChatMessageSnippet[]): ChatMessageSnippet[] {
+  const cutoff = getRecentActivityCutoff();
+  return messages.filter((message) => {
+    const createdAt = parseIsoDate(message.createdDateTime);
+    return createdAt !== null && createdAt >= cutoff;
+  });
+}
 
 function getMessageWindow(messages: ChatMessageSnippet[]) {
   const ordered = [...messages].sort((a, b) =>
@@ -92,8 +135,55 @@ function getMessageWindow(messages: ChatMessageSnippet[]) {
   };
 }
 
-function buildPrompt(input: ProjectAnalysisInput): string {
-  const snippets = input.messages
+function normalizeParticipantNames(participantNames: string[]): string[] {
+  return [...new Set(participantNames.map((name) => name.trim()).filter(Boolean))];
+}
+
+function normalizeParsedAnalysisPayload(payload: unknown): unknown {
+  if (!payload || typeof payload !== "object") {
+    return payload;
+  }
+
+  const candidate = payload as {
+    currentWork?: unknown;
+    blockers?: unknown;
+    participants?: unknown;
+    signals?: unknown;
+  };
+
+  return {
+    ...candidate,
+    currentWork: Array.isArray(candidate.currentWork)
+      ? candidate.currentWork.slice(0, 5)
+      : candidate.currentWork,
+    blockers: Array.isArray(candidate.blockers)
+      ? candidate.blockers.slice(0, 4)
+      : candidate.blockers,
+    participants: Array.isArray(candidate.participants)
+      ? candidate.participants.slice(0, 20)
+      : candidate.participants,
+    signals: Array.isArray(candidate.signals) ? candidate.signals.slice(0, 4) : candidate.signals,
+  };
+}
+
+function normalizeProjectOwner(
+  projectOwner: string,
+  eligibleOwners: string[] | undefined
+): string | null {
+  if (!projectOwner.trim() || !eligibleOwners?.length) {
+    return null;
+  }
+
+  const normalizedOwner = projectOwner.trim().toLocaleLowerCase();
+  const matchingOwner = eligibleOwners.find(
+    (candidate) => candidate.trim().toLocaleLowerCase() === normalizedOwner
+  );
+
+  return matchingOwner ? `${matchingOwner.trim()} (Project Manager)` : null;
+}
+
+function buildPrompt(input: ProjectAnalysisInput, recentMessages: ChatMessageSnippet[]): string {
+  const snippets = recentMessages
     .map((message, index) => {
       const when = message.createdDateTime ?? "unknown time";
       return `${index + 1}. [${when}] ${message.author}: ${message.content}`;
@@ -102,18 +192,21 @@ function buildPrompt(input: ProjectAnalysisInput): string {
 
   return `Chat title: ${input.chatTopic}
 Chat last updated: ${input.lastUpdatedDateTime ?? "unknown"}
+Recent activity cutoff: ${getRecentActivityCutoff().toISOString()}
+Participants in this chat: ${
+    input.participantNames.length ? input.participantNames.join(", ") : "None supplied"
+  }
+Eligible project owners (admins/organizers only): ${
+    input.eligibleOwners?.length ? input.eligibleOwners.join(", ") : "None supplied"
+  }
 
 Recent sanitized messages:
 ${snippets || "No readable recent messages."}`;
 }
 
-/**
- * Calls the LLM with exponential-backoff retry on HTTP 429 responses.
- * The OpenAI SDK wraps rate-limit responses in an `APIError` whose
- * `status` property is `429`.
- */
 async function callLlmWithRetry(
   input: ProjectAnalysisInput,
+  recentMessages: ChatMessageSnippet[],
   retries = LLM_MAX_RETRIES,
   backoff = LLM_INITIAL_BACKOFF_MS
 ): Promise<string | null> {
@@ -129,47 +222,47 @@ async function callLlmWithRetry(
 
 Privacy rule: never quote or reproduce raw chat messages. Return only derived project metadata.
 
-## Activity Rule (STRICTLY ENFORCE)
-Only classify a chat as a project or workstream (isProject: true) if it shows RECENT, REGULAR activity:
-- At least one message must have been sent within the last 30 days from today.
-- Messages should appear consistently over time, not as a single one-off burst.
-- If the chat has gone silent (no messages in the last 30 days), set isProject to false and classification to "status-only" or "misc" — even if the topic sounds like a project.
+## Activity Rule
+Only classify a chat as a project or workstream when the recent messages from the last 14 days clearly show ongoing work.
+Ignore stale chats and old historical threads.
 
 ## Project Classification
-Treat engineering delivery, product work, implementation updates, repos, blockers, stories, clients, releases, and recurring status around a concrete initiative as project/workstream evidence.
-Exclude purely personal, social, generic announcements, or one-off availability chatter unless it is clearly attached to an active project.
+Treat engineering delivery, product work, implementation updates, repos, blockers, stories, clients, releases, recurring status, approvals, integrations, and testing as project/workstream evidence.
+Exclude purely personal, social, generic announcements, or one-off availability chatter unless clearly tied to active work.
 
 ## Project Owner Rule
-The projectOwner is the group admin or organizer — the person who:
-- Created or set up the chat / named the group
-- Most frequently assigns tasks, sets agendas, shares deadlines, or directs others
-- Sends coordination messages like "please complete by...", "next steps:", "everyone please..."
-If multiple people share this role, pick the most dominant one. If it is genuinely unclear, return an empty string.
+The projectOwner must be selected only from the provided eligible project owners list.
+If no eligible owner is clearly supported, return an empty string.
 
-Return compact JSON with exactly these fields — all fields are required:
+## Participants Rule
+participants must contain only users from the provided chat participants list.
+Do not invent or infer people outside that list.
+
+Return compact JSON with exactly these fields:
 {
   "isProject": boolean,
   "classification": "project" | "workstream" | "status-only" | "personal" | "misc",
-  "projectName": string (1-100 chars; use chat title if unsure),
-  "confidence": number (0-100),
-  "summary": string (1-700 chars),
-  "currentWork": string[] (max 5 items, max 180 chars each),
-  "blockers": string[] (max 4 items, max 180 chars each),
-  "participants": string[] (list all unique participant names, max 80 chars each),
-  "projectOwner": string (display name of the inferred admin/organizer, or "" if unclear),
-  "signals": [{"label": string (max 60 chars), "detail": string (max 180 chars)}] (max 4 items)
+  "projectName": string,
+  "confidence": number,
+  "summary": string,
+  "currentWork": string[],
+  "blockers": string[],
+  "participants": string[],
+  "projectOwner": string,
+  "signals": [{"label": string, "detail": string}]
 }
 
-Use professional English. If not a project, still fill all fields briefly, but set isProject to false.`,
+Important formatting rule:
+- currentWork and blockers must be short summarized bullets in professional English.
+- Do not copy raw chat lines, greetings, links, or verbatim sentences from messages.
+- Each bullet should be a clean derived summary of the work or blocker.`,
         },
-        { role: "user", content: buildPrompt(input) },
+        { role: "user", content: buildPrompt(input, recentMessages) },
       ],
     });
 
     return completion.choices[0]?.message.content ?? null;
   } catch (error) {
-    // The OpenAI SDK throws APIError for HTTP-level failures.
-    // status 429 = rate limited — retry with exponential backoff.
     const apiError = error as { status?: number };
     if (apiError?.status === 429 && retries > 0) {
       const jitter = Math.random() * 1000;
@@ -178,50 +271,158 @@ Use professional English. If not a project, still fill all fields briefly, but s
         `[Project AI] LLM rate-limited (429). Retrying in ${Math.round(delay)}ms... (${retries} retries left)`
       );
       await new Promise((resolve) => setTimeout(resolve, delay));
-      return callLlmWithRetry(input, retries - 1, backoff * 2);
+      return callLlmWithRetry(input, recentMessages, retries - 1, backoff * 2);
     }
 
     throw error;
   }
 }
 
-// ---------------------------------------------------------------------------
-// Public API
-// ---------------------------------------------------------------------------
+function countKeywordHits(text: string, keywords: string[]): number {
+  const normalizedText = text.toLocaleLowerCase();
+  return keywords.reduce(
+    (score, keyword) => score + (normalizedText.includes(keyword) ? 1 : 0),
+    0
+  );
+}
 
-/**
- * Analyzes a Teams group chat via LLM and returns a structured Project object,
- * or null if the chat is not a recognisable project/workstream.
- *
- * @throws Re-throws any non-429 LLM errors so `getProjects` can log them.
- */
-export async function analyzeChatAsProject(
-  input: ProjectAnalysisInput
-): Promise<Project | null> {
-  if (input.messages.length === 0) {
+function takeRelevantMessageLines(
+  messages: ChatMessageSnippet[],
+  keywords: string[],
+  limit: number
+): string[] {
+  const items: string[] = [];
+
+  for (const message of messages) {
+    if (items.length >= limit) {
+      break;
+    }
+
+    const content = message.content.trim();
+    if (!content) {
+      continue;
+    }
+
+    if (countKeywordHits(content, keywords) === 0) {
+      continue;
+    }
+
+    const normalized = content.replace(/\s+/g, " ").slice(0, 180);
+    if (!items.includes(normalized)) {
+      items.push(normalized);
+    }
+  }
+
+  return items;
+}
+
+function buildSummarizedItems(
+  messages: ChatMessageSnippet[],
+  rules: Array<{ keyword: string; summary: string }>,
+  fallback: string,
+  limit: number
+): string[] {
+  const combinedText = messages.map((message) => message.content).join("\n").toLocaleLowerCase();
+  const items: string[] = [];
+
+  for (const rule of rules) {
+    if (items.length >= limit) {
+      break;
+    }
+
+    if (combinedText.includes(rule.keyword) && !items.includes(rule.summary)) {
+      items.push(rule.summary);
+    }
+  }
+
+  if (items.length === 0 && messages.length > 0) {
+    items.push(fallback);
+  }
+
+  return items.slice(0, limit);
+}
+
+function buildHeuristicSignals(
+  recentMessages: ChatMessageSnippet[],
+  participantNames: string[]
+): ProjectSignal[] {
+  const signals: ProjectSignal[] = [
+    {
+      label: "Recent activity",
+      detail: `${recentMessages.length} recent messages in the last ${RECENT_ACTIVITY_WINDOW_DAYS} days`,
+    },
+  ];
+
+  if (participantNames.length > 0) {
+    signals.push({
+      label: "Active participants",
+      detail: `${participantNames.length} people in this chat`,
+    });
+  }
+
+  const blockerMessages = takeRelevantMessageLines(recentMessages, BLOCKER_KEYWORDS, 1);
+  if (blockerMessages.length > 0) {
+    signals.push({
+      label: "Delivery risk",
+      detail: "Recent messages mention blockers or issues",
+    });
+  }
+
+  return signals.slice(0, 4);
+}
+
+function buildFallbackProject(input: ProjectAnalysisInput, recentMessages: ChatMessageSnippet[]): Project | null {
+  const combinedText = `${input.chatTopic}\n${recentMessages.map((message) => message.content).join("\n")}`;
+  const workScore = countKeywordHits(combinedText, WORK_KEYWORDS);
+  const nonProjectScore = countKeywordHits(combinedText, NON_PROJECT_KEYWORDS);
+  const uniqueAuthors = new Set(recentMessages.map((message) => message.author.trim()).filter(Boolean)).size;
+
+  if (workScore < 2 || workScore <= nonProjectScore) {
     return null;
   }
 
-  const raw = await callLlmWithRetry(input);
-  if (!raw) {
-    return null;
-  }
+  const currentWork = buildSummarizedItems(
+    recentMessages,
+    SUMMARY_TOPIC_RULES,
+    "Recent project-related delivery work is active in this group chat.",
+    5
+  );
+  const rawBlockers = takeRelevantMessageLines(recentMessages, BLOCKER_KEYWORDS, 4);
+  const blockers =
+    rawBlockers.length > 0
+      ? buildSummarizedItems(
+          recentMessages,
+          BLOCKER_SUMMARY_RULES,
+          "Recent discussion indicates blockers affecting project progress.",
+          4
+        )
+      : [];
+  const participants = normalizeParticipantNames(input.participantNames);
 
-  let parsedJson: unknown;
-  try {
-    parsedJson = JSON.parse(raw);
-  } catch (error) {
-    console.error("[Project AI] Failed to parse LLM JSON response", error);
-    return null;
-  }
+  return {
+    id: input.chatId,
+    name: input.chatTopic,
+    source: "teams-chat",
+    classification: workScore >= 4 ? "project" : "workstream",
+    confidence: Math.min(78, 58 + workScore * 4 + Math.min(uniqueAuthors, 3)),
+    summary: `Recent chat activity suggests active delivery work around ${input.chatTopic}. This project was identified using deterministic activity signals because the AI output was unavailable or low-confidence.`,
+    currentWork,
+    blockers,
+    participants,
+    signals: buildHeuristicSignals(recentMessages, participants),
+    projectOwner: null,
+    messageWindow: getMessageWindow(recentMessages),
+    createdDateTime: input.createdDateTime,
+    lastUpdatedDateTime: input.lastUpdatedDateTime,
+    webUrl: input.webUrl,
+  };
+}
 
-  const parsed = ProjectAnalysisSchema.safeParse(parsedJson);
-  if (!parsed.success) {
-    console.error("[Project AI] LLM response failed schema validation", parsed.error);
-    return null;
-  }
-
-  const analysis = parsed.data;
+function buildProjectFromAnalysis(
+  input: ProjectAnalysisInput,
+  recentMessages: ChatMessageSnippet[],
+  analysis: ParsedProjectAnalysis
+): Project | null {
   const classification =
     analysis.classification === "project" || analysis.classification === "workstream"
       ? analysis.classification
@@ -233,7 +434,6 @@ export async function analyzeChatAsProject(
 
   return {
     id: input.chatId,
-    // Fall back to chatTopic when the LLM returns an empty projectName.
     name: analysis.projectName || input.chatTopic,
     source: "teams-chat",
     classification,
@@ -241,13 +441,46 @@ export async function analyzeChatAsProject(
     summary: analysis.summary,
     currentWork: analysis.currentWork,
     blockers: analysis.blockers,
-    participants: analysis.participants,
+    participants: normalizeParticipantNames(input.participantNames),
     signals: analysis.signals,
-    // Empty string means the LLM could not determine an owner — treat as null.
-    projectOwner: analysis.projectOwner || null,
-    messageWindow: getMessageWindow(input.messages),
+    projectOwner: normalizeProjectOwner(analysis.projectOwner, input.eligibleOwners),
+    messageWindow: getMessageWindow(recentMessages),
     createdDateTime: input.createdDateTime,
     lastUpdatedDateTime: input.lastUpdatedDateTime,
     webUrl: input.webUrl,
   };
+}
+
+export async function analyzeChatAsProject(
+  input: ProjectAnalysisInput
+): Promise<Project | null> {
+  if (input.messages.length === 0) {
+    return null;
+  }
+
+  const recentMessages = getRecentMessages(input.messages);
+  if (recentMessages.length === 0) {
+    return null;
+  }
+
+  try {
+    const raw = await callLlmWithRetry(input, recentMessages);
+    if (raw) {
+      const parsedJson = JSON.parse(raw);
+      const parsed = ProjectAnalysisSchema.safeParse(normalizeParsedAnalysisPayload(parsedJson));
+
+      if (parsed.success) {
+        const llmProject = buildProjectFromAnalysis(input, recentMessages, parsed.data);
+        if (llmProject) {
+          return llmProject;
+        }
+      } else {
+        console.error("[Project AI] LLM response failed schema validation", parsed.error);
+      }
+    }
+  } catch (error) {
+    console.error("[Project AI] Failed to analyze chat with LLM", error);
+  }
+
+  return buildFallbackProject(input, recentMessages);
 }

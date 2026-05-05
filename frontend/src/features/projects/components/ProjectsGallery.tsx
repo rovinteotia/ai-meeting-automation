@@ -1,7 +1,5 @@
 import type React from "react";
 import {
-  Activity,
-  AlertTriangle,
   ExternalLink,
   FolderKanban,
   Sparkles,
@@ -11,7 +9,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -41,7 +38,7 @@ export function ProjectsGallery({ projects }: ProjectsGalleryProps) {
   }
 
   return (
-    <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <section className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
       {projects.map((project) => (
         <ProjectCard key={project.id} project={project} />
       ))}
@@ -50,45 +47,21 @@ export function ProjectsGallery({ projects }: ProjectsGalleryProps) {
 }
 
 function ProjectCard({ project }: { project: Project }) {
-  const lastActive = project.messageWindow.lastMessageAt
-    ? new Intl.DateTimeFormat("en", {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-      }).format(new Date(project.messageWindow.lastMessageAt))
-    : "Recent chat activity";
-
   return (
-    <Card className="rounded-lg">
-      <CardHeader>
-        <CardTitle className="flex min-w-0 items-center gap-2">
+    <Card className="h-fit self-start rounded-2xl border-border/70 shadow-sm">
+      <CardHeader className="space-y-3 pb-4">
+        <CardTitle className="flex min-w-0 items-start gap-3 text-xl leading-7">
           <FolderKanban className="h-5 w-5 shrink-0 text-primary" />
-          <span className="truncate">{project.name}</span>
+          <span className="line-clamp-2">{project.name}</span>
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-sm leading-6">
           {project.classification === "project" ? "Project" : "Workstream"} detected from Teams chat signals
         </CardDescription>
-        <CardAction>
-          <Badge variant="secondary">{project.confidence}%</Badge>
-        </CardAction>
       </CardHeader>
-      <CardContent className="space-y-5">
-        <p className="text-sm leading-6 text-muted-foreground">{project.summary}</p>
+      <CardContent className="space-y-6">
+        <p className="text-sm leading-7 text-muted-foreground">{project.summary}</p>
 
         <div className="grid gap-3 text-sm">
-          <InfoRow
-            icon={<Activity className="h-4 w-4" />}
-            label="Current work"
-            values={project.currentWork}
-            emptyValue="No active work identified."
-          />
-          <InfoRow
-            icon={<AlertTriangle className="h-4 w-4" />}
-            label="Blockers"
-            values={project.blockers}
-            emptyValue="No blockers identified."
-          />
           <InfoRow
             icon={<Users className="h-4 w-4" />}
             label="People"
@@ -103,12 +76,12 @@ function ProjectCard({ project }: { project: Project }) {
               <Sparkles className="h-4 w-4 text-primary" />
               AI signals
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {project.signals.map((signal) => (
                 <Badge
                   key={`${signal.label}-${signal.detail}`}
                   variant="outline"
-                  className="h-auto max-w-full whitespace-normal py-1 text-left"
+                  className="h-auto max-w-full rounded-full border-border/70 px-3 py-1.5 text-left text-xs font-normal leading-5"
                 >
                   {signal.label}: {signal.detail}
                 </Badge>
@@ -117,12 +90,9 @@ function ProjectCard({ project }: { project: Project }) {
           </div>
         ) : null}
 
-        <div className="flex items-center justify-between gap-3 border-t pt-4 text-xs text-muted-foreground">
-          <span>
-            {project.messageWindow.messageCount} recent messages analyzed &middot; {lastActive}
-          </span>
+        <div className="flex items-center justify-end border-t pt-4 text-xs text-muted-foreground">
           {project.webUrl ? (
-            <Button asChild variant="ghost" size="sm" className="h-8 px-2">
+            <Button asChild variant="ghost" size="sm" className="h-8 rounded-full px-3">
               <a href={project.webUrl} target="_blank" rel="noreferrer">
                 <ExternalLink className="h-4 w-4" />
                 Open
@@ -149,14 +119,17 @@ function InfoRow({
   const displayValues = values.length > 0 ? values : [emptyValue];
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-2">
       <div className="flex items-center gap-2 font-medium">
         <span className="text-primary">{icon}</span>
         {label}
       </div>
-      <ul className="space-y-1 text-muted-foreground">
+      <ul className="flex flex-wrap gap-2 text-muted-foreground">
         {displayValues.map((value) => (
-          <li key={value} className="leading-5">
+          <li
+            key={value}
+            className="rounded-full border border-border/70 bg-muted/30 px-3 py-1 text-xs leading-5"
+          >
             {value}
           </li>
         ))}
