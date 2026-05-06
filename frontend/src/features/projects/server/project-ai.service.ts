@@ -2,6 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 import type { Project, ProjectSignal } from "@/features/projects/project.types";
+import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
+import type { ProjectKnowledgeContext } from "@/features/projects/server/project-knowledge.service";
 import { openai } from "@/server/clients/openai-client";
 import { llmEnv } from "@/shared/config/env";
 
@@ -22,13 +24,27 @@ export type ProjectAnalysisInput = {
   eligibleOwners?: string[];
 };
 
+const EMPTY_KNOWLEDGE_CONTEXT: ProjectKnowledgeContext = {
+  sources: [],
+  excerpts: [],
+};
+
 const ProjectAnalysisSchema = z.object({
   isProject: z.boolean(),
   classification: z.enum(["project", "workstream", "status-only", "personal", "misc"]),
   projectName: z.string().trim().max(100).default(""),
   confidence: z.number().min(0).max(100),
+  health: z.enum(["on-track", "at-risk", "blocked", "needs-review"]).default("needs-review"),
   summary: z.string().trim().min(1).max(700),
+  contextSummary: z.string().trim().max(700).default(""),
+  keyCapabilities: z.array(z.string().trim().min(1).max(180)).max(5).default([]),
+  techStack: z.array(z.string().trim().min(1).max(120)).max(8).default([]),
+  stakeholders: z.array(z.string().trim().min(1).max(120)).max(8).default([]),
+  businessOutcomes: z.array(z.string().trim().min(1).max(180)).max(5).default([]),
+  objectives: z.array(z.string().trim().min(1).max(180)).max(4).default([]),
   currentWork: z.array(z.string().trim().min(1).max(180)).max(5).default([]),
+  recentHighlights: z.array(z.string().trim().min(1).max(180)).max(4).default([]),
+  nextSteps: z.array(z.string().trim().min(1).max(180)).max(5).default([]),
   blockers: z.array(z.string().trim().min(1).max(180)).max(4).default([]),
   participants: z.array(z.string().trim().min(1).max(80)).max(20).default([]),
   signals: z
@@ -147,7 +163,15 @@ function normalizeParsedAnalysisPayload(payload: unknown): unknown {
   }
 
   const candidate = payload as {
+    contextSummary?: unknown;
+    keyCapabilities?: unknown;
+    techStack?: unknown;
+    stakeholders?: unknown;
+    businessOutcomes?: unknown;
+    objectives?: unknown;
     currentWork?: unknown;
+    recentHighlights?: unknown;
+    nextSteps?: unknown;
     blockers?: unknown;
     participants?: unknown;
     signals?: unknown;
@@ -155,9 +179,34 @@ function normalizeParsedAnalysisPayload(payload: unknown): unknown {
 
   return {
     ...candidate,
+    contextSummary:
+      typeof candidate.contextSummary === "string"
+        ? candidate.contextSummary.slice(0, 700)
+        : candidate.contextSummary,
+    keyCapabilities: Array.isArray(candidate.keyCapabilities)
+      ? candidate.keyCapabilities.slice(0, 5)
+      : candidate.keyCapabilities,
+    techStack: Array.isArray(candidate.techStack)
+      ? candidate.techStack.slice(0, 8)
+      : candidate.techStack,
+    stakeholders: Array.isArray(candidate.stakeholders)
+      ? candidate.stakeholders.slice(0, 8)
+      : candidate.stakeholders,
+    businessOutcomes: Array.isArray(candidate.businessOutcomes)
+      ? candidate.businessOutcomes.slice(0, 5)
+      : candidate.businessOutcomes,
+    objectives: Array.isArray(candidate.objectives)
+      ? candidate.objectives.slice(0, 4)
+      : candidate.objectives,
     currentWork: Array.isArray(candidate.currentWork)
       ? candidate.currentWork.slice(0, 5)
       : candidate.currentWork,
+    recentHighlights: Array.isArray(candidate.recentHighlights)
+      ? candidate.recentHighlights.slice(0, 4)
+      : candidate.recentHighlights,
+    nextSteps: Array.isArray(candidate.nextSteps)
+      ? candidate.nextSteps.slice(0, 5)
+      : candidate.nextSteps,
     blockers: Array.isArray(candidate.blockers)
       ? candidate.blockers.slice(0, 4)
       : candidate.blockers,
@@ -184,7 +233,12 @@ function normalizeProjectOwner(
   return matchingOwner ? `${matchingOwner.trim()} (Project Manager)` : null;
 }
 
-function buildPrompt(input: ProjectAnalysisInput, recentMessages: ChatMessageSnippet[]): string {
+function buildPrompt(
+  input: ProjectAnalysisInput,
+  recentMessages: ChatMessageSnippet[],
+  knowledgeContext: ProjectKnowledgeContext
+): string {
+  const safeKnowledgeContext = knowledgeContext ?? EMPTY_KNOWLEDGE_CONTEXT;
   const snippets = recentMessages
     .map((message, index) => {
       const when = message.createdDateTime ?? "unknown time";
@@ -201,6 +255,14 @@ Participants in this chat: ${
 Eligible project owners (admins/organizers only): ${
     input.eligibleOwners?.length ? input.eligibleOwners.join(", ") : "None supplied"
   }
+  Knowledge sources matched from local documentation: ${
+    safeKnowledgeContext.sources.length
+      ? safeKnowledgeContext.sources.map((source) => `${source.title} (${source.path})`).join(", ")
+      : "None matched"
+  }
+
+Relevant documentation context:
+${safeKnowledgeContext.excerpts.join("\n\n") || "No documentation context matched for this chat."}
 
 Recent sanitized messages:
 ${snippets || "No readable recent messages."}`;
@@ -209,6 +271,7 @@ ${snippets || "No readable recent messages."}`;
 async function callLlmWithRetry(
   input: ProjectAnalysisInput,
   recentMessages: ChatMessageSnippet[],
+  knowledgeContext: ProjectKnowledgeContext,
   retries = LLM_MAX_RETRIES,
   backoff = LLM_INITIAL_BACKOFF_MS
 ): Promise<string | null> {
@@ -250,8 +313,17 @@ Return compact JSON with exactly these fields:
   "classification": "project" | "workstream" | "status-only" | "personal" | "misc",
   "projectName": string,
   "confidence": number,
+  "health": "on-track" | "at-risk" | "blocked" | "needs-review",
   "summary": string,
+  "contextSummary": string,
+  "keyCapabilities": string[],
+  "techStack": string[],
+  "stakeholders": string[],
+  "businessOutcomes": string[],
+  "objectives": string[],
   "currentWork": string[],
+  "recentHighlights": string[],
+  "nextSteps": string[],
   "blockers": string[],
   "participants": string[],
   "projectOwner": string,
@@ -259,11 +331,14 @@ Return compact JSON with exactly these fields:
 }
 
 Important formatting rule:
+- contextSummary must combine the most relevant project intent from chat + documentation context without quoting source text verbatim.
+- keyCapabilities, techStack, stakeholders, businessOutcomes, objectives, currentWork, recentHighlights, nextSteps and blockers must be concise derived bullets.
+- objectives, currentWork, recentHighlights, nextSteps and blockers must be short summarized bullets in professional English.
 - currentWork and blockers must be short summarized bullets in professional English.
 - Do not copy raw chat lines, greetings, links, or verbatim sentences from messages.
 - Each bullet should be a clean derived summary of the work or blocker.`,
         },
-        { role: "user", content: buildPrompt(input, recentMessages) },
+        { role: "user", content: buildPrompt(input, recentMessages, knowledgeContext) },
       ],
     });
 
@@ -277,7 +352,7 @@ Important formatting rule:
         `[Project AI] LLM rate-limited (429). Retrying in ${Math.round(delay)}ms... (${retries} retries left)`
       );
       await new Promise((resolve) => setTimeout(resolve, delay));
-      return callLlmWithRetry(input, recentMessages, retries - 1, backoff * 2);
+      return callLlmWithRetry(input, recentMessages, knowledgeContext, retries - 1, backoff * 2);
     }
 
     if (apiError?.status === 429) {
@@ -383,7 +458,49 @@ function buildHeuristicSignals(
   return signals.slice(0, 4);
 }
 
-function buildFallbackProject(input: ProjectAnalysisInput, recentMessages: ChatMessageSnippet[]): Project | null {
+function deriveKnowledgeFallback(
+  knowledgeContext: ProjectKnowledgeContext
+): Pick<Project, "contextSummary" | "keyCapabilities" | "techStack" | "stakeholders" | "businessOutcomes" | "knowledgeSources"> {
+  const safeKnowledgeContext = knowledgeContext ?? EMPTY_KNOWLEDGE_CONTEXT;
+  const joinedContext = safeKnowledgeContext.excerpts.join(" ");
+  const sentences = joinedContext
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+
+  return {
+    contextSummary: sentences[0] ?? "",
+    keyCapabilities: sentences.slice(1, 4),
+    techStack: [],
+    stakeholders: [],
+    businessOutcomes: sentences.slice(4, 7),
+    knowledgeSources: safeKnowledgeContext.sources,
+  };
+}
+
+function inferHealthFromMessages(recentMessages: ChatMessageSnippet[]): Project["health"] {
+  const combinedText = recentMessages.map((message) => message.content).join("\n").toLocaleLowerCase();
+
+  if (BLOCKER_KEYWORDS.some((keyword) => combinedText.includes(keyword))) {
+    if (combinedText.includes("blocked") || combinedText.includes("stuck")) {
+      return "blocked";
+    }
+
+    return "at-risk";
+  }
+
+  if (recentMessages.length <= 2) {
+    return "needs-review";
+  }
+
+  return "on-track";
+}
+
+function buildFallbackProject(
+  input: ProjectAnalysisInput,
+  recentMessages: ChatMessageSnippet[],
+  knowledgeContext: ProjectKnowledgeContext
+): Project | null {
   const combinedText = `${input.chatTopic}\n${recentMessages.map((message) => message.content).join("\n")}`;
   const workScore = countKeywordHits(combinedText, WORK_KEYWORDS);
   const nonProjectScore = countKeywordHits(combinedText, NON_PROJECT_KEYWORDS);
@@ -409,16 +526,47 @@ function buildFallbackProject(input: ProjectAnalysisInput, recentMessages: ChatM
           4
         )
       : [];
+  const objectives = buildSummarizedItems(
+    recentMessages,
+    SUMMARY_TOPIC_RULES,
+    `The team is coordinating delivery activity for ${input.chatTopic}.`,
+    3
+  );
+  const recentHighlights =
+    currentWork.length > 0
+      ? currentWork.slice(0, 3)
+      : ["Recent project discussion indicates delivery activity is ongoing."];
+  const nextSteps =
+    blockers.length > 0
+      ? [
+          "Resolve the active blocker threads and confirm ownership for follow-up.",
+          "Share the next status update once dependencies are cleared.",
+        ]
+      : [
+          "Continue progressing the active delivery items discussed in the chat.",
+          "Post the next concrete milestone update in the project thread.",
+        ];
   const participants = normalizeParticipantNames(input.participantNames);
+  const knowledgeFallback = deriveKnowledgeFallback(knowledgeContext);
 
-  return {
+  return normalizeStoredProject({
     id: input.chatId,
     name: input.chatTopic,
     source: "teams-chat",
     classification: workScore >= 4 ? "project" : "workstream",
     confidence: Math.min(78, 58 + workScore * 4 + Math.min(uniqueAuthors, 3)),
+    health: inferHealthFromMessages(recentMessages),
     summary: `Recent chat activity suggests active delivery work around ${input.chatTopic}. This project was identified using deterministic activity signals because the AI output was unavailable or low-confidence.`,
+    contextSummary: knowledgeFallback.contextSummary,
+    keyCapabilities: knowledgeFallback.keyCapabilities,
+    techStack: knowledgeFallback.techStack,
+    stakeholders: knowledgeFallback.stakeholders,
+    businessOutcomes: knowledgeFallback.businessOutcomes,
+    knowledgeSources: knowledgeFallback.knowledgeSources,
+    objectives,
     currentWork,
+    recentHighlights,
+    nextSteps,
     blockers,
     participants,
     signals: buildHeuristicSignals(recentMessages, participants),
@@ -427,12 +575,13 @@ function buildFallbackProject(input: ProjectAnalysisInput, recentMessages: ChatM
     createdDateTime: input.createdDateTime,
     lastUpdatedDateTime: input.lastUpdatedDateTime,
     webUrl: input.webUrl,
-  };
+  });
 }
 
 function buildProjectFromAnalysis(
   input: ProjectAnalysisInput,
   recentMessages: ChatMessageSnippet[],
+  knowledgeContext: ProjectKnowledgeContext,
   analysis: ParsedProjectAnalysis
 ): Project | null {
   const classification =
@@ -444,14 +593,24 @@ function buildProjectFromAnalysis(
     return null;
   }
 
-  return {
+  return normalizeStoredProject({
     id: input.chatId,
     name: analysis.projectName || input.chatTopic,
     source: "teams-chat",
     classification,
     confidence: Math.round(analysis.confidence),
+    health: analysis.health,
     summary: analysis.summary,
+    contextSummary: analysis.contextSummary,
+    keyCapabilities: analysis.keyCapabilities,
+    techStack: analysis.techStack,
+    stakeholders: analysis.stakeholders,
+    businessOutcomes: analysis.businessOutcomes,
+    knowledgeSources: knowledgeContext.sources,
+    objectives: analysis.objectives,
     currentWork: analysis.currentWork,
+    recentHighlights: analysis.recentHighlights,
+    nextSteps: analysis.nextSteps,
     blockers: analysis.blockers,
     participants: normalizeParticipantNames(input.participantNames),
     signals: analysis.signals,
@@ -460,12 +619,14 @@ function buildProjectFromAnalysis(
     createdDateTime: input.createdDateTime,
     lastUpdatedDateTime: input.lastUpdatedDateTime,
     webUrl: input.webUrl,
-  };
+  });
 }
 
 export async function analyzeChatAsProject(
-  input: ProjectAnalysisInput
+  input: ProjectAnalysisInput,
+  knowledgeContext: ProjectKnowledgeContext
 ): Promise<Project | null> {
+  const safeKnowledgeContext = knowledgeContext ?? EMPTY_KNOWLEDGE_CONTEXT;
   if (input.messages.length === 0) {
     return null;
   }
@@ -476,13 +637,18 @@ export async function analyzeChatAsProject(
   }
 
   try {
-    const raw = await callLlmWithRetry(input, recentMessages);
+    const raw = await callLlmWithRetry(input, recentMessages, safeKnowledgeContext);
     if (raw) {
       const parsedJson = JSON.parse(raw);
       const parsed = ProjectAnalysisSchema.safeParse(normalizeParsedAnalysisPayload(parsedJson));
 
       if (parsed.success) {
-        const llmProject = buildProjectFromAnalysis(input, recentMessages, parsed.data);
+        const llmProject = buildProjectFromAnalysis(
+          input,
+          recentMessages,
+          safeKnowledgeContext,
+          parsed.data
+        );
         if (llmProject) {
           return llmProject;
         }
@@ -494,5 +660,5 @@ export async function analyzeChatAsProject(
     console.error("[Project AI] Failed to analyze chat with LLM", error);
   }
 
-  return buildFallbackProject(input, recentMessages);
+  return buildFallbackProject(input, recentMessages, safeKnowledgeContext);
 }

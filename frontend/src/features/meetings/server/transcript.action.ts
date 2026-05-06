@@ -15,6 +15,7 @@ import {
   getStoredTranscriptInsight,
   storeTranscriptInsight,
 } from "@/features/meetings/server/transcript-insight.store";
+import type { MeetingTranscriptInsight } from "@/features/meetings/meeting.types";
 import { openai } from "@/server/clients/openai-client";
 import { llmEnv } from "@/shared/config/env";
 import { cleanVttTranscript } from "@/shared/utils/transcript";
@@ -27,7 +28,7 @@ const TranscriptInputSchema = z.object({
 });
 
 type ActionResult =
-  | { success: true; insight: TranscriptInsight }
+  | { success: true; insight: MeetingTranscriptInsight }
   | { success: false; error: string };
 
 const CHAR_LIMIT = 30_000;
@@ -422,6 +423,72 @@ Transcript:
 ${transcriptContent}`;
 }
 
+async function fetchMeetingTranscript(
+  accessToken: string,
+  joinUrl: string,
+  endTime: string
+): Promise<{
+  meetingId: string;
+  transcriptId: string;
+  transcriptCreatedAt: string | null;
+  transcriptContent: string;
+} | null> {
+  const onlineMeeting = await getOnlineMeetingByUrl(accessToken, joinUrl);
+  if (!onlineMeeting) {
+    return null;
+  }
+
+  const teamsMeetingId = String(onlineMeeting.id);
+  const transcripts = await getTranscripts(accessToken, teamsMeetingId);
+  if (transcripts.length === 0) {
+    return null;
+  }
+
+  const meetingEnd = new Date(endTime).getTime();
+  let bestMatch: Record<string, unknown> | null = null;
+  let smallestDiff = Number.POSITIVE_INFINITY;
+
+  for (const transcript of transcripts) {
+    if (!transcript.createdDateTime) {
+      continue;
+    }
+
+    const createdTime = new Date(String(transcript.createdDateTime)).getTime();
+    const diff = Math.abs(createdTime - meetingEnd);
+
+    if (diff < smallestDiff) {
+      smallestDiff = diff;
+      bestMatch = transcript;
+    }
+  }
+
+  if (!bestMatch || smallestDiff > MAX_TRANSCRIPT_MATCH_WINDOW_MS) {
+    return null;
+  }
+
+  let transcriptContent = await getTranscriptContent(
+    accessToken,
+    teamsMeetingId,
+    String(bestMatch.id)
+  );
+
+  if (!transcriptContent) {
+    return null;
+  }
+
+  transcriptContent = cleanVttTranscript(transcriptContent);
+  if (transcriptContent.length > CHAR_LIMIT) {
+    transcriptContent = transcriptContent.slice(0, CHAR_LIMIT);
+  }
+
+  return {
+    meetingId: teamsMeetingId,
+    transcriptId: String(bestMatch.id),
+    transcriptCreatedAt: bestMatch.createdDateTime ? String(bestMatch.createdDateTime) : null,
+    transcriptContent,
+  };
+}
+
 function cleanModelText(value: string): string {
   return value
     .replace(/^```json\s*/i, "")
@@ -451,7 +518,7 @@ function parseLegacyTranscriptInsight(rawContent: string): Partial<TranscriptIns
     const normalized = normalizeSectionName(line.replace(/:$/, ""));
     if (
       [
-        "speaker key points",
+        "key points",
         "decision items",
         "action items",
         "risk analysis",
@@ -468,7 +535,7 @@ function parseLegacyTranscriptInsight(rawContent: string): Partial<TranscriptIns
     sections[currentSection].push(line);
   }
 
-  const speaker_key_points = (sections["speaker key points"] ?? [])
+  const speaker_key_points = (sections["key points"] ?? [])
     .map((line) => line.replace(/^[-*]\s*/, ""))
     .map((line) => {
       const match = line.match(/^([^:]+?)\s*[:\-]\s*(.+)$/);
@@ -682,7 +749,7 @@ Return exactly this JSON shape:
 If a section has no content, return an empty array. raw_summary must be a short human-readable paragraph summarizing the meeting in plain English. Do not return JSON, arrays, markdown, labels, or schema-like text inside raw_summary.
 raw_summary should be 2-4 sentences, focus on the real meeting outcome, and avoid repeating the same phrase.
 
-Speaker key points should capture one clean, meaningful contribution per speaker.
+key points should capture one clean, meaningful contribution per speaker.
 Action items must focus on assigned or committed tasks.
 Key decisions should include only finalized decisions.
 Risk analysis should capture concrete concerns, blockers, dependencies, or quality risks discussed in the meeting.`;
@@ -699,78 +766,37 @@ export async function generateTranscriptAction(
     return { success: false, error: `Invalid input: ${message}` };
   }
 
-  const cachedInsight = await getStoredTranscriptInsight(
-    joinUrl,
-    startTime,
-    endTime,
-    TRANSCRIPT_SUMMARY_VERSION
-  );
-  if (cachedInsight) {
-    return {
-      success: true,
-      insight: {
-        speaker_key_points: cachedInsight.speaker_key_points,
-        action_items: cachedInsight.action_items,
-        key_decisions: cachedInsight.key_decisions,
-        follow_up_activities: cachedInsight.follow_up_activities,
-        risk_analysis: cachedInsight.risk_analysis,
-        raw_summary: cachedInsight.raw_summary,
-      },
-    };
-  }
-
-  const session = await requireDashboardSession();
-  const meetingEnd = new Date(endTime).getTime();
-
   try {
-    const onlineMeeting = await getOnlineMeetingByUrl(session.accessToken, joinUrl);
-    if (!onlineMeeting) {
-      return { success: false, error: "Could not find the associated Microsoft Teams meeting." };
-    }
+    const session = await requireDashboardSession();
+    const transcriptResult = await fetchMeetingTranscript(session.accessToken, joinUrl, endTime);
 
-    const teamsMeetingId = String(onlineMeeting.id);
-    const transcripts = await getTranscripts(session.accessToken, teamsMeetingId);
-    if (transcripts.length === 0) {
+    if (!transcriptResult) {
       return {
         success: false,
-        error: "No transcripts available. Was the meeting recorded and transcribed?",
+        error:
+          "No transcript found for this meeting. Was it recorded and transcribed in Microsoft Teams?",
       };
     }
 
-    let bestMatch: Record<string, unknown> | null = null;
-    let smallestDiff = Number.POSITIVE_INFINITY;
-
-    for (const transcript of transcripts) {
-      if (!transcript.createdDateTime) {
-        continue;
-      }
-
-      const createdTime = new Date(String(transcript.createdDateTime)).getTime();
-      const diff = Math.abs(createdTime - meetingEnd);
-
-      if (diff < smallestDiff) {
-        smallestDiff = diff;
-        bestMatch = transcript;
-      }
-    }
-
-    if (!bestMatch || smallestDiff > MAX_TRANSCRIPT_MATCH_WINDOW_MS) {
-      return { success: false, error: "No transcript found for this specific meeting occurrence." };
-    }
-
-    let transcriptContent = await getTranscriptContent(
-      session.accessToken,
-      teamsMeetingId,
-      String(bestMatch.id)
+    const cachedInsight = await getStoredTranscriptInsight(
+      joinUrl,
+      startTime,
+      endTime,
+      TRANSCRIPT_SUMMARY_VERSION
     );
-
-    if (!transcriptContent) {
-      return { success: false, error: "Failed to download the transcript content." };
-    }
-
-    transcriptContent = cleanVttTranscript(transcriptContent);
-    if (transcriptContent.length > CHAR_LIMIT) {
-      transcriptContent = transcriptContent.slice(0, CHAR_LIMIT);
+    if (cachedInsight) {
+      return {
+        success: true,
+        insight: {
+          speaker_key_points: cachedInsight.speaker_key_points,
+          action_items: cachedInsight.action_items,
+          key_decisions: cachedInsight.key_decisions,
+          follow_up_activities: cachedInsight.follow_up_activities,
+          risk_analysis: cachedInsight.risk_analysis,
+          raw_summary: cachedInsight.raw_summary,
+          raw_transcript: transcriptResult.transcriptContent,
+        },
+      };
     }
 
     const completion = await openai.chat.completions.create({
@@ -781,7 +807,12 @@ export async function generateTranscriptAction(
         { role: "system", content: TRANSCRIPT_INSIGHT_SYSTEM_PROMPT },
         {
           role: "user",
-          content: buildTranscriptInsightPrompt(subject, startTime, endTime, transcriptContent),
+          content: buildTranscriptInsightPrompt(
+            subject,
+            startTime,
+            endTime,
+            transcriptResult.transcriptContent
+          ),
         },
       ],
     });
@@ -818,15 +849,13 @@ export async function generateTranscriptAction(
 
     await storeTranscriptInsight(
       {
-        meetingId: teamsMeetingId,
-        transcriptId: String(bestMatch.id),
+        meetingId: transcriptResult.meetingId,
+        transcriptId: transcriptResult.transcriptId,
         joinUrl,
         subject,
         startTime,
         endTime,
-        transcriptCreatedAt: bestMatch.createdDateTime
-          ? String(bestMatch.createdDateTime)
-          : null,
+        transcriptCreatedAt: transcriptResult.transcriptCreatedAt,
         speaker_key_points: normalizedInsight.speaker_key_points,
         action_items: normalizedInsight.action_items,
         key_decisions: normalizedInsight.key_decisions,
@@ -837,7 +866,13 @@ export async function generateTranscriptAction(
       TRANSCRIPT_SUMMARY_VERSION
     );
 
-    return { success: true, insight: normalizedInsight };
+    return {
+      success: true,
+      insight: {
+        ...normalizedInsight,
+        raw_transcript: transcriptResult.transcriptContent,
+      },
+    };
   } catch (error: unknown) {
     console.error("[generateTranscriptAction error]", error);
     const message = error instanceof Error ? error.message : "An unexpected error occurred.";

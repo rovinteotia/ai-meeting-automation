@@ -47,4 +47,5 @@ export type MeetingTranscriptInsight = {
   follow_up_activities: TranscriptFollowUp[];
   risk_analysis: TranscriptRisk[];
   raw_summary: string;
+  raw_transcript: string;
 };

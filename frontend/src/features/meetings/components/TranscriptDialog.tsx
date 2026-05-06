@@ -16,8 +16,13 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   DialogTrigger,
 } from "@/components/ui";
+import { parseRawTranscriptEntries } from "@/features/meetings/lib/raw-transcript";
 import type { MeetingTranscriptInsight } from "@/features/meetings/meeting.types";
 
 interface TranscriptDialogProps {
@@ -43,6 +48,7 @@ export function TranscriptDialog({
   const riskAnalysis = insight?.risk_analysis ?? [];
   const followUpActivities = insight?.follow_up_activities ?? [];
   const rawSummary = formatSummaryText(insight?.raw_summary ?? "");
+  const rawTranscriptEntries = parseRawTranscriptEntries(insight?.raw_transcript ?? "");
 
   return (
     <Dialog onOpenChange={(open) => open && onOpen()}>
@@ -81,152 +87,182 @@ export function TranscriptDialog({
               </p>
             </div>
           ) : insight ? (
-            <div className="space-y-6">
-              <InsightSection title="Summary">
-                {rawSummary ? (
-                  <p className="text-sm leading-7 text-slate-700">{rawSummary}</p>
-                ) : (
-                  <EmptyText text="No summary available." />
-                )}
-              </InsightSection>
+            <Tabs defaultValue="raw" className="space-y-5">
+              <TabsList>
+                <TabsTrigger value="raw">Raw Transcript</TabsTrigger>
+                <TabsTrigger value="summary">Summarized Transcript</TabsTrigger>
+              </TabsList>
 
-              <InsightSection title="Speaker Key Points">
-                {speakerKeyPoints.length > 0 ? (
+              <TabsContent value="raw">
+                {rawTranscriptEntries.length > 0 ? (
                   <ul className="space-y-3">
-                    {speakerKeyPoints.map((item, index) => (
+                    {rawTranscriptEntries.map((entry, index) => (
                       <li
-                        key={`${item.speaker}-${index}`}
+                        key={`${entry.speaker}-${index}`}
                         className="rounded-xl border border-slate-200 bg-slate-50 p-4"
                       >
-                        <div className="font-medium text-slate-900">{item.speaker}</div>
-                        <p className="mt-2 text-sm leading-6 text-slate-700">{item.point}</p>
+                        <p className="text-sm leading-7 text-slate-700">
+                          <span className="font-semibold text-slate-900">{entry.speaker}</span>
+                          {" - "}
+                          {entry.text}
+                        </p>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <EmptyText text="No speaker key points identified." />
+                  <EmptyText text="No raw transcript available." />
                 )}
-              </InsightSection>
+              </TabsContent>
 
-              <InsightSection title="Decision Items">
-                {keyDecisions.length > 0 ? (
-                  <ul className="space-y-3">
-                    {keyDecisions.map((item, index) => (
-                      <li
-                        key={`${item.decision}-${index}`}
-                        className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
-                      >
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                        <span className="text-sm leading-6 text-slate-700">{item.decision}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <EmptyText text="None identified." />
-                )}
-              </InsightSection>
+              <TabsContent value="summary">
+                <div className="space-y-6">
+                  <InsightSection title="Summary">
+                    {rawSummary ? (
+                      <p className="text-sm leading-7 text-slate-700">{rawSummary}</p>
+                    ) : (
+                      <EmptyText text="No summary available." />
+                    )}
+                  </InsightSection>
 
-              <InsightSection title="Action Items">
-                {actionItems.length > 0 ? (
-                  <ul className="space-y-3">
-                    {actionItems.map((item, index) => (
-                      <li
-                        key={`${item.task}-${index}`}
-                        className="rounded-xl border border-slate-200 bg-slate-50 p-4"
-                      >
-                        <div className="font-medium text-slate-900">{item.task}</div>
-                        <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-600">
-                          <MetaPill
-                            icon={<UserRound className="h-3.5 w-3.5" />}
-                            label={item.owner ? `Owner: ${item.owner}` : "Owner: Unassigned"}
-                          />
-                          <MetaPill
-                            icon={<CalendarClock className="h-3.5 w-3.5" />}
-                            label={
-                              item.deadline_text
-                                ? `Deadline: ${item.deadline_text}`
-                                : item.deadline_iso
-                                  ? `Deadline: ${item.deadline_iso}`
-                                  : "Deadline: Not specified"
-                            }
-                          />
-                        </div>
-                        {item.notes ? (
-                          <p className="mt-3 text-sm leading-6 text-slate-600">{item.notes}</p>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <EmptyText text="No action items identified." />
-                )}
-              </InsightSection>
+                  <InsightSection title="Key Points">
+                    {speakerKeyPoints.length > 0 ? (
+                      <ul className="space-y-3">
+                        {speakerKeyPoints.map((item, index) => (
+                          <li
+                            key={`${item.speaker}-${index}`}
+                            className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+                          >
+                            <div className="font-medium text-slate-900">{item.speaker}</div>
+                            <p className="mt-2 text-sm leading-6 text-slate-700">{item.point}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <EmptyText text="No key points identified." />
+                    )}
+                  </InsightSection>
 
-              <InsightSection title="Risk Analysis">
-                {riskAnalysis.length > 0 ? (
-                  <ul className="space-y-3">
-                    {riskAnalysis.map((item, index) => (
-                      <li
-                        key={`${item.risk}-${index}`}
-                        className="rounded-xl border border-amber-200 bg-amber-50/70 p-4"
-                      >
-                        <div className="flex items-start gap-3">
-                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                          <div className="min-w-0 space-y-2">
-                            <div className="font-medium text-slate-900">{item.risk}</div>
-                            <div className="flex flex-wrap gap-3 text-xs text-slate-600">
-                              <MetaPill icon={null} label={`Severity: ${item.severity}`} />
+                  <InsightSection title="Decision Items">
+                    {keyDecisions.length > 0 ? (
+                      <ul className="space-y-3">
+                        {keyDecisions.map((item, index) => (
+                          <li
+                            key={`${item.decision}-${index}`}
+                            className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
+                          >
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                            <span className="text-sm leading-6 text-slate-700">{item.decision}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <EmptyText text="None identified." />
+                    )}
+                  </InsightSection>
+
+                  <InsightSection title="Action Items">
+                    {actionItems.length > 0 ? (
+                      <ul className="space-y-3">
+                        {actionItems.map((item, index) => (
+                          <li
+                            key={`${item.task}-${index}`}
+                            className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+                          >
+                            <div className="font-medium text-slate-900">{item.task}</div>
+                            <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-600">
                               <MetaPill
                                 icon={<UserRound className="h-3.5 w-3.5" />}
                                 label={item.owner ? `Owner: ${item.owner}` : "Owner: Unassigned"}
                               />
+                              <MetaPill
+                                icon={<CalendarClock className="h-3.5 w-3.5" />}
+                                label={
+                                  item.deadline_text
+                                    ? `Deadline: ${item.deadline_text}`
+                                    : item.deadline_iso
+                                      ? `Deadline: ${item.deadline_iso}`
+                                      : "Deadline: Not specified"
+                                }
+                              />
                             </div>
-                            <p className="text-sm leading-6 text-slate-700">
-                              Mitigation: {item.mitigation}
-                            </p>
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <EmptyText text="No risk items identified." />
-                )}
-              </InsightSection>
+                            {item.notes ? (
+                              <p className="mt-3 text-sm leading-6 text-slate-600">{item.notes}</p>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <EmptyText text="No action items identified." />
+                    )}
+                  </InsightSection>
 
-              <InsightSection title="Follow-Up Activities">
-                {followUpActivities.length > 0 ? (
-                  <ul className="space-y-3">
-                    {followUpActivities.map((item, index) => (
-                      <li
-                        key={`${item.activity}-${index}`}
-                        className="rounded-xl border border-slate-200 bg-slate-50 p-4"
-                      >
-                        <div className="font-medium text-slate-900">{item.activity}</div>
-                        <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-600">
-                          <MetaPill
-                            icon={<UserRound className="h-3.5 w-3.5" />}
-                            label={item.owner ? `Owner: ${item.owner}` : "Owner: Unassigned"}
-                          />
-                          <MetaPill
-                            icon={<CalendarClock className="h-3.5 w-3.5" />}
-                            label={
-                              item.deadline_text
-                                ? `Timeline: ${item.deadline_text}`
-                                : item.deadline_iso
-                                  ? `Timeline: ${item.deadline_iso}`
-                                  : "Timeline: Not specified"
-                            }
-                          />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <EmptyText text="No follow-up activities identified." />
-                )}
-              </InsightSection>
-            </div>
+                  <InsightSection title="Risk Analysis">
+                    {riskAnalysis.length > 0 ? (
+                      <ul className="space-y-3">
+                        {riskAnalysis.map((item, index) => (
+                          <li
+                            key={`${item.risk}-${index}`}
+                            className="rounded-xl border border-amber-200 bg-amber-50/70 p-4"
+                          >
+                            <div className="flex items-start gap-3">
+                              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                              <div className="min-w-0 space-y-2">
+                                <div className="font-medium text-slate-900">{item.risk}</div>
+                                <div className="flex flex-wrap gap-3 text-xs text-slate-600">
+                                  <MetaPill icon={null} label={`Severity: ${item.severity}`} />
+                                  <MetaPill
+                                    icon={<UserRound className="h-3.5 w-3.5" />}
+                                    label={item.owner ? `Owner: ${item.owner}` : "Owner: Unassigned"}
+                                  />
+                                </div>
+                                <p className="text-sm leading-6 text-slate-700">
+                                  Mitigation: {item.mitigation}
+                                </p>
+                              </div>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <EmptyText text="No risk items identified." />
+                    )}
+                  </InsightSection>
+
+                  <InsightSection title="Follow-Up Activities">
+                    {followUpActivities.length > 0 ? (
+                      <ul className="space-y-3">
+                        {followUpActivities.map((item, index) => (
+                          <li
+                            key={`${item.activity}-${index}`}
+                            className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+                          >
+                            <div className="font-medium text-slate-900">{item.activity}</div>
+                            <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-600">
+                              <MetaPill
+                                icon={<UserRound className="h-3.5 w-3.5" />}
+                                label={item.owner ? `Owner: ${item.owner}` : "Owner: Unassigned"}
+                              />
+                              <MetaPill
+                                icon={<CalendarClock className="h-3.5 w-3.5" />}
+                                label={
+                                  item.deadline_text
+                                    ? `Timeline: ${item.deadline_text}`
+                                    : item.deadline_iso
+                                      ? `Timeline: ${item.deadline_iso}`
+                                      : "Timeline: Not specified"
+                                }
+                              />
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <EmptyText text="No follow-up activities identified." />
+                    )}
+                  </InsightSection>
+                </div>
+              </TabsContent>
+            </Tabs>
           ) : (
             <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-12 text-center text-slate-400">
               <p className="font-medium">No processed transcript data available for this meeting.</p>

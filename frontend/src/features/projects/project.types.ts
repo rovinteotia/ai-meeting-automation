@@ -14,14 +14,31 @@ export type ProjectSignal = {
   detail: string;
 };
 
+export type ProjectHealth = "on-track" | "at-risk" | "blocked" | "needs-review";
+
+export type ProjectKnowledgeSource = {
+  title: string;
+  path: string;
+};
+
 export type Project = {
   id: string;
   name: string;
   source: "teams-chat";
   confidence: number;
   classification: "project" | "workstream";
+  health: ProjectHealth;
   summary: string;
+  contextSummary: string;
+  keyCapabilities: string[];
+  techStack: string[];
+  stakeholders: string[];
+  businessOutcomes: string[];
+  knowledgeSources: ProjectKnowledgeSource[];
+  objectives: string[];
   currentWork: string[];
+  recentHighlights: string[];
+  nextSteps: string[];
   blockers: string[];
   participants: string[];
   signals: ProjectSignal[];

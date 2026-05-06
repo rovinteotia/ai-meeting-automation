@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Project } from "@/features/projects/project.types";
+import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 
 type ProjectRow = {
@@ -10,7 +11,7 @@ type ProjectRow = {
   project_json: Project;
 };
 
-const PROJECT_INSIGHT_ANALYSIS_VERSION = 5;
+const PROJECT_INSIGHT_ANALYSIS_VERSION = 6;
 
 /**
  * Batch-fetches all stored project insights for the given chat IDs in a single
@@ -35,7 +36,10 @@ export async function getBatchStoredProjectInsights(
   }
 
   return new Map(
-    (data as ProjectRow[]).map((row) => [row.chat_id, row])
+    (data as ProjectRow[]).map((row) => [
+      row.chat_id,
+      { ...row, project_json: normalizeStoredProject(row.project_json) },
+    ])
   );
 }
 
@@ -97,5 +101,10 @@ async function getProjectInsightByChatId(chatId: string): Promise<ProjectRow | n
     return null;
   }
 
-  return (data as ProjectRow | null) ?? null;
+  if (!data) {
+    return null;
+  }
+
+  const row = data as ProjectRow;
+  return { ...row, project_json: normalizeStoredProject(row.project_json) };
 }

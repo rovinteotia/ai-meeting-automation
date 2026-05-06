@@ -44,7 +44,7 @@ const MAX_MESSAGE_CHARS = 500;
 const REVALIDATION_CONCURRENCY = 8;
 
 /** Keep in sync with the project-store constant. */
-const ANALYSIS_VERSION = 5;
+const ANALYSIS_VERSION = 6;
 
 // ---------------------------------------------------------------------------
 // In-process runtime cache
@@ -388,6 +388,10 @@ async function runAnalysis(
     getChatMessageSnippets(accessToken, chat.id),
     getChatMembers(accessToken, chat.id),
   ]);
+  const knowledgeContext = await resolveProjectKnowledgeContext({
+    chatTopic,
+    messageContents: messages.map((message) => message.content),
+  });
 
   const project = await analyzeChatAsProject({
     chatId: chat.id,
@@ -398,7 +402,7 @@ async function runAnalysis(
     messages,
     participantNames: getParticipantNames(members, messages),
     eligibleOwners: [],
-  });
+  }, knowledgeContext);
 
   if (!project) return staleProject;
 
@@ -407,7 +411,7 @@ async function runAnalysis(
     getParticipantNames(members, messages),
     managerName
   );
-  const enriched: Project = { ...project, participants };
+  const enriched: Project = normalizeStoredProject({ ...project, participants });
 
   if (!enriched.projectOwner && managerName) {
     enriched.projectOwner = `${managerName} (Project Manager)`;
@@ -438,6 +442,27 @@ export type ProjectsSnapshot = {
   /** Chats whose cache entries are stale or missing — must be revalidated. */
   staleChats: Array<{ chat: GraphChat; staleProject: Project | null }>;
 };
+
+export async function getProjectDetailsSnapshot(
+  accessToken: string,
+  projectId: string
+): Promise<Project | null> {
+  const chats = await getGroupChats(accessToken);
+  const chat = chats.find((item) => item.id === projectId);
+
+  if (!chat) {
+    return null;
+  }
+
+  const batchCache = await getBatchStoredProjectInsights([chat.id]);
+  const resolution = resolveFromBatchCache(chat, batchCache as Map<string, CacheRow>);
+
+  if (resolution.kind === "fresh" || resolution.kind === "stale") {
+    return resolution.project;
+  }
+
+  return analyzeChatAndStore(accessToken, chat, null);
+}
 
 /**
  * FAST PATH — runs during the HTTP request, blocks the response.

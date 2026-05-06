@@ -18,7 +18,7 @@ Implemented right now:
 - Azure AD login with refresh-token based session renewal
 - dashboard overview with live upcoming meeting count
 - calendar browsing with date filters and Teams join links
-- transcript insight generation with summary, speaker key points, action items, decisions, follow-ups, and risks
+- transcript insight generation with summary, key points, action items, decisions, follow-ups, and risks
 - Teams chat analysis to identify likely projects/workstreams
 - Supabase persistence so analyzed projects and transcript insights can be reused
 - route-level loading and error states
@@ -62,7 +62,7 @@ Still lightweight or incomplete:
 Transcript insights currently include:
 
 - summary
-- speaker key points
+- key points
 - action items
 - decision items
 - follow-up activities

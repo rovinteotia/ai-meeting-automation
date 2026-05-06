@@ -1,5 +1,7 @@
 import type React from "react";
+import Link from "next/link";
 import {
+  ArrowRight,
   ExternalLink,
   FolderKanban,
   Sparkles,
@@ -14,6 +16,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui";
+import {
+  getParticipantDisplayValues,
+  isFallbackProjectSummary,
+} from "@/features/projects/lib/project-view";
 import type { Project } from "@/features/projects/project.types";
 
 interface ProjectsGalleryProps {
@@ -44,50 +50,6 @@ export function ProjectsGallery({ projects }: ProjectsGalleryProps) {
       ))}
     </section>
   );
-}
-
-function isFallbackProjectSummary(summary: string): boolean {
-  const normalizedSummary = summary.trim().toLocaleLowerCase();
-
-  return (
-    normalizedSummary.startsWith("recent chat activity suggests active delivery work around") &&
-    normalizedSummary.includes("this project was identified using deterministic activity signals")
-  );
-}
-
-function normalizeProjectManagerName(projectOwner?: string | null): string | null {
-  const normalizedOwner = projectOwner?.replace(/\s*\(Project Manager\)\s*$/i, "").trim();
-  return normalizedOwner ? normalizedOwner : null;
-}
-
-function getParticipantDisplayValues(project: Project): string[] {
-  const projectManagerName = normalizeProjectManagerName(project.projectOwner);
-  if (!projectManagerName) {
-    return project.participants;
-  }
-
-  const managerLabel = `${projectManagerName} (Project Manager)`;
-  let managerFound = false;
-
-  const participants = project.participants.map((participant) => {
-    const normalizedParticipant = participant
-      .replace(/\s*\(Project Manager\)\s*$/i, "")
-      .trim()
-      .toLocaleLowerCase();
-
-    if (normalizedParticipant === projectManagerName.toLocaleLowerCase()) {
-      managerFound = true;
-      return managerLabel;
-    }
-
-    return participant;
-  });
-
-  if (!managerFound) {
-    return [managerLabel, ...participants];
-  }
-
-  return participants;
 }
 
 function ProjectCard({ project }: { project: Project }) {
@@ -135,7 +97,14 @@ function ProjectCard({ project }: { project: Project }) {
           </div>
         ) : null}
 
-        <div className="flex items-center justify-end border-t pt-4 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between gap-3 border-t pt-4 text-xs text-muted-foreground">
+          <Button asChild variant="outline" size="sm" className="h-8 rounded-full px-3">
+            <Link href={`/projects/${project.id}`}>
+              View details
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+
           {project.webUrl ? (
             <Button asChild variant="ghost" size="sm" className="h-8 rounded-full px-3">
               <a href={project.webUrl} target="_blank" rel="noreferrer">
