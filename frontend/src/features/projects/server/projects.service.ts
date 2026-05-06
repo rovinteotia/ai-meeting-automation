@@ -21,16 +21,61 @@ import {
   getStoredProjectInsight,
   storeProjectInsight,
 } from "@/features/projects/server/project-store";
-import { logErrorTrace } from "@/lib/error-utils";
+import { logErrorTrace } from "@/shared/observability/error-trace";
 import {
   assertGraphAuth,
   fetchGraphWithRetry,
   GraphAuthError,
-} from "@/server/integrations/graph";
+} from "@/server/clients/graph-client";
 
 const MAX_MESSAGES_PER_CHAT = 50;
 const MAX_MESSAGE_CHARS = 500;
 const PROJECT_ANALYSIS_CONCURRENCY = 2;
+const PROJECT_ANALYSIS_RUNTIME_CACHE_TTL_MS = 10 * 60 * 1000;
+
+type ProjectAnalysisCacheEntry = {
+  expiresAt: number;
+  promise: Promise<Project | null>;
+};
+
+const projectAnalysisRuntimeCache = new Map<string, ProjectAnalysisCacheEntry>();
+
+function getProjectAnalysisCacheKey(chat: GraphChat): string {
+  return `${chat.id}:${chat.lastUpdatedDateTime ?? "unknown"}`;
+}
+
+function getCachedProjectAnalysis(
+  cacheKey: string
+): Promise<Project | null> | null {
+  const cached = projectAnalysisRuntimeCache.get(cacheKey);
+
+  if (!cached) {
+    return null;
+  }
+
+  if (cached.expiresAt <= Date.now()) {
+    projectAnalysisRuntimeCache.delete(cacheKey);
+    return null;
+  }
+
+  return cached.promise;
+}
+
+function cacheProjectAnalysis(
+  cacheKey: string,
+  promise: Promise<Project | null>
+): Promise<Project | null> {
+  projectAnalysisRuntimeCache.set(cacheKey, {
+    expiresAt: Date.now() + PROJECT_ANALYSIS_RUNTIME_CACHE_TTL_MS,
+    promise,
+  });
+
+  void promise.catch(() => {
+    projectAnalysisRuntimeCache.delete(cacheKey);
+  });
+
+  return promise;
+}
 
 function isProjectEligibleChat(chat: GraphChat): boolean {
   return (chat.chatType === "group" || chat.chatType === "meeting") && Boolean(chat.topic?.trim());
@@ -80,14 +125,24 @@ function getParticipantNames(
   messages: ChatMessageSnippet[]
 ): string[] {
   const memberNames = [
-    ...new Set(members.map((member) => member.displayName?.trim()).filter(Boolean)),
+    ...new Set(
+      members
+        .map((member) => member.displayName?.trim())
+        .filter((name): name is string => Boolean(name))
+    ),
   ];
 
   if (memberNames.length > 0) {
     return memberNames;
   }
 
-  return [...new Set(messages.map((message) => message.author.trim()).filter(Boolean))];
+  return [
+    ...new Set(
+      messages
+        .map((message) => message.author.trim())
+        .filter((name): name is string => Boolean(name))
+    ),
+  ];
 }
 
 function getMemberRolePriority(member: GraphChatMember): number {
@@ -305,12 +360,31 @@ async function analyzeChat(
     return null;
   }
 
-  const cachedProject = getStoredProjectInsight(chat.id, chat.lastUpdatedDateTime);
+  const cachedProject = await getStoredProjectInsight(chat.id, chat.lastUpdatedDateTime);
   if (cachedProject) {
     return cachedProject;
   }
 
-  const staleCachedProject = getLatestStoredProjectInsight(chat.id);
+  const cacheKey = getProjectAnalysisCacheKey(chat);
+  const cachedAnalysis = getCachedProjectAnalysis(cacheKey);
+  if (cachedAnalysis) {
+    return cachedAnalysis;
+  }
+
+  const analysisPromise = analyzeChatUncached(accessToken, chat);
+  return cacheProjectAnalysis(cacheKey, analysisPromise);
+}
+
+async function analyzeChatUncached(
+  accessToken: string,
+  chat: GraphChat
+): Promise<Project | null> {
+  const chatTopic = chat.topic?.trim();
+  if (!chatTopic) {
+    return null;
+  }
+
+  const staleCachedProject = await getLatestStoredProjectInsight(chat.id);
   const messages = await getChatMessageSnippets(accessToken, chat.id);
   const project = await analyzeChatAsProject({
     chatId: chat.id,
@@ -344,7 +418,7 @@ async function analyzeChat(
     }
   }
 
-  storeProjectInsight(enrichedProject);
+  await storeProjectInsight(enrichedProject);
 
   return enrichedProject;
 }

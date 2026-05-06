@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FullscreenMessage } from "@/components/feedback/FullscreenMessage";
+import { Button } from "@/components/ui";
 import { ROUTES } from "@/config/constants";
-import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (

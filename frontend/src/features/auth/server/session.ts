@@ -5,7 +5,7 @@ import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/config/constants";
 import { authOptions } from "@/features/auth/server/auth-options";
-import { GraphAuthError } from "@/server/integrations/graph";
+import { GraphAuthError } from "@/server/clients/graph-client";
 
 export type DashboardSession = Session & {
   accessToken: string;

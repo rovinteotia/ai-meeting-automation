@@ -2,7 +2,7 @@ import { NextAuthOptions } from "next-auth";
 import { JWT } from "next-auth/jwt";
 import AzureADProvider from "next-auth/providers/azure-ad";
 import { ROUTES } from "@/config/constants";
-import { authEnv } from "@/lib/env";
+import { authEnv } from "@/shared/config/env";
 
 // ---------------------------------------------------------------------------
 // Types

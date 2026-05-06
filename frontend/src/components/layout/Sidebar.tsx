@@ -16,12 +16,10 @@ import {
 } from "lucide-react"
 import { signOut } from "next-auth/react"
 
+import { Avatar, AvatarFallback, AvatarImage, Button, ScrollArea, Separator } from "@/components/ui"
 import { APP_CONFIG, ROUTES } from "@/config/constants"
-import { cn, getInitials } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Separator } from "@/components/ui/separator"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { cn } from "@/shared/utils/cn"
+import { getInitials } from "@/shared/utils/person"
 
 const sidebarItems = [
   {

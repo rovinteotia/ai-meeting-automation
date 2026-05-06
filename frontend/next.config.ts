@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -14,6 +15,9 @@ const nextConfig: NextConfig = {
   //   npm install --save-dev babel-plugin-react-compiler
   // Then add inside experimental: { reactCompiler: true }
   // Ref: NEXTJS15_BEST_PRACTICES.md section 13, React Compiler Integration
+  turbopack: {
+    root: path.resolve(__dirname),
+  },
 };
 
 export default nextConfig;

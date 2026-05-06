@@ -5,7 +5,7 @@ import {
   fetchGraphWithRetry,
   GraphAuthError,
   logGraphApiFailure,
-} from "@/server/integrations/graph";
+} from "@/server/clients/graph-client";
 
 // Re-export so callers don't need to import from two places.
 export { GraphAuthError };

@@ -1,13 +1,5 @@
 import { APP_LOG_PREFIX } from "@/config/constants";
 
-// ---------------------------------------------------------------------------
-// Custom Error Class
-// ---------------------------------------------------------------------------
-
-/**
- * Thrown when Microsoft Graph rejects a request due to an invalid or expired
- * access token. Callers should redirect users to re-authenticate.
- */
 export class GraphAuthError extends Error {
   public readonly status: number;
 
@@ -18,13 +10,6 @@ export class GraphAuthError extends Error {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Fetch Helpers
-// ---------------------------------------------------------------------------
-
-/**
- * A small Graph-aware fetch wrapper with retry handling for rate limits.
- */
 export async function fetchGraphWithRetry(
   url: string,
   options: RequestInit,
@@ -63,15 +48,18 @@ export async function assertGraphAuth(res: Response): Promise<void> {
   throw new GraphAuthError(401, message);
 }
 
-export async function getGraphErrorText(res: Response): Promise<string> {
+async function getGraphErrorText(res: Response): Promise<string> {
   return res.text().catch(() => "");
 }
 
-export function isGraphThrottleStatus(status: number): boolean {
+function isGraphThrottleStatus(status: number): boolean {
   return status === 429;
 }
 
-export async function logGraphApiFailure(context: string, res: Response): Promise<void> {
+export async function logGraphApiFailure(
+  context: string,
+  res: Response
+): Promise<void> {
   const text = await getGraphErrorText(res);
 
   if (isGraphThrottleStatus(res.status)) {

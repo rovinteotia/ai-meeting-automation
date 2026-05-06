@@ -1,21 +1,23 @@
 "use server";
 
 import { z } from "zod";
+import { requireDashboardSession } from "@/features/auth/server/session";
+import {
+  TranscriptInsightSchema,
+  type TranscriptInsight,
+} from "@/features/meetings/lib/transcript-insight.schema";
 import {
   getOnlineMeetingByUrl,
-  getTranscripts,
   getTranscriptContent,
+  getTranscripts,
 } from "@/features/meetings/server/meetings.service";
-import { requireDashboardSession } from "@/features/auth/server/dashboard-auth";
-import { cleanVttTranscript } from "@/lib/utils";
-import { llmEnv } from "@/lib/env";
-import { openai } from "@/server/integrations/llm";
-
-// ---------------------------------------------------------------------------
-// Input Validation Schema
-// ---------------------------------------------------------------------------
-// Ref: NEXTJS15_BEST_PRACTICES.md §3 — always validate Server Action inputs
-// with Zod to prevent malformed data from reaching business logic or the LLM.
+import {
+  getStoredTranscriptInsight,
+  storeTranscriptInsight,
+} from "@/features/meetings/server/transcript-insight.store";
+import { openai } from "@/server/clients/openai-client";
+import { llmEnv } from "@/shared/config/env";
+import { cleanVttTranscript } from "@/shared/utils/transcript";
 
 const TranscriptInputSchema = z.object({
   joinUrl: z.string().url("joinUrl must be a valid URL"),
@@ -24,19 +26,666 @@ const TranscriptInputSchema = z.object({
   endTime: z.string().datetime("endTime must be a valid ISO 8601 datetime"),
 });
 
-// ---------------------------------------------------------------------------
-// Return Type
-// ---------------------------------------------------------------------------
-// Returning a typed discriminated union instead of throwing lets Client
-// Components handle errors in a predictable, type-safe way without try/catch.
-
 type ActionResult =
-  | { success: true; summary: string }
+  | { success: true; insight: TranscriptInsight }
   | { success: false; error: string };
 
-// ---------------------------------------------------------------------------
-// Server Action
-// ---------------------------------------------------------------------------
+const CHAR_LIMIT = 30_000;
+const MAX_TRANSCRIPT_MATCH_WINDOW_MS = 12 * 60 * 60 * 1000;
+const TRANSCRIPT_SUMMARY_VERSION = 3;
+const MAX_SPEAKER_KEY_POINTS = 8;
+const MAX_ACTION_ITEMS = 6;
+const MAX_DECISIONS = 5;
+const MAX_FOLLOW_UPS = 5;
+const MAX_RISKS = 5;
+
+function coerceString(value: unknown): string | undefined {
+  return typeof value === "string" ? value.trim() : undefined;
+}
+
+function tryParseJson(value: string): unknown {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+}
+
+function extractSummaryText(value: unknown): string {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return "";
+  }
+
+  const parsed = tryParseJson(trimmed);
+  if (parsed && typeof parsed === "object") {
+    const candidate = parsed as Record<string, unknown>;
+    const nestedSummary =
+      coerceString(candidate.raw_summary) ??
+      coerceString(candidate.summary) ??
+      coerceString(candidate.overview) ??
+      "";
+    if (nestedSummary) {
+      return nestedSummary;
+    }
+
+    return "";
+  }
+
+  return trimmed.replace(/\s+/g, " ").trim();
+}
+
+function normalizeText(value: string): string {
+  return value
+    .replace(/\s+/g, " ")
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .trim();
+}
+
+function normalizeForComparison(value: string): string {
+  return normalizeText(value)
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function looksLowSignal(value: string): boolean {
+  const text = normalizeForComparison(value);
+  if (!text) {
+    return true;
+  }
+
+  const words = text.split(" ").filter(Boolean);
+  if (words.length < 4) {
+    return true;
+  }
+
+  if (value.includes("?")) {
+    return true;
+  }
+
+  const bannedFragments = [
+    "any concern here",
+    "someone will pick it up",
+    "it make it",
+    "for yourself dto",
+    "revert to correct",
+    "required process ko to bypass",
+    "vendor not added to the meeting",
+    "actually vendor not identified",
+    "test only",
+  ];
+
+  return bannedFragments.some((fragment) => text.includes(fragment));
+}
+
+function looksLikeMeaningfulSummary(value: string): boolean {
+  const text = normalizeForComparison(value);
+  if (!text) {
+    return false;
+  }
+
+  const words = text.split(" ").filter(Boolean);
+  if (words.length < 12) {
+    return false;
+  }
+
+  if (looksLowSignal(value)) {
+    return false;
+  }
+
+  const repeatedPhrases = [
+    "vendor not identified",
+    "test it out on local",
+    "create an api for stored procedures",
+  ];
+  const repeatedMatches = repeatedPhrases.filter((phrase) => text.includes(phrase)).length;
+  return repeatedMatches < 3;
+}
+
+function cleanOwner(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+
+  const cleaned = normalizeText(value);
+  if (!cleaned) {
+    return null;
+  }
+
+  if (cleaned.includes(",") || /\band\b/i.test(cleaned)) {
+    return null;
+  }
+
+  const words = cleaned.split(" ").filter(Boolean);
+  if (words.length === 0 || words.length > 3) {
+    return null;
+  }
+
+  return cleaned;
+}
+
+function cleanOptionalText(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+
+  const cleaned = normalizeText(value);
+  return cleaned && !looksLowSignal(cleaned) ? cleaned : null;
+}
+
+function dedupeByText<T>(items: T[], getText: (item: T) => string, limit: number): T[] {
+  const seen = new Set<string>();
+  const result: T[] = [];
+
+  for (const item of items) {
+    const key = normalizeForComparison(getText(item));
+    if (!key || seen.has(key)) {
+      continue;
+    }
+
+    seen.add(key);
+    result.push(item);
+    if (result.length >= limit) {
+      break;
+    }
+  }
+
+  return result;
+}
+
+function buildStructuredSummary(payload: {
+  speaker_key_points: TranscriptInsight["speaker_key_points"];
+  action_items: TranscriptInsight["action_items"];
+  key_decisions: TranscriptInsight["key_decisions"];
+  risk_analysis: TranscriptInsight["risk_analysis"];
+}): string {
+  const parts: string[] = [];
+
+  const topPoint = payload.speaker_key_points[0]?.point;
+  if (topPoint) {
+    parts.push(topPoint);
+  }
+
+  const topDecision = payload.key_decisions[0]?.decision;
+  if (topDecision) {
+    parts.push(`The team aligned on ${topDecision.charAt(0).toLowerCase()}${topDecision.slice(1)}`);
+  }
+
+  const topAction = payload.action_items[0]?.task;
+  if (topAction) {
+    parts.push(`Next, ${topAction.charAt(0).toLowerCase()}${topAction.slice(1)}`);
+  }
+
+  const topRisk = payload.risk_analysis[0]?.risk;
+  if (topRisk) {
+    parts.push(`A key risk remains around ${topRisk.charAt(0).toLowerCase()}${topRisk.slice(1)}`);
+  }
+
+  return dedupeByText(parts, (item) => item, 3).join(". ").trim() + (parts.length ? "." : "");
+}
+
+function sanitizeInsight(payload: TranscriptInsight): TranscriptInsight {
+  const speakerMap = new Map<string, TranscriptInsight["speaker_key_points"][number]>();
+  for (const item of payload.speaker_key_points) {
+    const speaker = normalizeText(item.speaker);
+    const point = normalizeText(item.point);
+    if (!speaker || !point || looksLowSignal(point)) {
+      continue;
+    }
+
+    const key = normalizeForComparison(speaker);
+    if (!speakerMap.has(key)) {
+      speakerMap.set(key, { speaker, point });
+    }
+  }
+
+  const speaker_key_points = Array.from(speakerMap.values()).slice(0, MAX_SPEAKER_KEY_POINTS);
+
+  const action_items = dedupeByText(
+    payload.action_items
+      .map((item) => ({
+        task: normalizeText(item.task),
+        owner: cleanOwner(item.owner),
+        deadline_text: item.deadline_text ? normalizeText(item.deadline_text) : null,
+        deadline_iso: item.deadline_iso ?? null,
+        notes: cleanOptionalText(item.notes),
+      }))
+      .filter((item) => item.task && !looksLowSignal(item.task)),
+    (item) => item.task,
+    MAX_ACTION_ITEMS
+  );
+
+  const key_decisions = dedupeByText(
+    payload.key_decisions
+      .map((item) => ({ decision: normalizeText(item.decision) }))
+      .filter((item) => item.decision && !looksLowSignal(item.decision)),
+    (item) => item.decision,
+    MAX_DECISIONS
+  );
+
+  const follow_up_activities = dedupeByText(
+    payload.follow_up_activities
+      .map((item) => ({
+        activity: normalizeText(item.activity),
+        owner: cleanOwner(item.owner),
+        deadline_text: item.deadline_text ? normalizeText(item.deadline_text) : null,
+        deadline_iso: item.deadline_iso ?? null,
+      }))
+      .filter((item) => item.activity && !looksLowSignal(item.activity)),
+    (item) => item.activity,
+    MAX_FOLLOW_UPS
+  );
+
+  const risk_analysis = dedupeByText(
+    payload.risk_analysis
+      .map((item) => ({
+        risk: normalizeText(item.risk),
+        severity: item.severity,
+        owner: cleanOwner(item.owner),
+        mitigation: normalizeText(item.mitigation),
+      }))
+      .filter(
+        (item) =>
+          item.risk &&
+          item.mitigation &&
+          !looksLowSignal(item.risk) &&
+          !looksLowSignal(item.mitigation)
+      ),
+    (item) => item.risk,
+    MAX_RISKS
+  );
+
+  const candidateSummary = normalizeText(payload.raw_summary);
+  const raw_summary = looksLikeMeaningfulSummary(candidateSummary)
+    ? candidateSummary
+    : buildStructuredSummary({
+        speaker_key_points,
+        action_items,
+        key_decisions,
+        risk_analysis,
+      });
+
+  return {
+    speaker_key_points,
+    action_items,
+    key_decisions,
+    follow_up_activities,
+    risk_analysis,
+    raw_summary,
+  };
+}
+
+function buildFallbackRawSummary(payload: {
+  subject: string;
+  speaker_key_points: TranscriptInsight["speaker_key_points"];
+  action_items: TranscriptInsight["action_items"];
+  key_decisions: TranscriptInsight["key_decisions"];
+  follow_up_activities: TranscriptInsight["follow_up_activities"];
+  risk_analysis: TranscriptInsight["risk_analysis"];
+}): string {
+  const summaryParts: string[] = [];
+
+  if (payload.speaker_key_points.length > 0) {
+    summaryParts.push(`${payload.speaker_key_points.length} speaker update(s) were captured.`);
+  }
+
+  if (payload.action_items.length > 0) {
+    summaryParts.push(`${payload.action_items.length} action item(s) were identified.`);
+  }
+
+  if (payload.key_decisions.length > 0) {
+    summaryParts.push(`${payload.key_decisions.length} key decision(s) were captured.`);
+  }
+
+  if (payload.follow_up_activities.length > 0) {
+    summaryParts.push(
+      `${payload.follow_up_activities.length} follow-up activit${payload.follow_up_activities.length === 1 ? "y was" : "ies were"} noted.`
+    );
+  }
+
+  if (payload.risk_analysis.length > 0) {
+    summaryParts.push(`${payload.risk_analysis.length} risk item(s) were highlighted.`);
+  }
+
+  const structuredSummary = buildStructuredSummary({
+    speaker_key_points: payload.speaker_key_points,
+    action_items: payload.action_items,
+    key_decisions: payload.key_decisions,
+    risk_analysis: payload.risk_analysis,
+  });
+
+  if (structuredSummary) {
+    return structuredSummary;
+  }
+
+  if (summaryParts.length === 0) {
+    return `Transcript insights were extracted for ${payload.subject}.`;
+  }
+
+  return `Meeting insights were extracted for ${payload.subject}. ${summaryParts.join(" ")}`;
+}
+
+function normalizeInsightPayload(payload: unknown): unknown {
+  if (!payload || typeof payload !== "object") {
+    return payload;
+  }
+
+  const candidate = payload as Record<string, unknown>;
+  const speakerKeyPoints = Array.isArray(candidate.speaker_key_points)
+    ? candidate.speaker_key_points.slice(0, 30)
+    : [];
+  const actionItems = Array.isArray(candidate.action_items)
+    ? candidate.action_items.slice(0, 20)
+    : [];
+  const keyDecisions = Array.isArray(candidate.key_decisions)
+    ? candidate.key_decisions.slice(0, 20)
+    : [];
+  const followUpActivities = Array.isArray(candidate.follow_up_activities)
+    ? candidate.follow_up_activities.slice(0, 20)
+    : [];
+  const riskAnalysis = Array.isArray(candidate.risk_analysis)
+    ? candidate.risk_analysis.slice(0, 20)
+    : [];
+
+  return {
+    speaker_key_points: speakerKeyPoints,
+    action_items: actionItems,
+    key_decisions: keyDecisions,
+    follow_up_activities: followUpActivities,
+    risk_analysis: riskAnalysis,
+    raw_summary:
+      extractSummaryText(candidate.raw_summary) ||
+      extractSummaryText(candidate.summary) ||
+      extractSummaryText(candidate.overview) ||
+      "",
+  };
+}
+
+function buildTranscriptInsightPrompt(
+  subject: string,
+  startTime: string,
+  endTime: string,
+  transcriptContent: string
+): string {
+  return `Meeting Subject: ${subject}
+Meeting Start: ${startTime}
+Meeting End: ${endTime}
+
+Transcript:
+${transcriptContent}`;
+}
+
+function cleanModelText(value: string): string {
+  return value
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+}
+
+function normalizeSectionName(value: string): string {
+  return value
+    .toLocaleLowerCase()
+    .replace(/[^a-z]+/g, " ")
+    .trim();
+}
+
+function parseLegacyTranscriptInsight(rawContent: string): Partial<TranscriptInsight> {
+  const lines = cleanModelText(rawContent)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const sections: Record<string, string[]> = {};
+  let currentSection = "raw_summary";
+  sections[currentSection] = [];
+
+  for (const line of lines) {
+    const normalized = normalizeSectionName(line.replace(/:$/, ""));
+    if (
+      [
+        "speaker key points",
+        "decision items",
+        "action items",
+        "risk analysis",
+        "follow up activities",
+        "summary",
+      ].includes(normalized)
+    ) {
+      currentSection = normalized;
+      sections[currentSection] = sections[currentSection] ?? [];
+      continue;
+    }
+
+    sections[currentSection] = sections[currentSection] ?? [];
+    sections[currentSection].push(line);
+  }
+
+  const speaker_key_points = (sections["speaker key points"] ?? [])
+    .map((line) => line.replace(/^[-*]\s*/, ""))
+    .map((line) => {
+      const match = line.match(/^([^:]+?)\s*[:\-]\s*(.+)$/);
+      if (match) {
+        return { speaker: match[1].trim(), point: match[2].trim() };
+      }
+
+      const discussedMatch = line.match(/^(.+?)\s+(discussed|mentioned|reported|explained|shared)\s+(.+)$/i);
+      if (discussedMatch) {
+        return {
+          speaker: discussedMatch[1].trim(),
+          point: `${discussedMatch[2]} ${discussedMatch[3]}`.trim(),
+        };
+      }
+
+      return null;
+    })
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+  const key_decisions = (sections["decision items"] ?? [])
+    .map((line) => line.replace(/^[-*]\s*/, "").trim())
+    .filter((line) => line && !/^none identified\.?$/i.test(line))
+    .map((decision) => ({ decision }));
+
+  const action_items = (sections["action items"] ?? [])
+    .map((line) => line.replace(/^[-*]\s*/, "").trim())
+    .filter((line) => line && !/^none identified\.?$/i.test(line))
+    .map((line) => {
+      const bracketMatch = line.match(/^\[(.+?)\]\s*(.+)$/);
+      if (bracketMatch) {
+        return {
+          owner: bracketMatch[1].trim(),
+          task: bracketMatch[2].trim(),
+          deadline_text: null,
+          deadline_iso: null,
+          notes: null,
+        };
+      }
+
+      return {
+        owner: null,
+        task: line,
+        deadline_text: null,
+        deadline_iso: null,
+        notes: null,
+      };
+    });
+
+  const follow_up_activities = (sections["follow up activities"] ?? [])
+    .map((line) => line.replace(/^[-*]\s*/, "").trim())
+    .filter((line) => line && !/^none identified\.?$/i.test(line))
+    .map((activity) => ({
+      activity,
+      owner: null,
+      deadline_text: null,
+      deadline_iso: null,
+    }));
+
+  const risk_analysis = (() => {
+    const riskLines = sections["risk analysis"] ?? [];
+    const items: TranscriptInsight["risk_analysis"] = [];
+    let currentRisk: TranscriptInsight["risk_analysis"][number] | null = null;
+
+    for (const rawLine of riskLines) {
+      const line = rawLine.replace(/^[-*]\s*/, "").trim();
+
+      if (/^risk\s*:/i.test(line)) {
+        if (currentRisk) {
+          items.push(currentRisk);
+        }
+        currentRisk = {
+          risk: line.replace(/^risk\s*:/i, "").trim(),
+          severity: "Medium",
+          owner: null,
+          mitigation: "None discussed.",
+        };
+        continue;
+      }
+
+      if (!currentRisk) {
+        continue;
+      }
+
+      if (/^severity\s*:/i.test(line)) {
+        const value = line.replace(/^severity\s*:/i, "").trim();
+        currentRisk.severity =
+          value === "High" || value === "Low" || value === "Medium" ? value : "Medium";
+        continue;
+      }
+
+      if (/^owner\s*:/i.test(line)) {
+        currentRisk.owner = line.replace(/^owner\s*:/i, "").trim() || null;
+        continue;
+      }
+
+      if (/^mitigation\s*:/i.test(line)) {
+        currentRisk.mitigation = line.replace(/^mitigation\s*:/i, "").trim() || "None discussed.";
+      }
+    }
+
+    if (currentRisk) {
+      items.push(currentRisk);
+    }
+
+    return items;
+  })();
+
+  const raw_summary = (sections.summary ?? sections.raw_summary ?? [])
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return {
+    speaker_key_points,
+    action_items,
+    key_decisions,
+    follow_up_activities,
+    risk_analysis,
+    raw_summary,
+  };
+}
+
+function parseTranscriptInsightResponse(rawContent: string): unknown {
+  const cleaned = cleanModelText(rawContent);
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const firstBrace = cleaned.indexOf("{");
+    const lastBrace = cleaned.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      try {
+        return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+      } catch {
+        // fall through to legacy parser
+      }
+    }
+
+    return parseLegacyTranscriptInsight(cleaned);
+  }
+}
+
+const TRANSCRIPT_INSIGHT_SYSTEM_PROMPT = `You are an expert meeting intelligence assistant specializing in processing noisy, multilingual Microsoft Teams transcripts.
+
+The transcript you will receive is raw ASR (Automatic Speech Recognition) output. It may contain:
+- Hinglish (Hindi + English mixed speech)
+- ASR errors, garbled words, and broken sentences
+- Filler words, repetitions, and incomplete thoughts
+- Technical jargon related to software development
+
+Your task is to extract structured meeting insights and rewrite them in clean, professional English.
+
+Rules:
+- Never copy raw transcript text verbatim unless you are rewriting it into cleaner English.
+- Ignore filler and acknowledgement-only utterances.
+- Translate Hindi or Hinglish into professional English.
+- Do not hallucinate people, tasks, or dates.
+- If an owner is unclear, use null.
+- If a deadline is vague, keep the spoken phrase in deadline_text and only set deadline_iso when the exact ISO datetime can be safely inferred.
+- Keep each item concise and meaningful.
+- If a statement is fragmented, ambiguous, repeated, or sounds like ASR noise, omit it.
+- Prefer fewer high-confidence items over many weak items.
+- Do not output vague questions, one-liners, or broken phrases as key points, decisions, actions, risks, or follow-ups.
+- For speaker_key_points, include at most one strong point per speaker.
+- For action_items and follow_up_activities, only include work that is clearly committed or explicitly assigned.
+- For key_decisions, include only final decisions, not proposals or open questions.
+- For risk_analysis, include only concrete blockers or dependencies that were actually discussed.
+- Return only valid JSON.
+
+Return exactly this JSON shape:
+{
+  "speaker_key_points": [
+    {
+      "speaker": string,
+      "point": string
+    }
+  ],
+  "action_items": [
+    {
+      "task": string,
+      "owner": string | null,
+      "deadline_text": string | null,
+      "deadline_iso": string | null,
+      "notes": string | null
+    }
+  ],
+  "key_decisions": [
+    {
+      "decision": string
+    }
+  ],
+  "follow_up_activities": [
+    {
+      "activity": string,
+      "owner": string | null,
+      "deadline_text": string | null,
+      "deadline_iso": string | null
+    }
+  ],
+  "risk_analysis": [
+    {
+      "risk": string,
+      "severity": "High" | "Medium" | "Low",
+      "owner": string | null,
+      "mitigation": string
+    }
+  ],
+  "raw_summary": string
+}
+
+If a section has no content, return an empty array. raw_summary must be a short human-readable paragraph summarizing the meeting in plain English. Do not return JSON, arrays, markdown, labels, or schema-like text inside raw_summary.
+raw_summary should be 2-4 sentences, focus on the real meeting outcome, and avoid repeating the same phrase.
+
+Speaker key points should capture one clean, meaningful contribution per speaker.
+Action items must focus on assigned or committed tasks.
+Key decisions should include only finalized decisions.
+Risk analysis should capture concrete concerns, blockers, dependencies, or quality risks discussed in the meeting.`;
 
 export async function generateTranscriptAction(
   joinUrl: string,
@@ -44,57 +693,75 @@ export async function generateTranscriptAction(
   startTime: string,
   endTime: string
 ): Promise<ActionResult> {
-  // 1. Validate inputs at the boundary — never trust caller data
-  // Ref: NEXTJS15_BEST_PRACTICES.md §3
   const parsed = TranscriptInputSchema.safeParse({ joinUrl, subject, startTime, endTime });
   if (!parsed.success) {
-    const message = parsed.error.issues.map((i) => i.message).join("; ");
+    const message = parsed.error.issues.map((issue) => issue.message).join("; ");
     return { success: false, error: `Invalid input: ${message}` };
   }
 
-  const session = await requireDashboardSession();
+  const cachedInsight = await getStoredTranscriptInsight(
+    joinUrl,
+    startTime,
+    endTime,
+    TRANSCRIPT_SUMMARY_VERSION
+  );
+  if (cachedInsight) {
+    return {
+      success: true,
+      insight: {
+        speaker_key_points: cachedInsight.speaker_key_points,
+        action_items: cachedInsight.action_items,
+        key_decisions: cachedInsight.key_decisions,
+        follow_up_activities: cachedInsight.follow_up_activities,
+        risk_analysis: cachedInsight.risk_analysis,
+        raw_summary: cachedInsight.raw_summary,
+      },
+    };
+  }
 
+  const session = await requireDashboardSession();
   const meetingEnd = new Date(endTime).getTime();
 
   try {
-    // 2. Resolve Teams Online Meeting ID
     const onlineMeeting = await getOnlineMeetingByUrl(session.accessToken, joinUrl);
     if (!onlineMeeting) {
       return { success: false, error: "Could not find the associated Microsoft Teams meeting." };
     }
 
-    const teamsMeetingId = onlineMeeting.id as string;
-
-    // 3. Fetch Transcripts for this meeting
+    const teamsMeetingId = String(onlineMeeting.id);
     const transcripts = await getTranscripts(session.accessToken, teamsMeetingId);
     if (transcripts.length === 0) {
-      return { success: false, error: "No transcripts available. Was the meeting recorded and transcribed?" };
+      return {
+        success: false,
+        error: "No transcripts available. Was the meeting recorded and transcribed?",
+      };
     }
 
-    // 4. SMART MATCH: Find the transcript created closest to the meeting's END time
-    let bestMatch = null;
-    let smallestDiff = Infinity;
+    let bestMatch: Record<string, unknown> | null = null;
+    let smallestDiff = Number.POSITIVE_INFINITY;
 
-    for (const t of transcripts) {
-      if (!t.createdDateTime) continue;
-      const createdTime = new Date(t.createdDateTime as string).getTime();
+    for (const transcript of transcripts) {
+      if (!transcript.createdDateTime) {
+        continue;
+      }
+
+      const createdTime = new Date(String(transcript.createdDateTime)).getTime();
       const diff = Math.abs(createdTime - meetingEnd);
+
       if (diff < smallestDiff) {
         smallestDiff = diff;
-        bestMatch = t;
+        bestMatch = transcript;
       }
     }
 
-    const MAX_WINDOW = 12 * 60 * 60 * 1000;
-    if (!bestMatch || smallestDiff > MAX_WINDOW) {
+    if (!bestMatch || smallestDiff > MAX_TRANSCRIPT_MATCH_WINDOW_MS) {
       return { success: false, error: "No transcript found for this specific meeting occurrence." };
     }
 
-    // 5. Download and Clean Transcript
     let transcriptContent = await getTranscriptContent(
       session.accessToken,
       teamsMeetingId,
-      bestMatch.id as string
+      String(bestMatch.id)
     );
 
     if (!transcriptContent) {
@@ -102,101 +769,78 @@ export async function generateTranscriptAction(
     }
 
     transcriptContent = cleanVttTranscript(transcriptContent);
-
-    const CHAR_LIMIT = 30000;
     if (transcriptContent.length > CHAR_LIMIT) {
-      transcriptContent = transcriptContent.substring(0, CHAR_LIMIT);
+      transcriptContent = transcriptContent.slice(0, CHAR_LIMIT);
     }
-
-    // 6. Summarize with LLM
-    const systemPrompt = `You are an expert AI meeting assistant specializing in processing noisy, multilingual transcripts from Microsoft Teams meetings.
-
-The transcript you will receive is raw ASR (Automatic Speech Recognition) output. It will contain:
-- Hinglish (Hindi + English mixed speech)
-- ASR errors, garbled words, and broken sentences
-- Filler words, repetitions, and incomplete thoughts
-- Technical jargon related to software development
-
-YOUR PRIMARY TASK: Use context and reasoning to reconstruct the actual meaning behind noisy or broken lines. Do NOT copy-paste raw transcript fragments. Always rewrite in clean, professional English.
-
-HARD RULES:
-- Never output raw transcript text. Always interpret and rewrite.
-- Ignore any line that is a filler, acknowledgement ("okay", "yes yes", "take it", "hi sir"), or too broken to interpret.
-- Translate all Hindi/Hinglish content into professional English before including it.
-- Every bullet point must be a complete, meaningful sentence.
-- Do NOT hallucinate or infer details that are not present in the transcript.
-- Don't use stars in headings or bullet points both side.
-
-OUTPUT FORMAT — Return exactly these four sections, nothing else:
-
-Key Points
-
-For each speaker who made a meaningful contribution, list what they discussed or reported.
-Skip speakers who only said filler or acknowledgements.
-And for each speaker, you have to give one meaningful key points don't give many points for one speaker in "Speaker Key Points"
-
-Speaker Name
-Meaningful contribution written as a clear sentence
-
-Decision Items
-
-List only conclusions or agreements that were clearly finalized in the meeting.
-<Decision written as a clear statement>
-
-If none: "None identified."
-
-Action Items
-
-List specific tasks that were assigned or committed to, with the owner.
-[Owner Name] <What they need to do>
-
-If none: "None identified."
-
-Risk Analysis
-
-Identify and categorize any risks, concerns, blockers, or red flags mentioned or implied in the meeting. For each risk, provide:
-- Risk: <Clear description of the risk>
-  Severity: High / Medium / Low
-  Owner: <Person responsible, or "Unassigned" if not mentioned>
-  Mitigation: <Any mitigation discussed, or "None discussed" if absent>
-
-Severity Guide:
-- High: Could derail the project, deadline, or a critical deliverable imminently
-- Medium: Needs attention soon but not immediately blocking progress
-- Low: Minor concern worth monitoring
-
-Look specifically for:
-- Missed or at-risk deadlines
-- Unresolved technical blockers or bugs
-- Dependencies on external teams or third parties
-- Resource gaps or bandwidth issues
-- Unclear ownership of tasks
-- Disagreements or unresolved decisions
-- Compliance, security, or quality concerns
-
-If none: "None identified."
-
----`;
 
     const completion = await openai.chat.completions.create({
       model: llmEnv.LLM_MODEL_NAME,
+      response_format: { type: "json_object" },
+      temperature: 0.1,
       messages: [
-        { role: "system", content: systemPrompt },
+        { role: "system", content: TRANSCRIPT_INSIGHT_SYSTEM_PROMPT },
         {
           role: "user",
-          content: `Meeting Subject: ${subject}\nStart: ${startTime}\nEnd: ${endTime}\n\nTranscript:\n${transcriptContent}`,
+          content: buildTranscriptInsightPrompt(subject, startTime, endTime, transcriptContent),
         },
       ],
-      temperature: 0.1,
     });
 
-    const summary =
-      completion.choices[0].message.content || "Summary generation failed.";
+    const rawContent = completion.choices[0]?.message.content;
+    if (!rawContent) {
+      return { success: false, error: "Summary generation failed." };
+    }
 
-    return { success: true, summary };
-  } catch (err: unknown) {
-    console.error("[generateTranscriptAction error]", err);
-    const message = err instanceof Error ? err.message : "An unexpected error occurred.";
+    const insight = TranscriptInsightSchema.safeParse(
+      normalizeInsightPayload(parseTranscriptInsightResponse(rawContent))
+    );
+
+    if (!insight.success) {
+      console.error("[generateTranscriptAction] Transcript insight validation failed", insight.error);
+      return { success: false, error: "Transcript insight validation failed." };
+    }
+
+    const sanitizedInsight = sanitizeInsight(insight.data);
+
+    const normalizedInsight: TranscriptInsight = {
+      ...sanitizedInsight,
+      raw_summary:
+        sanitizedInsight.raw_summary ||
+        buildFallbackRawSummary({
+          subject,
+          speaker_key_points: sanitizedInsight.speaker_key_points,
+          action_items: sanitizedInsight.action_items,
+          key_decisions: sanitizedInsight.key_decisions,
+          follow_up_activities: sanitizedInsight.follow_up_activities,
+          risk_analysis: sanitizedInsight.risk_analysis,
+        }),
+    };
+
+    await storeTranscriptInsight(
+      {
+        meetingId: teamsMeetingId,
+        transcriptId: String(bestMatch.id),
+        joinUrl,
+        subject,
+        startTime,
+        endTime,
+        transcriptCreatedAt: bestMatch.createdDateTime
+          ? String(bestMatch.createdDateTime)
+          : null,
+        speaker_key_points: normalizedInsight.speaker_key_points,
+        action_items: normalizedInsight.action_items,
+        key_decisions: normalizedInsight.key_decisions,
+        follow_up_activities: normalizedInsight.follow_up_activities,
+        risk_analysis: normalizedInsight.risk_analysis,
+        raw_summary: normalizedInsight.raw_summary,
+      },
+      TRANSCRIPT_SUMMARY_VERSION
+    );
+
+    return { success: true, insight: normalizedInsight };
+  } catch (error: unknown) {
+    console.error("[generateTranscriptAction error]", error);
+    const message = error instanceof Error ? error.message : "An unexpected error occurred.";
     return { success: false, error: message };
   }
 }

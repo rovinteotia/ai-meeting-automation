@@ -1,11 +1,9 @@
 "use client";
 
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
-import type { OutlookEvent } from "@/features/meetings/meeting.types";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
+import type { MeetingTranscriptInsight, OutlookEvent } from "@/features/meetings/meeting.types";
 import {
   formatMeetingDate,
   formatMeetingTime,
@@ -19,16 +17,17 @@ interface MeetingCardClientProps {
 }
 
 export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
-  const [summary, setSummary] = useState<string | null>(null);
+  const [insight, setInsight] = useState<MeetingTranscriptInsight | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { startDate, endDate, isToday, hasStarted, isPastDay } =
-    getMeetingTimeState(meeting);
+  const { startDate, endDate, isToday, hasStarted, isPastDay } = getMeetingTimeState(meeting);
   const joinUrl = meeting.onlineMeeting?.joinUrl;
 
   const fetchTranscript = async () => {
-    if (summary || isLoading || !joinUrl || !hasStarted) return;
+    if (insight || isLoading || !joinUrl || !hasStarted) {
+      return;
+    }
 
     setIsLoading(true);
     setError(null);
@@ -41,68 +40,62 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
         endDate.toISOString()
       );
 
-      // generateTranscriptAction returns a typed union — no throws needed
       if (result.success) {
-        setSummary(result.summary);
-      } else {
-        setError(result.error);
+        setInsight(result.insight);
+        return;
       }
-    } catch (err: unknown) {
-      // Catches unexpected network-level failures only
-      console.error("[FetchTranscript Error]", err);
-      const errorMessage = err instanceof Error ? err.message : "Failed to fetch transcript";
-      setError(errorMessage);
+
+      setError(result.error);
+    } catch (error: unknown) {
+      console.error("[FetchTranscript Error]", error);
+      setError(error instanceof Error ? error.message : "Failed to fetch transcript");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <Card className="flex flex-col hover:shadow-lg transition-all duration-300 border-muted bg-white text-slate-900 overflow-hidden">
-      <CardHeader className="pb-4 border-b bg-slate-50/50">
-        <div className="flex justify-between items-start gap-4">
-          <CardTitle className="text-lg font-bold leading-tight line-clamp-2 text-slate-900">
+    <Card className="flex flex-col overflow-hidden border-muted bg-white text-slate-900 transition-all duration-300 hover:shadow-lg">
+      <CardHeader className="border-b bg-slate-50/50 pb-4">
+        <div className="flex items-start justify-between gap-4">
+          <CardTitle className="line-clamp-2 text-lg font-bold leading-tight text-slate-900">
             {meeting.subject || "Untitled Meeting"}
           </CardTitle>
-          {isToday && (
-            <Badge variant="default" className="bg-green-600 text-white shrink-0 shadow-sm">
+          {isToday ? (
+            <Badge variant="default" className="shrink-0 bg-green-600 text-white shadow-sm">
               Today
             </Badge>
-          )}
+          ) : null}
         </div>
       </CardHeader>
 
-      <CardContent className="pt-4 space-y-4 flex-1 flex flex-col justify-between bg-white">
+      <CardContent className="flex flex-1 flex-col justify-between space-y-4 bg-white pt-4">
         <div className="space-y-4">
           <div className="space-y-1">
-            <div className="text-sm font-bold text-slate-800">
-              {formatMeetingDate(startDate)}
-            </div>
+            <div className="text-sm font-bold text-slate-800">{formatMeetingDate(startDate)}</div>
             <div className="text-base font-medium text-slate-500">
               {formatMeetingTime(startDate)} - {formatMeetingTime(endDate)}
             </div>
           </div>
         </div>
 
-        <div className="pt-4 mt-auto border-t border-slate-100 border-dashed">
+        <div className="mt-auto border-t border-dashed border-slate-100 pt-4">
           {isPastDay ? (
-            // 1. Past Days View: ONLY "Show transcript" button
             <div className="flex justify-end pt-2">
               <TranscriptDialog
                 subject={meeting.subject}
                 isLoading={isLoading}
                 error={error}
-                summary={summary}
+                insight={insight}
                 onOpen={fetchTranscript}
               />
             </div>
           ) : !hasStarted ? (
-            // 2. Upcoming Meeting View (Today or Future): ONLY "Join Meeting" button
             <div className="pt-2">
               {joinUrl ? (
                 <Button
                   asChild
-                  className="w-full font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/10"
+                  className="w-full bg-blue-600 font-bold text-white shadow-md shadow-blue-500/10 hover:bg-blue-700"
                 >
                   <a href={joinUrl} target="_blank" rel="noopener noreferrer">
                     Join Meeting
@@ -116,24 +109,25 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
               )}
             </div>
           ) : (
-            // 3. Ongoing Today View: Show both Join link and Transcript button
             <div className="flex items-center justify-between pt-2">
-              {joinUrl && (
+              {joinUrl ? (
                 <a
                   href={joinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-blue-600 hover:text-blue-700 hover:underline font-semibold transition-colors"
+                  className="text-sm font-semibold text-blue-600 transition-colors hover:text-blue-700 hover:underline"
                 >
                   Join Meeting
                 </a>
+              ) : (
+                <span />
               )}
 
               <TranscriptDialog
                 subject={meeting.subject}
                 isLoading={isLoading}
                 error={error}
-                summary={summary}
+                insight={insight}
                 onOpen={fetchTranscript}
               />
             </div>

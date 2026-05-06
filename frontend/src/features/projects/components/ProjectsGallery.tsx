@@ -5,15 +5,15 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
+  Badge,
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/components/ui";
 import type { Project } from "@/features/projects/project.types";
 
 interface ProjectsGalleryProps {

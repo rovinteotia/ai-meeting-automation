@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { FullscreenMessage } from "@/components/feedback/FullscreenMessage";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui";
 
 export default function GlobalError({
   error,

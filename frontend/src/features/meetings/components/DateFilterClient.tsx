@@ -4,21 +4,19 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import {
+  Button,
+  Calendar,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Calendar } from "@/components/ui/calendar";
+} from "@/components/ui";
 
 export function DateFilterClient() {
   const router = useRouter();

@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import { Calendar, CheckCircle2, Clock, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 

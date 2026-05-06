@@ -1,3 +1,4 @@
+import { cn } from "@/shared/utils/cn";
 import type { ReactNode } from "react";
 
 type FullscreenMessageProps = {
@@ -16,7 +17,7 @@ export function FullscreenMessage({
   minHeightClassName = "min-h-screen",
 }: FullscreenMessageProps) {
   return (
-    <div className={`flex ${minHeightClassName} flex-col items-center justify-center p-24 text-center`}>
+    <div className={cn("flex flex-col items-center justify-center p-24 text-center", minHeightClassName)}>
       {icon}
       <h2 className="mb-4 text-4xl font-bold tracking-tight">{title}</h2>
       <p className="mb-8 text-muted-foreground">{description}</p>

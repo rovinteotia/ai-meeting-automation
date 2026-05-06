@@ -2,8 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 import type { Project, ProjectSignal } from "@/features/projects/project.types";
-import { llmEnv } from "@/lib/env";
-import { openai } from "@/server/integrations/llm";
+import { openai } from "@/server/clients/openai-client";
+import { llmEnv } from "@/shared/config/env";
 
 export type ChatMessageSnippet = {
   author: string;
@@ -47,9 +47,11 @@ type ParsedProjectAnalysis = z.infer<typeof ProjectAnalysisSchema>;
 
 const MIN_PROJECT_CONFIDENCE = 55;
 const RECENT_ACTIVITY_WINDOW_DAYS = 14;
-const LLM_MAX_RETRIES = 3;
-const LLM_INITIAL_BACKOFF_MS = 5_000;
+const LLM_MAX_RETRIES = 1;
+const LLM_INITIAL_BACKOFF_MS = 2_000;
+const LLM_RATE_LIMIT_COOLDOWN_MS = 5 * 60 * 1000;
 let llmQueue: Promise<void> = Promise.resolve();
+let llmRateLimitedUntil = 0;
 const WORK_KEYWORDS = [
   "project",
   "workstream",
@@ -211,6 +213,10 @@ async function callLlmWithRetry(
   retries = LLM_MAX_RETRIES,
   backoff = LLM_INITIAL_BACKOFF_MS
 ): Promise<string | null> {
+  if (Date.now() < llmRateLimitedUntil) {
+    return null;
+  }
+
   try {
     const completion = await runQueuedLlmCall(async () =>
       openai.chat.completions.create({
@@ -278,6 +284,7 @@ Important formatting rule:
     }
 
     if (apiError?.status === 429) {
+      llmRateLimitedUntil = Date.now() + LLM_RATE_LIMIT_COOLDOWN_MS;
       console.warn("[Project AI] LLM rate limit persisted after retries. Falling back to heuristics.");
       return null;
     }
