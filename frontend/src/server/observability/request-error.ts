@@ -1,14 +1,14 @@
 import { APP_LOG_PREFIX } from "@/config/constants";
 
-type RequestError = Error & { digest?: string };
+export type RequestError = Error & { digest?: string };
 
-type RequestDetails = {
+export type RequestDetails = {
   url: string;
   method: string;
   headers: Record<string, string>;
 };
 
-type RequestContext = {
+export type RequestContext = {
   routerKind: "Pages Router" | "App Router";
   routePath: string;
   routeType: "render" | "route" | "action" | "middleware";

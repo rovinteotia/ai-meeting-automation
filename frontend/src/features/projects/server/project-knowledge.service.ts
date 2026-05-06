@@ -77,23 +77,33 @@ function getTopSections(content: string, queryTokens: string[]): string[] {
 }
 
 async function loadKnowledgeDocuments(): Promise<KnowledgeDocument[]> {
-  const entries = await readdir(DOCUMENTATION_DIR, { withFileTypes: true });
+  let entries;
+  try {
+    entries = await readdir(DOCUMENTATION_DIR, { withFileTypes: true });
+  } catch {
+    // documentation directory is absent or unreadable — skip gracefully
+    return [];
+  }
+
   const markdownFiles = entries.filter((entry) => entry.isFile() && entry.name.endsWith(".md"));
 
   const documents = await Promise.all(
     markdownFiles.map(async (file) => {
       const fullPath = path.join(DOCUMENTATION_DIR, file.name);
-      const content = await readFile(fullPath, "utf8");
-
-      return {
-        title: getMarkdownTitle(content, file.name.replace(/\.md$/i, "")),
-        path: fullPath,
-        content,
-      };
+      try {
+        const content = await readFile(fullPath, "utf8");
+        return {
+          title: getMarkdownTitle(content, file.name.replace(/\.md$/i, "")),
+          path: fullPath,
+          content,
+        };
+      } catch {
+        return null;
+      }
     })
   );
 
-  return documents;
+  return documents.filter((doc): doc is KnowledgeDocument => doc !== null);
 }
 
 export async function resolveProjectKnowledgeContext(input: {

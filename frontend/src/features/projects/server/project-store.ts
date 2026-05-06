@@ -3,6 +3,7 @@ import "server-only";
 import type { Project } from "@/features/projects/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
+import { logErrorTrace } from "@/shared/observability/error-trace";
 
 type ProjectRow = {
   chat_id: string;
@@ -31,7 +32,7 @@ export async function getBatchStoredProjectInsights(
     .in("chat_id", chatIds);
 
   if (error) {
-    console.error("[ProjectStore] Failed to batch-load project insights", error);
+    logErrorTrace("Failed to batch-load project insights from Supabase", error);
     return new Map();
   }
 
@@ -41,33 +42,6 @@ export async function getBatchStoredProjectInsights(
       { ...row, project_json: normalizeStoredProject(row.project_json) },
     ])
   );
-}
-
-export function getStoredProjectInsight(
-  chatId: string,
-  chatLastUpdatedAt?: string | null
-): Promise<Project | null> {
-  return getProjectInsightByChatId(chatId).then((row) => {
-    if (
-      !row ||
-      row.chat_last_updated_at !== (chatLastUpdatedAt ?? null) ||
-      row.analysis_version !== PROJECT_INSIGHT_ANALYSIS_VERSION
-    ) {
-      return null;
-    }
-
-    return row.project_json;
-  });
-}
-
-export function getLatestStoredProjectInsight(chatId: string): Promise<Project | null> {
-  return getProjectInsightByChatId(chatId).then((row) => {
-    if (!row || row.analysis_version !== PROJECT_INSIGHT_ANALYSIS_VERSION) {
-      return null;
-    }
-
-    return row.project_json;
-  });
 }
 
 export async function storeProjectInsight(project: Project): Promise<void> {
@@ -86,25 +60,4 @@ export async function storeProjectInsight(project: Project): Promise<void> {
   if (error) {
     throw error;
   }
-}
-
-async function getProjectInsightByChatId(chatId: string): Promise<ProjectRow | null> {
-  const supabase = getSupabaseAdmin();
-  const { data, error } = await supabase
-    .from("project_insights")
-    .select("chat_id, chat_last_updated_at, analysis_version, project_json")
-    .eq("chat_id", chatId)
-    .maybeSingle();
-
-  if (error) {
-    console.error("[ProjectStore] Failed to load project insight", error);
-    return null;
-  }
-
-  if (!data) {
-    return null;
-  }
-
-  const row = data as ProjectRow;
-  return { ...row, project_json: normalizeStoredProject(row.project_json) };
 }

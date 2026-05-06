@@ -1,3 +1,5 @@
+import "server-only";
+
 import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
 import { getFilterParams } from "@/features/meetings/lib/date-filters";
 import { getMeetings } from "@/features/meetings/server/meetings.service";

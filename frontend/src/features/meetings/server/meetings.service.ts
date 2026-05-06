@@ -1,14 +1,12 @@
+import "server-only";
+
 import type { OutlookEvent } from "@/features/meetings/meeting.types";
 import { API, APP_LOG_PREFIX } from "@/config/constants";
 import {
   assertGraphAuth,
   fetchGraphWithRetry,
-  GraphAuthError,
   logGraphApiFailure,
 } from "@/server/clients/graph-client";
-
-// Re-export so callers don't need to import from two places.
-export { GraphAuthError };
 
 // ---------------------------------------------------------------------------
 // Graph API Service
