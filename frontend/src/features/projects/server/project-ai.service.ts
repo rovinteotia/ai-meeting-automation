@@ -50,7 +50,6 @@ const RECENT_ACTIVITY_WINDOW_DAYS = 14;
 const LLM_MAX_RETRIES = 1;
 const LLM_INITIAL_BACKOFF_MS = 2_000;
 const LLM_RATE_LIMIT_COOLDOWN_MS = 5 * 60 * 1000;
-let llmQueue: Promise<void> = Promise.resolve();
 let llmRateLimitedUntil = 0;
 const WORK_KEYWORDS = [
   "project",
@@ -218,15 +217,14 @@ async function callLlmWithRetry(
   }
 
   try {
-    const completion = await runQueuedLlmCall(async () =>
-      openai.chat.completions.create({
-        model: llmEnv.LLM_MODEL_NAME,
-        temperature: 0.1,
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "system",
-            content: `You classify Microsoft Teams group chats for a project dashboard.
+    const completion = await openai.chat.completions.create({
+      model: llmEnv.LLM_MODEL_NAME,
+      temperature: 0.1,
+      response_format: { type: "json_object" },
+      messages: [
+        {
+          role: "system",
+          content: `You classify Microsoft Teams group chats for a project dashboard.
 
 Privacy rule: never quote or reproduce raw chat messages. Return only derived project metadata.
 
@@ -264,11 +262,10 @@ Important formatting rule:
 - currentWork and blockers must be short summarized bullets in professional English.
 - Do not copy raw chat lines, greetings, links, or verbatim sentences from messages.
 - Each bullet should be a clean derived summary of the work or blocker.`,
-          },
-          { role: "user", content: buildPrompt(input, recentMessages) },
-        ],
-      })
-    );
+        },
+        { role: "user", content: buildPrompt(input, recentMessages) },
+      ],
+    });
 
     return completion.choices[0]?.message.content ?? null;
   } catch (error) {
@@ -291,15 +288,6 @@ Important formatting rule:
 
     throw error;
   }
-}
-
-function runQueuedLlmCall<T>(task: () => Promise<T>): Promise<T> {
-  const run = llmQueue.then(task, task);
-  llmQueue = run.then(
-    () => undefined,
-    () => undefined
-  );
-  return run;
 }
 
 function countKeywordHits(text: string, keywords: string[]): number {

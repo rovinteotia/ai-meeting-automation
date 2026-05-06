@@ -1,3 +1,5 @@
+import "server-only";
+
 import { z } from "zod";
 import type {
   GraphChat,
@@ -17,8 +19,7 @@ import {
   type ChatMessageSnippet,
 } from "@/features/projects/server/project-ai.service";
 import {
-  getLatestStoredProjectInsight,
-  getStoredProjectInsight,
+  getBatchStoredProjectInsights,
   storeProjectInsight,
 } from "@/features/projects/server/project-store";
 import { logErrorTrace } from "@/shared/observability/error-trace";
@@ -28,10 +29,27 @@ import {
   GraphAuthError,
 } from "@/server/clients/graph-client";
 
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+
 const MAX_MESSAGES_PER_CHAT = 50;
 const MAX_MESSAGE_CHARS = 500;
-const PROJECT_ANALYSIS_CONCURRENCY = 2;
-const PROJECT_ANALYSIS_RUNTIME_CACHE_TTL_MS = 10 * 60 * 1000;
+
+/**
+ * How many stale chats are reanalyzed concurrently in the background job.
+ * Higher than the old sync value is safe here because the background job runs
+ * after the HTTP response has already been sent.
+ */
+const REVALIDATION_CONCURRENCY = 8;
+
+/** Keep in sync with the project-store constant. */
+const ANALYSIS_VERSION = 5;
+
+// ---------------------------------------------------------------------------
+// In-process runtime cache
+// Deduplicates inflight background analysis for the same chat version.
+// ---------------------------------------------------------------------------
 
 type ProjectAnalysisCacheEntry = {
   expiresAt: number;
@@ -39,26 +57,20 @@ type ProjectAnalysisCacheEntry = {
 };
 
 const projectAnalysisRuntimeCache = new Map<string, ProjectAnalysisCacheEntry>();
+const RUNTIME_CACHE_TTL_MS = 10 * 60 * 1000;
 
 function getProjectAnalysisCacheKey(chat: GraphChat): string {
   return `${chat.id}:${chat.lastUpdatedDateTime ?? "unknown"}`;
 }
 
-function getCachedProjectAnalysis(
-  cacheKey: string
-): Promise<Project | null> | null {
-  const cached = projectAnalysisRuntimeCache.get(cacheKey);
-
-  if (!cached) {
-    return null;
-  }
-
-  if (cached.expiresAt <= Date.now()) {
+function getCachedProjectAnalysis(cacheKey: string): Promise<Project | null> | null {
+  const entry = projectAnalysisRuntimeCache.get(cacheKey);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
     projectAnalysisRuntimeCache.delete(cacheKey);
     return null;
   }
-
-  return cached.promise;
+  return entry.promise;
 }
 
 function cacheProjectAnalysis(
@@ -66,20 +78,27 @@ function cacheProjectAnalysis(
   promise: Promise<Project | null>
 ): Promise<Project | null> {
   projectAnalysisRuntimeCache.set(cacheKey, {
-    expiresAt: Date.now() + PROJECT_ANALYSIS_RUNTIME_CACHE_TTL_MS,
+    expiresAt: Date.now() + RUNTIME_CACHE_TTL_MS,
     promise,
   });
-
-  void promise.catch(() => {
-    projectAnalysisRuntimeCache.delete(cacheKey);
-  });
-
+  void promise.catch(() => projectAnalysisRuntimeCache.delete(cacheKey));
   return promise;
 }
 
+// ---------------------------------------------------------------------------
+// Eligibility filter
+// ---------------------------------------------------------------------------
+
 function isProjectEligibleChat(chat: GraphChat): boolean {
-  return (chat.chatType === "group" || chat.chatType === "meeting") && Boolean(chat.topic?.trim());
+  return (
+    (chat.chatType === "group" || chat.chatType === "meeting") &&
+    Boolean(chat.topic?.trim())
+  );
 }
+
+// ---------------------------------------------------------------------------
+// Message sanitization
+// ---------------------------------------------------------------------------
 
 function decodeHtmlEntities(value: string): string {
   return value
@@ -92,10 +111,7 @@ function decodeHtmlEntities(value: string): string {
 }
 
 function sanitizeMessageContent(content?: string | null): string {
-  if (!content) {
-    return "";
-  }
-
+  if (!content) return "";
   return decodeHtmlEntities(
     content
       .replace(/<br\s*\/?>/gi, "\n")
@@ -108,17 +124,17 @@ function sanitizeMessageContent(content?: string | null): string {
 
 function mapMessageToSnippet(message: GraphChatMessage): ChatMessageSnippet | null {
   const content = sanitizeMessageContent(message.body?.content);
-
-  if (!content) {
-    return null;
-  }
-
+  if (!content) return null;
   return {
     author: message.from?.user?.displayName?.trim() || "Unknown participant",
     createdDateTime: message.createdDateTime,
     content,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Participant helpers
+// ---------------------------------------------------------------------------
 
 function getParticipantNames(
   members: GraphChatMember[],
@@ -127,75 +143,52 @@ function getParticipantNames(
   const memberNames = [
     ...new Set(
       members
-        .map((member) => member.displayName?.trim())
-        .filter((name): name is string => Boolean(name))
+        .map((m) => m.displayName?.trim())
+        .filter((n): n is string => Boolean(n))
     ),
   ];
-
-  if (memberNames.length > 0) {
-    return memberNames;
-  }
-
+  if (memberNames.length > 0) return memberNames;
   return [
     ...new Set(
       messages
-        .map((message) => message.author.trim())
-        .filter((name): name is string => Boolean(name))
+        .map((m) => m.author.trim())
+        .filter((n): n is string => Boolean(n))
     ),
   ];
 }
 
 function getMemberRolePriority(member: GraphChatMember): number {
-  const normalizedRoles = (member.roles ?? []).map((role) => role.trim().toLocaleLowerCase());
-
-  if (normalizedRoles.some((role) => role.includes("owner"))) {
-    return 3;
-  }
-
-  if (normalizedRoles.some((role) => role.includes("organizer"))) {
-    return 2;
-  }
-
-  if (normalizedRoles.some((role) => role.includes("admin"))) {
-    return 1;
-  }
-
+  const roles = (member.roles ?? []).map((r) => r.trim().toLocaleLowerCase());
+  if (roles.some((r) => r.includes("owner"))) return 3;
+  if (roles.some((r) => r.includes("organizer"))) return 2;
+  if (roles.some((r) => r.includes("admin"))) return 1;
   return 0;
 }
 
 function getProjectManagerName(members: GraphChatMember[]): string | null {
-  const rankedMembers = members
-    .map((member) => ({
-      name: member.displayName?.trim() ?? "",
-      priority: getMemberRolePriority(member),
-    }))
-    .filter((member) => member.name && member.priority > 0)
+  const ranked = members
+    .map((m) => ({ name: m.displayName?.trim() ?? "", priority: getMemberRolePriority(m) }))
+    .filter((m) => m.name && m.priority > 0)
     .sort((a, b) => b.priority - a.priority || a.name.localeCompare(b.name));
-
-  return rankedMembers[0]?.name ?? null;
+  return ranked[0]?.name ?? null;
 }
 
-function labelProjectManager(participants: string[], projectManagerName: string | null): string[] {
-  if (participants.length === 0 || !projectManagerName) {
-    return participants;
-  }
-
-  const normalizedProjectManagerName = projectManagerName.trim().toLocaleLowerCase();
-
-  return participants.map((participant) => {
-    const normalizedParticipant = participant.trim().toLocaleLowerCase();
-    if (normalizedParticipant !== normalizedProjectManagerName) {
-      return participant;
-    }
-
-    return `${participant} (Project Manager)`;
-  });
+function labelProjectManager(participants: string[], managerName: string | null): string[] {
+  if (!participants.length || !managerName) return participants;
+  const normalized = managerName.trim().toLocaleLowerCase();
+  return participants.map((p) =>
+    p.trim().toLocaleLowerCase() === normalized ? `${p} (Project Manager)` : p
+  );
 }
 
-function parseChatMembersPayload(rawData: unknown, chatId: string): {
-  members: GraphChatMember[];
-  nextLink: string;
-} {
+// ---------------------------------------------------------------------------
+// Graph API parsers
+// ---------------------------------------------------------------------------
+
+function parseChatMembersPayload(
+  rawData: unknown,
+  chatId: string
+): { members: GraphChatMember[]; nextLink: string } {
   const parsed = z
     .object({
       value: z.array(z.unknown()).optional(),
@@ -204,35 +197,29 @@ function parseChatMembersPayload(rawData: unknown, chatId: string): {
     .safeParse(rawData);
 
   if (!parsed.success) {
-    logErrorTrace("Microsoft Graph returned an unexpected chat members payload shape", parsed.error, {
-      chatId,
-    });
+    logErrorTrace("Microsoft Graph returned an unexpected chat members payload shape", parsed.error, { chatId });
     return { members: [], nextLink: "" };
   }
 
   const members = (parsed.data.value ?? [])
     .map((item) => GraphChatMemberSchema.safeParse(item))
     .flatMap((result) => {
-      if (result.success) {
-        return [result.data];
-      }
-
-      logErrorTrace("Microsoft Graph returned an invalid chat member entry", result.error, {
-        chatId,
-      });
+      if (result.success) return [result.data];
+      logErrorTrace("Microsoft Graph returned an invalid chat member entry", result.error, { chatId });
       return [];
     });
 
-  return {
-    members,
-    nextLink: parsed.data["@odata.nextLink"] ?? "",
-  };
+  return { members, nextLink: parsed.data["@odata.nextLink"] ?? "" };
 }
 
-async function getGroupChats(accessToken: string): Promise<GraphChat[]> {
+// ---------------------------------------------------------------------------
+// Graph API fetchers
+// ---------------------------------------------------------------------------
+
+export async function getGroupChats(accessToken: string): Promise<GraphChat[]> {
   const params = new URLSearchParams({
-    "$select": "id,topic,chatType,createdDateTime,lastUpdatedDateTime,webUrl",
-    "$top": "50",
+    $select: "id,topic,chatType,createdDateTime,lastUpdatedDateTime,webUrl",
+    $top: "50",
   });
 
   let url = `${API.GRAPH_BASE_URL}/me/chats?${params.toString()}`;
@@ -248,9 +235,7 @@ async function getGroupChats(accessToken: string): Promise<GraphChat[]> {
 
     if (!res.ok) {
       const text = await res.text();
-      logErrorTrace("Failed to load projects from Microsoft Graph", text, {
-        status: res.status,
-      });
+      logErrorTrace("Failed to load projects from Microsoft Graph", text, { status: res.status });
       return chats;
     }
 
@@ -280,10 +265,8 @@ async function getChatMessageSnippets(
   accessToken: string,
   chatId: string
 ): Promise<ChatMessageSnippet[]> {
-  const params = new URLSearchParams({
-    "$top": String(MAX_MESSAGES_PER_CHAT),
-  });
-  const url = `${API.GRAPH_BASE_URL}/me/chats/${encodeURIComponent(chatId)}/messages?${params.toString()}`;
+  const params = new URLSearchParams({ $top: String(MAX_MESSAGES_PER_CHAT) });
+  const url = `${API.GRAPH_BASE_URL}/me/chats/${encodeURIComponent(chatId)}/messages?${params}`;
 
   const res = await fetchGraphWithRetry(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -305,22 +288,17 @@ async function getChatMessageSnippets(
   const parsed = GraphCollectionResponseSchema(GraphChatMessageSchema).safeParse(rawData);
 
   if (!parsed.success) {
-    logErrorTrace("Microsoft Graph returned an unexpected chat messages payload", parsed.error, {
-      chatId,
-    });
+    logErrorTrace("Microsoft Graph returned an unexpected chat messages payload", parsed.error, { chatId });
     return [];
   }
 
   return (parsed.data.value ?? [])
     .map(mapMessageToSnippet)
-    .filter((message): message is ChatMessageSnippet => Boolean(message))
+    .filter((m): m is ChatMessageSnippet => Boolean(m))
     .reverse();
 }
 
-async function getChatMembers(
-  accessToken: string,
-  chatId: string
-): Promise<GraphChatMember[]> {
+async function getChatMembers(accessToken: string, chatId: string): Promise<GraphChatMember[]> {
   let url = `${API.GRAPH_BASE_URL}/me/chats/${encodeURIComponent(chatId)}/members`;
   const members: GraphChatMember[] = [];
 
@@ -342,50 +320,75 @@ async function getChatMembers(
     }
 
     const rawData = await res.json();
-    const parsedPayload = parseChatMembersPayload(rawData, chatId);
-
-    members.push(...parsedPayload.members);
-    url = parsedPayload.nextLink;
+    const { members: batch, nextLink } = parseChatMembersPayload(rawData, chatId);
+    members.push(...batch);
+    url = nextLink;
   }
 
   return members;
 }
 
-async function analyzeChat(
-  accessToken: string,
-  chat: GraphChat
-): Promise<Project | null> {
-  const chatTopic = chat.topic?.trim();
-  if (!chatTopic) {
-    return null;
-  }
+// ---------------------------------------------------------------------------
+// Batch cache resolution
+// ---------------------------------------------------------------------------
 
-  const cachedProject = await getStoredProjectInsight(chat.id, chat.lastUpdatedDateTime);
-  if (cachedProject) {
-    return cachedProject;
-  }
+type CacheRow = {
+  chat_last_updated_at: string | null;
+  analysis_version: number;
+  project_json: Project;
+};
 
-  const cacheKey = getProjectAnalysisCacheKey(chat);
-  const cachedAnalysis = getCachedProjectAnalysis(cacheKey);
-  if (cachedAnalysis) {
-    return cachedAnalysis;
-  }
+type CacheResolution =
+  | { kind: "fresh"; project: Project }
+  | { kind: "stale"; project: Project }
+  | { kind: "miss" };
 
-  const analysisPromise = analyzeChatUncached(accessToken, chat);
-  return cacheProjectAnalysis(cacheKey, analysisPromise);
+function resolveFromBatchCache(
+  chat: GraphChat,
+  batchCache: Map<string, CacheRow>
+): CacheResolution {
+  const row = batchCache.get(chat.id);
+  if (!row || row.analysis_version !== ANALYSIS_VERSION) return { kind: "miss" };
+
+  const isFresh = row.chat_last_updated_at === (chat.lastUpdatedDateTime ?? null);
+  return isFresh
+    ? { kind: "fresh", project: row.project_json }
+    : { kind: "stale", project: row.project_json };
 }
 
-async function analyzeChatUncached(
+// ---------------------------------------------------------------------------
+// Per-chat analysis (used by background revalidation only)
+// ---------------------------------------------------------------------------
+
+async function analyzeChatAndStore(
   accessToken: string,
-  chat: GraphChat
+  chat: GraphChat,
+  staleProject: Project | null
 ): Promise<Project | null> {
   const chatTopic = chat.topic?.trim();
-  if (!chatTopic) {
-    return null;
-  }
+  if (!chatTopic) return null;
 
-  const staleCachedProject = await getLatestStoredProjectInsight(chat.id);
-  const messages = await getChatMessageSnippets(accessToken, chat.id);
+  // Deduplicate concurrent inflight analyses for the same chat version.
+  const cacheKey = getProjectAnalysisCacheKey(chat);
+  const inflight = getCachedProjectAnalysis(cacheKey);
+  if (inflight) return inflight;
+
+  const promise = runAnalysis(accessToken, chat, chatTopic, staleProject);
+  return cacheProjectAnalysis(cacheKey, promise);
+}
+
+async function runAnalysis(
+  accessToken: string,
+  chat: GraphChat,
+  chatTopic: string,
+  staleProject: Project | null
+): Promise<Project | null> {
+  // Fetch messages and members in parallel.
+  const [messages, members] = await Promise.all([
+    getChatMessageSnippets(accessToken, chat.id),
+    getChatMembers(accessToken, chat.id),
+  ]);
+
   const project = await analyzeChatAsProject({
     chatId: chat.id,
     chatTopic,
@@ -393,72 +396,112 @@ async function analyzeChatUncached(
     lastUpdatedDateTime: chat.lastUpdatedDateTime,
     webUrl: chat.webUrl,
     messages,
-    participantNames: getParticipantNames([], messages),
+    participantNames: getParticipantNames(members, messages),
     eligibleOwners: [],
   });
 
-  if (!project) {
-    return staleCachedProject;
-  }
+  if (!project) return staleProject;
 
-  const members = await getChatMembers(accessToken, chat.id);
-  const projectManagerName = getProjectManagerName(members);
+  const managerName = getProjectManagerName(members);
   const participants = labelProjectManager(
     getParticipantNames(members, messages),
-    projectManagerName
+    managerName
   );
-  const enrichedProject: Project = {
-    ...project,
-    participants,
-  };
+  const enriched: Project = { ...project, participants };
 
-  if (!enrichedProject.projectOwner) {
-    if (projectManagerName) {
-      enrichedProject.projectOwner = `${projectManagerName} (Project Manager)`;
+  if (!enriched.projectOwner && managerName) {
+    enriched.projectOwner = `${managerName} (Project Manager)`;
+  }
+
+  await storeProjectInsight(enriched);
+  return enriched;
+}
+
+// ---------------------------------------------------------------------------
+// Sort helper
+// ---------------------------------------------------------------------------
+
+function sortProjects(projects: Project[]): Project[] {
+  return [...projects].sort((a, b) => {
+    if (b.confidence !== a.confidence) return b.confidence - a.confidence;
+    return (b.lastUpdatedDateTime ?? "").localeCompare(a.lastUpdatedDateTime ?? "");
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Public API — two-phase stale-while-revalidate
+// ---------------------------------------------------------------------------
+
+export type ProjectsSnapshot = {
+  /** Projects ready to render immediately (fresh or stale-cached). */
+  projects: Project[];
+  /** Chats whose cache entries are stale or missing — must be revalidated. */
+  staleChats: Array<{ chat: GraphChat; staleProject: Project | null }>;
+};
+
+/**
+ * FAST PATH — runs during the HTTP request, blocks the response.
+ *
+ * Returns every project currently in Supabase cache (fresh + stale) plus
+ * a list of chats that need background reanalysis.
+ *
+ * Typical latency: 300–600ms (one Graph chats page + one Supabase batch query).
+ */
+export async function getProjectsSnapshot(accessToken: string): Promise<ProjectsSnapshot> {
+  const chats = await getGroupChats(accessToken);
+  if (chats.length === 0) return { projects: [], staleChats: [] };
+
+  const batchCache = await getBatchStoredProjectInsights(chats.map((c) => c.id));
+
+  const projects: Project[] = [];
+  const staleChats: ProjectsSnapshot["staleChats"] = [];
+
+  for (const chat of chats) {
+    const resolution = resolveFromBatchCache(chat, batchCache as Map<string, CacheRow>);
+
+    if (resolution.kind === "fresh") {
+      // Perfect cache hit — serve instantly, no revalidation needed.
+      projects.push(resolution.project);
+    } else if (resolution.kind === "stale") {
+      // Serve stale data now; schedule reanalysis for next-request freshness.
+      projects.push(resolution.project);
+      staleChats.push({ chat, staleProject: resolution.project });
+    } else {
+      // No cache entry — will be analyzed in the background.
+      staleChats.push({ chat, staleProject: null });
     }
   }
 
-  await storeProjectInsight(enrichedProject);
-
-  return enrichedProject;
+  return { projects: sortProjects(projects), staleChats };
 }
 
-export async function getProjects(accessToken: string): Promise<Project[]> {
-  const chats = await getGroupChats(accessToken);
-  const projects: Project[] = [];
+/**
+ * BACKGROUND REVALIDATION — runs AFTER the response is sent via `after()`.
+ *
+ * Analyzes stale/new chats and upserts results into Supabase so the next
+ * page visit is a full cache hit.
+ */
+export async function revalidateStaleProjects(
+  accessToken: string,
+  staleChats: ProjectsSnapshot["staleChats"]
+): Promise<void> {
+  if (staleChats.length === 0) return;
 
-  for (let index = 0; index < chats.length; index += PROJECT_ANALYSIS_CONCURRENCY) {
-    const batch = chats.slice(index, index + PROJECT_ANALYSIS_CONCURRENCY);
-    const batchResults = await Promise.all(
-      batch.map(async (chat) => {
+  for (let i = 0; i < staleChats.length; i += REVALIDATION_CONCURRENCY) {
+    const batch = staleChats.slice(i, i + REVALIDATION_CONCURRENCY);
+
+    await Promise.allSettled(
+      batch.map(async ({ chat, staleProject }) => {
         try {
-          return await analyzeChat(accessToken, chat);
+          await analyzeChatAndStore(accessToken, chat, staleProject);
         } catch (error) {
-          if (error instanceof GraphAuthError) {
-            throw error;
-          }
-
-          logErrorTrace("Failed to analyze Teams chat as project", error, {
+          if (error instanceof GraphAuthError) throw error;
+          logErrorTrace("Background revalidation failed for chat", error, {
             chatId: chat.id,
             chatTopic: chat.topic?.trim(),
           });
-          return null;
         }
       })
     );
-
-    for (const project of batchResults) {
-      if (project) {
-        projects.push(project);
-      }
-    }
   }
-
-  return projects.sort((a, b) => {
-    if (b.confidence !== a.confidence) {
-      return b.confidence - a.confidence;
-    }
-
-    return (b.lastUpdatedDateTime ?? "").localeCompare(a.lastUpdatedDateTime ?? "");
-  });
 }

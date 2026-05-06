@@ -12,6 +12,33 @@ type ProjectRow = {
 
 const PROJECT_INSIGHT_ANALYSIS_VERSION = 5;
 
+/**
+ * Batch-fetches all stored project insights for the given chat IDs in a single
+ * Supabase query. Returns a Map keyed by chatId for O(1) lookup.
+ */
+export async function getBatchStoredProjectInsights(
+  chatIds: string[]
+): Promise<Map<string, ProjectRow>> {
+  if (chatIds.length === 0) {
+    return new Map();
+  }
+
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("project_insights")
+    .select("chat_id, chat_last_updated_at, analysis_version, project_json")
+    .in("chat_id", chatIds);
+
+  if (error) {
+    console.error("[ProjectStore] Failed to batch-load project insights", error);
+    return new Map();
+  }
+
+  return new Map(
+    (data as ProjectRow[]).map((row) => [row.chat_id, row])
+  );
+}
+
 export function getStoredProjectInsight(
   chatId: string,
   chatLastUpdatedAt?: string | null

@@ -1,5 +1,7 @@
-import { NextAuthOptions } from "next-auth";
-import { JWT } from "next-auth/jwt";
+import "server-only";
+
+import type { NextAuthOptions } from "next-auth";
+import type { JWT } from "next-auth/jwt";
 import AzureADProvider from "next-auth/providers/azure-ad";
 import { ROUTES } from "@/config/constants";
 import { authEnv } from "@/shared/config/env";
@@ -8,7 +10,7 @@ import { authEnv } from "@/shared/config/env";
 // Types
 // ---------------------------------------------------------------------------
 
-/** Shape of our custom JWT token fields */
+/** Shape of our custom JWT token fields. */
 interface AppJWT {
   accessToken?: string;
   accessTokenExpires?: number;
@@ -50,16 +52,14 @@ async function refreshAccessToken(token: AppJWT): Promise<JWT> {
       throw refreshedTokens;
     }
 
-    console.log("[Auth] Access token refreshed successfully.");
-
     return {
       ...token,
       accessToken: refreshedTokens.access_token,
-      // expires_in is in seconds
+      // expires_in is in seconds; convert to ms
       accessTokenExpires: Date.now() + refreshedTokens.expires_in * 1000,
       // Fall back to the old refresh token if Microsoft doesn't issue a new one
       refreshToken: refreshedTokens.refresh_token ?? token.refreshToken,
-      error: undefined, // Clear any previous error
+      error: undefined,
     };
   } catch (error) {
     console.error("[Auth] Failed to refresh access token:", error);
@@ -112,13 +112,12 @@ export const authOptions: NextAuthOptions = {
 
       const appToken = token as AppJWT;
 
-      // ── Token still valid (with 5-minute buffer) ──────────────────────────
+      // ── Token still valid (with 5-minute proactive buffer) ────────────────
       if (Date.now() < (appToken.accessTokenExpires ?? 0) - 5 * 60 * 1000) {
         return token;
       }
 
-      // ── Token expired — attempt refresh ───────────────────────────────────
-      console.log("[Auth] Access token expired, attempting refresh...");
+      // ── Token expired — attempt silent refresh ────────────────────────────
       return refreshAccessToken(appToken);
     },
 
@@ -134,5 +133,6 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: ROUTES.LOGIN,
   },
+
   secret: authEnv.NEXTAUTH_SECRET,
 };
