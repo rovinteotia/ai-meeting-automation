@@ -14,6 +14,7 @@ export type TranscriptInsightRecord = TranscriptInsight & {
 };
 
 type TranscriptInsightRow = {
+  id: number;
   meeting_id: string | null;
   transcript_id: string | null;
   join_url: string;
@@ -21,11 +22,11 @@ type TranscriptInsightRow = {
   start_time: string;
   end_time: string;
   transcript_created_at: string | null;
-  speaker_key_points: TranscriptInsight["speaker_key_points"];
-  action_items: TranscriptInsight["action_items"];
-  key_decisions: TranscriptInsight["key_decisions"];
-  follow_up_activities: TranscriptInsight["follow_up_activities"];
-  risk_analysis: TranscriptInsight["risk_analysis"];
+  meeting_speaker_key_points: TranscriptInsight["speaker_key_points"];
+  meeting_action_items: TranscriptInsight["action_items"];
+  meeting_key_decisions: TranscriptInsight["key_decisions"];
+  meeting_follow_up_activities: TranscriptInsight["follow_up_activities"];
+  meeting_risk_analysis: TranscriptInsight["risk_analysis"];
   raw_summary: string | null;
   summary_version: number;
 };
@@ -83,12 +84,12 @@ function mapRowToRecord(row: TranscriptInsightRow): TranscriptInsightRecord {
     startTime: row.start_time,
     endTime: row.end_time,
     transcriptCreatedAt: row.transcript_created_at,
-    speaker_key_points: normalizeArray(row.speaker_key_points, (item) => {
+    speaker_key_points: normalizeArray(row.meeting_speaker_key_points, (item) => {
       const speaker = typeof item.speaker === "string" ? item.speaker.trim() : "";
       const point = typeof item.point === "string" ? item.point.trim() : "";
       return speaker && point ? { speaker, point } : null;
     }),
-    action_items: normalizeArray(row.action_items, (item) => {
+    action_items: normalizeArray(row.meeting_action_items, (item) => {
       const task = typeof item.task === "string" ? item.task.trim() : "";
       if (!task) {
         return null;
@@ -104,11 +105,11 @@ function mapRowToRecord(row: TranscriptInsightRow): TranscriptInsightRecord {
         notes: typeof item.notes === "string" ? item.notes.trim() || null : null,
       };
     }),
-    key_decisions: normalizeArray(row.key_decisions, (item) => {
+    key_decisions: normalizeArray(row.meeting_key_decisions, (item) => {
       const decision = typeof item.decision === "string" ? item.decision.trim() : "";
       return decision ? { decision } : null;
     }),
-    follow_up_activities: normalizeArray(row.follow_up_activities, (item) => {
+    follow_up_activities: normalizeArray(row.meeting_follow_up_activities, (item) => {
       const activity = typeof item.activity === "string" ? item.activity.trim() : "";
       if (!activity) {
         return null;
@@ -123,7 +124,7 @@ function mapRowToRecord(row: TranscriptInsightRow): TranscriptInsightRecord {
           typeof item.deadline_iso === "string" ? item.deadline_iso.trim() || null : null,
       };
     }),
-    risk_analysis: normalizeArray(row.risk_analysis, (item) => {
+    risk_analysis: normalizeArray(row.meeting_risk_analysis, (item) => {
       const risk = typeof item.risk === "string" ? item.risk.trim() : "";
       const mitigation = typeof item.mitigation === "string" ? item.mitigation.trim() : "";
       const severity = item.severity;
@@ -152,7 +153,14 @@ export async function getStoredTranscriptInsight(
   const { data, error } = await supabase
     .from("meeting_transcript_insights")
     .select(
-      "meeting_id, transcript_id, join_url, subject, start_time, end_time, transcript_created_at, speaker_key_points, action_items, key_decisions, follow_up_activities, risk_analysis, raw_summary, summary_version"
+      `
+      id, meeting_id, transcript_id, join_url, subject, start_time, end_time, transcript_created_at, raw_summary, summary_version,
+      meeting_action_items (task, owner, deadline_text, deadline_iso, notes),
+      meeting_key_decisions (decision),
+      meeting_follow_up_activities (activity, owner, deadline_text, deadline_iso),
+      meeting_speaker_key_points (speaker, point),
+      meeting_risk_analysis (risk, severity, owner, mitigation)
+      `
     )
     .eq("join_url", joinUrl)
     .eq("start_time", startTime)
@@ -181,27 +189,91 @@ export async function storeTranscriptInsight(
   summaryVersion: number
 ): Promise<void> {
   const supabase = getSupabaseAdmin();
-  const { error } = await supabase.from("meeting_transcript_insights").upsert(
-    {
-      meeting_id: input.meetingId,
-      transcript_id: input.transcriptId,
-      join_url: input.joinUrl,
-      subject: input.subject,
-      start_time: input.startTime,
-      end_time: input.endTime,
-      transcript_created_at: input.transcriptCreatedAt,
-      speaker_key_points: input.speaker_key_points,
-      action_items: input.action_items,
-      key_decisions: input.key_decisions,
-      follow_up_activities: input.follow_up_activities,
-      risk_analysis: input.risk_analysis,
-      raw_summary: input.raw_summary,
-      summary_version: summaryVersion,
-    },
-    { onConflict: "join_url,start_time,end_time" }
-  );
+  
+  // 1. Upsert the parent record and get its ID
+  const { data: insight, error: upsertError } = await supabase
+    .from("meeting_transcript_insights")
+    .upsert(
+      {
+        meeting_id: input.meetingId,
+        transcript_id: input.transcriptId,
+        join_url: input.joinUrl,
+        subject: input.subject,
+        start_time: input.startTime,
+        end_time: input.endTime,
+        transcript_created_at: input.transcriptCreatedAt,
+        raw_summary: input.raw_summary,
+        summary_version: summaryVersion,
+      },
+      { onConflict: "join_url,start_time,end_time" }
+    )
+    .select("id")
+    .single();
 
-  if (error) {
-    throw error;
+  if (upsertError) {
+    throw upsertError;
+  }
+
+  const insightId = insight.id;
+
+  // 2. Delete existing child records to replace them cleanly
+  await Promise.all([
+    supabase.from("meeting_action_items").delete().eq("insight_id", insightId),
+    supabase.from("meeting_key_decisions").delete().eq("insight_id", insightId),
+    supabase.from("meeting_follow_up_activities").delete().eq("insight_id", insightId),
+    supabase.from("meeting_speaker_key_points").delete().eq("insight_id", insightId),
+    supabase.from("meeting_risk_analysis").delete().eq("insight_id", insightId),
+  ]);
+
+  // 3. Insert new child records if any exist
+  const insertions = [];
+
+  if (input.action_items && input.action_items.length > 0) {
+    insertions.push(
+      supabase.from("meeting_action_items").insert(
+        input.action_items.map((item) => ({ ...item, insight_id: insightId }))
+      )
+    );
+  }
+
+  if (input.key_decisions && input.key_decisions.length > 0) {
+    insertions.push(
+      supabase.from("meeting_key_decisions").insert(
+        input.key_decisions.map((item) => ({ ...item, insight_id: insightId }))
+      )
+    );
+  }
+
+  if (input.follow_up_activities && input.follow_up_activities.length > 0) {
+    insertions.push(
+      supabase.from("meeting_follow_up_activities").insert(
+        input.follow_up_activities.map((item) => ({ ...item, insight_id: insightId }))
+      )
+    );
+  }
+
+  if (input.speaker_key_points && input.speaker_key_points.length > 0) {
+    insertions.push(
+      supabase.from("meeting_speaker_key_points").insert(
+        input.speaker_key_points.map((item) => ({ ...item, insight_id: insightId }))
+      )
+    );
+  }
+
+  if (input.risk_analysis && input.risk_analysis.length > 0) {
+    insertions.push(
+      supabase.from("meeting_risk_analysis").insert(
+        input.risk_analysis.map((item) => ({ ...item, insight_id: insightId }))
+      )
+    );
+  }
+
+  if (insertions.length > 0) {
+    const results = await Promise.all(insertions);
+    const error = results.find((result) => result.error)?.error;
+    if (error) {
+      console.error("[TranscriptInsightStore] Failed to insert child records", error);
+      throw error;
+    }
   }
 }

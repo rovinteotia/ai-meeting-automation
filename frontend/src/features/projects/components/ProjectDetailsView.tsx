@@ -85,6 +85,36 @@ export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
               </section>
             ) : null}
 
+            {project.contextSummary && (
+              <section className="space-y-3 rounded-2xl bg-primary/5 p-5 border border-primary/10">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-primary" />
+                  <h2 className="text-lg font-semibold">Knowledge Context</h2>
+                </div>
+                <p className="text-sm leading-7 text-muted-foreground">{project.contextSummary}</p>
+                {project.knowledgeSources && project.knowledgeSources.length > 0 && (
+                  <div className="mt-4 border-t border-primary/10 pt-4">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sources</p>
+                    <ul className="flex flex-wrap gap-2">
+                      {project.knowledgeSources.map((source) => (
+                        <li key={source.path}>
+                          <Badge variant="outline" className="rounded-full bg-background font-normal text-xs px-2.5 py-1">
+                            {source.title}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </section>
+            )}
+
+            <ProjectListSection
+              title="Business Outcomes"
+              values={project.businessOutcomes || []}
+              emptyValue="No business outcomes mapped."
+            />
+
             <ProjectListSection
               title="Objectives"
               values={project.objectives}
@@ -95,12 +125,6 @@ export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
               title="Current work"
               values={project.currentWork}
               emptyValue="No current work items detected yet."
-            />
-
-            <ProjectListSection
-              title="Recent highlights"
-              values={project.recentHighlights}
-              emptyValue="No recent highlights were captured yet."
             />
 
             <ProjectListSection
@@ -147,6 +171,40 @@ export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
                 <CardTitle className="text-base">Project metadata</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
+                <InfoBlock label="Project Owner">
+                  <p>{project.projectOwner || "Unassigned"}</p>
+                </InfoBlock>
+
+                <InfoBlock label="Key Capabilities">
+                  <ul className="flex flex-wrap gap-2">
+                    {(project.keyCapabilities?.length ? project.keyCapabilities : ["None identified"]).map((item) => (
+                      <li key={item} className="rounded-full border border-border/70 bg-background px-3 py-1 text-xs leading-5 text-muted-foreground">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </InfoBlock>
+
+                <InfoBlock label="Tech Stack">
+                  <ul className="flex flex-wrap gap-2">
+                    {(project.techStack?.length ? project.techStack : ["Not specified"]).map((item) => (
+                      <li key={item} className="rounded-full border border-border/70 bg-background px-3 py-1 text-xs leading-5 text-muted-foreground">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </InfoBlock>
+
+                <InfoBlock label="Stakeholders">
+                  <ul className="flex flex-wrap gap-2">
+                    {(project.stakeholders?.length ? project.stakeholders : ["None identified"]).map((item) => (
+                      <li key={item} className="rounded-full border border-border/70 bg-background px-3 py-1 text-xs leading-5 text-muted-foreground">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </InfoBlock>
+
                 <InfoBlock label="People">
                   <ul className="flex flex-wrap gap-2">
                     {getParticipantDisplayValues(project).map((participant) => (
@@ -162,14 +220,6 @@ export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
 
                 <InfoBlock label="Messages analyzed">
                   <p>{project.messageWindow.messageCount}</p>
-                </InfoBlock>
-
-                <InfoBlock label="First message">
-                  <p>{formatProjectDate(project.messageWindow.firstMessageAt)}</p>
-                </InfoBlock>
-
-                <InfoBlock label="Last message">
-                  <p>{formatProjectDate(project.messageWindow.lastMessageAt)}</p>
                 </InfoBlock>
 
                 <InfoBlock label="Created">

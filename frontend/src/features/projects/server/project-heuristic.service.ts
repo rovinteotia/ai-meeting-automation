@@ -172,11 +172,19 @@ export function buildFallbackProject(
   knowledgeContext: ProjectKnowledgeContext
 ): Project | null {
   const combinedText = `${input.chatTopic}\n${recentMessages.map((message) => message.content).join("\n")}`;
-  const workScore = countKeywordHits(combinedText, WORK_KEYWORDS);
+  
+  let workScore = countKeywordHits(combinedText, WORK_KEYWORDS);
   const nonProjectScore = countKeywordHits(combinedText, NON_PROJECT_KEYWORDS);
   const uniqueAuthors = new Set(recentMessages.map((message) => message.author.trim()).filter(Boolean)).size;
 
-  if (workScore < 2 || workScore <= nonProjectScore) {
+  // Dynamically boost the project score if we found matching enterprise documentation.
+  // This ensures we don't rely solely on hardcoded keywords if the system has real knowledge context.
+  const hasKnowledgeMatch = knowledgeContext && knowledgeContext.sources.length > 0;
+  if (hasKnowledgeMatch) {
+    workScore += 3;
+  }
+
+  if (workScore < 2 || (workScore <= nonProjectScore && !hasKnowledgeMatch)) {
     return null;
   }
 

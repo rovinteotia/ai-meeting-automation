@@ -6,7 +6,9 @@ import { getProjectDetailsSnapshot } from "@/features/projects/server/projects.s
 
 export async function getProjectDetailsPageData(projectId: string) {
   return withDashboardSession(async (session) => {
-    const project = await getProjectDetailsSnapshot(session.accessToken, projectId);
+    // Ensure the ID from the URL is decoded since Graph API chat IDs contain colons and @ symbols.
+    const decodedId = decodeURIComponent(projectId);
+    const project = await getProjectDetailsSnapshot(session.accessToken, decodedId);
 
     if (!project) {
       notFound();

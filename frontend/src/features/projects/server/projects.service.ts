@@ -99,14 +99,16 @@ async function runAnalysis(
   chatTopic: string,
   staleProject: Project | null
 ): Promise<Project | null> {
-  // Fetch messages, members, and knowledge context in parallel.
-  const [[messages, members], knowledgeContext] = await Promise.all([
-    Promise.all([
-      getChatMessageSnippets(accessToken, chat.id),
-      getChatMembers(accessToken, chat.id),
-    ]),
-    resolveProjectKnowledgeContext({ chatTopic, messageContents: [] }),
+  // Fetch messages and members first so we can use message contents for better knowledge matching.
+  const [messages, members] = await Promise.all([
+    getChatMessageSnippets(accessToken, chat.id),
+    getChatMembers(accessToken, chat.id),
   ]);
+
+  const knowledgeContext = await resolveProjectKnowledgeContext({
+    chatTopic,
+    messageContents: messages.map((m) => m.content),
+  });
 
   const eligibleOwners = members
     .filter((m) => getMemberRolePriority(m) > 0)

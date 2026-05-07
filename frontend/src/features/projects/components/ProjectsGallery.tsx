@@ -99,7 +99,7 @@ function ProjectCard({ project }: { project: Project }) {
 
         <div className="flex items-center justify-between gap-3 border-t pt-4 text-xs text-muted-foreground">
           <Button asChild variant="outline" size="sm" className="h-8 rounded-full px-3">
-            <Link href={`/projects/${project.id}`}>
+            <Link href={`/projects/${encodeURIComponent(project.id)}`}>
               View details
               <ArrowRight className="h-4 w-4" />
             </Link>
