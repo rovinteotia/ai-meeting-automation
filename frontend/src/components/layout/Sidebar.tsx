@@ -9,10 +9,10 @@ import {
   FolderKanban,
   LayoutDashboard, 
   LogOut, 
-  Settings, 
   Sparkles,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  CheckSquare
 } from "lucide-react"
 import { signOut } from "next-auth/react"
 
@@ -38,11 +38,11 @@ const sidebarItems = [
     icon: FolderKanban,
   },
   {
-    title: "Settings",
-    href: ROUTES.SETTINGS,
-    icon: Settings,
+    title: "Tasks",
+    href: ROUTES.TASKS,
+    icon: CheckSquare,
   },
-]
+];
 
 interface SidebarProps {
   user?: Session["user"]

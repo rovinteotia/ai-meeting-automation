@@ -1,9 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
-import { Calendar, CheckCircle2, Clock, Sparkles } from "lucide-react";
+import { AlertTriangle, Calendar, CheckCircle2, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 interface StatsCardsProps {
   upcomingCount: number;
+  actionItemsCount: number;
+  riskAnalysisCount: number;
 }
 
 type StatCard = {
@@ -15,7 +17,11 @@ type StatCard = {
   cardClassName?: string;
 };
 
-export function StatsCards({ upcomingCount }: StatsCardsProps) {
+export function StatsCards({
+  upcomingCount,
+  actionItemsCount,
+  riskAnalysisCount,
+}: StatsCardsProps) {
   const cards: StatCard[] = [
     {
       title: "Upcoming (7 days)",
@@ -23,7 +29,6 @@ export function StatsCards({ upcomingCount }: StatsCardsProps) {
       description: "Meetings scheduled",
       icon: Calendar,
       iconClassName: "text-primary",
-      cardClassName: "border-primary/10 bg-primary/5",
     },
     {
       title: "Analyzed Today",
@@ -33,15 +38,15 @@ export function StatsCards({ upcomingCount }: StatsCardsProps) {
       iconClassName: "text-purple-500",
     },
     {
-      title: "Time Saved",
-      value: "4.5h",
-      description: "This month",
-      icon: Clock,
-      iconClassName: "text-blue-500",
+      title: "Risk Analysis",
+      value: riskAnalysisCount,
+      description: "Identified risks",
+      icon: AlertTriangle,
+      iconClassName: "text-red-500",
     },
     {
       title: "Action Items",
-      value: 8,
+      value: actionItemsCount,
       description: "Pending review",
       icon: CheckCircle2,
       iconClassName: "text-green-500",

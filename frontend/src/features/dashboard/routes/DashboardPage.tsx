@@ -1,8 +1,17 @@
 import { StatsCards } from "@/features/dashboard/components/StatsCards";
+import { DashboardRiskChart } from "@/features/dashboard/components/DashboardRiskChart";
+import { UpcomingMeetingsList } from "@/features/dashboard/components/UpcomingMeetingsList";
 import { getDashboardPageData } from "@/features/dashboard/server/dashboard-page";
 
 export default async function DashboardPage() {
-  const { userName, upcomingCount } = await getDashboardPageData();
+  const { 
+    userName, 
+    upcomingCount, 
+    upcomingMeetings,
+    actionItemsCount, 
+    riskAnalysisCount,
+    riskSeverityDistribution
+  } = await getDashboardPageData();
 
   return (
     <div className="space-y-8">
@@ -13,7 +22,16 @@ export default async function DashboardPage() {
         </p>
       </div>
 
-      <StatsCards upcomingCount={upcomingCount} />
+      <StatsCards
+        upcomingCount={upcomingCount}
+        actionItemsCount={actionItemsCount}
+        riskAnalysisCount={riskAnalysisCount}
+      />
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <DashboardRiskChart distribution={riskSeverityDistribution} />
+        <UpcomingMeetingsList meetings={upcomingMeetings} />
+      </div>
     </div>
   );
 }

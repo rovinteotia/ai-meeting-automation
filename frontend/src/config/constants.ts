@@ -11,7 +11,7 @@ export const ROUTES = {
   DASHBOARD: "/dashboard",
   CALENDAR: "/calendar",
   PROJECTS: "/projects",
-  SETTINGS: "/settings",
+  TASKS: "/tasks",
   LOGIN: "/login",
   AUTH_SIGN_IN: "/api/auth/signin",
 } as const;
