@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import React, { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, User, Search, ListTodo } from "lucide-react";
+import { Calendar, ListTodo, Search } from "lucide-react";
 import { format } from "date-fns";
 import type { Task } from "../server/tasks.service";
 
@@ -11,127 +10,174 @@ interface TaskListProps {
   initialTasks: Task[];
 }
 
-/**
- * Main TaskList component that handles filtering and rendering of tasks.
- */
 export function TaskList({ initialTasks }: TaskListProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Memoize filtered tasks to avoid re-calculating on every render unless searchQuery or tasks change
   const filteredTasks = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
+
     if (!query) return initialTasks;
 
     return initialTasks.filter((task) =>
-      task.task.toLowerCase().includes(query) ||
-      task.meetingSubject.toLowerCase().includes(query) ||
-      (task.owner?.toLowerCase().includes(query) ?? false)
+      [
+        task.task,
+        task.meetingSubject,
+        task.owner,
+        task.deadlineText,
+        task.notes,
+      ].some((value) => value?.toLowerCase().includes(query)),
     );
   }, [initialTasks, searchQuery]);
 
   return (
     <div className="space-y-6">
-      {/* Search Bar Container */}
       <div className="relative group max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
         <input
           type="text"
           placeholder="Filter by task, meeting, or owner..."
-          className="w-full pl-10 pr-4 py-2 bg-muted/30 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
+          className="w-full rounded-lg border border-border bg-muted/30 py-2 pl-10 pr-4 text-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(event) => setSearchQuery(event.target.value)}
           aria-label="Search tasks"
         />
       </div>
 
-      {/* Tasks List */}
-      <div className="flex flex-col gap-4">
-        {filteredTasks.length > 0 ? (
-          filteredTasks.map((task) => (
-            <TaskCard key={task.id} task={task} />
-          ))
-        ) : (
+      {filteredTasks.length > 0 ? (
+        <div className="overflow-hidden rounded-lg border border-border bg-background">
+          <div className="hidden grid-cols-[minmax(280px,1fr)_220px_140px_180px] gap-4 border-b border-border bg-muted/30 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground md:grid">
+            <span>Task</span>
+            <span>Meeting</span>
+            <span>Meeting date</span>
+            <span>Deadline</span>
+          </div>
+          <div className="divide-y divide-border">
+            {filteredTasks.map((task) => (
+              <TaskRow key={task.id} task={task} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-lg border border-dashed border-border bg-muted/10">
           <EmptyState isSearch={!!searchQuery} />
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
 
-/**
- * Individual Task Card Component (List Style)
- */
-function TaskCard({ task }: { task: Task }) {
+function TaskRow({ task }: { task: Task }) {
+  const meetingDate = formatDate(task.meetingDate, "MMM d, yyyy");
+  const meetingDateTitle = formatDate(task.meetingDate, "PPPP");
+  const deadline = getDeadlineLabel(task);
+  const hasDeadline = Boolean(task.deadlineText || task.deadlineIso);
+
   return (
-    <Card className="group border-border/50 hover:border-primary/20 transition-all hover:shadow-md bg-card/50 backdrop-blur-sm overflow-hidden">
-      <div className="flex flex-col md:flex-row md:items-center justify-between p-6 gap-6">
-        <div className="flex-1 space-y-3">
-          {/* Metadata: Meeting Subject & Date */}
-          <div className="flex flex-wrap items-center gap-3">
-            <Badge 
-              variant="secondary" 
-              className="text-[10px] uppercase tracking-wider font-bold bg-secondary/40 hover:bg-secondary/60 transition-colors py-0 h-5"
-            >
-              {task.meetingSubject}
-            </Badge>
-            {task.meetingDate && (
-              <span className="flex items-center text-xs text-muted-foreground" title={format(new Date(task.meetingDate), "PPPP")}>
-                <Calendar className="h-3.5 w-3.5 mr-1.5 opacity-60" />
-                {format(new Date(task.meetingDate), "MMM d, yyyy")}
-              </span>
-            )}
-          </div>
-          
-          <CardTitle className="text-xl font-semibold leading-tight group-hover:text-primary transition-colors">
-            {task.task}
-          </CardTitle>
-
-          {task.notes && (
-            <p className="text-sm text-muted-foreground/80 italic border-l-2 border-muted/30 pl-3 py-1">
-              "{task.notes}"
-            </p>
-          )}
-        </div>
-
-        {/* Deadline Status Section */}
-        <div className="flex flex-col items-end shrink-0">
-          <div className={`flex items-center text-xs font-semibold px-3 py-1.5 rounded-full border ${
-            (task.deadlineText || task.deadlineIso) 
-              ? "text-orange-600/80 bg-orange-50 border-orange-100" 
-              : "text-muted-foreground/60 bg-muted/30 border-muted/20"
-          }`}>
-            <Calendar className="h-3.5 w-3.5 mr-2" />
-            <span className="uppercase tracking-tight mr-1 opacity-60">Deadline:</span>
-            {task.deadlineText || (task.deadlineIso ? format(new Date(task.deadlineIso), "MMM d") : "None identified")}
-          </div>
-        </div>
+    <article className="grid gap-4 px-5 py-4 transition-colors hover:bg-muted/20 md:grid-cols-[minmax(280px,1fr)_220px_140px_180px] md:items-center">
+      <div className="min-w-0 space-y-1.5">
+        <h2 className="text-sm font-semibold leading-6 text-foreground md:text-base">
+          {task.task}
+        </h2>
+        {task.notes && (
+          <p className="line-clamp-2 text-sm leading-5 text-muted-foreground">
+            {task.notes}
+          </p>
+        )}
       </div>
-    </Card>
+
+      <div className="min-w-0">
+        <span className="mb-1 block text-xs font-medium uppercase text-muted-foreground md:hidden">
+          Meeting
+        </span>
+        <Badge
+          variant="secondary"
+          className="max-w-full justify-start truncate bg-secondary/50 px-2 font-semibold uppercase"
+          title={task.meetingSubject}
+        >
+          <span className="truncate">{task.meetingSubject}</span>
+        </Badge>
+      </div>
+
+      <MetaCell label="Meeting date">
+        {meetingDate ? (
+          <span
+            className="inline-flex items-center gap-1.5"
+            title={meetingDateTitle ?? undefined}
+          >
+            <Calendar className="h-3.5 w-3.5 text-muted-foreground/70" />
+            {meetingDate}
+          </span>
+        ) : (
+          <span className="text-muted-foreground/70">Unknown</span>
+        )}
+      </MetaCell>
+
+      <MetaCell label="Deadline">
+        <span
+          className={
+            hasDeadline
+              ? "inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700"
+              : "inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/30 px-2.5 py-1 text-xs font-medium text-muted-foreground"
+          }
+        >
+          <Calendar className="h-3.5 w-3.5" />
+          {deadline}
+        </span>
+      </MetaCell>
+    </article>
   );
 }
 
+function MetaCell({
+  children,
+  label,
+}: {
+  children: React.ReactNode;
+  label: string;
+}) {
+  return (
+    <div className="text-sm text-foreground">
+      <span className="mb-1 block text-xs font-medium uppercase text-muted-foreground md:hidden">
+        {label}
+      </span>
+      {children}
+    </div>
+  );
+}
 
+function getDeadlineLabel(task: Task) {
+  if (task.deadlineText) return task.deadlineText;
+  if (task.deadlineIso) return formatDate(task.deadlineIso, "MMM d, yyyy") ?? "Invalid date";
 
+  return "None identified";
+}
 
-/**
- * Empty State for when no tasks are found or search results are empty.
- */
+function formatDate(value: string | null | undefined, pattern: string) {
+  if (!value) return null;
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return null;
+
+  return format(date, pattern);
+}
+
 function EmptyState({ isSearch }: { isSearch: boolean }) {
   return (
-    <div className="col-span-full py-16 text-center bg-muted/10 rounded-lg border border-dashed border-border flex flex-col items-center justify-center gap-3">
-      <div className="p-3 bg-muted/30 rounded-full">
+    <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+      <div className="rounded-full bg-muted/30 p-3">
         <ListTodo className="h-6 w-6 text-muted-foreground/50" />
       </div>
       <div>
         <p className="text-lg font-medium text-muted-foreground">
           {isSearch ? "No tasks match your search." : "No tasks identified yet."}
         </p>
-        <p className="text-sm text-muted-foreground/60 mt-1">
-          {isSearch ? "Try adjusting your filters or search terms." : "Tasks will appear here once they are identified in your meetings."}
+        <p className="mt-1 text-sm text-muted-foreground/60">
+          {isSearch
+            ? "Try adjusting your filters or search terms."
+            : "Tasks will appear here once they are identified in your meetings."}
         </p>
       </div>
     </div>
   );
 }
-
-
