@@ -6,7 +6,8 @@ AI Meeting Automation is a Next.js 16 workspace for Microsoft 365 users that bri
 - Outlook calendar meeting retrieval through Microsoft Graph
 - on-demand Teams transcript analysis with an OpenAI-compatible model
 - AI-assisted project discovery from recent Teams chats
-- Supabase-backed storage for project insights and transcript insights
+- Centralized task management for meeting action items
+- Supabase-backed storage with a normalized relational schema for insights
 
 The active app lives in [`frontend`](./frontend).
 
@@ -14,32 +15,33 @@ The active app lives in [`frontend`](./frontend).
 
 Implemented right now:
 
-- protected app shell with dashboard, calendar, projects, and settings routes
+- protected app shell with dashboard, calendar, projects, and tasks routes
 - Azure AD login with refresh-token based session renewal
-- dashboard overview with live upcoming meeting count
+- dashboard overview with dynamic KPIs, risk distribution charts, and upcoming meeting lists
 - calendar browsing with date filters and Teams join links
-- transcript insight generation with summary, key points, action items, decisions, follow-ups, and risks
+- transcript insight generation with summary, key points, action items, decisions, and risk analysis
+- relational storage for insights (action items, decisions, risks) with cross-meeting aggregation
 - Teams chat analysis to identify likely projects/workstreams
-- Supabase persistence so analyzed projects and transcript insights can be reused
-- route-level loading and error states
+- Supabase persistence with automatic primary key sequences and revalidated project context
+- route-level loading and error states using Next.js 15+ patterns
 
 Still lightweight or incomplete:
 
-- settings is mostly a placeholder page
-- dashboard metrics are intentionally minimal
 - transcript analysis only works when Teams transcript data exists for that meeting
+- background automation for transcript fetching is still in the roadmap
 
 ## Tech Stack
 
 - Next.js 16.2.4 App Router
 - React 19
 - TypeScript
-- Tailwind CSS v4
+- Tailwind CSS v4 (with @tailwindcss/postcss)
 - shadcn/ui + Radix UI
+- Lucide React & Sonner
 - NextAuth.js
 - Microsoft Graph API
 - OpenAI SDK with OpenAI-compatible base URL support
-- Supabase
+- Supabase (PostgreSQL)
 - Zod
 
 ## App Areas
@@ -51,28 +53,40 @@ Still lightweight or incomplete:
 - automatic access-token refresh using Microsoft OAuth token endpoint
 - protected dashboard routes via shared session helpers
 
+### Dashboard
+
+- Dynamic metrics for total action items and pending risks
+- Risk Severity Distribution chart (vertical bar chart)
+- Integrated "Upcoming Meetings" list with quick join links
+- Real-time data fetching from Supabase and Microsoft Graph
+
 ### Meetings
 
 - fetches meetings from Microsoft Graph `me/calendarView`
 - supports upcoming and historical date filters
 - resolves Teams online meeting records from join URLs
 - fetches transcript metadata and VTT transcript content
-- runs LLM-based transcript structuring and stores the result in Supabase
+- runs LLM-based transcript structuring and stores the result in normalized relational tables
 
 Transcript insights currently include:
 
 - summary
 - key points
-- action items
-- decision items
-- follow-up activities
-- risk analysis
+- action items (stored in `meeting_action_items`)
+- decision items (stored in `meeting_decisions`)
+- risk analysis (stored in `meeting_risks`)
+
+### Tasks
+
+- centralized dashboard for all action items extracted from meetings
+- relational join with meeting metadata (subject, date)
+- client-side search and filtering functionality
+- clean, monochrome card-based grid layout
 
 ### Projects
 
 - reads named group/meeting chats from Microsoft Graph
 - fetches recent messages and participant/member context
-- sanitizes HTML chat content before analysis
 - classifies chats into likely project/workstream signals
 - stores analyzed project cards in Supabase and reuses them when source chat state has not changed
 
@@ -83,17 +97,19 @@ AI Meeting Automation/
 |-- documentation/
 |-- frontend/
 |   |-- src/
-|   |   |-- app/                # App Router routes and layouts
+|   |   |-- app/                # App Router routes and layouts (Next.js 15+ style)
+|   |   |   |-- (protected)/    # Protected routes: dashboard, calendar, projects, tasks
+|   |   |   `-- api/            # API route handlers
 |   |   |-- components/         # Shared UI, layout, and feedback components
 |   |   |-- config/             # App constants
-|   |   |-- features/           # Auth, dashboard, meetings, projects, settings
+|   |   |-- features/           # Feature-based modules (auth, dashboard, meetings, projects, tasks)
 |   |   |-- server/             # API clients and server-only helpers
 |   |   `-- shared/             # Shared env, utils, metadata, observability
 |   |-- package.json
 |   `-- tsconfig.json
 |-- supabase/
 |   |-- config.toml
-|   `-- migrations/
+|   `-- migrations/             # SQL migrations for relational schema
 |-- package.json                # Supabase CLI dependency
 `-- README.md
 ```
@@ -139,13 +155,6 @@ SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
 OBSERVABILITY_ENDPOINT=
 ```
 
-Notes:
-
-- `NEXTAUTH_SECRET` is required for session encryption/signing.
-- `LLM_BASE_URL` is optional in code, but useful when pointing to OpenAI-compatible providers.
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are required by the current persistence layer.
-- `OBSERVABILITY_ENDPOINT` is optional and only used for forwarding request error events.
-
 ### Run Supabase Locally
 
 From the repo root:
@@ -154,16 +163,13 @@ From the repo root:
 npx supabase start
 ```
 
-This project already includes migrations for:
+This project includes migrations for:
 
 - `project_insights`
 - `meeting_transcript_insights`
-
-Supabase local defaults from [`supabase/config.toml`](./supabase/config.toml):
-
-- API: `http://127.0.0.1:54321`
-- DB: `54322`
-- Studio: `http://127.0.0.1:54323`
+- `meeting_action_items`
+- `meeting_decisions`
+- `meeting_risks`
 
 ### Run the Frontend
 
@@ -178,45 +184,25 @@ Then open `http://localhost:3000`.
 
 - `/login` - Microsoft sign-in page
 - `/` - redirects to `/login` or `/dashboard` depending on session
-- `/dashboard` - dashboard overview and upcoming meeting count
+- `/dashboard` - dashboard overview with dynamic KPIs
 - `/calendar` - meeting browser with transcript analysis entrypoint
 - `/projects` - AI-detected project/workstream gallery
-- `/settings` - settings placeholder
+- `/tasks` - centralized task management dashboard
 
 ## Important Files
 
 - [`frontend/src/features/auth/server/auth-options.ts`](./frontend/src/features/auth/server/auth-options.ts) - Azure AD auth and token refresh logic
 - [`frontend/src/features/meetings/server/meetings.service.ts`](./frontend/src/features/meetings/server/meetings.service.ts) - Microsoft Graph meeting and transcript API access
-- [`frontend/src/features/meetings/server/transcript.action.ts`](./frontend/src/features/meetings/server/transcript.action.ts) - transcript analysis pipeline
-- [`frontend/src/features/meetings/server/transcript-insight.store.ts`](./frontend/src/features/meetings/server/transcript-insight.store.ts) - Supabase storage for transcript insights
+- [`frontend/src/features/tasks/server/tasks.service.ts`](./frontend/src/features/tasks/server/tasks.service.ts) - action item aggregation service
 - [`frontend/src/features/projects/server/projects.service.ts`](./frontend/src/features/projects/server/projects.service.ts) - Teams chat discovery and project analysis flow
-- [`frontend/src/features/projects/server/project-store.ts`](./frontend/src/features/projects/server/project-store.ts) - Supabase storage for project insights
 - [`frontend/src/shared/config/env.ts`](./frontend/src/shared/config/env.ts) - runtime environment contract
-- [`supabase/migrations/20260505190000_init_project_and_transcript_tables.sql`](./supabase/migrations/20260505190000_init_project_and_transcript_tables.sql) - base schema
-- [`supabase/migrations/20260505194500_add_transcript_speaker_points_and_risks.sql`](./supabase/migrations/20260505194500_add_transcript_speaker_points_and_risks.sql) - transcript insight enrichment
-
-## Scripts
-
-From repo root:
-
-```bash
-npx supabase start
-npx supabase stop
-```
-
-From `frontend/`:
-
-```bash
-npm run dev
-npm run build
-npm run start
-npm run lint
-```
+- [`supabase/migrations/20260506113945_normalize_transcript_insights.sql`](./supabase/migrations/20260506113945_normalize_transcript_insights.sql) - relational schema migration
+- [`supabase/migrations/20260506121614_reorder_columns.sql`](./supabase/migrations/20260506121614_reorder_columns.sql) - column standardization
 
 ## Limitations
 
 - project detection quality depends on available Teams chat context and model output quality
-- transcript insights are generated on demand, not automatically in the background
+- transcript insights are generated on demand, though project revalidation happens in the background
 - only meetings with accessible Teams transcript data can be analyzed
 - there is no separate backend service right now; the app logic runs inside the Next.js app
 

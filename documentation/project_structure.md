@@ -1,203 +1,137 @@
 # AI Meeting Automation - Project Structure
 
-This document provides an overview of the directory structure and organization of the project, specifically focusing on the Next.js frontend following the migration to a clean `src`-based architecture.
+This document provides a detailed overview of the directory structure and organization of the project, reflecting the current feature-based modular architecture and Next.js 15+ patterns.
+
+## Repository Overview
+
+```text
+AI Meeting Automation/
+├── documentation/          # Project documentation and architecture maps
+├── frontend/               # Next.js 15+ App Router frontend
+├── supabase/               # Database configuration and migrations
+├── package.json            # Root-level dependencies (Supabase CLI)
+└── README.md               # Project overview and setup instructions
+```
+
+---
 
 ## Frontend Directory Structure (`/frontend`)
 
-The frontend is built using Next.js 16+ (App Router), Tailwind CSS 4, and TypeScript. It follows industry standards for scalability and separation of concerns.
+The frontend is built using **Next.js 16+**, **Tailwind CSS 4**, and **TypeScript**. It follows a strictly modular, feature-based architecture to ensure scalability and isolation of concerns.
 
 ### `/src` (Core Source Code)
 
-The `src` directory contains all functional code, separated from project-level configuration files.
-
-```
+```text
 src/
-├── app/
-│   ├── (dashboard)/
-│   │   ├── _actions/
-│   │   │   └── transcript.ts
-│   │   ├── _components/
-│   │   │   └── MeetingList.tsx
-│   │   ├── error.tsx
-│   │   ├── loading.tsx
-│   │   └── page.tsx
-│   ├── api/
-│   │   └── auth/
-│   │       └── [...nextauth]/
-│   │           └── route.ts
-│   ├── error.tsx
-│   ├── not-found.tsx
-│   ├── layout.tsx
-│   └── globals.css
-│
-├── components/
-│   ├── features/
-│   │   └── meetings/
-│   ├── ui/                     (shadcn/ui primitives)
-│   └── providers/
-│       └── AuthProvider.tsx
-│
-├── hooks/
-│   └── useMeetings.ts
-│
-├── lib/
-│   ├── auth.ts
-│   ├── utils.ts
-│   └── constants.ts
-│
-├── services/
-│   └── meetings.ts
-│
-├── types/
-│   └── index.ts
-│
-└── middleware.ts
+├── app/                    # Routing, layouts, and page entrypoints
+│   ├── (protected)/        # Auth-guarded routes (dashboard, calendar, etc.)
+│   ├── api/                # API route handlers (Auth, Webhooks)
+│   ├── login/              # Public login route
+│   ├── layout.tsx          # Root layout
+│   └── globals.css         # Global styles and Tailwind 4 entry
+├── components/             # Global UI primitives and shared layout components
+│   ├── layout/             # Sidebar, Navbar, etc.
+│   └── ui/                 # shadcn/ui primitives (Button, Card, etc.)
+├── config/                 # Global application constants
+├── features/               # Modular business logic (The core of the app)
+│   ├── auth/               # Azure AD authentication logic
+│   ├── dashboard/          # Dashboard KPIs and overview
+│   ├── meetings/           # Calendar and transcript analysis
+│   ├── projects/           # AI project discovery
+│   └── tasks/              # Action item management
+├── server/                 # Global server-side infrastructure
+│   ├── clients/            # Shared API clients (Supabase, Graph, OpenAI)
+│   └── observability/      # Logging and error reporting helpers
+├── shared/                 # Shared utilities and configuration
+│   ├── config/             # Runtime environment validation (Zod)
+│   ├── metadata/           # SEO and app metadata helpers
+│   └── utils/              # Pure utility functions
+├── types/                  # Global TypeScript definitions
+├── instrumentation.ts      # Next.js observability entrypoint
+└── middleware.ts           # Edge-level route protection
 ```
 
 ---
 
-### `/app` — Next.js App Router
+### `/app` — Routing & Layouts
 
-- **`/(dashboard)`**: Route group for the main authenticated application view.
-  - **`_actions/`**: Server Actions scoped to the dashboard. Prefixed with `_` to be excluded from routing. E.g., `transcript.ts` for AI processing calls.
-  - **`_components/`**: Components used *exclusively* by dashboard pages. Kept co-located to avoid polluting the global `/components` directory.
-  - **`error.tsx`**: React error boundary for the dashboard segment. Catches runtime errors and shows a fallback UI without crashing the entire app.
-  - **`loading.tsx`**: Automatic Suspense boundary — shown during Server Component data fetching.
-  - **`page.tsx`**: The main authenticated dashboard view.
-
-- **`/api/auth/[...nextauth]`**: NextAuth.js catch-all route handler for Microsoft Azure AD.
-
-- **`error.tsx`**: Root-level error boundary. Catches unhandled errors outside any nested segment boundaries.
-
-- **`not-found.tsx`**: Custom 404 page rendered when `notFound()` is called or a route doesn't match.
-
-- **`layout.tsx`**: Root layout — wraps the entire app with `AuthProvider` and applies global styles.
-
-- **`globals.css`**: Tailwind CSS 4 entry point with theme tokens and CSS variable definitions.
+- **`/(protected)`**: A route group that wraps all authenticated pages. Uses a shared layout for the sidebar and navigation.
+- **`/api`**: Contains route handlers, primarily for NextAuth.js and any external-facing endpoints.
+- **`globals.css`**: Utilizes **Tailwind CSS 4** with theme tokens defined as CSS variables.
 
 ---
 
-### `/components` — Reusable Components
+### `/features` — Feature-Based Modularity
 
-- **`/features`**: Components tied to specific business domains (e.g., `meetings/`). Each subdirectory owns its own logic, styles, and sub-components.
+Each business domain is isolated within its own folder under `src/features`. This is where the majority of the application logic resides.
 
-- **`/ui`**: Atomic, unstyled-by-default UI primitives managed by [shadcn/ui](https://ui.shadcn.com/) (e.g., `Button`, `Card`, `Dialog`). Do not add business logic here.
-
-- **`/providers`**: React Context providers. E.g., `AuthProvider.tsx` wraps the app in a NextAuth `SessionProvider`.
-
-> **Convention**: Components should be named in `PascalCase`. Index barrel files (`index.ts`) are acceptable within feature folders for cleaner imports, but avoid deep re-export chains.
-
----
-
-### `/hooks`
-
-Custom React hooks that encapsulate stateful or side-effectful logic. Keeps component files thin.
-
-```ts
-// Example: src/hooks/useMeetings.ts
-export function useMeetings() {
-  // Wraps SWR or React Query fetching logic for meeting data
-}
+**Internal Structure of a Feature:**
+```text
+features/{name}/
+├── components/    # Components scoped to this feature
+├── lib/           # Internal helpers or feature-specific logic
+├── routes/        # Page-level components for this feature
+├── server/        # Server Actions and feature-specific services
+└── {name}.types.ts # TypeScript interfaces for the feature
 ```
 
-> **Rule**: A hook belongs here if it is used by more than one component, or if it manages non-trivial state/effects that would clutter a component file.
+- **Feature-first**: If a component is only used within "Meetings", it stays in `features/meetings/components`.
+- **Server Actions**: Mutations are handled via Server Actions within the feature's `server/` directory, promoting co-location.
 
 ---
 
-### `/lib` — Core Libraries & Utilities
+### `/server` — Global Infrastructure
 
-- **`auth.ts`**: NextAuth.js configuration, including Azure AD provider setup and token refresh logic.
-
-- **`utils.ts`**: Shared, stateless utility functions (e.g., VTT transcript cleaning, date formatting). Functions here must be pure and have no side effects.
-
-- **`constants.ts`**: App-wide constants to avoid magic strings and numbers scattered across the codebase.
-
-```ts
-// Example: src/lib/constants.ts
-export const ROUTES = {
-  DASHBOARD: '/',
-  LOGIN: '/api/auth/signin',
-} as const;
-
-export const API = {
-  GRAPH_BASE_URL: 'https://graph.microsoft.com/v1.0',
-} as const;
-```
+- **`/clients`**: Centralized initialization of external SDKs.
+    - `supabase-admin.ts`: Supabase service-role client for backend operations.
+    - `graph-client.ts`: Microsoft Graph API wrapper.
+    - `openai-client.ts`: LLM provider configuration.
 
 ---
 
-### `/services` — External Service Integrators
+### `/shared` — Cross-Cutting Concerns
 
-Each file is a client for a single external API or service. Logic here is async and I/O-bound.
-
-- **`meetings.ts`**: Microsoft Graph API client for Calendar and Online Meetings.
-
-> **Convention**: Services should export named async functions, not classes. Keep HTTP logic here; keep business/transformation logic in `/lib/utils.ts`.
+- **`/config`**: Uses **Zod** to validate environment variables at runtime (`env.ts`), ensuring the app doesn't start with missing configuration.
+- **`/utils`**: High-level utilities like transcript cleaning, formatting, and common data transformations.
 
 ---
 
-### `/types` — TypeScript Definitions
+## Database (`/supabase`)
 
-Global TypeScript interfaces and types shared across the app. Prefer co-locating types with the module they belong to when only used in one place; only promote to `/types` when shared across multiple modules.
+The backend is powered by Supabase (PostgreSQL) with a normalized relational schema.
 
----
-
-### `middleware.ts`
-
-Place at `src/middleware.ts` to protect routes via NextAuth at the Edge layer — before a request reaches any page or API route.
-
-```ts
-// src/middleware.ts
-export { default } from 'next-auth/middleware';
-
-export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
-};
-```
-
-> This is the canonical way to enforce authentication in Next.js App Router. Without it, authenticated routes rely solely on server-side session checks, which is later and less efficient.
+- **`config.toml`**: Supabase CLI configuration.
+- **`migrations/`**: SQL migration files.
+    - Standardized naming: `YYYYMMDDHHMMSS_description.sql`.
+    - Focuses on relational integrity (FKs, Sequences) for `meeting_action_items`, `meeting_decisions`, etc.
 
 ---
 
-## Configuration Files (Root of `/frontend`)
+## Configuration Files
 
 | File | Purpose |
 |---|---|
-| `package.json` | Dependencies and scripts |
-| `tsconfig.json` | TypeScript config with `@/*` path alias pointing to `src/*` |
-| `components.json` | shadcn/ui configuration for component generation |
-| `next.config.ts` | Next.js framework configuration |
-| `.env.local` | Environment variables (Azure AD credentials, LLM API keys) — never committed to version control |
-
-> **Tip**: Add a `.env.example` file to the repo with all required variable keys (values blank). This documents the required environment contract for new developers.
-
----
-
-## Backend & Integration
-
-- **`documentation/`**: Project documentation and architecture maps.
-- **Azure Functions**: Python-based serverless functions (located in the root workspace) for extended automation tasks that exceed the execution limits of Next.js API routes (e.g., long-running AI processing pipelines).
+| `next.config.ts` | Next.js configuration (Experimental features, Image domains) |
+| `tailwind.config.js` | Tailwind 4 legacy config (if applicable) |
+| `components.json` | shadcn/ui configuration |
+| `package.json` | Project dependencies (React 19, Next 16) |
 
 ---
 
 ## Key Architecture Decisions
 
-### Why `_actions/` and `_components/` are co-located with the route
+### 1. Feature-Based vs. Layer-Based
+We chose a **feature-based** approach over a traditional layer-based (controllers, services, views) approach. This reduces "folder hopping" when working on a specific piece of functionality.
 
-Next.js App Router encourages co-location. Keeping route-specific Server Actions and components next to the page that uses them avoids premature abstraction. Only promote to the global `/components` directory when something is reused across multiple routes.
+### 2. Normalized Relational Schema
+Transcript insights were migrated from unstructured JSONB to **normalized tables**. This allows for cross-meeting task aggregation, better indexing, and structured reporting.
 
-### Why Server Actions over API Routes for mutations
+### 3. Server Actions for Mutations
+All data mutations are handled via **Next.js Server Actions**. This provides type safety between the client and server and simplifies the data flow by removing the need for ad-hoc API routes.
 
-Server Actions (`_actions/`) in Next.js 16+ handle form submissions and data mutations with zero boilerplate, automatic CSRF protection, and direct access to the server context. API Routes (`/api`) are reserved for external consumers (webhooks, mobile clients, third-party integrations).
-
-### Why a `/hooks` directory
-
-Business logic co-located inside component files is hard to test and hard to share. Extracting stateful logic into hooks gives you a clean seam for unit testing and reuse across components.
-
-### Why `middleware.ts` for auth
-
-Edge Middleware runs before the request hits the Node.js runtime. Authentication checks in middleware protect all routes simultaneously and are faster than per-page session checks.
+### 4. Runtime Config Validation
+The `shared/config/env.ts` contract ensures that the application fails fast if critical environment variables (like `LLM_API_KEY`) are missing.
 
 ---
 
-*Updated: 2026-04-30*
+*Updated: 2026-05-08*
