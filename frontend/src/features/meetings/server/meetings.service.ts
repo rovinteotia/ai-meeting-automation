@@ -1,7 +1,8 @@
 import "server-only";
 
 import type { OutlookEvent } from "@/features/meetings/meeting.types";
-import { API, APP_LOG_PREFIX } from "@/config/constants";
+import { API } from "@/config/constants";
+import { logErrorTrace } from "@/shared/observability/error-trace";
 import {
   assertGraphAuth,
   fetchGraphWithRetry,
@@ -59,7 +60,7 @@ export async function getMeetings(
     // fetchGraphWithRetry (and the underlying fetch) throws a TypeError when
     // there is a low-level network failure (DNS, connection refused, etc.).
     // Surface a clear message instead of crashing the server component.
-    console.error(`${APP_LOG_PREFIX} Network error fetching calendar events:`, networkError);
+    logErrorTrace("Network error fetching calendar events", networkError);
     return [];
   }
 
@@ -96,7 +97,7 @@ export async function getOnlineMeetingByUrl(
       cache: "no-store",
     });
   } catch (networkError) {
-    console.error(`${APP_LOG_PREFIX} Network error fetching online meeting:`, networkError);
+    logErrorTrace("Network error fetching online meeting", networkError);
     return null;
   }
 
@@ -132,7 +133,7 @@ export async function getTranscripts(
       cache: "no-store",
     });
   } catch (networkError) {
-    console.error(`${APP_LOG_PREFIX} Network error fetching transcripts:`, networkError);
+    logErrorTrace("Network error fetching transcripts", networkError);
     return [];
   }
 
@@ -170,7 +171,7 @@ export async function getTranscriptContent(
       cache: "no-store",
     });
   } catch (networkError) {
-    console.error(`${APP_LOG_PREFIX} Network error fetching transcript content:`, networkError);
+    logErrorTrace("Network error fetching transcript content", networkError);
     return "";
   }
 

@@ -1,3 +1,11 @@
+import type {
+  TranscriptActionItem,
+  TranscriptDecision,
+  TranscriptSpeakerKeyPoint,
+  TranscriptFollowUp,
+  TranscriptRisk,
+} from "@/features/meetings/lib/transcript-insight.schema";
+
 export type OutlookEvent = {
   id: string;
   subject: string;
@@ -9,35 +17,13 @@ export type OutlookEvent = {
   bodyPreview?: string;
 };
 
-export type TranscriptActionItem = {
-  task: string;
-  owner: string | null;
-  deadline_text: string | null;
-  deadline_iso: string | null;
-  notes: string | null;
-};
-
-export type TranscriptDecision = {
-  decision: string;
-};
-
-export type TranscriptSpeakerKeyPoint = {
-  speaker: string;
-  point: string;
-};
-
-export type TranscriptFollowUp = {
-  activity: string;
-  owner: string | null;
-  deadline_text: string | null;
-  deadline_iso: string | null;
-};
-
-export type TranscriptRisk = {
-  risk: string;
-  severity: "High" | "Medium" | "Low";
-  owner: string | null;
-  mitigation: string;
+// Re-exported from the canonical Zod schema — single source of truth.
+export type {
+  TranscriptActionItem,
+  TranscriptDecision,
+  TranscriptSpeakerKeyPoint,
+  TranscriptFollowUp,
+  TranscriptRisk,
 };
 
 export type MeetingTranscriptInsight = {

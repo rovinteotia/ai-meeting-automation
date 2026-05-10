@@ -5,6 +5,7 @@ import type { JWT } from "next-auth/jwt";
 import AzureADProvider from "next-auth/providers/azure-ad";
 import { ROUTES } from "@/config/constants";
 import { authEnv } from "@/shared/config/env";
+import { logErrorTrace } from "@/shared/observability/error-trace";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -62,7 +63,7 @@ async function refreshAccessToken(token: AppJWT): Promise<JWT> {
       error: undefined,
     };
   } catch (error) {
-    console.error("[Auth] Failed to refresh access token:", error);
+    logErrorTrace("Failed to refresh access token", error);
     return {
       ...token,
       error: "RefreshAccessTokenError",

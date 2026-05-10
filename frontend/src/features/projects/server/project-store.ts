@@ -4,6 +4,7 @@ import type { Project } from "@/features/projects/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { logErrorTrace } from "@/shared/observability/error-trace";
+import { PROJECT_ANALYSIS_VERSION } from "@/config/schema-versions";
 
 type ProjectRow = {
   chat_id: string;
@@ -12,7 +13,7 @@ type ProjectRow = {
   project_json: Project;
 };
 
-const PROJECT_INSIGHT_ANALYSIS_VERSION = 6;
+const PROJECT_INSIGHT_ANALYSIS_VERSION = PROJECT_ANALYSIS_VERSION;
 
 /**
  * Batch-fetches all stored project insights for the given chat IDs in a single

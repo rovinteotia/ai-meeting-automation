@@ -45,23 +45,36 @@ export function normalizeParsedAnalysisPayload(payload: unknown): unknown {
     return payload;
   }
 
-  const candidate = payload as {
-    contextSummary?: unknown;
-    keyCapabilities?: unknown;
-    techStack?: unknown;
-    stakeholders?: unknown;
-    businessOutcomes?: unknown;
-    objectives?: unknown;
-    currentWork?: unknown;
-    recentHighlights?: unknown;
-    nextSteps?: unknown;
-    blockers?: unknown;
-    participants?: unknown;
-    signals?: unknown;
-  };
+  const candidate = payload as Record<string, unknown>;
+
+  // Map fuzzy health values to valid enum members
+  let health = typeof candidate.health === "string" ? candidate.health.toLowerCase().trim() : "needs-review";
+  if (health.includes("track") || health.includes("green") || health.includes("healthy") || health.includes("good")) {
+    health = "on-track";
+  } else if (health.includes("risk") || health.includes("amber") || health.includes("warning")) {
+    health = "at-risk";
+  } else if (health.includes("block") || health.includes("red") || health.includes("stuck")) {
+    health = "blocked";
+  } else if (health.includes("review") || health.includes("unsure") || health.includes("pending")) {
+    health = "needs-review";
+  }
+
+  // Ensure health is one of the allowed values, otherwise fallback
+  const validHealths = ["on-track", "at-risk", "blocked", "needs-review"];
+  if (!validHealths.includes(health)) {
+    health = "needs-review";
+  }
+
+  // Provide a minimum summary if empty to avoid Zod min(1) failure
+  let summary = typeof candidate.summary === "string" ? candidate.summary.trim() : "";
+  if (!summary) {
+    summary = "No detailed project summary could be derived from the recent chat activity.";
+  }
 
   return {
     ...candidate,
+    health,
+    summary: summary.slice(0, 700),
     contextSummary:
       typeof candidate.contextSummary === "string"
         ? candidate.contextSummary.slice(0, 700)
@@ -99,3 +112,4 @@ export function normalizeParsedAnalysisPayload(payload: unknown): unknown {
     signals: Array.isArray(candidate.signals) ? candidate.signals.slice(0, 4) : candidate.signals,
   };
 }
+

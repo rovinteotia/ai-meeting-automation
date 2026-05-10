@@ -2,6 +2,7 @@ import "server-only";
 
 import type { TranscriptInsight } from "@/features/meetings/lib/transcript-insight.schema";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
+import { logErrorTrace } from "@/shared/observability/error-trace";
 
 export type TranscriptInsightRecord = TranscriptInsight & {
   meetingId: string | null;
@@ -168,7 +169,7 @@ export async function getStoredTranscriptInsight(
     .maybeSingle();
 
   if (error) {
-    console.error("[TranscriptInsightStore] Failed to load transcript insight", error);
+    logErrorTrace("Failed to load transcript insight", error);
     return null;
   }
 
@@ -272,7 +273,7 @@ export async function storeTranscriptInsight(
     const results = await Promise.all(insertions);
     const error = results.find((result) => result.error)?.error;
     if (error) {
-      console.error("[TranscriptInsightStore] Failed to insert child records", error);
+      logErrorTrace("Failed to insert child records", error);
       throw error;
     }
   }

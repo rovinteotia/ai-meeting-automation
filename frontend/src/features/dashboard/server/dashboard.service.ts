@@ -7,13 +7,14 @@ import type {
 } from "@/features/dashboard/dashboard.types";
 import type { OutlookEvent } from "@/features/meetings/meeting.types";
 import { getMeetings } from "@/features/meetings/server/meetings.service";
-import { API, APP_LOG_PREFIX } from "@/config/constants";
+import { API } from "@/config/constants";
 import {
   assertGraphAuth,
   fetchGraphWithRetry,
   logGraphApiFailure,
 } from "@/server/clients/graph-client";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
+import { logErrorTrace } from "@/shared/observability/error-trace";
 
 const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
 const ONE_WEEK_IN_MS = 7 * ONE_DAY_IN_MS;
@@ -156,7 +157,7 @@ export async function fetchUpcomingMeetings(accessToken: string): Promise<Upcomi
       cache: "no-store",
     });
   } catch (networkError) {
-    console.error(`${APP_LOG_PREFIX} Network error fetching dashboard meetings:`, networkError);
+    logErrorTrace("Network error fetching dashboard meetings", networkError);
     return [];
   }
 
@@ -222,12 +223,12 @@ export async function fetchAnalysedTodayCount(): Promise<CountResult> {
   ]);
 
   if (totalResult.error) {
-    console.error("[DashboardService] Failed to fetch total analysed count:", totalResult.error);
+    logErrorTrace("Failed to fetch total analysed count", totalResult.error);
   }
 
   if (previousWeekResult.error) {
-    console.error(
-      "[DashboardService] Failed to fetch previous week analysed count:",
+    logErrorTrace(
+      "Failed to fetch previous week analysed count",
       previousWeekResult.error
     );
   }
@@ -269,20 +270,20 @@ export async function fetchRiskCounts(): Promise<{
   ]);
 
   if (riskResult.error) {
-    console.error("[DashboardService] Failed to fetch risk counts:", riskResult.error);
+    logErrorTrace("Failed to fetch risk counts", riskResult.error);
     return { counts: { high: 0, medium: 0, low: 0 }, total: 0, previousWeekTotal: 0 };
   }
 
   if (currentWeekResult.error) {
-    console.error(
-      "[DashboardService] Failed to fetch current week risk count:",
+    logErrorTrace(
+      "Failed to fetch current week risk count",
       currentWeekResult.error
     );
   }
 
   if (previousWeekResult.error) {
-    console.error(
-      "[DashboardService] Failed to fetch previous week risk count:",
+    logErrorTrace(
+      "Failed to fetch previous week risk count",
       previousWeekResult.error
     );
   }
@@ -341,7 +342,7 @@ export async function fetchPendingActionItems(userName: string): Promise<{
     .order("id", { ascending: false });
 
   if (error) {
-    console.error("[DashboardService] Failed to fetch pending action items:", error);
+    logErrorTrace("Failed to fetch pending action items", error);
     return { items: [], totalCount: 0, overdueCount: 0 };
   }
 

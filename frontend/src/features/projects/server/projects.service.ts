@@ -4,7 +4,6 @@ import type { GraphChat, Project } from "@/features/projects/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import {
   analyzeChatAsProject,
-  type ChatMessageSnippet,
 } from "@/features/projects/server/project-ai.service";
 import {
   cacheProjectAnalysis,
@@ -41,8 +40,10 @@ import { GraphAuthError } from "@/server/clients/graph-client";
  */
 const REVALIDATION_CONCURRENCY = 8;
 
+import { PROJECT_ANALYSIS_VERSION } from "@/config/schema-versions";
+
 /** Keep in sync with the project-store constant. */
-const ANALYSIS_VERSION = 6;
+const ANALYSIS_VERSION = PROJECT_ANALYSIS_VERSION;
 
 // ---------------------------------------------------------------------------
 // Batch cache resolution

@@ -6,12 +6,13 @@ export function isFallbackProjectSummary(summary: string): boolean {
   const normalizedSummary = summary.trim().toLocaleLowerCase();
 
   return (
-    normalizedSummary.startsWith("recent chat activity suggests active delivery work around") &&
-    normalizedSummary.includes("this project was identified using deterministic activity signals")
+    (normalizedSummary.startsWith("recent chat activity suggests active delivery work around") &&
+      normalizedSummary.includes("this project was identified using deterministic activity signals")) ||
+    normalizedSummary === "no detailed project summary could be derived from the recent chat activity."
   );
 }
 
-export function normalizeProjectManagerName(projectOwner?: string | null): string | null {
+function normalizeProjectManagerName(projectOwner?: string | null): string | null {
   const normalizedOwner = projectOwner?.replace(/\s*\(Project Manager\)\s*$/i, "").trim();
   return normalizedOwner ? normalizedOwner : null;
 }
@@ -46,7 +47,7 @@ export function getParticipantDisplayValues(project: Project): string[] {
   return participants;
 }
 
-export function formatProjectDate(dateValue?: string | null): string {
+function formatProjectDate(dateValue?: string | null): string {
   if (!dateValue) return "Not available";
 
   const parsedDate = new Date(dateValue);

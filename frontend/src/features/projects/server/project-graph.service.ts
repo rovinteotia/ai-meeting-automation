@@ -4,7 +4,6 @@ import { z } from "zod";
 import type {
   GraphChat,
   GraphChatMember,
-  Project,
 } from "@/features/projects/project.types";
 import { API } from "@/config/constants";
 import {
@@ -31,7 +30,7 @@ const MAX_MESSAGES_PER_CHAT = 50;
 // Eligibility filter
 // ---------------------------------------------------------------------------
 
-export function isProjectEligibleChat(chat: GraphChat): boolean {
+function isProjectEligibleChat(chat: GraphChat): boolean {
   return (
     (chat.chatType === "group" || chat.chatType === "meeting") &&
     Boolean(chat.topic?.trim())

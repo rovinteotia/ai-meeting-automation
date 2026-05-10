@@ -15,7 +15,7 @@ import {
 // Heuristic helpers
 // ---------------------------------------------------------------------------
 
-export function countKeywordHits(text: string, keywords: string[]): number {
+function countKeywordHits(text: string, keywords: string[]): number {
   const normalizedText = text.toLocaleLowerCase();
   return keywords.reduce(
     (score, keyword) => score + (normalizedText.includes(keyword) ? 1 : 0),

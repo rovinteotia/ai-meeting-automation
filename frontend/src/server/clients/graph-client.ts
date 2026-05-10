@@ -1,4 +1,5 @@
 import { APP_LOG_PREFIX } from "@/config/constants";
+import { logErrorTrace } from "@/shared/observability/error-trace";
 
 export class GraphAuthError extends Error {
   public readonly status: number;
@@ -44,7 +45,7 @@ export async function assertGraphAuth(res: Response): Promise<void> {
   };
   const message = body?.error?.message ?? "Access token is invalid or expired.";
 
-  console.error("[GraphAuthError]", message);
+  logErrorTrace("GraphAuthError", message, { status: 401 });
   throw new GraphAuthError(401, message);
 }
 
@@ -67,5 +68,5 @@ export async function logGraphApiFailure(
     return;
   }
 
-  console.error(`${APP_LOG_PREFIX} Graph API ${res.status} ${context}:`, text);
+  logErrorTrace(`Graph API ${res.status} ${context}`, text);
 }

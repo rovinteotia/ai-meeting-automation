@@ -19,6 +19,8 @@ import type { MeetingTranscriptInsight } from "@/features/meetings/meeting.types
 import { openai } from "@/server/clients/openai-client";
 import { llmEnv } from "@/shared/config/env";
 import { cleanVttTranscript } from "@/shared/utils/transcript";
+import { logErrorTrace } from "@/shared/observability/error-trace";
+import { TRANSCRIPT_SUMMARY_VERSION } from "@/config/schema-versions";
 
 const TranscriptInputSchema = z.object({
   joinUrl: z.string().url("joinUrl must be a valid URL"),
@@ -33,7 +35,7 @@ type ActionResult =
 
 const CHAR_LIMIT = 30_000;
 const MAX_TRANSCRIPT_MATCH_WINDOW_MS = 12 * 60 * 60 * 1000;
-const TRANSCRIPT_SUMMARY_VERSION = 3;
+const SUMMARY_VERSION = TRANSCRIPT_SUMMARY_VERSION;
 const MAX_SPEAKER_KEY_POINTS = 8;
 const MAX_ACTION_ITEMS = 6;
 const MAX_DECISIONS = 5;
@@ -827,7 +829,7 @@ export async function generateTranscriptAction(
     );
 
     if (!insight.success) {
-      console.error("[generateTranscriptAction] Transcript insight validation failed", insight.error);
+      logErrorTrace("Transcript insight validation failed", insight.error);
       return { success: false, error: "Transcript insight validation failed." };
     }
 
@@ -874,7 +876,7 @@ export async function generateTranscriptAction(
       },
     };
   } catch (error: unknown) {
-    console.error("[generateTranscriptAction error]", error);
+    logErrorTrace("generateTranscriptAction failed", error);
     const message = error instanceof Error ? error.message : "An unexpected error occurred.";
     return { success: false, error: message };
   }

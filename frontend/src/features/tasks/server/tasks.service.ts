@@ -1,5 +1,6 @@
 import "server-only";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
+import { logErrorTrace } from "@/shared/observability/error-trace";
 
 /**
  * Represents a task (action item) extracted from a meeting.
@@ -56,7 +57,7 @@ export async function getTasks(): Promise<Task[]> {
     .order("id", { ascending: false });
 
   if (error) {
-    console.error("[TasksService] Failed to fetch tasks:", error);
+    logErrorTrace("Failed to fetch tasks", error);
     return [];
   }
 
