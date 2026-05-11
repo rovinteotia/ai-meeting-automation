@@ -22,6 +22,7 @@ import { cleanVttTranscript } from "@/shared/utils/transcript";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import { TRANSCRIPT_SUMMARY_VERSION } from "@/config/schema-versions";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
+import { APP_CONFIG } from "@/config/constants";
 
 const TranscriptInputSchema = z.object({
   joinUrl: z.string().url("joinUrl must be a valid URL"),
@@ -757,7 +758,7 @@ Action items must focus on assigned or committed tasks.
 Key decisions should include only finalized decisions.
 Risk analysis should capture concrete concerns, blockers, dependencies, or quality risks discussed in the meeting.`;
 
-const ONEDRIVE_FOLDER = "AI_Meeting_Summaries";
+const ONEDRIVE_FOLDER = APP_CONFIG.ONEDRIVE_FOLDER;
 
 /**
  * Generates a markdown file content from a stored insight for OneDrive archival.

@@ -3,6 +3,7 @@ export const APP_CONFIG = {
   DESCRIPTION:
     "A production-grade workspace for exploring AI initiatives, meetings, and Microsoft Teams project signals.",
   VERSION: "0.1.0",
+  ONEDRIVE_FOLDER: "AI_Meeting_Summaries",
 } as const;
 
 export const APP_LOG_PREFIX = `[${APP_CONFIG.NAME}]` as const;
@@ -12,6 +13,7 @@ export const ROUTES = {
   CALENDAR: "/calendar",
   PROJECTS: "/projects",
   TASKS: "/tasks",
+  ONEDRIVE: "/onedrive",
   LOGIN: "/login",
   AUTH_SIGN_IN: "/api/auth/signin",
 } as const;
