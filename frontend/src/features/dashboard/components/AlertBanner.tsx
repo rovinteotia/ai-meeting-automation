@@ -1,17 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui";
 
 interface AlertBannerProps {
   highRiskCount: number;
+  onReview: () => void;
 }
 
-export function AlertBanner({ highRiskCount }: AlertBannerProps) {
+export function AlertBanner({ highRiskCount, onReview }: AlertBannerProps) {
   const [dismissed, setDismissed] = useState(false);
-  const router = useRouter();
 
   if (highRiskCount <= 0 || dismissed) {
     return null;
@@ -30,7 +29,7 @@ export function AlertBanner({ highRiskCount }: AlertBannerProps) {
           type="button"
           variant="ghost"
           className="h-8 rounded-md px-2 text-warning-foreground hover:bg-warning/20 hover:text-warning-foreground"
-          onClick={() => router.push("/calendar?filter=high-risk")}
+          onClick={onReview}
         >
           Review now &rarr;
         </Button>

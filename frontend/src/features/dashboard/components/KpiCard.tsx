@@ -10,6 +10,8 @@ interface KpiCardProps {
   icon: LucideIcon;
   barPercent: number;
   barColor: "green" | "teal" | "amber" | "red";
+  isActive?: boolean;
+  onClick?: () => void;
 }
 
 const barColorClassNames = {
@@ -33,12 +35,25 @@ export function KpiCard({
   icon: Icon,
   barPercent,
   barColor,
+  isActive,
+  onClick,
 }: KpiCardProps) {
   return (
-    <Card className="relative rounded-xl">
-      <CardContent className="flex min-h-40 flex-col gap-3 pt-2">
+    <Card
+      className={cn(
+        "relative cursor-pointer rounded-xl transition-all hover:ring-2 hover:ring-primary/20",
+        isActive && "ring-2 ring-primary ring-offset-2"
+      )}
+      onClick={onClick}
+    >
+      <CardContent className="flex min-h-40 flex-col gap-3 p-5">
         <div className="flex justify-end">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-muted text-muted-foreground">
+          <div
+            className={cn(
+              "flex h-9 w-9 items-center justify-center rounded-md bg-muted text-muted-foreground transition-colors",
+              isActive && "bg-primary text-primary-foreground"
+            )}
+          >
             <Icon className="h-4 w-4" />
           </div>
         </div>
@@ -49,7 +64,7 @@ export function KpiCard({
         <p className={cn("text-xs font-medium", deltaClassNames[deltaType])}>{delta}</p>
         <div className="mt-auto h-1.5 overflow-hidden rounded-md bg-muted">
           <div
-            className={cn("h-full rounded-md", barColorClassNames[barColor])}
+            className={cn("h-full rounded-md transition-all duration-500", barColorClassNames[barColor])}
             style={{ width: `${Math.max(0, Math.min(100, barPercent))}%` }}
           />
         </div>

@@ -4,6 +4,8 @@ import type {
   PendingActionItem,
   RiskCounts,
   UpcomingMeeting,
+  DetailedRisk,
+  AnalysedMeeting,
 } from "@/features/dashboard/dashboard.types";
 import type { OutlookEvent } from "@/features/meetings/meeting.types";
 import { getMeetings } from "@/features/meetings/server/meetings.service";
@@ -240,6 +242,42 @@ export async function fetchAnalysedTodayCount(): Promise<CountResult> {
 }
 
 /**
+ * Fetches the list of meetings that have been analysed.
+ *
+ * @returns {Promise<AnalysedMeeting[]>} List of analysed meetings.
+ */
+export async function fetchAnalysedMeetings(): Promise<AnalysedMeeting[]> {
+  const supabase = getSupabaseAdmin();
+
+  const { data, error } = await supabase
+    .from("meeting_transcript_insights")
+    .select(
+      `
+      id,
+      subject,
+      created_at,
+      meeting_speaker_key_points (point)
+    `
+    )
+    .order("created_at", { ascending: false })
+    .limit(5);
+
+  if (error) {
+    logErrorTrace("Failed to fetch analysed meetings", error);
+    return [];
+  }
+
+  return (data as any[]).map((row) => ({
+    id: String(row.id),
+    subject: row.subject,
+    analyzedAt: row.created_at,
+    keyTopics: (row.meeting_speaker_key_points ?? [])
+      .map((kp: any) => kp.point)
+      .slice(0, 2),
+  }));
+}
+
+/**
  * Fetches meeting risk totals and severity distribution.
  *
  * @returns {Promise<{ counts: RiskCounts; total: number; previousWeekTotal: number }>}
@@ -302,6 +340,46 @@ export async function fetchRiskCounts(): Promise<{
     total: counts.high + counts.medium + counts.low,
     previousWeekTotal: previousWeekResult.count ?? 0,
   };
+}
+
+/**
+ * Fetches detailed risk items for the dashboard.
+ *
+ * @returns {Promise<DetailedRisk[]>} List of risks with meeting subjects.
+ */
+export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
+  const supabase = getSupabaseAdmin();
+
+  const { data, error } = await supabase
+    .from("meeting_risk_analysis")
+    .select(
+      `
+      id,
+      risk,
+      severity,
+      mitigation,
+      owner,
+      insight:meeting_transcript_insights (
+        subject
+      )
+    `
+    )
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    logErrorTrace("Failed to fetch detailed risks", error);
+    return [];
+  }
+
+  return (data as any[]).map((row) => ({
+    id: String(row.id),
+    risk: row.risk,
+    severity: (row.severity.charAt(0).toUpperCase() +
+      row.severity.slice(1).toLowerCase()) as "High" | "Medium" | "Low",
+    mitigation: row.mitigation,
+    meetingSubject: row.insight?.subject ?? "Unknown meeting",
+    owner: row.owner,
+  }));
 }
 
 /**

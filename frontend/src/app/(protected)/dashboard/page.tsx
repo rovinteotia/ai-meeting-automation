@@ -1,13 +1,9 @@
-import { AlertTriangle, CalendarDays, CheckCircle2, Sparkles } from "lucide-react";
-import { AlertBanner } from "@/features/dashboard/components/AlertBanner";
-import { ActionItemsPreview } from "@/features/dashboard/components/ActionItemsPreview";
-import { KpiCard } from "@/features/dashboard/components/KpiCard";
-import { RiskChart } from "@/features/dashboard/components/RiskChart";
-import { UpcomingMeetings } from "@/features/dashboard/components/UpcomingMeetings";
 import {
   buildBarPercent,
   buildKpiDelta,
+  fetchAnalysedMeetings,
   fetchAnalysedTodayCount,
+  fetchDetailedRisks,
   fetchPendingActionItems,
   fetchRiskCounts,
   fetchUpcomingMeetingDelta,
@@ -15,6 +11,7 @@ import {
 } from "@/features/dashboard/server/dashboard.service";
 import type { KpiData } from "@/features/dashboard/dashboard.types";
 import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
+import { DashboardView } from "@/features/dashboard/components/DashboardView";
 
 function createKpiData(value: number, previous: number, max: number, noun?: string): KpiData {
   const delta = buildKpiDelta(value, previous, noun);
@@ -29,14 +26,23 @@ function createKpiData(value: number, previous: number, max: number, noun?: stri
 
 export default async function DashboardPage() {
   return withDashboardSession(async (session) => {
-    const [upcomingMeetings, upcomingDelta, analysedToday, risks, actionItems] =
-      await Promise.all([
-        fetchUpcomingMeetings(session.accessToken),
-        fetchUpcomingMeetingDelta(session.accessToken),
-        fetchAnalysedTodayCount(),
-        fetchRiskCounts(),
-        fetchPendingActionItems(session.user?.name ?? ""),
-      ]);
+    const [
+      upcomingMeetings,
+      upcomingDelta,
+      analysedToday,
+      risks,
+      actionItems,
+      analysedMeetings,
+      detailedRisks,
+    ] = await Promise.all([
+      fetchUpcomingMeetings(session.accessToken),
+      fetchUpcomingMeetingDelta(session.accessToken),
+      fetchAnalysedTodayCount(),
+      fetchRiskCounts(),
+      fetchPendingActionItems(session.user?.name ?? ""),
+      fetchAnalysedMeetings(),
+      fetchDetailedRisks(),
+    ]);
 
     const kpiMax = Math.max(
       upcomingDelta.current,
@@ -66,55 +72,19 @@ export default async function DashboardPage() {
     };
 
     return (
-      <div className="space-y-8">
-        <AlertBanner highRiskCount={risks.counts.high} />
-
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <KpiCard
-            label="Upcoming (7 days)"
-            value={upcomingKpi.value}
-            delta={upcomingKpi.delta}
-            deltaType={upcomingKpi.deltaType}
-            icon={CalendarDays}
-            barPercent={upcomingKpi.barPercent}
-            barColor="green"
-          />
-          <KpiCard
-            label="Analysed meetings"
-            value={analysedKpi.value}
-            delta={analysedKpi.delta}
-            deltaType={analysedKpi.deltaType}
-            icon={Sparkles}
-            barPercent={analysedKpi.barPercent}
-            barColor="teal"
-          />
-          <KpiCard
-            label="Risk analysis"
-            value={riskKpi.value}
-            delta={riskKpi.delta}
-            deltaType={riskKpi.deltaType}
-            icon={AlertTriangle}
-            barPercent={riskKpi.barPercent}
-            barColor={risks.total > 5 ? "red" : "amber"}
-          />
-          <KpiCard
-            label="Action items"
-            value={actionKpi.value}
-            delta={actionKpi.delta}
-            deltaType={actionKpi.deltaType}
-            icon={CheckCircle2}
-            barPercent={actionKpi.barPercent}
-            barColor="amber"
-          />
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-3">
-          <RiskChart counts={risks.counts} />
-          <ActionItemsPreview items={actionItems.items} totalCount={actionItems.totalCount} />
-        </div>
-
-        <UpcomingMeetings meetings={upcomingMeetings} />
-      </div>
+      <DashboardView
+        upcomingMeetings={upcomingMeetings}
+        analysedMeetings={analysedMeetings}
+        detailedRisks={detailedRisks}
+        risks={risks}
+        actionItems={actionItems}
+        kpis={{
+          upcoming: upcomingKpi,
+          analysed: analysedKpi,
+          risk: riskKpi,
+          action: actionKpi,
+        }}
+      />
     );
   });
 }

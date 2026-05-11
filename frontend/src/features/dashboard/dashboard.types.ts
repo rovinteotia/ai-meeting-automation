@@ -29,3 +29,21 @@ export interface UpcomingMeeting {
   attendeeCount: number;
   teamsJoinUrl: string | null;
 }
+
+export interface AnalysedMeeting {
+  id: string;
+  subject: string;
+  analyzedAt: string;
+  keyTopics: string[];
+}
+
+export interface DetailedRisk {
+  id: string;
+  risk: string;
+  severity: "High" | "Medium" | "Low";
+  mitigation: string;
+  meetingSubject: string;
+  owner: string | null;
+}
+
+export type DashboardTab = "upcoming" | "analysed" | "risks" | "actions";
