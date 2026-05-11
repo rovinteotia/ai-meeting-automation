@@ -13,7 +13,7 @@ export default async function TasksPage() {
     );
 
     return (
-      <div className="mx-auto flex max-w-5xl flex-col gap-8 p-8">
+      <div className="flex flex-col gap-8 pb-10">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-primary/10 p-2">

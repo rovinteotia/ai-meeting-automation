@@ -37,6 +37,25 @@ interface RawRiskRow {
   severity: string;
 }
 
+interface RawAnalysedMeetingRow {
+  id: number;
+  subject: string;
+  created_at: string;
+  meeting_speaker_key_points: { point: string }[] | null;
+}
+
+interface RawDetailedRiskRow {
+  id: number;
+  risk: string;
+  severity: string;
+  mitigation: string;
+  owner: string;
+  created_at: string;
+  insight: {
+    subject: string;
+  } | null;
+}
+
 type GraphCalendarEvent = OutlookEvent & {
   attendees?: unknown[];
 };
@@ -241,12 +260,12 @@ export async function fetchAnalysedMeetings(): Promise<{
     );
   }
 
-  const meetings = (meetingsResult.data as any[]).map((row) => ({
+  const meetings = (meetingsResult.data as RawAnalysedMeetingRow[]).map((row) => ({
     id: String(row.id),
     subject: row.subject,
     analyzedAt: row.created_at,
     keyTopics: (row.meeting_speaker_key_points ?? [])
-      .map((kp: any) => kp.point)
+      .map((kp) => kp.point)
       .slice(0, 2),
   }));
 
@@ -351,7 +370,7 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
     return [];
   }
 
-  return (data as any[]).map((row) => ({
+  return (data as unknown as RawDetailedRiskRow[]).map((row) => ({
     id: String(row.id),
     risk: row.risk,
     severity: (row.severity.charAt(0).toUpperCase() +
@@ -359,7 +378,7 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
     mitigation: row.mitigation,
     meetingSubject: row.insight?.subject ?? "Unknown meeting",
     owner: row.owner,
-    fetchedAt: row.created_at as string,
+    fetchedAt: row.created_at,
   }));
 }
 
