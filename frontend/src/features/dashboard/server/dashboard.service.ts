@@ -21,10 +21,7 @@ import { logErrorTrace } from "@/shared/observability/error-trace";
 const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
 const ONE_WEEK_IN_MS = 7 * ONE_DAY_IN_MS;
 
-type CountResult = {
-  current: number;
-  previous: number;
-};
+
 
 interface RawActionItemRow {
   id: number;
@@ -52,7 +49,9 @@ function endOfLocalDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
 }
 
-function formatDelta(current: number, previous: number, noun = "from last week"): CountResult & {
+function formatDelta(current: number, previous: number, noun = "from last week"): {
+  current: number;
+  previous: number;
   delta: string;
   deltaType: "positive" | "negative" | "neutral";
 } {
@@ -82,14 +81,6 @@ function formatDelta(current: number, previous: number, noun = "from last week")
     delta: `No change ${noun}`,
     deltaType: "neutral",
   };
-}
-
-function getBarPercent(value: number, max: number): number {
-  if (max <= 0 || value <= 0) {
-    return 0;
-  }
-
-  return Math.min(100, Math.round((value / max) * 100));
 }
 
 function getActionItemStatus(dueDate: string | null): PendingActionItem["status"] {
@@ -144,7 +135,7 @@ export async function fetchUpcomingMeetings(accessToken: string): Promise<Upcomi
     endDateTime: nextWeek.toISOString(),
     "$select": "id,subject,start,end,isOnlineMeeting,onlineMeeting,attendees",
     "$orderby": "start/dateTime asc",
-    "$top": "5",
+    "$top": "50",
   });
 
   const url = `${API.GRAPH_BASE_URL}/me/calendarView?${params.toString()}`;
@@ -180,9 +171,9 @@ export async function fetchUpcomingMeetings(accessToken: string): Promise<Upcomi
  * Fetches meeting count deltas for the next seven days against the previous seven days.
  *
  * @param accessToken - A valid Azure AD access token with Calendars.Read scope
- * @returns {Promise<CountResult>} Current and previous meeting counts.
+ * @returns {Promise<{ current: number; previous: number }>} Current and previous meeting counts.
  */
-export async function fetchUpcomingMeetingDelta(accessToken: string): Promise<CountResult> {
+export async function fetchUpcomingMeetingDelta(accessToken: string): Promise<{ current: number; previous: number }> {
   const now = new Date();
   const nextWeek = new Date(now.getTime() + ONE_WEEK_IN_MS);
   const previousWeekStart = new Date(now.getTime() - ONE_WEEK_IN_MS);
@@ -204,19 +195,33 @@ export async function fetchUpcomingMeetingDelta(accessToken: string): Promise<Co
 }
 
 /**
- * Fetches the total count of transcript insights and the previous seven-day count.
+ * Fetches all analysed meetings and the previous-week count for the KPI delta.
+ * Replaces the former `fetchAnalysedTodayCount` + `fetchAnalysedMeetings` pair —
+ * `current` is derived on the caller side from `meetings.length` so the KPI count
+ * is always identical to the rendered list length.
  *
- * @returns {Promise<CountResult>} Total and previous seven-day analysis counts.
+ * @returns {Promise<{ meetings: AnalysedMeeting[]; previousWeekCount: number }>}
  */
-export async function fetchAnalysedTodayCount(): Promise<CountResult> {
+export async function fetchAnalysedMeetings(): Promise<{
+  meetings: AnalysedMeeting[];
+  previousWeekCount: number;
+}> {
   const supabase = getSupabaseAdmin();
   const now = new Date();
   const previousWeekStart = new Date(now.getTime() - ONE_WEEK_IN_MS);
 
-  const [totalResult, previousWeekResult] = await Promise.all([
+  const [meetingsResult, previousWeekResult] = await Promise.all([
     supabase
       .from("meeting_transcript_insights")
-      .select("*", { count: "exact", head: true }),
+      .select(
+        `
+        id,
+        subject,
+        created_at,
+        meeting_speaker_key_points (point)
+      `
+      )
+      .order("created_at", { ascending: false }),
     supabase
       .from("meeting_transcript_insights")
       .select("*", { count: "exact", head: true })
@@ -224,8 +229,9 @@ export async function fetchAnalysedTodayCount(): Promise<CountResult> {
       .lt("created_at", now.toISOString()),
   ]);
 
-  if (totalResult.error) {
-    logErrorTrace("Failed to fetch total analysed count", totalResult.error);
+  if (meetingsResult.error) {
+    logErrorTrace("Failed to fetch analysed meetings", meetingsResult.error);
+    return { meetings: [], previousWeekCount: 0 };
   }
 
   if (previousWeekResult.error) {
@@ -235,39 +241,7 @@ export async function fetchAnalysedTodayCount(): Promise<CountResult> {
     );
   }
 
-  return {
-    current: totalResult.count ?? 0,
-    previous: previousWeekResult.count ?? 0,
-  };
-}
-
-/**
- * Fetches the list of meetings that have been analysed.
- *
- * @returns {Promise<AnalysedMeeting[]>} List of analysed meetings.
- */
-export async function fetchAnalysedMeetings(): Promise<AnalysedMeeting[]> {
-  const supabase = getSupabaseAdmin();
-
-  const { data, error } = await supabase
-    .from("meeting_transcript_insights")
-    .select(
-      `
-      id,
-      subject,
-      created_at,
-      meeting_speaker_key_points (point)
-    `
-    )
-    .order("created_at", { ascending: false })
-    .limit(5);
-
-  if (error) {
-    logErrorTrace("Failed to fetch analysed meetings", error);
-    return [];
-  }
-
-  return (data as any[]).map((row) => ({
+  const meetings = (meetingsResult.data as any[]).map((row) => ({
     id: String(row.id),
     subject: row.subject,
     analyzedAt: row.created_at,
@@ -275,6 +249,11 @@ export async function fetchAnalysedMeetings(): Promise<AnalysedMeeting[]> {
       .map((kp: any) => kp.point)
       .slice(0, 2),
   }));
+
+  return {
+    meetings,
+    previousWeekCount: previousWeekResult.count ?? 0,
+  };
 }
 
 /**
@@ -359,6 +338,7 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
       severity,
       mitigation,
       owner,
+      created_at,
       insight:meeting_transcript_insights (
         subject
       )
@@ -379,6 +359,7 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
     mitigation: row.mitigation,
     meetingSubject: row.insight?.subject ?? "Unknown meeting",
     owner: row.owner,
+    fetchedAt: row.created_at as string,
   }));
 }
 
@@ -457,8 +438,4 @@ export async function fetchPendingActionItems(userName: string): Promise<{
 
 export function buildKpiDelta(current: number, previous: number, noun?: string) {
   return formatDelta(current, previous, noun);
-}
-
-export function buildBarPercent(value: number, max: number): number {
-  return getBarPercent(value, max);
 }

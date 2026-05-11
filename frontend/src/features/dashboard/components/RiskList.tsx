@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, AlertCircle, Info, ShieldCheck } from "lucide-react";
+import { AlertTriangle, AlertCircle, Info, ShieldCheck, Calendar } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { DetailedRisk, RiskCounts } from "@/features/dashboard/dashboard.types";
 import { cn } from "@/shared/utils/cn";
@@ -8,6 +8,18 @@ import { cn } from "@/shared/utils/cn";
 interface RiskListProps {
   risks: DetailedRisk[];
   counts: RiskCounts;
+}
+
+function formatFetchedAt(isoString: string): string {
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return "Unknown date";
+  return date.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 export function RiskList({ risks, counts }: RiskListProps) {
@@ -84,36 +96,28 @@ export function RiskList({ risks, counts }: RiskListProps) {
                 filterRisks(tab.id).map((risk, index) => (
                   <div
                     key={index}
-                    className="group flex flex-col gap-5 rounded-xl border bg-background p-5 transition-all hover:shadow-md md:flex-row md:items-start"
+                    className="group rounded-xl border bg-background p-5 transition-all hover:shadow-md space-y-3"
                   >
-                    <div className="flex-1 space-y-3">
                       <div className="flex flex-col gap-2">
                         <h3 className="text-base font-bold leading-tight text-foreground group-hover:text-primary transition-colors">
                           {risk.risk}
                         </h3>
-                        <div className="flex items-center gap-3 text-xs font-semibold text-muted-foreground/70">
+                        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-muted-foreground/70">
                           <span className="flex items-center gap-1.5 rounded-lg bg-muted px-2 py-1 text-foreground">
                             {risk.meetingSubject}
                           </span>
                           <span className="text-[10px] uppercase tracking-widest">
                             Owner: {risk.owner || "Unassigned"}
                           </span>
+                          <span className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
+                            <Calendar className="h-3 w-3 shrink-0" />
+                            {formatFetchedAt(risk.fetchedAt)}
+                          </span>
                         </div>
                       </div>
                       <p className="text-sm leading-relaxed text-muted-foreground">
                         {risk.mitigation}
                       </p>
-                    </div>
-                    <div className="flex shrink-0 items-center justify-end md:pt-1">
-                      <span className={cn(
-                        "rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] shadow-sm",
-                        tab.id === 'high' ? "bg-destructive/10 text-destructive border border-destructive/20" :
-                        tab.id === 'medium' ? "bg-warning/10 text-warning border border-warning/20" :
-                        "bg-info/10 text-info border border-info/20"
-                      )}>
-                        {tab.label}
-                      </span>
-                    </div>
                   </div>
                 ))
               )}

@@ -32,6 +32,8 @@ interface TranscriptDialogProps {
   insight: MeetingTranscriptInsight | null;
   onOpen: () => void;
   trigger?: React.ReactNode;
+  /** Which tab to open by default. Defaults to "raw". */
+  defaultTab?: "raw" | "summary";
 }
 
 export function TranscriptDialog({
@@ -41,6 +43,7 @@ export function TranscriptDialog({
   insight,
   onOpen,
   trigger,
+  defaultTab = "raw",
 }: TranscriptDialogProps) {
   const speakerKeyPoints = insight?.speaker_key_points ?? [];
   const actionItems = insight?.action_items ?? [];
@@ -87,7 +90,7 @@ export function TranscriptDialog({
               </p>
             </div>
           ) : insight ? (
-            <Tabs defaultValue="raw" className="space-y-5">
+            <Tabs defaultValue={defaultTab} className="space-y-5">
               <TabsList>
                 <TabsTrigger value="raw">Raw Transcript</TabsTrigger>
                 <TabsTrigger value="summary">Summarized Transcript</TabsTrigger>

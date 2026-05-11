@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React from "react";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, ListTodo, Search } from "lucide-react";
+import { Calendar, ListTodo } from "lucide-react";
 import { format } from "date-fns";
 import type { Task } from "../server/tasks.service";
 
@@ -11,39 +11,9 @@ interface TaskListProps {
 }
 
 export function TaskList({ initialTasks }: TaskListProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const filteredTasks = useMemo(() => {
-    const query = searchQuery.toLowerCase().trim();
-
-    if (!query) return initialTasks;
-
-    return initialTasks.filter((task) =>
-      [
-        task.task,
-        task.meetingSubject,
-        task.owner,
-        task.deadlineText,
-        task.notes,
-      ].some((value) => value?.toLowerCase().includes(query)),
-    );
-  }, [initialTasks, searchQuery]);
-
   return (
     <div className="space-y-6">
-      <div className="relative group max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
-        <input
-          type="text"
-          placeholder="Filter by task, meeting, or owner..."
-          className="w-full rounded-lg border border-border bg-muted/30 py-2 pl-10 pr-4 text-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
-          aria-label="Search tasks"
-        />
-      </div>
-
-      {filteredTasks.length > 0 ? (
+      {initialTasks.length > 0 ? (
         <div className="overflow-hidden rounded-lg border border-border bg-background">
           <div className="hidden grid-cols-[minmax(280px,1fr)_220px_140px_180px] gap-4 border-b border-border bg-muted/30 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground md:grid">
             <span>Task</span>
@@ -52,14 +22,14 @@ export function TaskList({ initialTasks }: TaskListProps) {
             <span>Deadline</span>
           </div>
           <div className="divide-y divide-border">
-            {filteredTasks.map((task) => (
+            {initialTasks.map((task) => (
               <TaskRow key={task.id} task={task} />
             ))}
           </div>
         </div>
       ) : (
         <div className="rounded-lg border border-dashed border-border bg-muted/10">
-          <EmptyState isSearch={!!searchQuery} />
+          <EmptyState />
         </div>
       )}
     </div>
@@ -162,7 +132,7 @@ function formatDate(value: string | null | undefined, pattern: string) {
   return format(date, pattern);
 }
 
-function EmptyState({ isSearch }: { isSearch: boolean }) {
+function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
       <div className="rounded-full bg-muted/30 p-3">
@@ -170,12 +140,10 @@ function EmptyState({ isSearch }: { isSearch: boolean }) {
       </div>
       <div>
         <p className="text-lg font-medium text-muted-foreground">
-          {isSearch ? "No tasks match your search." : "No tasks identified yet."}
+          No tasks identified yet.
         </p>
         <p className="mt-1 text-sm text-muted-foreground/60">
-          {isSearch
-            ? "Try adjusting your filters or search terms."
-            : "Tasks will appear here once they are identified in your meetings."}
+          Tasks will appear here once they are identified in your meetings.
         </p>
       </div>
     </div>

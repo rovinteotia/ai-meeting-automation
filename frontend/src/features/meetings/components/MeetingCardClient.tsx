@@ -90,7 +90,7 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
                 onOpen={fetchTranscript}
               />
             </div>
-          ) : !hasStarted ? (
+          ) : isToday && !hasStarted ? (
             <div className="pt-2">
               {joinUrl ? (
                 <Button
@@ -108,7 +108,7 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
                 </Button>
               )}
             </div>
-          ) : (
+          ) : hasStarted && isToday ? (
             <div className="flex items-center justify-between pt-2">
               {joinUrl ? (
                 <a
@@ -131,7 +131,7 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
                 onOpen={fetchTranscript}
               />
             </div>
-          )}
+          ) : null}
         </div>
       </CardContent>
     </Card>

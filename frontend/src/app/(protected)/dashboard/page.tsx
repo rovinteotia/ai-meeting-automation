@@ -1,8 +1,6 @@
 import {
-  buildBarPercent,
   buildKpiDelta,
   fetchAnalysedMeetings,
-  fetchAnalysedTodayCount,
   fetchDetailedRisks,
   fetchPendingActionItems,
   fetchRiskCounts,
@@ -13,14 +11,12 @@ import type { KpiData } from "@/features/dashboard/dashboard.types";
 import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
 import { DashboardView } from "@/features/dashboard/components/DashboardView";
 
-function createKpiData(value: number, previous: number, max: number, noun?: string): KpiData {
+function createKpiData(value: number, previous: number, noun?: string): KpiData {
   const delta = buildKpiDelta(value, previous, noun);
-
   return {
     value,
     delta: delta.delta,
     deltaType: delta.deltaType,
-    barPercent: buildBarPercent(value, max),
   };
 }
 
@@ -29,38 +25,31 @@ export default async function DashboardPage() {
     const [
       upcomingMeetings,
       upcomingDelta,
-      analysedToday,
+      analysedData,
       risks,
       actionItems,
-      analysedMeetings,
       detailedRisks,
     ] = await Promise.all([
       fetchUpcomingMeetings(session.accessToken),
       fetchUpcomingMeetingDelta(session.accessToken),
-      fetchAnalysedTodayCount(),
+      fetchAnalysedMeetings(),
       fetchRiskCounts(),
       fetchPendingActionItems(session.user?.name ?? ""),
-      fetchAnalysedMeetings(),
       fetchDetailedRisks(),
     ]);
 
-    const kpiMax = Math.max(
-      upcomingDelta.current,
-      analysedToday.current,
-      risks.total,
-      actionItems.totalCount,
-      1
-    );
+    const { meetings: analysedMeetings, previousWeekCount: analysedPreviousCount } = analysedData;
 
-    const upcomingKpi = createKpiData(upcomingDelta.current, upcomingDelta.previous, kpiMax);
-    const analysedKpi = createKpiData(analysedToday.current, analysedToday.previous, kpiMax);
+    const upcomingKpi = createKpiData(upcomingMeetings.length, upcomingDelta.previous);
+    const analysedKpi = createKpiData(analysedMeetings.length, analysedPreviousCount);
+
     const riskDelta = buildKpiDelta(risks.total, risks.previousWeekTotal);
     const riskKpi: KpiData = {
       value: risks.total,
       delta: riskDelta.delta,
       deltaType: riskDelta.deltaType,
-      barPercent: buildBarPercent(risks.total, kpiMax),
     };
+
     const actionKpi: KpiData = {
       value: actionItems.totalCount,
       delta:
@@ -68,7 +57,6 @@ export default async function DashboardPage() {
           ? `${actionItems.overdueCount} overdue`
           : "No overdue tasks",
       deltaType: actionItems.overdueCount > 0 ? "negative" : "neutral",
-      barPercent: buildBarPercent(actionItems.totalCount, kpiMax),
     };
 
     return (

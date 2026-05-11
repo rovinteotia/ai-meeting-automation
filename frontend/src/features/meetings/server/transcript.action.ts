@@ -21,6 +21,7 @@ import { llmEnv } from "@/shared/config/env";
 import { cleanVttTranscript } from "@/shared/utils/transcript";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import { TRANSCRIPT_SUMMARY_VERSION } from "@/config/schema-versions";
+import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 
 const TranscriptInputSchema = z.object({
   joinUrl: z.string().url("joinUrl must be a valid URL"),
@@ -877,6 +878,110 @@ export async function generateTranscriptAction(
     };
   } catch (error: unknown) {
     logErrorTrace("generateTranscriptAction failed", error);
+    const message = error instanceof Error ? error.message : "An unexpected error occurred.";
+    return { success: false, error: message };
+  }
+}
+
+/** Shape of the Supabase row returned by fetchInsightByInsightIdAction. */
+type InsightRow = {
+  id: number;
+  raw_summary: string | null;
+  meeting_speaker_key_points: { speaker: string; point: string }[];
+  meeting_action_items: {
+    task: string;
+    owner: string | null;
+    deadline_text: string | null;
+    deadline_iso: string | null;
+    notes: string | null;
+  }[];
+  meeting_key_decisions: { decision: string }[];
+  meeting_follow_up_activities: {
+    activity: string;
+    owner: string | null;
+    deadline_text: string | null;
+    deadline_iso: string | null;
+  }[];
+  meeting_risk_analysis: {
+    risk: string;
+    severity: "High" | "Medium" | "Low";
+    owner: string | null;
+    mitigation: string;
+  }[];
+};
+
+/**
+ * Fetches a stored transcript insight by its `meeting_transcript_insights` row ID.
+ * Used on the dashboard to open already-analysed meetings without re-running the LLM.
+ *
+ * @param insightId - The numeric primary key of the `meeting_transcript_insights` row.
+ */
+export async function fetchInsightByInsightIdAction(
+  insightId: number
+): Promise<ActionResult> {
+  try {
+    await requireDashboardSession();
+    const supabase = getSupabaseAdmin();
+
+    const { data, error } = await supabase
+      .from("meeting_transcript_insights")
+      .select(
+        `
+        id, raw_summary,
+        meeting_action_items (task, owner, deadline_text, deadline_iso, notes),
+        meeting_key_decisions (decision),
+        meeting_follow_up_activities (activity, owner, deadline_text, deadline_iso),
+        meeting_speaker_key_points (speaker, point),
+        meeting_risk_analysis (risk, severity, owner, mitigation)
+        `
+      )
+      .eq("id", insightId)
+      .maybeSingle();
+
+    if (error) {
+      logErrorTrace("fetchInsightByInsightIdAction: DB error", error);
+      return { success: false, error: "Failed to load meeting insight." };
+    }
+
+    if (!data) {
+      return { success: false, error: "No insight found for this meeting." };
+    }
+
+    const row = data as InsightRow;
+    const insight: MeetingTranscriptInsight = {
+      speaker_key_points: (row.meeting_speaker_key_points ?? []).map((r) => ({
+        speaker: r.speaker,
+        point: r.point,
+      })),
+      action_items: (row.meeting_action_items ?? []).map((r) => ({
+        task: r.task,
+        owner: r.owner ?? null,
+        deadline_text: r.deadline_text ?? null,
+        deadline_iso: r.deadline_iso ?? null,
+        notes: r.notes ?? null,
+      })),
+      key_decisions: (row.meeting_key_decisions ?? []).map((r) => ({
+        decision: r.decision,
+      })),
+      follow_up_activities: (row.meeting_follow_up_activities ?? []).map((r) => ({
+        activity: r.activity,
+        owner: r.owner ?? null,
+        deadline_text: r.deadline_text ?? null,
+        deadline_iso: r.deadline_iso ?? null,
+      })),
+      risk_analysis: (row.meeting_risk_analysis ?? []).map((r) => ({
+        risk: r.risk,
+        severity: r.severity,
+        owner: r.owner ?? null,
+        mitigation: r.mitigation,
+      })),
+      raw_summary: row.raw_summary ?? "",
+      raw_transcript: "",
+    };
+
+    return { success: true, insight };
+  } catch (error: unknown) {
+    logErrorTrace("fetchInsightByInsightIdAction failed", error);
     const message = error instanceof Error ? error.message : "An unexpected error occurred.";
     return { success: false, error: message };
   }

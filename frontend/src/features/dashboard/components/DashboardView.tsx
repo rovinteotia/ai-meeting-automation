@@ -64,8 +64,6 @@ export function DashboardView({
           delta={kpis.upcoming.delta}
           deltaType={kpis.upcoming.deltaType}
           icon={CalendarDays}
-          barPercent={kpis.upcoming.barPercent}
-          barColor="green"
           isActive={activeTab === "upcoming"}
           onClick={() => setActiveTab("upcoming")}
         />
@@ -75,8 +73,6 @@ export function DashboardView({
           delta={kpis.analysed.delta}
           deltaType={kpis.analysed.deltaType}
           icon={Sparkles}
-          barPercent={kpis.analysed.barPercent}
-          barColor="teal"
           isActive={activeTab === "analysed"}
           onClick={() => setActiveTab("analysed")}
         />
@@ -86,8 +82,6 @@ export function DashboardView({
           delta={kpis.risk.delta}
           deltaType={kpis.risk.deltaType}
           icon={AlertTriangle}
-          barPercent={kpis.risk.barPercent}
-          barColor={risks.total > 5 ? "red" : "amber"}
           isActive={activeTab === "risks"}
           onClick={() => setActiveTab("risks")}
         />
@@ -97,8 +91,6 @@ export function DashboardView({
           delta={kpis.action.delta}
           deltaType={kpis.action.deltaType}
           icon={CheckCircle2}
-          barPercent={kpis.action.barPercent}
-          barColor="amber"
           isActive={activeTab === "actions"}
           onClick={() => setActiveTab("actions")}
         />

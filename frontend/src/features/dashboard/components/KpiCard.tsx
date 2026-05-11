@@ -8,18 +8,9 @@ interface KpiCardProps {
   delta: string;
   deltaType: "positive" | "negative" | "neutral";
   icon: LucideIcon;
-  barPercent: number;
-  barColor: "green" | "teal" | "amber" | "red";
   isActive?: boolean;
   onClick?: () => void;
 }
-
-const barColorClassNames = {
-  green: "bg-success",
-  teal: "bg-info",
-  amber: "bg-warning",
-  red: "bg-destructive",
-};
 
 const deltaClassNames = {
   positive: "text-success",
@@ -33,8 +24,6 @@ export function KpiCard({
   delta,
   deltaType,
   icon: Icon,
-  barPercent,
-  barColor,
   isActive,
   onClick,
 }: KpiCardProps) {
@@ -62,12 +51,6 @@ export function KpiCard({
           <p className="text-3xl font-semibold leading-none text-foreground">{value}</p>
         </div>
         <p className={cn("text-xs font-medium", deltaClassNames[deltaType])}>{delta}</p>
-        <div className="mt-auto h-1.5 overflow-hidden rounded-md bg-muted">
-          <div
-            className={cn("h-full rounded-md transition-all duration-500", barColorClassNames[barColor])}
-            style={{ width: `${Math.max(0, Math.min(100, barPercent))}%` }}
-          />
-        </div>
       </CardContent>
     </Card>
   );

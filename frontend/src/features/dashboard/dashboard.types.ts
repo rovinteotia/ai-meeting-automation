@@ -2,7 +2,6 @@ export interface KpiData {
   value: number;
   delta: string;
   deltaType: "positive" | "negative" | "neutral";
-  barPercent: number;
 }
 
 export interface RiskCounts {
@@ -44,6 +43,8 @@ export interface DetailedRisk {
   mitigation: string;
   meetingSubject: string;
   owner: string | null;
+  /** ISO-8601 timestamp when this risk was identified (DB created_at). */
+  fetchedAt: string;
 }
 
 export type DashboardTab = "upcoming" | "analysed" | "risks" | "actions";

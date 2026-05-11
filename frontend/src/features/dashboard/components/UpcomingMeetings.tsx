@@ -22,6 +22,19 @@ function formatDashboardMeetingTime(meeting: UpcomingMeeting): string {
   return `${formatMeetingDate(start)} | ${formatCalendarMeetingTime(start)} - ${formatCalendarMeetingTime(end)}`;
 }
 
+/** Returns true if the meeting's start falls on today's local calendar date. */
+function isTodayMeeting(meeting: UpcomingMeeting): boolean {
+  const start = parseGraphDateTime(meeting.startDateTime, meeting.startTimeZone);
+  if (Number.isNaN(start.getTime())) return false;
+
+  const now = new Date();
+  return (
+    start.getFullYear() === now.getFullYear() &&
+    start.getMonth() === now.getMonth() &&
+    start.getDate() === now.getDate()
+  );
+}
+
 export function UpcomingMeetings({ meetings }: UpcomingMeetingsProps) {
   return (
     <div className="rounded-2xl border bg-card/40 p-6 shadow-sm">
@@ -44,54 +57,58 @@ export function UpcomingMeetings({ meetings }: UpcomingMeetingsProps) {
         </div>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-4">
-          {meetings.slice(0, 5).map((meeting) => (
-            <div
-              key={meeting.id}
-              className="flex min-h-40 flex-col justify-between gap-6 rounded-xl border bg-background p-5 transition-all hover:bg-accent/40 hover:shadow-md hover:-translate-y-0.5"
-            >
-              <div className="space-y-4">
-                <div className="flex items-start justify-between gap-4">
-                  <p className="line-clamp-2 min-w-0 text-base font-bold leading-tight text-foreground">
-                    {meeting.subject}
-                  </p>
-                  <span
-                    className={cn(
-                      "mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full shadow-sm",
-                      meeting.teamsJoinUrl ? "bg-success" : "bg-info"
-                    )}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <div className="flex items-start gap-2.5 text-xs font-semibold text-muted-foreground">
-                    <Clock className="h-3.5 w-3.5 shrink-0 text-primary/60 mt-0.5" />
-                    <span>{formatDashboardMeetingTime(meeting)}</span>
+          {meetings.slice(0, 5).map((meeting) => {
+            const isToday = isTodayMeeting(meeting);
+
+            return (
+              <div
+                key={meeting.id}
+                className="flex min-h-40 flex-col justify-between gap-6 rounded-xl border bg-background p-5 transition-all hover:bg-accent/40 hover:shadow-md hover:-translate-y-0.5"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <p className="line-clamp-2 min-w-0 text-base font-bold leading-tight text-foreground">
+                      {meeting.subject}
+                    </p>
+                    <span
+                      className={cn(
+                        "mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full shadow-sm",
+                        meeting.teamsJoinUrl ? "bg-success" : "bg-info"
+                      )}
+                    />
                   </div>
-                  <div className="flex items-center gap-2.5 text-xs font-semibold text-muted-foreground">
-                    <Users className="h-3.5 w-3.5 shrink-0 text-primary/60" />
-                    <span>
-                      {meeting.attendeeCount} participant{meeting.attendeeCount === 1 ? "" : "s"}
+                  <div className="space-y-2">
+                    <div className="flex items-start gap-2.5 text-xs font-semibold text-muted-foreground">
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-primary/60 mt-0.5" />
+                      <span>{formatDashboardMeetingTime(meeting)}</span>
+                    </div>
+                    <div className="flex items-center gap-2.5 text-xs font-semibold text-muted-foreground">
+                      <Users className="h-3.5 w-3.5 shrink-0 text-primary/60" />
+                      <span>
+                        {meeting.attendeeCount} participant{meeting.attendeeCount === 1 ? "" : "s"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-end justify-end">
+                  {isToday && meeting.teamsJoinUrl ? (
+                    <a
+                      href={meeting.teamsJoinUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-black uppercase tracking-widest text-primary hover:text-primary/70 transition-colors flex items-center gap-1.5 group"
+                    >
+                      Join Teams <span className="group-hover:translate-x-1 transition-transform inline-block">&rarr;</span>
+                    </a>
+                  ) : !meeting.teamsJoinUrl ? (
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">
+                      In-Person
                     </span>
-                  </div>
+                  ) : null}
                 </div>
               </div>
-              <div className="flex items-end justify-end">
-                {meeting.teamsJoinUrl ? (
-                  <a
-                    href={meeting.teamsJoinUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-black uppercase tracking-widest text-primary hover:text-primary/70 transition-colors flex items-center gap-1.5 group"
-                  >
-                    Join Teams <span className="group-hover:translate-x-1 transition-transform inline-block">&rarr;</span>
-                  </a>
-                ) : (
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">
-                    In-Person
-                  </span>
-                )}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
