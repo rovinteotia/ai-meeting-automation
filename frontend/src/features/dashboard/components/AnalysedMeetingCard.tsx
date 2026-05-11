@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import type { AnalysedMeeting } from "@/features/dashboard/dashboard.types";
 import { formatMeetingDate } from "@/features/meetings/lib/meeting-time";
 import { fetchInsightByInsightIdAction } from "@/features/meetings/server/transcript.action";
@@ -58,17 +57,6 @@ export function AnalysedMeetingCard({ meeting }: AnalysedMeetingCardProps) {
         </div>
         <div className="text-xs font-semibold text-muted-foreground">
           Analysed on {formatMeetingDate(new Date(meeting.analyzedAt))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {meeting.keyTopics.map((topic, i) => (
-            <Badge
-              key={i}
-              variant="secondary"
-              className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-tight rounded-lg bg-secondary/70"
-            >
-              {topic.length > 30 ? topic.slice(0, 30) + "..." : topic}
-            </Badge>
-          ))}
         </div>
       </div>
 

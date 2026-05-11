@@ -6,10 +6,10 @@ import {
   TranscriptInsightSchema,
   type TranscriptInsight,
 } from "@/features/meetings/lib/transcript-insight.schema";
-import {
-  getOnlineMeetingByUrl,
+import { getOnlineMeetingByUrl,
   getTranscriptContent,
   getTranscripts,
+  uploadTranscriptToOneDrive,
 } from "@/features/meetings/server/meetings.service";
 import {
   getStoredTranscriptInsight,
@@ -36,7 +36,7 @@ type ActionResult =
 
 const CHAR_LIMIT = 30_000;
 const MAX_TRANSCRIPT_MATCH_WINDOW_MS = 12 * 60 * 60 * 1000;
-const SUMMARY_VERSION = TRANSCRIPT_SUMMARY_VERSION;
+
 const MAX_SPEAKER_KEY_POINTS = 8;
 const MAX_ACTION_ITEMS = 6;
 const MAX_DECISIONS = 5;
@@ -757,6 +757,56 @@ Action items must focus on assigned or committed tasks.
 Key decisions should include only finalized decisions.
 Risk analysis should capture concrete concerns, blockers, dependencies, or quality risks discussed in the meeting.`;
 
+const ONEDRIVE_FOLDER = "AI_Meeting_Summaries";
+
+/**
+ * Generates a markdown file content from a stored insight for OneDrive archival.
+ */
+function buildInsightMarkdown(
+  subject: string,
+  startTime: string,
+  insight: TranscriptInsight
+): string {
+  let md = `# Meeting Summary: ${subject}\n\n`;
+  md += `**Date:** ${new Date(startTime).toLocaleString()}\n\n`;
+
+  if (insight.raw_summary) {
+    md += `## Overview\n${insight.raw_summary}\n\n`;
+  }
+
+  if (insight.key_decisions.length > 0) {
+    md += `## Key Decisions\n`;
+    insight.key_decisions.forEach((d) => (md += `- ${d.decision}\n`));
+    md += `\n`;
+  }
+
+  if (insight.action_items.length > 0) {
+    md += `## Action Items\n`;
+    insight.action_items.forEach(
+      (a) => (md += `- ${a.task} (Owner: ${a.owner ?? "Unassigned"})\n`)
+    );
+    md += `\n`;
+  }
+
+  if (insight.risk_analysis.length > 0) {
+    md += `## Risks\n`;
+    insight.risk_analysis.forEach(
+      (r) => (md += `- **${r.severity} Risk:** ${r.risk}\n  *Mitigation:* ${r.mitigation}\n`)
+    );
+    md += `\n`;
+  }
+
+  if (insight.follow_up_activities.length > 0) {
+    md += `## Follow-Up Activities\n`;
+    insight.follow_up_activities.forEach(
+      (f) => (md += `- ${f.activity} (Owner: ${f.owner ?? "Unassigned"})\n`)
+    );
+    md += `\n`;
+  }
+
+  return md;
+}
+
 export async function generateTranscriptAction(
   joinUrl: string,
   subject: string,
@@ -868,6 +918,18 @@ export async function generateTranscriptAction(
       },
       TRANSCRIPT_SUMMARY_VERSION
     );
+
+    // Fire-and-forget: auto-archive the summarized transcript to OneDrive.
+    // We do not await this so the user gets their result instantly.
+    const safeSubject = subject.replace(/[^a-zA-Z0-9 ]/g, "").trim().replace(/ /g, "_");
+    const filename = `${safeSubject}_${new Date(startTime).toISOString().slice(0, 10)}_Summary.md`;
+    const markdownContent = buildInsightMarkdown(subject, startTime, normalizedInsight);
+    uploadTranscriptToOneDrive(
+      session.accessToken,
+      filename,
+      markdownContent,
+      ONEDRIVE_FOLDER
+    ).catch((err) => logErrorTrace("OneDrive auto-upload failed (non-blocking)", err));
 
     return {
       success: true,

@@ -33,7 +33,6 @@ export interface AnalysedMeeting {
   id: string;
   subject: string;
   analyzedAt: string;
-  keyTopics: string[];
 }
 
 export interface DetailedRisk {

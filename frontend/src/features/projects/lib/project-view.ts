@@ -1,6 +1,5 @@
 import type { Project } from "@/features/projects/project.types";
 
-const DISPLAY_LOCALE = "en-US";
 
 export function isFallbackProjectSummary(summary: string): boolean {
   const normalizedSummary = summary.trim().toLocaleLowerCase();
@@ -47,16 +46,3 @@ export function getParticipantDisplayValues(project: Project): string[] {
   return participants;
 }
 
-function formatProjectDate(dateValue?: string | null): string {
-  if (!dateValue) return "Not available";
-
-  const parsedDate = new Date(dateValue);
-  if (Number.isNaN(parsedDate.getTime())) {
-    return "Not available";
-  }
-
-  return new Intl.DateTimeFormat(DISPLAY_LOCALE, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(parsedDate);
-}

@@ -41,7 +41,6 @@ interface RawAnalysedMeetingRow {
   id: number;
   subject: string;
   created_at: string;
-  meeting_speaker_key_points: { point: string }[] | null;
 }
 
 interface RawDetailedRiskRow {
@@ -236,8 +235,7 @@ export async function fetchAnalysedMeetings(): Promise<{
         `
         id,
         subject,
-        created_at,
-        meeting_speaker_key_points (point)
+        created_at
       `
       )
       .order("created_at", { ascending: false }),
@@ -264,9 +262,6 @@ export async function fetchAnalysedMeetings(): Promise<{
     id: String(row.id),
     subject: row.subject,
     analyzedAt: row.created_at,
-    keyTopics: (row.meeting_speaker_key_points ?? [])
-      .map((kp) => kp.point)
-      .slice(0, 2),
   }));
 
   return {
