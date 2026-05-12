@@ -36,3 +36,17 @@ export type MeetingTranscriptInsight = {
   raw_summary: string;
   raw_transcript: string;
 };
+
+export interface OnlineMeeting {
+  id: string;
+  joinWebUrl: string;
+  subject?: string;
+  creationDateTime?: string;
+  startDateTime?: string;
+  endDateTime?: string;
+}
+
+export interface MeetingTranscript {
+  id: string;
+  createdDateTime: string;
+}

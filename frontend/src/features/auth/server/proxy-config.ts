@@ -1,3 +1,4 @@
+import "server-only";
 import { withAuth } from "next-auth/middleware";
 import { ROUTES } from "@/config/constants";
 

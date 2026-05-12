@@ -1,13 +1,20 @@
 "use server"
+import "server-only";
 
 import { requireDashboardSession } from "@/features/auth/server/session";
 import { 
   listOneDriveFiles, 
   getOneDriveFileContent, 
   uploadOneDriveFile, 
-  deleteOneDriveFile,
+  deleteOneDriveItem,
+  renameOneDriveItem,
   ensureOneDriveFolder 
 } from "@/features/onedrive/server/onedrive.service";
+import {
+  type SyncResult,
+  type DbMeetingRow,
+  type OneDriveFile
+} from "@/features/onedrive/onedrive.types";
 import { APP_CONFIG } from "@/config/constants";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { logErrorTrace } from "@/shared/observability/error-trace";
@@ -25,50 +32,13 @@ import { cleanVttTranscript } from "@/shared/utils/transcript";
 import { toFilenames } from "@/features/meetings/lib/transcript-filenames";
 import { getTasks } from "@/features/tasks/server/tasks.service";
 import { MeetingTranscriptInsight } from "@/features/meetings/meeting.types";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-type SyncResult = {
-  success: boolean;
-  uploaded: number;
-  skipped: number;
-  deleted: number;
-  failed: number;
-  error?: string;
-};
-
-interface DbMeetingRow {
-  join_url: string;
-  subject: string;
-  start_time: string;
-  end_time: string;
-  raw_summary: string | null;
-  meeting_speaker_key_points?: { speaker: string; point: string }[];
-  meeting_action_items?: { task: string; owner: string | null; deadline_text: string | null; deadline_iso: string | null; notes: string | null }[];
-  meeting_key_decisions?: { decision: string }[];
-  meeting_follow_up_activities?: { activity: string; owner: string | null; deadline_text: string | null; deadline_iso: string | null }[];
-  meeting_risk_analysis?: { risk: string; severity: string; owner: string | null; mitigation: string | null }[];
-}
-
-interface OneDriveFile {
-  id: string;
-  name: string;
-}
+import type { TranscriptRisk } from "@/features/meetings/lib/transcript-insight.schema";
 
 // ─── Utilities ────────────────────────────────────────────────────────────────
 
 // ─── Server Actions ───────────────────────────────────────────────────────────
 
-export async function getOneDriveFilesAction() {
-  const session = await requireDashboardSession();
-  try {
-    const files = await listOneDriveFiles(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER);
-    return { success: true, files };
-  } catch (error) {
-    logErrorTrace("Error fetching OneDrive files", error);
-    return { success: false, error: "Failed to fetch OneDrive files" };
-  }
-}
+
 
 export async function getOneDriveFileContentAction(itemId: string) {
   const session = await requireDashboardSession();
@@ -78,6 +48,28 @@ export async function getOneDriveFileContentAction(itemId: string) {
   } catch (error) {
     logErrorTrace("Error fetching OneDrive file content", error);
     return { success: false, error: "Failed to fetch file content" };
+  }
+}
+
+export async function renameOneDriveItemAction(itemId: string, newName: string) {
+  const session = await requireDashboardSession();
+  try {
+    await renameOneDriveItem(session.accessToken, itemId, newName);
+    return { success: true };
+  } catch (error) {
+    logErrorTrace("Error renaming OneDrive item", error);
+    return { success: false, error: "Failed to rename item" };
+  }
+}
+
+export async function deleteOneDriveItemAction(itemId: string) {
+  const session = await requireDashboardSession();
+  try {
+    await deleteOneDriveItem(session.accessToken, itemId);
+    return { success: true };
+  } catch (error) {
+    logErrorTrace("Error deleting OneDrive item", error);
+    return { success: false, error: "Failed to delete item" };
   }
 }
 
@@ -138,7 +130,7 @@ export async function syncTasksToOneDriveAction(): Promise<SyncResult> {
 
     // 3. Expected files
     const expectedNames = new Set<string>();
-    const syncPromises: Promise<any>[] = [];
+    const syncPromises: Promise<void>[] = [];
     let uploaded = 0;
     let skipped = 0;
     let failed = 0;
@@ -166,11 +158,11 @@ export async function syncTasksToOneDriveAction(): Promise<SyncResult> {
 
     // 4. Delete orphans
     let deleted = 0;
-    const deletePromises: Promise<any>[] = [];
+    const deletePromises: Promise<void>[] = [];
     for (const [name, id] of currentFilesMap.entries()) {
       if (!expectedNames.has(name)) {
         deletePromises.push(
-          deleteOneDriveFile(session.accessToken, id)
+          deleteOneDriveItem(session.accessToken, id)
             .then(() => { deleted++; })
             .catch(err => console.error(`Failed to delete orphaned task ${name}:`, err))
         );
@@ -250,13 +242,13 @@ async function syncMeetingsToOneDriveAction(): Promise<SyncResult> {
     const deletePromises = [];
     for (const file of currentSummaries) {
       if (!expectedSummaries.has(file.name)) {
-        deletePromises.push(deleteOneDriveFile(session.accessToken, file.id));
+        deletePromises.push(deleteOneDriveItem(session.accessToken, file.id));
         deleted++;
       }
     }
     for (const file of currentTranscripts) {
       if (!expectedTranscripts.has(file.name)) {
-        deletePromises.push(deleteOneDriveFile(session.accessToken, file.id));
+        deletePromises.push(deleteOneDriveItem(session.accessToken, file.id));
         deleted++;
       }
     }
@@ -311,6 +303,19 @@ async function syncMeetingsToOneDriveAction(): Promise<SyncResult> {
 
 /** ─── Private Helpers for Scalable Architecture ─────────────────────────────── */
 
+function normalizeRiskSeverity(severity: string): TranscriptRisk["severity"] {
+  if (severity === "High" || severity === "Medium" || severity === "Low") {
+    return severity;
+  }
+
+  const normalized = severity.toLowerCase();
+  if (normalized === "high" || normalized === "medium" || normalized === "low") {
+    return (normalized.charAt(0).toUpperCase() + normalized.slice(1)) as TranscriptRisk["severity"];
+  }
+
+  return "Medium";
+}
+
 function mapDbRowToInsight(m: DbMeetingRow): MeetingTranscriptInsight {
   return {
     speaker_key_points: (m.meeting_speaker_key_points ?? []).map((p) => ({ speaker: p.speaker, point: p.point })),
@@ -330,9 +335,9 @@ function mapDbRowToInsight(m: DbMeetingRow): MeetingTranscriptInsight {
     })),
     risk_analysis: (m.meeting_risk_analysis ?? []).map((r) => ({
       risk: r.risk,
-      severity: r.severity,
+      severity: normalizeRiskSeverity(r.severity),
       owner: r.owner,
-      mitigation: r.mitigation,
+      mitigation: r.mitigation ?? "",
     })),
     raw_summary: m.raw_summary ?? "",
     raw_transcript: "",
@@ -343,7 +348,7 @@ async function fetchRawTranscriptForMeeting(accessToken: string, joinUrl: string
   const onlineMeeting = await getOnlineMeetingByUrl(accessToken, joinUrl).catch(() => null);
   if (!onlineMeeting) return null;
 
-  const transcripts = await getTranscripts(accessToken, String(onlineMeeting.id)).catch(() => []);
+  const transcripts = await getTranscripts(accessToken, onlineMeeting.id).catch(() => []);
   if (transcripts.length === 0) return null;
 
   const meetingEnd = new Date(endTime).getTime();
@@ -351,13 +356,13 @@ async function fetchRawTranscriptForMeeting(accessToken: string, joinUrl: string
   let smallestDiff = Number.MAX_VALUE;
 
   for (const t of transcripts) {
-    const diff = Math.abs(new Date(String(t.createdDateTime)).getTime() - meetingEnd);
+    const diff = Math.abs(new Date(t.createdDateTime).getTime() - meetingEnd);
     if (diff < smallestDiff) {
       smallestDiff = diff;
       bestMatch = t;
     }
   }
 
-  const rawVtt = await getTranscriptContent(accessToken, String(onlineMeeting.id), String(bestMatch.id)).catch(() => null);
+  const rawVtt = await getTranscriptContent(accessToken, onlineMeeting.id, bestMatch.id).catch(() => null);
   return rawVtt ? cleanVttTranscript(rawVtt) : null;
 }

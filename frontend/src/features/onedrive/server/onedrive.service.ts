@@ -7,6 +7,7 @@ import {
   fetchGraphWithRetry,
   logGraphApiFailure,
 } from "@/server/clients/graph-client";
+import type { OneDriveDriveItem } from "@/features/onedrive/onedrive.types";
 
 /**
  * Ensures a folder exists in the OneDrive root.
@@ -19,11 +20,11 @@ import {
 export async function ensureOneDriveFolder(
   accessToken: string,
   folderName: string
-): Promise<Record<string, unknown>> {
+): Promise<OneDriveDriveItem> {
   const url = `${API.GRAPH_BASE_URL}/me/drive/root/children`;
 
   // First, try to create it. If it exists, Graph returns 409 or we can use conflictBehavior
-  const res = await fetch(url, {
+  const res = await fetchGraphWithRetry(url, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -42,7 +43,7 @@ export async function ensureOneDriveFolder(
 
   // If 409, it already exists. Fetch and return it.
   if (res.status === 409) {
-    const getRes = await fetch(`${API.GRAPH_BASE_URL}/me/drive/root:/${encodeURIComponent(folderName)}`, {
+    const getRes = await fetchGraphWithRetry(`${API.GRAPH_BASE_URL}/me/drive/root:/${encodeURIComponent(folderName)}`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     if (getRes.ok) {
@@ -65,10 +66,10 @@ export async function ensureOneDriveFolder(
 export async function getOneDriveFolder(
   accessToken: string,
   folderName: string
-): Promise<Record<string, unknown> | null> {
+): Promise<OneDriveDriveItem | null> {
   const url = `${API.GRAPH_BASE_URL}/me/drive/root:/${encodeURIComponent(folderName)}`;
 
-  const res = await fetch(url, {
+  const res = await fetchGraphWithRetry(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
 
@@ -85,6 +86,40 @@ export async function getOneDriveFolder(
 }
 
 /**
+ * Retrieves root-level OneDrive folder metadata in one request.
+ */
+export async function listOneDriveRootFolders(
+  accessToken: string
+): Promise<OneDriveDriveItem[]> {
+  const params = new URLSearchParams({
+    "$select": "id,name,lastModifiedDateTime,size,webUrl,folder",
+  });
+  const url = `${API.GRAPH_BASE_URL}/me/drive/root/children?${params.toString()}`;
+
+  let res: Response;
+
+  try {
+    res = await fetchGraphWithRetry(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+  } catch (networkError) {
+    logErrorTrace("Network error listing OneDrive root folders", networkError);
+    return [];
+  }
+
+  await assertGraphAuth(res);
+
+  if (!res.ok) {
+    await logGraphApiFailure("listing OneDrive root folders", res);
+    return [];
+  }
+
+  const data = (await res.json()) as { value?: OneDriveDriveItem[] };
+  return (data.value ?? []).filter((item) => Boolean(item.folder));
+}
+
+/**
  * Lists files and folders in a specific OneDrive directory.
  *
  * @param accessToken - A valid Azure AD access token
@@ -94,7 +129,7 @@ export async function getOneDriveFolder(
 export async function listOneDriveFiles(
   accessToken: string,
   folderName: string = "Transcripts"
-): Promise<Record<string, unknown>[]> {
+): Promise<OneDriveDriveItem[]> {
   const url = `${API.GRAPH_BASE_URL}/me/drive/root:/${encodeURIComponent(folderName)}:/children`;
 
   let res: Response;
@@ -117,7 +152,7 @@ export async function listOneDriveFiles(
     return [];
   }
 
-  const data = (await res.json()) as { value?: Record<string, unknown>[] };
+  const data = (await res.json()) as { value?: OneDriveDriveItem[] };
   return data.value ?? [];
 }
 
@@ -176,7 +211,7 @@ export async function uploadOneDriveFile(
   let res: Response;
 
   try {
-    res = await fetch(url, {
+    res = await fetchGraphWithRetry(url, {
       method: "PUT",
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -198,24 +233,53 @@ export async function uploadOneDriveFile(
 }
 
 /**
- * Deletes a specific file from OneDrive.
- * 
+ * Deletes a specific item (file or folder) from OneDrive.
+ *
  * @param accessToken - A valid Azure AD access token
  * @param itemId      - The OneDrive item ID to delete
  */
-export async function deleteOneDriveFile(
+export async function deleteOneDriveItem(
   accessToken: string,
   itemId: string
 ): Promise<void> {
   const url = `${API.GRAPH_BASE_URL}/me/drive/items/${itemId}`;
 
-  const res = await fetch(url, {
+  const res = await fetchGraphWithRetry(url, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${accessToken}` },
   });
 
   if (!res.ok && res.status !== 404) {
-    await logGraphApiFailure(`deleting OneDrive file (${itemId})`, res);
-    throw new Error(`Failed to delete OneDrive file: ${itemId}`);
+    await logGraphApiFailure(`deleting OneDrive item (${itemId})`, res);
+    throw new Error(`Failed to delete OneDrive item: ${itemId}`);
+  }
+}
+
+/**
+ * Renames a specific item (file or folder) in OneDrive.
+ *
+ * @param accessToken - A valid Azure AD access token
+ * @param itemId      - The OneDrive item ID to rename
+ * @param newName     - The new name for the item
+ */
+export async function renameOneDriveItem(
+  accessToken: string,
+  itemId: string,
+  newName: string
+): Promise<void> {
+  const url = `${API.GRAPH_BASE_URL}/me/drive/items/${itemId}`;
+
+  const res = await fetchGraphWithRetry(url, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ name: newName })
+  });
+
+  if (!res.ok) {
+    await logGraphApiFailure(`renaming OneDrive item (${itemId}) to (${newName})`, res);
+    throw new Error(`Failed to rename OneDrive item: ${itemId}`);
   }
 }

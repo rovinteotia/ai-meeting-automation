@@ -53,3 +53,14 @@ export type Project = {
   lastUpdatedDateTime?: string | null;
   webUrl?: string | null;
 };
+
+export type ProjectCacheRow = {
+  chat_last_updated_at: string | null;
+  analysis_version: number;
+  project_json: Project;
+};
+
+export type ProjectCacheResolution =
+  | { kind: "fresh"; project: Project }
+  | { kind: "stale"; project: Project }
+  | { kind: "miss" };

@@ -1,7 +1,8 @@
+import "server-only";
 import type { Project, ProjectSignal } from "@/features/projects/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
-import type { ChatMessageSnippet, ProjectAnalysisInput } from "@/features/projects/server/project-ai.service";
-import type { ProjectKnowledgeContext } from "@/features/projects/server/project-knowledge.service";
+import type { ChatMessageSnippet, ProjectAnalysisInput } from "@/features/projects/server/ai/service";
+import type { ProjectKnowledgeContext } from "@/features/projects/server/lib/knowledge.service";
 import {
   BLOCKER_KEYWORDS,
   BLOCKER_SUMMARY_RULES,
@@ -9,7 +10,7 @@ import {
   RECENT_ACTIVITY_WINDOW_DAYS,
   SUMMARY_TOPIC_RULES,
   WORK_KEYWORDS,
-} from "@/features/projects/server/project-ai-prompt";
+} from "@/features/projects/server/ai/prompt";
 
 // ---------------------------------------------------------------------------
 // Heuristic helpers

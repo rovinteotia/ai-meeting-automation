@@ -1,12 +1,11 @@
 "use server";
+import "server-only";
 
-import { z } from "zod";
 import { requireDashboardSession } from "@/features/auth/server/session";
 import {
   TranscriptInsightSchema,
   TranscriptInputSchema,
   type TranscriptInsight,
-  type TranscriptInput,
 } from "@/features/meetings/lib/transcript-insight.schema";
 import { getOnlineMeetingByUrl,
   getTranscriptContent,
@@ -26,7 +25,10 @@ import {
   getStoredTranscriptInsight,
   storeTranscriptInsight,
 } from "@/features/meetings/server/transcript-insight.store";
-import type { MeetingTranscriptInsight } from "@/features/meetings/meeting.types";
+import type {
+  MeetingTranscript,
+  MeetingTranscriptInsight,
+} from "@/features/meetings/meeting.types";
 import { openai } from "@/server/clients/openai-client";
 import { llmEnv } from "@/shared/config/env";
 import { cleanVttTranscript } from "@/shared/utils/transcript";
@@ -455,7 +457,7 @@ async function fetchMeetingTranscript(
   }
 
   const meetingEnd = new Date(endTime).getTime();
-  let bestMatch: Record<string, unknown> | null = null;
+  let bestMatch: MeetingTranscript | null = null;
   let smallestDiff = Number.POSITIVE_INFINITY;
 
   for (const transcript of transcripts) {
@@ -463,7 +465,7 @@ async function fetchMeetingTranscript(
       continue;
     }
 
-    const createdTime = new Date(String(transcript.createdDateTime)).getTime();
+    const createdTime = new Date(transcript.createdDateTime).getTime();
     const diff = Math.abs(createdTime - meetingEnd);
 
     if (diff < smallestDiff) {
@@ -476,7 +478,7 @@ async function fetchMeetingTranscript(
     return null;
   }
 
-  let rawVtt = await getTranscriptContent(
+  const rawVtt = await getTranscriptContent(
     accessToken,
     teamsMeetingId,
     String(bestMatch.id)
@@ -496,8 +498,8 @@ async function fetchMeetingTranscript(
 
   return {
     meetingId: teamsMeetingId,
-    transcriptId: String(bestMatch.id),
-    transcriptCreatedAt: bestMatch.createdDateTime ? String(bestMatch.createdDateTime) : null,
+    transcriptId: bestMatch.id,
+    transcriptCreatedAt: bestMatch.createdDateTime,
     transcriptContent,
     fullTranscriptContent,
   };
@@ -805,7 +807,17 @@ export async function generateTranscriptAction(
       const summaryFilename = `${safeSubject}_${dateSlug}_Summary.md`;
       const transcriptFilename = `${safeSubject}_${dateSlug}_Transcript.md`;
 
-      const summaryMarkdown = buildInsightMarkdown(subject, startTime, cachedInsight);
+      const cachedInsightWithTranscript: MeetingTranscriptInsight = {
+        speaker_key_points: cachedInsight.speaker_key_points,
+        action_items: cachedInsight.action_items,
+        key_decisions: cachedInsight.key_decisions,
+        follow_up_activities: cachedInsight.follow_up_activities,
+        risk_analysis: cachedInsight.risk_analysis,
+        raw_summary: cachedInsight.raw_summary,
+        raw_transcript: transcriptResult.fullTranscriptContent,
+      };
+
+      const summaryMarkdown = buildInsightMarkdown(subject, startTime, cachedInsightWithTranscript);
       const rawTranscriptMarkdown = buildRawTranscriptMarkdown(subject, startTime, transcriptResult.fullTranscriptContent);
 
       // Fire and forget uploads to keep response snappy, or await them?
@@ -823,13 +835,7 @@ export async function generateTranscriptAction(
       return {
         success: true,
         insight: {
-          speaker_key_points: cachedInsight.speaker_key_points,
-          action_items: cachedInsight.action_items,
-          key_decisions: cachedInsight.key_decisions,
-          follow_up_activities: cachedInsight.follow_up_activities,
-          risk_analysis: cachedInsight.risk_analysis,
-          raw_summary: cachedInsight.raw_summary,
-          raw_transcript: transcriptResult.fullTranscriptContent,
+          ...cachedInsightWithTranscript,
         },
       };
     }
@@ -909,7 +915,12 @@ export async function generateTranscriptAction(
     const summaryFilename = `${safeSubject}_${dateSlug}_Summary.md`;
     const transcriptFilename = `${safeSubject}_${dateSlug}_Transcript.md`;
 
-    const summaryMarkdown = buildInsightMarkdown(subject, startTime, normalizedInsight);
+    const insightWithTranscript: MeetingTranscriptInsight = {
+      ...normalizedInsight,
+      raw_transcript: transcriptResult.fullTranscriptContent,
+    };
+
+    const summaryMarkdown = buildInsightMarkdown(subject, startTime, insightWithTranscript);
     const rawTranscriptMarkdown = buildRawTranscriptMarkdown(subject, startTime, transcriptResult.fullTranscriptContent);
 
     // Ensure folders exist before uploading
@@ -926,10 +937,7 @@ export async function generateTranscriptAction(
 
     return {
       success: true,
-      insight: {
-        ...normalizedInsight,
-        raw_transcript: transcriptResult.fullTranscriptContent,
-      },
+      insight: insightWithTranscript,
     };
   } catch (error: unknown) {
     logErrorTrace("generateTranscriptAction failed", error);
@@ -1015,7 +1023,7 @@ export async function fetchInsightByInsightIdAction(
       const expectedFilename = `${safeSubject}_${dateSlug}_Transcript.md`;
 
       const files = await listOneDriveFiles(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER);
-      const match = (files as { name?: string; id?: string }[]).find(
+      const match = files.find(
         (f) => f.name === expectedFilename
       );
 

@@ -4,7 +4,7 @@ import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, ListTodo } from "lucide-react";
 import { format } from "date-fns";
-import type { Task } from "../server/tasks.service";
+import type { Task } from "@/features/tasks/tasks.types";
 
 interface TaskListProps {
   initialTasks: Task[];

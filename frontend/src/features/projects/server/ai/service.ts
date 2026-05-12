@@ -2,18 +2,18 @@ import "server-only";
 
 import type { Project } from "@/features/projects/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
-import type { ProjectKnowledgeContext } from "@/features/projects/server/project-knowledge.service";
+import type { ProjectKnowledgeContext } from "@/features/projects/server/lib/knowledge.service";
 import {
   ProjectAnalysisSchema,
   normalizeParsedAnalysisPayload,
   type ParsedProjectAnalysis,
-} from "@/features/projects/server/project-ai-schema";
+} from "@/features/projects/server/ai/schema";
 import {
   buildPrompt,
   getRecentActivityCutoff,
   LLM_SYSTEM_PROMPT,
-} from "@/features/projects/server/project-ai-prompt";
-import { buildFallbackProject } from "@/features/projects/server/project-heuristic.service";
+} from "@/features/projects/server/ai/prompt";
+import { buildFallbackProject } from "@/features/projects/server/lib/heuristic.service";
 import { openai } from "@/server/clients/openai-client";
 import { llmEnv } from "@/shared/config/env";
 import { logErrorTrace } from "@/shared/observability/error-trace";

@@ -12,3 +12,4 @@ export * from "@/components/ui/skeleton";
 export * from "@/components/ui/sonner";
 export * from "@/components/ui/tabs";
 export * from "@/components/ui/sheet";
+export * from "@/components/ui/dropdown-menu";

@@ -1,31 +1,31 @@
 import "server-only";
 
-import type { GraphChat, Project } from "@/features/projects/project.types";
+import type { GraphChat, Project, ProjectCacheRow as CacheRow, ProjectCacheResolution as CacheResolution } from "@/features/projects/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import {
   analyzeChatAsProject,
-} from "@/features/projects/server/project-ai.service";
+} from "@/features/projects/server/ai/service";
 import {
   cacheProjectAnalysis,
   getCachedProjectAnalysis,
   getProjectAnalysisCacheKey,
-} from "@/features/projects/server/project-cache";
+} from "@/features/projects/server/data/cache";
 import {
   getChatMembers,
   getChatMessageSnippets,
   getGroupChats,
-} from "@/features/projects/server/project-graph.service";
-import { resolveProjectKnowledgeContext } from "@/features/projects/server/project-knowledge.service";
+} from "@/features/projects/server/graph/service";
+import { resolveProjectKnowledgeContext } from "@/features/projects/server/lib/knowledge.service";
 import {
   getParticipantNames,
   getMemberRolePriority,
   getProjectManagerName,
   labelProjectManager,
-} from "@/features/projects/server/project-participants";
+} from "@/features/projects/server/graph/participants";
 import {
   getBatchStoredProjectInsights,
   storeProjectInsight,
-} from "@/features/projects/server/project-store";
+} from "@/features/projects/server/data/store";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import { GraphAuthError } from "@/server/clients/graph-client";
 
@@ -38,7 +38,7 @@ import { GraphAuthError } from "@/server/clients/graph-client";
  * Higher than the old sync value is safe here because the background job runs
  * after the HTTP response has already been sent.
  */
-const REVALIDATION_CONCURRENCY = 8;
+const REVALIDATION_CONCURRENCY = 3;
 
 import { PROJECT_ANALYSIS_VERSION } from "@/config/schema-versions";
 
@@ -49,16 +49,7 @@ const ANALYSIS_VERSION = PROJECT_ANALYSIS_VERSION;
 // Batch cache resolution
 // ---------------------------------------------------------------------------
 
-type CacheRow = {
-  chat_last_updated_at: string | null;
-  analysis_version: number;
-  project_json: Project;
-};
 
-type CacheResolution =
-  | { kind: "fresh"; project: Project }
-  | { kind: "stale"; project: Project }
-  | { kind: "miss" };
 
 function resolveFromBatchCache(
   chat: GraphChat,

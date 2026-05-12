@@ -9,7 +9,7 @@ import {
 import { ROUTES } from "@/config/constants"
 import React from "react"
 
-export interface NavSubItem {
+interface NavSubItem {
   title: string
   href: string
   icon: React.ElementType

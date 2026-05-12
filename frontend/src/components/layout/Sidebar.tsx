@@ -17,7 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage, Button, ScrollArea, Separator } fr
 import { APP_CONFIG, ROUTES } from "@/config/constants"
 import { cn } from "@/shared/utils/cn"
 import { getInitials } from "@/shared/utils/person"
-import { sidebarItems, NavItem } from "./sidebar-config"
+import { sidebarItems, type NavItem } from "@/components/layout/sidebar-config"
 
 interface SidebarProps {
   user?: Session["user"]

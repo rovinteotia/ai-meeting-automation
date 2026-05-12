@@ -12,21 +12,53 @@ import {
   RefreshCw,
   CheckCircle2,
   AlertCircle,
+  Trash2,
+  Edit3,
 } from "lucide-react"
-import { Button, Card, Input } from "@/components/ui"
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
 import { FileContentSheet } from "./FileContentSheet"
-import { syncAllToOneDriveAction } from "@/features/onedrive/server/onedrive.action"
+import { 
+  syncAllToOneDriveAction, 
+  renameOneDriveItemAction, 
+  deleteOneDriveItemAction 
+} from "@/features/onedrive/server/onedrive.action"
 import { useSearchParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
+import type { OneDriveDriveItem as OneDriveItem } from "@/features/onedrive/onedrive.types"
+
+
+
+interface FolderMeta {
+  id: string;
+  name: string;
+  lastModifiedDateTime: string;
+  folder?: {
+    childCount?: number;
+  };
+}
 
 interface OneDriveFolderViewProps {
-  summaryFiles: any[];
-  transcriptFiles: any[];
-  taskFiles: any[];
+  summaryFiles: OneDriveItem[];
+  transcriptFiles: OneDriveItem[];
+  taskFiles: OneDriveItem[];
   folderMetadata: {
-    summaries: any;
-    transcripts: any;
-    tasks: any;
+    summaries: FolderMeta | null;
+    transcripts: FolderMeta | null;
+    tasks: FolderMeta | null;
   };
 }
 
@@ -36,12 +68,17 @@ export function OneDriveFolderView({
   taskFiles,
   folderMetadata 
 }: OneDriveFolderViewProps) {
-  const files = [...summaryFiles, ...transcriptFiles, ...taskFiles];
   const searchParams = useSearchParams()
   const router = useRouter()
   const selectedFolder = searchParams.get("folder")
   const [searchQuery, setSearchQuery] = React.useState("")
   const [isSyncing, setIsSyncing] = React.useState(false)
+  
+  // Dialog States
+  const [renameItem, setRenameItem] = React.useState<{ id: string, name: string } | null>(null)
+  const [deleteItemId, setDeleteItemId] = React.useState<string | null>(null)
+  const [newName, setNewName] = React.useState("")
+  const [isProcessing, setIsProcessing] = React.useState(false)
 
   const setSelectedFolder = (folder: string | null) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -86,6 +123,45 @@ export function OneDriveFolderView({
     }
   }
 
+  const handleRename = async () => {
+    if (!renameItem || !newName.trim()) return
+    setIsProcessing(true)
+    try {
+      const result = await renameOneDriveItemAction(renameItem.id, newName.trim())
+      if (result.success) {
+        toast.success("Folder renamed successfully")
+        setRenameItem(null)
+        setNewName("")
+        router.refresh()
+      } else {
+        toast.error(result.error ?? "Failed to rename folder")
+      }
+    } catch {
+      toast.error("An unexpected error occurred")
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!deleteItemId) return
+    setIsProcessing(true)
+    try {
+      const result = await deleteOneDriveItemAction(deleteItemId)
+      if (result.success) {
+        toast.success("Folder deleted successfully")
+        setDeleteItemId(null)
+        router.refresh()
+      } else {
+        toast.error(result.error ?? "Failed to delete folder")
+      }
+    } catch {
+      toast.error("An unexpected error occurred")
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
   const filteredFiles = (
     selectedFolder === "Transcripts" ? transcriptFiles : 
     selectedFolder === "Tasks" ? taskFiles : 
@@ -95,6 +171,8 @@ export function OneDriveFolderView({
   )
 
   const mdFiles = filteredFiles.filter(file => file.name.endsWith(".md"))
+  const getItemCount = (files: OneDriveItem[], meta: FolderMeta | null) =>
+    files.length > 0 ? files.filter(f => (f.name as string)?.endsWith(".md")).length : meta?.folder?.childCount ?? 0;
 
   // Meeting Summaries folder view
   if (selectedFolder === "Meeting Summaries") {
@@ -322,37 +400,99 @@ export function OneDriveFolderView({
         <h2 className="text-xl font-semibold tracking-tight">Folders</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <FolderCard
-            name="Meeting Summaries"
-            itemCount={summaryFiles.filter(f => (f.name as string)?.endsWith(".md")).length}
+            id={folderMetadata.summaries?.id}
+            name={folderMetadata.summaries?.name || "Meeting Summaries"}
+            itemCount={getItemCount(summaryFiles, folderMetadata.summaries)}
             updatedAt={formatRelativeTime(
               getLatestFileDate(summaryFiles) || folderMetadata.summaries?.lastModifiedDateTime
             )}
             onClick={() => setSelectedFolder("Meeting Summaries")}
+            onRename={(id, name) => {
+              setRenameItem({ id, name })
+              setNewName(name)
+            }}
+            onDelete={(id) => setDeleteItemId(id)}
           />
           <FolderCard
-            name="Transcripts"
-            itemCount={transcriptFiles.filter(f => (f.name as string)?.endsWith(".md")).length}
+            id={folderMetadata.transcripts?.id}
+            name={folderMetadata.transcripts?.name || "Transcripts"}
+            itemCount={getItemCount(transcriptFiles, folderMetadata.transcripts)}
             updatedAt={formatRelativeTime(
               getLatestFileDate(transcriptFiles) || folderMetadata.transcripts?.lastModifiedDateTime
             )}
             onClick={() => setSelectedFolder("Transcripts")}
+            onRename={(id, name) => {
+              setRenameItem({ id, name })
+              setNewName(name)
+            }}
+            onDelete={(id) => setDeleteItemId(id)}
           />
           <FolderCard
-            name="Tasks"
-            itemCount={taskFiles.filter(f => (f.name as string)?.endsWith(".md")).length}
+            id={folderMetadata.tasks?.id}
+            name={folderMetadata.tasks?.name || "Tasks"}
+            itemCount={getItemCount(taskFiles, folderMetadata.tasks)}
             updatedAt={formatRelativeTime(
               getLatestFileDate(taskFiles) || folderMetadata.tasks?.lastModifiedDateTime
             )}
             onClick={() => setSelectedFolder("Tasks")}
+            onRename={(id, name) => {
+              setRenameItem({ id, name })
+              setNewName(name)
+            }}
+            onDelete={(id) => setDeleteItemId(id)}
           />
         </div>
       </section>
+
+      {/* Rename Dialog */}
+      <Dialog open={!!renameItem} onOpenChange={(open) => !open && setRenameItem(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Rename Folder</DialogTitle>
+            <DialogDescription>
+              Enter a new name for the folder. This will also update the folder name in OneDrive.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <Input
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="New folder name"
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRenameItem(null)}>Cancel</Button>
+            <Button onClick={handleRename} disabled={isProcessing || !newName.trim() || newName === renameItem?.name}>
+              {isProcessing ? "Renaming..." : "Rename"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Dialog */}
+      <Dialog open={!!deleteItemId} onOpenChange={(open) => !open && setDeleteItemId(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete Folder</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this folder? This action will remove the folder and all its contents from OneDrive and cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteItemId(null)}>Cancel</Button>
+            <Button variant="destructive" onClick={handleDelete} disabled={isProcessing}>
+              {isProcessing ? "Deleting..." : "Delete Permanently"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
 
 /** Sub-component for individual file rows to improve scalability and maintainability. */
-function FileRow({ file }: { file: any }) {
+function FileRow({ file }: { file: OneDriveItem }) {
   const downloadUrl = file["@microsoft.graph.downloadUrl"] || file.webUrl;
 
   const NameTrigger = (
@@ -413,7 +553,7 @@ function formatRelativeTime(dateString?: string): string {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-function getLatestFileDate(files: any[]): string | undefined {
+function getLatestFileDate(files: OneDriveItem[]): string | undefined {
   if (!files || files.length === 0) return undefined;
   
   const dates = files
@@ -426,7 +566,23 @@ function getLatestFileDate(files: any[]): string | undefined {
   return new Date(Math.max(...dates)).toISOString();
 }
 
-function FolderCard({ name, itemCount, updatedAt, onClick }: { name: string, itemCount: number, updatedAt: string, onClick?: () => void }) {
+function FolderCard({ 
+  id,
+  name, 
+  itemCount, 
+  updatedAt, 
+  onClick,
+  onRename,
+  onDelete
+}: { 
+  id?: string,
+  name: string, 
+  itemCount: number, 
+  updatedAt: string, 
+  onClick?: () => void,
+  onRename?: (id: string, currentName: string) => void,
+  onDelete?: (id: string) => void
+}) {
   return (
     <Card
       className="group cursor-pointer border-none p-5 shadow-sm ring-1 ring-border/50 transition-all hover:ring-primary/30 hover:shadow-md"
@@ -437,9 +593,41 @@ function FolderCard({ name, itemCount, updatedAt, onClick }: { name: string, ite
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary shadow-sm transition-transform group-hover:scale-110">
             <Folder className="h-6 w-6 fill-primary/20" />
           </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={(e) => e.stopPropagation()}>
-            <MoreVertical className="h-4 w-4" />
-          </Button>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-8 w-8 text-muted-foreground hover:bg-muted" 
+                onClick={(e) => e.stopPropagation()}
+              >
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuItem 
+                className="gap-2 cursor-pointer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (id) onRename?.(id, name);
+                }}
+              >
+                <Edit3 className="h-4 w-4" />
+                <span>Rename</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                className="gap-2 cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (id) onDelete?.(id);
+                }}
+              >
+                <Trash2 className="h-4 w-4" />
+                <span>Delete</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         <div className="flex flex-col gap-1">

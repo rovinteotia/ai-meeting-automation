@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { OutlookEvent } from "@/features/meetings/meeting.types";
+import type { OutlookEvent, OnlineMeeting, MeetingTranscript } from "@/features/meetings/meeting.types";
 import { API } from "@/config/constants";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import {
@@ -87,7 +87,7 @@ export async function getMeetings(
 export async function getOnlineMeetingByUrl(
   accessToken: string,
   joinUrl: string
-): Promise<Record<string, unknown> | null> {
+): Promise<OnlineMeeting | null> {
   const url = `${API.GRAPH_BASE_URL}/me/onlineMeetings?$filter=joinWebUrl eq '${joinUrl}'`;
 
   let res: Response;
@@ -109,7 +109,7 @@ export async function getOnlineMeetingByUrl(
     return null;
   }
 
-  const data = (await res.json()) as { value?: Record<string, unknown>[] };
+  const data = (await res.json()) as { value?: OnlineMeeting[] };
   return data.value?.[0] ?? null;
 }
 
@@ -123,7 +123,7 @@ export async function getOnlineMeetingByUrl(
 export async function getTranscripts(
   accessToken: string,
   meetingId: string
-): Promise<Record<string, unknown>[]> {
+): Promise<MeetingTranscript[]> {
   const url = `${API.GRAPH_BASE_URL}/me/onlineMeetings/${meetingId}/transcripts`;
 
   let res: Response;
@@ -145,7 +145,7 @@ export async function getTranscripts(
     return [];
   }
 
-  const data = (await res.json()) as { value?: Record<string, unknown>[] };
+  const data = (await res.json()) as { value?: MeetingTranscript[] };
   return data.value ?? [];
 }
 

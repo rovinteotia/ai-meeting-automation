@@ -38,10 +38,14 @@ export default async function DashboardPage() {
       fetchDetailedRisks(),
     ]);
 
-    const { meetings: analysedMeetings, previousWeekCount: analysedPreviousCount } = analysedData;
+    const {
+      meetings: analysedMeetings,
+      totalCount: analysedTotalCount,
+      previousWeekCount: analysedPreviousCount,
+    } = analysedData;
 
     const upcomingKpi = createKpiData(upcomingMeetings.length, upcomingDelta.previous);
-    const analysedKpi = createKpiData(analysedMeetings.length, analysedPreviousCount);
+    const analysedKpi = createKpiData(analysedTotalCount, analysedPreviousCount);
 
     const riskDelta = buildKpiDelta(risks.total, risks.previousWeekTotal);
     const riskKpi: KpiData = {

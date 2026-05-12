@@ -2,34 +2,32 @@ import "server-only";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
-/**
- * Represents a task (action item) extracted from a meeting.
- */
-export type Task = {
-  id: number;
-  task: string;
-  owner: string | null;
-  deadlineText: string | null;
-  deadlineIso: string | null;
-  notes: string | null;
-  meetingSubject: string;
-  meetingDate: string;
-};
+import type { Task, RawTaskRow } from "@/features/tasks/tasks.types";
 
-/**
- * Internal interface for the Supabase response structure.
- */
-interface RawTaskRow {
-  id: number;
-  task: string;
-  owner: string | null;
-  deadline_text: string | null;
-  deadline_iso: string | null;
-  notes: string | null;
-  insight: {
-    subject: string;
-    start_time: string;
-  } | null;
+const TASK_SELECT = `
+  id,
+  task,
+  owner,
+  deadline_text,
+  deadline_iso,
+  notes,
+  insight:meeting_transcript_insights (
+    subject,
+    start_time
+  )
+`;
+
+function mapTaskRows(data: RawTaskRow[]): Task[] {
+  return data.map((row) => ({
+    id: row.id,
+    task: row.task,
+    owner: row.owner,
+    deadlineText: row.deadline_text,
+    deadlineIso: row.deadline_iso,
+    notes: row.notes,
+    meetingSubject: row.insight?.subject ?? "Unknown Meeting",
+    meetingDate: row.insight?.start_time ?? "",
+  }));
 }
 
 /**
@@ -42,18 +40,7 @@ export async function getTasks(): Promise<Task[]> {
 
   const { data, error } = await supabase
     .from("meeting_action_items")
-    .select(`
-      id,
-      task,
-      owner,
-      deadline_text,
-      deadline_iso,
-      notes,
-      insight:meeting_transcript_insights (
-        subject,
-        start_time
-      )
-    `)
+    .select(TASK_SELECT)
     .order("id", { ascending: false });
 
   if (error) {
@@ -63,16 +50,35 @@ export async function getTasks(): Promise<Task[]> {
 
   if (!data) return [];
 
-  // Map the raw database rows to our clean Task type
-  return (data as unknown as RawTaskRow[]).map((row) => ({
-    id: row.id,
-    task: row.task,
-    owner: row.owner,
-    deadlineText: row.deadline_text,
-    deadlineIso: row.deadline_iso,
-    notes: row.notes,
-    meetingSubject: row.insight?.subject ?? "Unknown Meeting",
-    meetingDate: row.insight?.start_time ?? "",
-  }));
+  return mapTaskRows(data as unknown as RawTaskRow[]);
 }
 
+/**
+ * Fetches action items assigned to one user directly from Supabase.
+ */
+export async function getTasksForOwner(ownerName: string): Promise<Task[]> {
+  const normalizedOwnerName = ownerName.trim();
+
+  if (!normalizedOwnerName) {
+    return [];
+  }
+
+  const supabase = getSupabaseAdmin();
+
+  const { data, error } = await supabase
+    .from("meeting_action_items")
+    .select(TASK_SELECT)
+    .ilike("owner", normalizedOwnerName)
+    .order("id", { ascending: false });
+
+  if (error) {
+    logErrorTrace("Failed to fetch tasks for owner", error, {
+      owner: normalizedOwnerName,
+    });
+    return [];
+  }
+
+  if (!data) return [];
+
+  return mapTaskRows(data as unknown as RawTaskRow[]);
+}

@@ -59,3 +59,9 @@ export interface ActionItemsSummary {
   totalCount: number;
   overdueCount: number;
 }
+
+export interface AnalysedMeetingsSummary {
+  meetings: AnalysedMeeting[];
+  totalCount: number;
+  previousWeekCount: number;
+}

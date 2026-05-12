@@ -3,6 +3,7 @@ import "server-only";
 import type { Session } from "next-auth";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { ROUTES } from "@/config/constants";
 import { authOptions } from "@/features/auth/server/auth-options";
 import { GraphAuthError } from "@/server/clients/graph-client";
@@ -11,9 +12,9 @@ export type DashboardSession = Session & {
   accessToken: string;
 };
 
-export async function getAuthSession(): Promise<Session | null> {
+export const getAuthSession = cache(async (): Promise<Session | null> => {
   return getServerSession(authOptions);
-}
+});
 
 export function hasValidAccessToken(
   session: Session | null | undefined

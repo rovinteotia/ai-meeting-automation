@@ -2,23 +2,21 @@
 
 import { useState } from "react";
 import { AlertTriangle, CalendarDays, CheckCircle2, Sparkles } from "lucide-react";
-import { AlertBanner } from "./AlertBanner";
-import { ActionItemsPreview } from "./ActionItemsPreview";
-import { KpiCard } from "./KpiCard";
-import { RiskList } from "./RiskList";
-import { UpcomingMeetings } from "./UpcomingMeetings";
-import { AnalysedMeetings } from "./AnalysedMeetings";
+import { AlertBanner } from "@/features/dashboard/components/AlertBanner";
+import { ActionItemsPreview } from "@/features/dashboard/components/ActionItemsPreview";
+import { KpiCard } from "@/features/dashboard/components/KpiCard";
+import { RiskList } from "@/features/dashboard/components/RiskList";
+import { UpcomingMeetings } from "@/features/dashboard/components/UpcomingMeetings";
+import { AnalysedMeetings } from "@/features/dashboard/components/AnalysedMeetings";
 import type {
   UpcomingMeeting,
   AnalysedMeeting,
-  PendingActionItem,
-  RiskCounts,
   DashboardTab,
   KpiData,
   DetailedRisk,
   RiskSummary,
   ActionItemsSummary,
-} from "../dashboard.types";
+} from "@/features/dashboard/dashboard.types";
 
 interface DashboardViewProps {
   upcomingMeetings: UpcomingMeeting[];

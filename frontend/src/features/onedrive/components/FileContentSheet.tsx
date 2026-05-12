@@ -12,8 +12,8 @@ import {
   TabsList,
   TabsTrigger,
   TabsContent,
-  Button
 } from "@/components/ui"
+import { Button } from "@/components/ui/button"
 import { Loader2, FileText } from "lucide-react"
 import { getOneDriveFileContentAction } from "@/features/onedrive/server/onedrive.action"
 import { logErrorTrace } from "@/shared/observability/error-trace"
@@ -110,7 +110,7 @@ export function FileContentSheet({ itemId, fileName, trigger }: FileContentSheet
                         ul: ({node, ...props}) => <ul className="list-disc ml-6 mb-4 space-y-2 text-slate-700" {...props} />,
                         ol: ({node, ...props}) => <ol className="list-decimal ml-6 mb-4 space-y-2 text-slate-700" {...props} />,
                         li: ({node, ...props}) => <li className="pl-1" {...props} />,
-                        code: ({node, inline, ...props}: any) => 
+                        code: ({node, inline, ...props}: { node?: unknown, inline?: boolean } & React.HTMLAttributes<HTMLElement>) => 
                           inline ? (
                             <code className="bg-slate-200 px-1.5 py-0.5 rounded text-slate-900 font-mono text-sm" {...props} />
                           ) : (

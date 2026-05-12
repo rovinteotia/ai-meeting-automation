@@ -1,17 +1,13 @@
 import { ListTodo } from "lucide-react";
 
 import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
-import { TaskList } from "../components/TaskList";
-import { getTasks } from "../server/tasks.service";
-import { SyncTasksButton } from "../components/SyncTasksButton";
+import { TaskList } from "@/features/tasks/components/TaskList";
+import { getTasksForOwner } from "@/features/tasks/server/tasks.service";
+import { SyncTasksButton } from "@/features/tasks/components/SyncTasksButton";
 
 export default async function TasksPage() {
   return withDashboardSession(async (session) => {
-    const allTasks = await getTasks();
-    const normalizedUserName = (session.user?.name ?? "").toLowerCase();
-    const userTasks = allTasks.filter(
-      (task) => task.owner?.toLowerCase() === normalizedUserName,
-    );
+    const userTasks = await getTasksForOwner(session.user?.name ?? "");
 
     return (
       <div className="flex flex-col gap-8 pb-10">
@@ -37,7 +33,7 @@ export default async function TasksPage() {
           {userTasks.length > 0 ? (
             <TaskList initialTasks={userTasks} />
           ) : (
-            <InitialEmptyState hasNoTasks={allTasks.length === 0} />
+            <InitialEmptyState />
           )}
         </div>
       </div>
@@ -45,7 +41,7 @@ export default async function TasksPage() {
   });
 }
 
-function InitialEmptyState({ hasNoTasks }: { hasNoTasks: boolean }) {
+function InitialEmptyState() {
   return (
     <div className="rounded-lg border border-dashed border-border bg-muted/20 py-24">
       <div className="flex flex-col items-center justify-center text-center">
@@ -53,12 +49,10 @@ function InitialEmptyState({ hasNoTasks }: { hasNoTasks: boolean }) {
           <ListTodo className="h-12 w-12 text-muted-foreground/30" />
         </div>
         <h3 className="text-2xl font-semibold text-foreground">
-          {hasNoTasks ? "No tasks identified yet" : "No tasks assigned to you"}
+          No tasks assigned to you
         </h3>
         <p className="mt-2 max-w-sm text-muted-foreground">
-          {hasNoTasks
-            ? "We couldn't find any action items from your recent meetings. Once a meeting transcript is processed, tasks will appear here."
-            : "Great job! You don't have any pending action items assigned to your name at the moment."}
+          Great job! You do not have any pending action items assigned to your name at the moment.
         </p>
       </div>
     </div>

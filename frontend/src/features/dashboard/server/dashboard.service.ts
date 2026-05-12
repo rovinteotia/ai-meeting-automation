@@ -5,9 +5,9 @@ import type {
   RiskCounts,
   UpcomingMeeting,
   DetailedRisk,
-  AnalysedMeeting,
   RiskSummary,
   ActionItemsSummary,
+  AnalysedMeetingsSummary,
 } from "@/features/dashboard/dashboard.types";
 import type { OutlookEvent } from "@/features/meetings/meeting.types";
 import { getMeetings } from "@/features/meetings/server/meetings.service";
@@ -22,6 +22,7 @@ import { logErrorTrace } from "@/shared/observability/error-trace";
 
 const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
 const ONE_WEEK_IN_MS = 7 * ONE_DAY_IN_MS;
+const DASHBOARD_LIST_LIMIT = 12;
 
 interface GraphResponse<T> {
   value?: T[];
@@ -37,10 +38,6 @@ interface RawActionItemRow {
   insight: {
     subject: string;
   } | null;
-}
-
-interface RawRiskRow {
-  severity: string;
 }
 
 interface RawAnalysedMeetingRow {
@@ -191,23 +188,22 @@ export async function fetchUpcomingMeetings(accessToken: string): Promise<Upcomi
  * @param accessToken - A valid Azure AD access token with Calendars.Read scope
  * @returns {Promise<{ current: number; previous: number }>} Current and previous meeting counts.
  */
-export async function fetchUpcomingMeetingDelta(accessToken: string): Promise<{ current: number; previous: number }> {
+export async function fetchUpcomingMeetingDelta(
+  accessToken: string,
+  current = 0
+): Promise<{ current: number; previous: number }> {
   const now = new Date();
-  const nextWeek = new Date(now.getTime() + ONE_WEEK_IN_MS);
   const previousWeekStart = new Date(now.getTime() - ONE_WEEK_IN_MS);
 
-  const [currentMeetings, previousMeetings] = await Promise.all([
-    getMeetings(accessToken, now.toISOString(), nextWeek.toISOString(), "start/dateTime asc"),
-    getMeetings(
-      accessToken,
-      previousWeekStart.toISOString(),
-      now.toISOString(),
-      "start/dateTime asc"
-    ),
-  ]);
+  const previousMeetings = await getMeetings(
+    accessToken,
+    previousWeekStart.toISOString(),
+    now.toISOString(),
+    "start/dateTime asc"
+  );
 
   return {
-    current: currentMeetings.length,
+    current,
     previous: previousMeetings.length,
   };
 }
@@ -220,20 +216,17 @@ export async function fetchUpcomingMeetingDelta(accessToken: string): Promise<{ 
  *
  * @returns {Promise<{ meetings: AnalysedMeeting[]; previousWeekCount: number }>}
  */
-export async function fetchAnalysedMeetings(): Promise<{
-  meetings: AnalysedMeeting[];
-  previousWeekCount: number;
-}> {
+export async function fetchAnalysedMeetings(): Promise<AnalysedMeetingsSummary> {
   const supabase = getSupabaseAdmin();
   const now = new Date();
   const previousWeekStart = new Date(now.getTime() - ONE_WEEK_IN_MS);
 
-  // Fetch all analysed meetings to calculate the real count
   const [meetingsResult, previousWeekResult] = await Promise.all([
     supabase
       .from("meeting_transcript_insights")
-      .select("id, subject, created_at")
-      .order("created_at", { ascending: false }),
+      .select("id, subject, created_at", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .limit(DASHBOARD_LIST_LIMIT),
     supabase
       .from("meeting_transcript_insights")
       .select("*", { count: "exact", head: true })
@@ -243,7 +236,7 @@ export async function fetchAnalysedMeetings(): Promise<{
 
   if (meetingsResult.error) {
     logErrorTrace("Failed to fetch analysed meetings", meetingsResult.error);
-    return { meetings: [], previousWeekCount: 0 };
+    return { meetings: [], totalCount: 0, previousWeekCount: 0 };
   }
 
   const meetings = (meetingsResult.data as RawAnalysedMeetingRow[] ?? []).map((row) => ({
@@ -254,6 +247,7 @@ export async function fetchAnalysedMeetings(): Promise<{
 
   return {
     meetings,
+    totalCount: meetingsResult.count ?? meetings.length,
     previousWeekCount: previousWeekResult.count ?? 0,
   };
 }
@@ -267,50 +261,39 @@ export async function fetchAnalysedMeetings(): Promise<{
 export async function fetchRiskCounts(): Promise<RiskSummary> {
   const supabase = getSupabaseAdmin();
   const now = new Date();
-  const currentWeekStart = new Date(now.getTime() - ONE_WEEK_IN_MS);
+  const previousWeekEnd = new Date(now.getTime() - ONE_WEEK_IN_MS);
   const previousWeekStart = new Date(now.getTime() - 2 * ONE_WEEK_IN_MS);
 
-  const [riskResult, currentWeekResult, previousWeekResult] = await Promise.all([
-    supabase.from("meeting_risk_analysis").select("severity"),
+  const [highResult, mediumResult, lowResult, previousWeekResult] = await Promise.all([
     supabase
       .from("meeting_risk_analysis")
       .select("*", { count: "exact", head: true })
-      .gte("created_at", currentWeekStart.toISOString())
-      .lt("created_at", now.toISOString()),
+      .ilike("severity", "high"),
+    supabase
+      .from("meeting_risk_analysis")
+      .select("*", { count: "exact", head: true })
+      .ilike("severity", "medium"),
+    supabase
+      .from("meeting_risk_analysis")
+      .select("*", { count: "exact", head: true })
+      .ilike("severity", "low"),
     supabase
       .from("meeting_risk_analysis")
       .select("*", { count: "exact", head: true })
       .gte("created_at", previousWeekStart.toISOString())
-      .lt("created_at", currentWeekStart.toISOString()),
+      .lt("created_at", previousWeekEnd.toISOString()),
   ]);
 
-  if (riskResult.error) {
-    logErrorTrace("Failed to fetch risk counts", riskResult.error);
+  if (highResult.error || mediumResult.error || lowResult.error) {
+    logErrorTrace("Failed to fetch risk counts", highResult.error ?? mediumResult.error ?? lowResult.error);
     return { counts: { high: 0, medium: 0, low: 0 }, total: 0, previousWeekTotal: 0 };
   }
 
-  if (currentWeekResult.error) {
-    logErrorTrace(
-      "Failed to fetch current week risk count",
-      currentWeekResult.error
-    );
-  }
-
-  if (previousWeekResult.error) {
-    logErrorTrace(
-      "Failed to fetch previous week risk count",
-      previousWeekResult.error
-    );
-  }
-
-  const counts: RiskCounts = { high: 0, medium: 0, low: 0 };
-
-  (riskResult.data as RawRiskRow[] | null)?.forEach((row) => {
-    const severity = row.severity.toLowerCase();
-    if (severity === "high" || severity === "medium" || severity === "low") {
-      counts[severity]++;
-    }
-  });
+  const counts: RiskCounts = {
+    high: highResult.count ?? 0,
+    medium: mediumResult.count ?? 0,
+    low: lowResult.count ?? 0,
+  };
 
   return {
     counts,
@@ -342,14 +325,15 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
       )
     `
     )
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(DASHBOARD_LIST_LIMIT);
 
   if (error) {
     logErrorTrace("Failed to fetch detailed risks", error);
     return [];
   }
 
-  return (data as RawDetailedRiskRow[] ?? []).map((row) => ({
+  return ((data ?? []) as unknown as RawDetailedRiskRow[]).map((row) => ({
     id: String(row.id),
     risk: row.risk,
     severity: (row.severity.charAt(0).toUpperCase() +
@@ -376,10 +360,13 @@ export async function fetchPendingActionItems(userName: string): Promise<ActionI
 
   const supabase = getSupabaseAdmin();
 
-  const { data, error, count } = await supabase
-    .from("meeting_action_items")
-    .select(
-      `
+  const today = startOfLocalDay(new Date()).toISOString();
+
+  const [itemsResult, overdueResult] = await Promise.all([
+    supabase
+      .from("meeting_action_items")
+      .select(
+        `
       id,
       task,
       owner,
@@ -388,11 +375,20 @@ export async function fetchPendingActionItems(userName: string): Promise<ActionI
         subject
       )
     `,
-      { count: "exact" }
-    )
-    .ilike("owner", normalizedUserName)
-    .order("deadline_iso", { ascending: true, nullsFirst: false })
-    .order("id", { ascending: false });
+        { count: "exact" }
+      )
+      .ilike("owner", normalizedUserName)
+      .order("deadline_iso", { ascending: true, nullsFirst: false })
+      .order("id", { ascending: false })
+      .limit(DASHBOARD_LIST_LIMIT),
+    supabase
+      .from("meeting_action_items")
+      .select("*", { count: "exact", head: true })
+      .ilike("owner", normalizedUserName)
+      .lt("deadline_iso", today),
+  ]);
+
+  const { data, error, count } = itemsResult;
 
   if (error) {
     logErrorTrace("Failed to fetch pending action items", error);
@@ -426,7 +422,7 @@ export async function fetchPendingActionItems(userName: string): Promise<ActionI
   return {
     items: sortedItems.slice(0, 3),
     totalCount: count ?? items.length,
-    overdueCount: items.filter((item) => item.status === "overdue").length,
+    overdueCount: overdueResult.count ?? items.filter((item) => item.status === "overdue").length,
   };
 }
 

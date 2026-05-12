@@ -10,7 +10,7 @@ import {
   getMeetingTimeState,
 } from "@/features/meetings/lib/meeting-time";
 import { generateTranscriptAction } from "@/features/meetings/server/transcript.action";
-import { TranscriptDialog } from "./TranscriptDialog";
+import { TranscriptDialog } from "@/features/meetings/components/TranscriptDialog";
 
 interface MeetingCardClientProps {
   meeting: OutlookEvent;

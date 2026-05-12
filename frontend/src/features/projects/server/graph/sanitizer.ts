@@ -1,5 +1,6 @@
 import type { GraphChatMessage } from "@/features/projects/project.types";
-import type { ChatMessageSnippet } from "@/features/projects/server/project-ai.service";
+import "server-only";
+import type { ChatMessageSnippet } from "@/features/projects/server/ai/service";
 
 // ---------------------------------------------------------------------------
 // Message sanitization

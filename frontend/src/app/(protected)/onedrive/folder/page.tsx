@@ -1,10 +1,9 @@
 import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
 import { OneDriveFolderView } from "@/features/onedrive/components/OneDriveFolderView";
 import { 
-  listOneDriveFiles, 
-  getOneDriveFolder 
+  listOneDriveFiles,
+  listOneDriveRootFolders,
 } from "@/features/onedrive/server/onedrive.service";
-import { requireDashboardSession } from "@/features/auth/server/session";
 import { APP_CONFIG } from "@/config/constants";
 
 interface OneDriveFolderPageProps {
@@ -12,37 +11,42 @@ interface OneDriveFolderPageProps {
 }
 
 export default async function OneDriveFolderPage({ searchParams }: OneDriveFolderPageProps) {
-  return withDashboardSession(async () => {
+  return withDashboardSession(async (session) => {
     const { folder } = await searchParams;
-    const session = await requireDashboardSession();
+    const selectedFolder = getSupportedFolder(folder);
 
-    const [
-      summaryFiles, 
-      transcriptFiles, 
-      taskFiles,
-      summaryMeta,
-      transcriptMeta,
-      taskMeta
-    ] = await Promise.all([
-      listOneDriveFiles(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER),
-      listOneDriveFiles(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER),
-      listOneDriveFiles(session.accessToken, APP_CONFIG.TASKS_FOLDER),
-      getOneDriveFolder(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER),
-      getOneDriveFolder(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER),
-      getOneDriveFolder(session.accessToken, APP_CONFIG.TASKS_FOLDER),
+    const [rootFolders, selectedFiles] = await Promise.all([
+      listOneDriveRootFolders(session.accessToken),
+      selectedFolder
+        ? listOneDriveFiles(session.accessToken, selectedFolder)
+        : Promise.resolve([]),
     ]);
+
+    const folderByName = new Map(rootFolders.map((item) => [item.name, item]));
 
     return (
       <OneDriveFolderView 
-        summaryFiles={summaryFiles} 
-        transcriptFiles={transcriptFiles} 
-        taskFiles={taskFiles}
+        summaryFiles={selectedFolder === APP_CONFIG.ONEDRIVE_FOLDER ? selectedFiles : []}
+        transcriptFiles={selectedFolder === APP_CONFIG.TRANSCRIPTS_FOLDER ? selectedFiles : []}
+        taskFiles={selectedFolder === APP_CONFIG.TASKS_FOLDER ? selectedFiles : []}
         folderMetadata={{
-          summaries: summaryMeta,
-          transcripts: transcriptMeta,
-          tasks: taskMeta
+          summaries: folderByName.get(APP_CONFIG.ONEDRIVE_FOLDER) ?? null,
+          transcripts: folderByName.get(APP_CONFIG.TRANSCRIPTS_FOLDER) ?? null,
+          tasks: folderByName.get(APP_CONFIG.TASKS_FOLDER) ?? null,
         }}
       />
     );
   });
+}
+
+function getSupportedFolder(folder: string | undefined): string | null {
+  if (
+    folder === APP_CONFIG.ONEDRIVE_FOLDER ||
+    folder === APP_CONFIG.TRANSCRIPTS_FOLDER ||
+    folder === APP_CONFIG.TASKS_FOLDER
+  ) {
+    return folder;
+  }
+
+  return null;
 }
