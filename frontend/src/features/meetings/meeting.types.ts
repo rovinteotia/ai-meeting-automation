@@ -15,6 +15,7 @@ export type OutlookEvent = {
   onlineMeetingProvider?: string;
   onlineMeeting?: { joinUrl: string };
   bodyPreview?: string;
+  isAnalyzed?: boolean;
 };
 
 // Re-exported from the canonical Zod schema — single source of truth.

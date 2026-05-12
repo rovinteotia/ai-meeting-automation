@@ -8,6 +8,7 @@ import {
   fetchGraphWithRetry,
   logGraphApiFailure,
 } from "@/server/clients/graph-client";
+import { parseGraphDateTime } from "@/features/meetings/lib/meeting-time";
 
 // ---------------------------------------------------------------------------
 // Graph API Service
@@ -230,4 +231,32 @@ export async function uploadTranscriptToOneDrive(
 
   const data = (await res.json()) as Record<string, unknown>;
   return data;
+}
+
+/**
+ * Enriches a list of calendar events with their analyzed status.
+ *
+ * @param meetings - The list of Outlook events to enrich
+ * @param analyzedKeys - A Set of composite keys (joinUrl + startTimeISO) that have already been analyzed
+ * @returns The enriched list of meetings
+ */
+export function enrichMeetingsWithAnalyzedStatus(
+  meetings: OutlookEvent[],
+  analyzedKeys: Set<string>
+): OutlookEvent[] {
+  return meetings.map((meeting) => {
+    const joinUrl = meeting.onlineMeeting?.joinUrl;
+    const start = meeting.start;
+    
+    // Normalize the start time to ISO string to match the DB storage format
+    const startDate = parseGraphDateTime(start.dateTime, start.timeZone);
+    const startTimeISO = startDate.toISOString();
+    
+    const key = joinUrl && startTimeISO ? `${joinUrl}_${startTimeISO}` : null;
+
+    return {
+      ...meeting,
+      isAnalyzed: key ? analyzedKeys.has(key) : false,
+    };
+  });
 }

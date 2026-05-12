@@ -10,7 +10,7 @@ import {
 
 /**
  * Lists files and folders in a specific OneDrive directory.
- * 
+ *
  * @param accessToken - A valid Azure AD access token
  * @param folderName  - The folder in OneDrive root to list (defaults to "Transcripts")
  * @returns An array of drive items (files/folders)
@@ -36,9 +36,7 @@ export async function listOneDriveFiles(
   await assertGraphAuth(res);
 
   if (!res.ok) {
-    // If the folder doesn't exist, Graph returns 404.
     if (res.status === 404) return [];
-    
     await logGraphApiFailure(`listing OneDrive files in (${folderName})`, res);
     return [];
   }
@@ -49,7 +47,7 @@ export async function listOneDriveFiles(
 
 /**
  * Fetches the raw content of a specific OneDrive file.
- * 
+ *
  * @param accessToken - A valid Azure AD access token
  * @param itemId      - The OneDrive item ID
  * @returns The file content as a string
@@ -80,4 +78,45 @@ export async function getOneDriveFileContent(
   }
 
   return res.text();
+}
+
+/**
+ * Uploads a text file to a specific folder in OneDrive using the Graph API.
+ * Creates the file if it does not exist; overwrites if it does.
+ *
+ * @param accessToken - A valid Azure AD access token
+ * @param folderName  - The target folder name in OneDrive root (e.g., "Transcripts")
+ * @param fileName    - The name for the file (e.g., "My_Meeting_Transcript.md")
+ * @param content     - The plain-text content to write to the file
+ */
+export async function uploadOneDriveFile(
+  accessToken: string,
+  folderName: string,
+  fileName: string,
+  content: string
+): Promise<void> {
+  const url = `${API.GRAPH_BASE_URL}/me/drive/root:/${encodeURIComponent(folderName)}/${encodeURIComponent(fileName)}:/content`;
+
+  let res: Response;
+
+  try {
+    res = await fetch(url, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "text/plain",
+      },
+      body: content,
+    });
+  } catch (networkError) {
+    logErrorTrace(`Network error uploading file (${fileName})`, networkError);
+    throw networkError;
+  }
+
+  await assertGraphAuth(res);
+
+  if (!res.ok) {
+    await logGraphApiFailure(`uploading file (${fileName}) to OneDrive`, res);
+    throw new Error(`Upload failed for ${fileName}: HTTP ${res.status}`);
+  }
 }

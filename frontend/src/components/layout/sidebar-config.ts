@@ -51,7 +51,7 @@ export const sidebarItems: NavItem[] = [
     showArrow: false, // User requested to hide the arrow
     items: [
       {
-        title: "Folders",
+        title: "My Workspace",
         href: `${ROUTES.ONEDRIVE}/folder`,
         icon: Folder,
       },

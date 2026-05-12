@@ -12,6 +12,10 @@ import { getOnlineMeetingByUrl,
   uploadTranscriptToOneDrive,
 } from "@/features/meetings/server/meetings.service";
 import {
+  listOneDriveFiles,
+  getOneDriveFileContent,
+} from "@/features/onedrive/server/onedrive.service";
+import {
   getStoredTranscriptInsight,
   storeTranscriptInsight,
 } from "@/features/meetings/server/transcript-insight.store";
@@ -435,7 +439,8 @@ async function fetchMeetingTranscript(
   meetingId: string;
   transcriptId: string;
   transcriptCreatedAt: string | null;
-  transcriptContent: string;
+  transcriptContent: string;   // Truncated for LLM
+  fullTranscriptContent: string; // Full clean content for OneDrive
 } | null> {
   const onlineMeeting = await getOnlineMeetingByUrl(accessToken, joinUrl);
   if (!onlineMeeting) {
@@ -470,26 +475,30 @@ async function fetchMeetingTranscript(
     return null;
   }
 
-  let transcriptContent = await getTranscriptContent(
+  let rawVtt = await getTranscriptContent(
     accessToken,
     teamsMeetingId,
     String(bestMatch.id)
   );
 
-  if (!transcriptContent) {
+  if (!rawVtt) {
     return null;
   }
 
-  transcriptContent = cleanVttTranscript(transcriptContent);
-  if (transcriptContent.length > CHAR_LIMIT) {
-    transcriptContent = transcriptContent.slice(0, CHAR_LIMIT);
-  }
+  const fullTranscriptContent = cleanVttTranscript(rawVtt);
+
+  // Truncate only for the LLM — OneDrive gets the full transcript
+  const transcriptContent =
+    fullTranscriptContent.length > CHAR_LIMIT
+      ? fullTranscriptContent.slice(0, CHAR_LIMIT)
+      : fullTranscriptContent;
 
   return {
     meetingId: teamsMeetingId,
     transcriptId: String(bestMatch.id),
     transcriptCreatedAt: bestMatch.createdDateTime ? String(bestMatch.createdDateTime) : null,
     transcriptContent,
+    fullTranscriptContent,
   };
 }
 
@@ -761,6 +770,34 @@ Risk analysis should capture concrete concerns, blockers, dependencies, or quali
 const ONEDRIVE_FOLDER = APP_CONFIG.ONEDRIVE_FOLDER;
 
 /**
+ * Builds a clean Markdown file from raw transcript content for OneDrive archival.
+ * Produces speaker-attributed entries matching the TranscriptDialog "Raw Transcript" tab.
+ */
+function buildRawTranscriptMarkdown(
+  subject: string,
+  startTime: string,
+  rawTranscript: string
+): string {
+  // Import inline to avoid circular deps — parseRawTranscriptEntries is a pure util
+  const lines = rawTranscript.split(/\r?\n/).filter(Boolean);
+  const date = new Date(startTime).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" });
+
+  let md = `# Raw Transcript: ${subject}\n\n`;
+  md += `**Date:** ${date}\n\n`;
+  md += `---\n\n`;
+
+  if (lines.length === 0) {
+    md += `_No transcript content available._\n`;
+  } else {
+    for (const line of lines) {
+      md += `${line}\n\n`;
+    }
+  }
+
+  return md;
+}
+
+/**
  * Generates a markdown file content from a stored insight for OneDrive archival.
  */
 function buildInsightMarkdown(
@@ -848,7 +885,7 @@ export async function generateTranscriptAction(
           follow_up_activities: cachedInsight.follow_up_activities,
           risk_analysis: cachedInsight.risk_analysis,
           raw_summary: cachedInsight.raw_summary,
-          raw_transcript: transcriptResult.transcriptContent,
+          raw_transcript: transcriptResult.fullTranscriptContent,
         },
       };
     }
@@ -920,23 +957,34 @@ export async function generateTranscriptAction(
       TRANSCRIPT_SUMMARY_VERSION
     );
 
-    // Fire-and-forget: auto-archive the summarized transcript to OneDrive.
-    // We do not await this so the user gets their result instantly.
+    // Await both OneDrive uploads in parallel — guaranteed delivery.
+    // Using Promise.allSettled so one failure doesn't block the other.
     const safeSubject = subject.replace(/[^a-zA-Z0-9 ]/g, "").trim().replace(/ /g, "_");
-    const filename = `${safeSubject}_${new Date(startTime).toISOString().slice(0, 10)}_Summary.md`;
-    const markdownContent = buildInsightMarkdown(subject, startTime, normalizedInsight);
-    uploadTranscriptToOneDrive(
-      session.accessToken,
-      filename,
-      markdownContent,
-      ONEDRIVE_FOLDER
-    ).catch((err) => logErrorTrace("OneDrive auto-upload failed (non-blocking)", err));
+    const dateSlug = new Date(startTime).toISOString().slice(0, 10);
+
+    const summaryFilename = `${safeSubject}_${dateSlug}_Summary.md`;
+    const transcriptFilename = `${safeSubject}_${dateSlug}_Transcript.md`;
+
+    const summaryMarkdown = buildInsightMarkdown(subject, startTime, normalizedInsight);
+    const rawTranscriptMarkdown = buildRawTranscriptMarkdown(subject, startTime, transcriptResult.fullTranscriptContent);
+
+    const [summaryUpload, transcriptUpload] = await Promise.allSettled([
+      uploadTranscriptToOneDrive(session.accessToken, summaryFilename, summaryMarkdown, ONEDRIVE_FOLDER),
+      uploadTranscriptToOneDrive(session.accessToken, transcriptFilename, rawTranscriptMarkdown, APP_CONFIG.TRANSCRIPTS_FOLDER),
+    ]);
+
+    if (summaryUpload.status === "rejected") {
+      logErrorTrace("OneDrive summary upload failed", summaryUpload.reason);
+    }
+    if (transcriptUpload.status === "rejected") {
+      logErrorTrace("OneDrive raw transcript upload failed", transcriptUpload.reason);
+    }
 
     return {
       success: true,
       insight: {
         ...normalizedInsight,
-        raw_transcript: transcriptResult.transcriptContent,
+        raw_transcript: transcriptResult.fullTranscriptContent,
       },
     };
   } catch (error: unknown) {
@@ -950,6 +998,8 @@ export async function generateTranscriptAction(
 type InsightRow = {
   id: number;
   raw_summary: string | null;
+  subject: string;
+  start_time: string;
   meeting_speaker_key_points: { speaker: string; point: string }[];
   meeting_action_items: {
     task: string;
@@ -983,14 +1033,14 @@ export async function fetchInsightByInsightIdAction(
   insightId: number
 ): Promise<ActionResult> {
   try {
-    await requireDashboardSession();
+    const session = await requireDashboardSession();
     const supabase = getSupabaseAdmin();
 
     const { data, error } = await supabase
       .from("meeting_transcript_insights")
       .select(
         `
-        id, raw_summary,
+        id, raw_summary, subject, start_time,
         meeting_action_items (task, owner, deadline_text, deadline_iso, notes),
         meeting_key_decisions (decision),
         meeting_follow_up_activities (activity, owner, deadline_text, deadline_iso),
@@ -1011,6 +1061,27 @@ export async function fetchInsightByInsightIdAction(
     }
 
     const row = data as InsightRow;
+
+    // Fetch raw transcript from OneDrive — it is never stored in the DB.
+    // The filename matches what generateTranscriptAction uploads.
+    let rawTranscript = "";
+    try {
+      const safeSubject = row.subject.replace(/[^a-zA-Z0-9 ]/g, "").trim().replace(/ /g, "_");
+      const dateSlug = new Date(row.start_time).toISOString().slice(0, 10);
+      const expectedFilename = `${safeSubject}_${dateSlug}_Transcript.md`;
+
+      const files = await listOneDriveFiles(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER);
+      const match = (files as { name?: string; id?: string }[]).find(
+        (f) => f.name === expectedFilename
+      );
+
+      if (match?.id) {
+        rawTranscript = await getOneDriveFileContent(session.accessToken, match.id);
+      }
+    } catch (oneDriveErr) {
+      logErrorTrace("fetchInsightByInsightIdAction: OneDrive transcript fetch failed", oneDriveErr);
+    }
+
     const insight: MeetingTranscriptInsight = {
       speaker_key_points: (row.meeting_speaker_key_points ?? []).map((r) => ({
         speaker: r.speaker,
@@ -1039,7 +1110,7 @@ export async function fetchInsightByInsightIdAction(
         mitigation: r.mitigation,
       })),
       raw_summary: row.raw_summary ?? "",
-      raw_transcript: "",
+      raw_transcript: rawTranscript,
     };
 
     return { success: true, insight };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, CheckCircle2 } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import type { MeetingTranscriptInsight, OutlookEvent } from "@/features/meetings/meeting.types";
 import {
@@ -61,11 +61,19 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
           <CardTitle className="line-clamp-2 text-lg font-bold leading-tight text-slate-900">
             {meeting.subject || "Untitled Meeting"}
           </CardTitle>
-          {isToday ? (
-            <Badge variant="default" className="shrink-0 bg-green-600 text-white shadow-sm">
-              Today
-            </Badge>
-          ) : null}
+          <div className="flex shrink-0 gap-2">
+            {meeting.isAnalyzed && (
+              <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 border-emerald-200 font-bold px-2 py-0.5 flex items-center gap-1 shadow-sm">
+                <CheckCircle2 className="h-3 w-3" />
+                Analyzed
+              </Badge>
+            )}
+            {isToday && (
+              <Badge variant="default" className="bg-blue-600 text-white shadow-sm font-bold">
+                Today
+              </Badge>
+            )}
+          </div>
         </div>
       </CardHeader>
 

@@ -2,12 +2,12 @@
 
 import * as React from "react"
 import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle,
-  DialogDescription,
-  DialogTrigger,
+  Sheet, 
+  SheetContent, 
+  SheetHeader, 
+  SheetTitle,
+  SheetDescription,
+  SheetTrigger,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -21,13 +21,13 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { cn } from "@/shared/utils/cn"
 
-interface FileContentDialogProps {
+interface FileContentSheetProps {
   itemId: string
   fileName: string
   trigger: React.ReactNode
 }
 
-export function FileContentDialog({ itemId, fileName, trigger }: FileContentDialogProps) {
+export function FileContentSheet({ itemId, fileName, trigger }: FileContentSheetProps) {
   const [content, setContent] = React.useState<string | null>(null)
   const [editedContent, setEditedContent] = React.useState<string | null>(null)
   const [isLoading, setIsLoading] = React.useState(false)
@@ -49,7 +49,7 @@ export function FileContentDialog({ itemId, fileName, trigger }: FileContentDial
         setError(result.error ?? "Failed to load content")
       }
     } catch (err) {
-      logErrorTrace("FileContentDialog: fetch failed", err)
+      logErrorTrace("FileContentSheet: fetch failed", err)
       setError("An unexpected error occurred while fetching content.")
     } finally {
       setIsLoading(false)
@@ -57,20 +57,23 @@ export function FileContentDialog({ itemId, fileName, trigger }: FileContentDial
   }
 
   return (
-    <Dialog onOpenChange={(open) => open && handleOpen()}>
-      <DialogTrigger asChild>
+    <Sheet onOpenChange={(open) => open && handleOpen()}>
+      <SheetTrigger asChild>
         {trigger}
-      </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col bg-white p-0 overflow-hidden border-none shadow-2xl">
+      </SheetTrigger>
+      <SheetContent side="right" className="w-full sm:max-w-2xl lg:max-w-3xl flex flex-col p-0 border-l bg-white shadow-2xl">
         <div className="p-6 pb-2">
-          <DialogHeader className="flex flex-row items-center justify-between space-y-0">
+          <SheetHeader className="flex flex-row items-center justify-between space-y-0 pr-10">
             <div className="flex flex-col gap-1">
-              <DialogTitle className="text-xl font-bold flex items-center gap-2 text-slate-900">
+              <SheetTitle className="text-xl font-bold flex items-center gap-2 text-slate-900">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <FileText className="h-5 w-5" />
                 </div>
-                {fileName}
-              </DialogTitle>
+                <span className="truncate max-w-[300px]">{fileName}</span>
+              </SheetTitle>
+              <SheetDescription className="sr-only">
+                File content preview and editor for {fileName}
+              </SheetDescription>
             </div>
 
             <Tabs value={activeTab} onValueChange={setActiveTab} defaultValue="preview" className="w-auto">
@@ -79,7 +82,7 @@ export function FileContentDialog({ itemId, fileName, trigger }: FileContentDial
                 <TabsTrigger value="edit" className="px-4 text-xs font-semibold">Edit</TabsTrigger>
               </TabsList>
             </Tabs>
-          </DialogHeader>
+          </SheetHeader>
         </div>
 
         <div className="flex-1 overflow-hidden flex flex-col px-6 pb-6">
@@ -149,7 +152,7 @@ export function FileContentDialog({ itemId, fileName, trigger }: FileContentDial
             )}
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   )
 }

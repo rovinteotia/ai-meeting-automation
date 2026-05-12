@@ -2,7 +2,11 @@ import "server-only";
 
 import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
 import { getFilterParams } from "@/features/meetings/lib/date-filters";
-import { getMeetings } from "@/features/meetings/server/meetings.service";
+import {
+  getMeetings,
+  enrichMeetingsWithAnalyzedStatus,
+} from "@/features/meetings/server/meetings.service";
+import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 
 type CalendarSearchParams = { [key: string]: string | undefined };
 
@@ -12,10 +16,24 @@ export async function getCalendarPageData(searchParams: Promise<CalendarSearchPa
   const { startFilter, endFilter, order, description } = getFilterParams(filter, params);
 
   return withDashboardSession(async (session) => {
-    const meetings = await getMeetings(session.accessToken, startFilter, endFilter, order);
+    const [meetings, { data: analyzedData }] = await Promise.all([
+      getMeetings(session.accessToken, startFilter, endFilter, order),
+      getSupabaseAdmin()
+        .from("meeting_transcript_insights")
+        .select("join_url, start_time"),
+    ]);
+
+    // Use a composite key (URL + StartTime) to distinguish instances of recurring meetings.
+    const analyzedKeys = new Set(
+      (analyzedData ?? []).map(
+        (row) => `${row.join_url}_${new Date(row.start_time).toISOString()}`
+      )
+    );
+
+    const enrichedMeetings = enrichMeetingsWithAnalyzedStatus(meetings, analyzedKeys);
 
     return {
-      meetings,
+      meetings: enrichedMeetings,
       description,
       firstName: (session.user?.name ?? "User").split(" ")[0],
     };

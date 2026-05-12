@@ -7,34 +7,88 @@ import {
   MoreVertical, 
   Download, 
   Search,
-  FolderPlus,
   ArrowRight,
   ArrowLeft,
-  ExternalLink
+  RefreshCw,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react"
 import { Button, Card, Input } from "@/components/ui"
-import { cn } from "@/shared/utils/cn"
-import { FileContentDialog } from "./FileContentDialog"
+import { FileContentSheet } from "./FileContentSheet"
+import { syncTranscriptsToOneDriveAction } from "@/features/onedrive/server/onedrive.action"
+import { useSearchParams, useRouter } from "next/navigation"
+import { toast } from "sonner"
 
 interface OneDriveFolderViewProps {
   files: any[]
 }
 
 export function OneDriveFolderView({ files }: OneDriveFolderViewProps) {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const selectedFolder = searchParams.get("folder")
   const [searchQuery, setSearchQuery] = React.useState("")
-  const [selectedFolder, setSelectedFolder] = React.useState<string | null>(null)
+  const [isSyncing, setIsSyncing] = React.useState(false)
 
-  const filteredFiles = files.filter(file => 
+  const setSelectedFolder = (folder: string | null) => {
+    const params = new URLSearchParams(searchParams.toString())
+    if (folder) {
+      params.set("folder", folder)
+    } else {
+      params.delete("folder")
+    }
+    router.push(`?${params.toString()}`)
+  }
+
+  const handleSyncTranscripts = async () => {
+    setIsSyncing(true)
+    try {
+      const result = await syncTranscriptsToOneDriveAction()
+      if (result.success) {
+        const { uploaded, skipped, unavailable, failed } = result as typeof result & { unavailable: number }
+        if (uploaded === 0 && skipped > 0 && unavailable === 0) {
+          toast.info(`All transcripts are already synced (${skipped} skipped)`, {
+            icon: <CheckCircle2 className="h-4 w-4" />,
+          })
+        } else if (uploaded === 0 && unavailable > 0) {
+          toast.warning(
+            `${unavailable} transcript(s) unavailable — Teams no longer stores them. Re-analyze a meeting to auto-save its transcript.`,
+            { duration: 7000 }
+          )
+        } else {
+          toast.success(
+            `Sync complete: ${uploaded} uploaded, ${skipped} skipped, ${unavailable ?? 0} unavailable`,
+            { icon: <CheckCircle2 className="h-4 w-4" /> }
+          )
+        }
+        router.refresh()
+      } else {
+        toast.error(result.error ?? "Sync failed", {
+          icon: <AlertCircle className="h-4 w-4" />,
+        })
+      }
+    } catch {
+      toast.error("An unexpected error occurred during sync.")
+    } finally {
+      setIsSyncing(false)
+    }
+  }
+
+  const filteredFiles = files.filter(file =>
     file.name.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
   const mdFiles = filteredFiles.filter(file => file.name.endsWith(".md"))
 
+  // Meeting Summaries folder view
   if (selectedFolder === "Meeting Summaries") {
     return (
       <div className="flex flex-col gap-8 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
         <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer w-fit" onClick={() => setSelectedFolder(null)}>
+          <div
+            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer w-fit"
+            onClick={() => setSelectedFolder(null)}
+          >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Drive</span>
           </div>
@@ -43,24 +97,18 @@ export function OneDriveFolderView({ files }: OneDriveFolderViewProps) {
               <h1 className="text-3xl font-bold tracking-tight">Meeting Summaries</h1>
               <p className="text-muted-foreground">{mdFiles.length} files stored in OneDrive</p>
             </div>
-            <Button className="gap-2 self-start sm:self-auto">
-              <FolderPlus className="h-4 w-4" />
-              <span>New Folder</span>
-            </Button>
           </div>
         </div>
 
         {/* Search */}
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input 
-              placeholder="Search in summaries..." 
-              className="pl-9"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
+        <div className="relative max-w-sm">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Search in summaries..."
+            className="pl-9"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
         </div>
 
         {/* Files Table */}
@@ -98,6 +146,85 @@ export function OneDriveFolderView({ files }: OneDriveFolderViewProps) {
     )
   }
 
+  // Transcripts folder view — shows files from Transcripts folder (fetched on the page level)
+  if (selectedFolder === "Transcripts") {
+    return (
+      <div className="flex flex-col gap-8 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="flex flex-col gap-4">
+          <div
+            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer w-fit"
+            onClick={() => setSelectedFolder(null)}
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to Drive</span>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Transcripts</h1>
+              <p className="text-muted-foreground">Raw meeting transcripts synced from Microsoft Teams</p>
+            </div>
+            <Button
+              className="gap-2 self-start sm:self-auto"
+              onClick={handleSyncTranscripts}
+              disabled={isSyncing}
+            >
+              <RefreshCw className={`h-4 w-4 ${isSyncing ? "animate-spin" : ""}`} />
+              <span>{isSyncing ? "Syncing..." : "Sync Transcripts"}</span>
+            </Button>
+          </div>
+        </div>
+
+        {/* Search */}
+        <div className="relative max-w-sm">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Search in transcripts..."
+            className="pl-9"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        {/* Files Table */}
+        <Card className="overflow-hidden border-none shadow-sm ring-1 ring-border/50">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="border-b bg-muted/30 text-xs font-medium uppercase text-muted-foreground">
+                <tr>
+                  <th className="px-6 py-4">Name</th>
+                  <th className="px-6 py-4">Modified</th>
+                  <th className="px-6 py-4">Size</th>
+                  <th className="px-6 py-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/50">
+                {mdFiles.length > 0 ? (
+                  mdFiles.map((file) => (
+                    <FileRow key={file.id} file={file} />
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={4} className="px-6 py-12 text-center">
+                      <div className="flex flex-col items-center gap-3 text-muted-foreground">
+                        <FileText className="h-10 w-10 opacity-20" />
+                        <p className="font-medium">No transcripts found.</p>
+                        <div className="text-sm text-center max-w-xs space-y-1">
+                          <p>Transcripts are saved automatically when you analyze a meeting.</p>
+                          <p className="text-xs opacity-70">For past meetings, click <strong>Sync Transcripts</strong> — but note Teams only keeps transcript data for a limited time.</p>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </div>
+    )
+  }
+
+  // Root folder grid view
   return (
     <div className="flex flex-col gap-8 pb-10 animate-in fade-in duration-500">
       {/* Page Header */}
@@ -106,29 +233,23 @@ export function OneDriveFolderView({ files }: OneDriveFolderViewProps) {
           <h1 className="text-3xl font-bold tracking-tight">OneDrive</h1>
           <p className="text-muted-foreground">Manage your meeting summaries and transcripts.</p>
         </div>
-        
-        <Button className="gap-2 self-start sm:self-auto">
-          <FolderPlus className="h-4 w-4" />
-          <span>New Folder</span>
-        </Button>
       </div>
 
       {/* Folders Section */}
       <section className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold tracking-tight">Folders</h2>
-        </div>
+        <h2 className="text-xl font-semibold tracking-tight">Folders</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <FolderCard 
-            name="Meeting Summaries" 
-            itemCount={mdFiles.length} 
+          <FolderCard
+            name="Meeting Summaries"
+            itemCount={files.filter(f => (f.name as string)?.endsWith(".md")).length}
             updatedAt="Just now"
             onClick={() => setSelectedFolder("Meeting Summaries")}
           />
-          <FolderCard 
-            name="Transcripts" 
-            itemCount={0} 
-            updatedAt="2 days ago"
+          <FolderCard
+            name="Transcripts"
+            itemCount={0}
+            updatedAt="Sync to update"
+            onClick={() => setSelectedFolder("Transcripts")}
           />
         </div>
       </section>
@@ -139,7 +260,7 @@ export function OneDriveFolderView({ files }: OneDriveFolderViewProps) {
 /** Sub-component for individual file rows to improve scalability and maintainability. */
 function FileRow({ file }: { file: any }) {
   const downloadUrl = file["@microsoft.graph.downloadUrl"] || file.webUrl;
-  
+
   const NameTrigger = (
     <span className="font-medium truncate max-w-[200px] sm:max-w-[400px] hover:text-primary hover:underline transition-all cursor-pointer">
       {file.name}
@@ -153,15 +274,19 @@ function FileRow({ file }: { file: any }) {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <FileText className="h-5 w-5" />
           </div>
-          <FileContentDialog 
-            itemId={file.id} 
-            fileName={file.name} 
-            trigger={NameTrigger} 
+          <FileContentSheet
+            itemId={file.id}
+            fileName={file.name}
+            trigger={NameTrigger}
           />
         </div>
       </td>
       <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
-        {new Date(file.lastModifiedDateTime).toLocaleDateString()}
+        {new Date(file.lastModifiedDateTime).toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        })}
       </td>
       <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
         {(file.size / 1024).toFixed(1)} KB
@@ -181,7 +306,7 @@ function FileRow({ file }: { file: any }) {
 
 function FolderCard({ name, itemCount, updatedAt, onClick }: { name: string, itemCount: number, updatedAt: string, onClick?: () => void }) {
   return (
-    <Card 
+    <Card
       className="group cursor-pointer border-none p-5 shadow-sm ring-1 ring-border/50 transition-all hover:ring-primary/30 hover:shadow-md"
       onClick={onClick}
     >
@@ -190,11 +315,11 @@ function FolderCard({ name, itemCount, updatedAt, onClick }: { name: string, ite
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary shadow-sm transition-transform group-hover:scale-110">
             <Folder className="h-6 w-6 fill-primary/20" />
           </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={(e) => e.stopPropagation()}>
             <MoreVertical className="h-4 w-4" />
           </Button>
         </div>
-        
+
         <div className="flex flex-col gap-1">
           <h3 className="font-bold tracking-tight">{name}</h3>
           <p className="text-xs text-muted-foreground">{itemCount} items • {updatedAt}</p>
