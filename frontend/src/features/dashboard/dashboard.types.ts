@@ -47,3 +47,15 @@ export interface DetailedRisk {
 }
 
 export type DashboardTab = "upcoming" | "analysed" | "risks" | "actions";
+
+export interface RiskSummary {
+  counts: RiskCounts;
+  total: number;
+  previousWeekTotal: number;
+}
+
+export interface ActionItemsSummary {
+  items: PendingActionItem[];
+  totalCount: number;
+  overdueCount: number;
+}

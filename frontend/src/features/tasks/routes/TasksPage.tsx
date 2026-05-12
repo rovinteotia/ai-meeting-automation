@@ -3,6 +3,7 @@ import { ListTodo } from "lucide-react";
 import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
 import { TaskList } from "../components/TaskList";
 import { getTasks } from "../server/tasks.service";
+import { SyncTasksButton } from "../components/SyncTasksButton";
 
 export default async function TasksPage() {
   return withDashboardSession(async (session) => {
@@ -26,6 +27,10 @@ export default async function TasksPage() {
           <p className="ml-11 max-w-2xl text-lg text-muted-foreground">
             Action items assigned to you from recent meetings.
           </p>
+        </div>
+
+        <div className="flex items-center justify-end -mt-4">
+          <SyncTasksButton />
         </div>
 
         <div className="mt-2">

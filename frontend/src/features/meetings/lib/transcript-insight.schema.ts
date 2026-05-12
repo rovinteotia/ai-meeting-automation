@@ -49,3 +49,12 @@ export type TranscriptSpeakerKeyPoint = z.infer<typeof TranscriptSpeakerKeyPoint
 export type TranscriptFollowUp = z.infer<typeof TranscriptFollowUpSchema>;
 export type TranscriptRisk = z.infer<typeof TranscriptRiskSchema>;
 export type TranscriptInsight = z.infer<typeof TranscriptInsightSchema>;
+
+export const TranscriptInputSchema = z.object({
+  joinUrl: z.string().url("joinUrl must be a valid URL"),
+  subject: z.string().min(1, "Meeting subject cannot be empty"),
+  startTime: z.string().datetime("startTime must be a valid ISO 8601 datetime"),
+  endTime: z.string().datetime("endTime must be a valid ISO 8601 datetime"),
+});
+
+export type TranscriptInput = z.infer<typeof TranscriptInputSchema>;

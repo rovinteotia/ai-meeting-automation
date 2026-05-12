@@ -16,22 +16,16 @@ import type {
   DashboardTab,
   KpiData,
   DetailedRisk,
+  RiskSummary,
+  ActionItemsSummary,
 } from "../dashboard.types";
 
 interface DashboardViewProps {
   upcomingMeetings: UpcomingMeeting[];
   analysedMeetings: AnalysedMeeting[];
   detailedRisks: DetailedRisk[];
-  risks: {
-    counts: RiskCounts;
-    total: number;
-    previousWeekTotal: number;
-  };
-  actionItems: {
-    items: PendingActionItem[];
-    totalCount: number;
-    overdueCount: number;
-  };
+  risks: RiskSummary;
+  actionItems: ActionItemsSummary;
   kpis: {
     upcoming: KpiData;
     analysed: KpiData;

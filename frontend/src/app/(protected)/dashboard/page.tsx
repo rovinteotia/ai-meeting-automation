@@ -52,10 +52,7 @@ export default async function DashboardPage() {
 
     const actionKpi: KpiData = {
       value: actionItems.totalCount,
-      delta:
-        actionItems.overdueCount > 0
-          ? `${actionItems.overdueCount} overdue`
-          : "No overdue tasks",
+      delta: actionItems.overdueCount > 0 ? `${actionItems.overdueCount} overdue` : "",
       deltaType: actionItems.overdueCount > 0 ? "negative" : "neutral",
     };
 

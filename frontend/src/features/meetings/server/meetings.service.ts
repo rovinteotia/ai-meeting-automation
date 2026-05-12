@@ -187,53 +187,6 @@ export async function getTranscriptContent(
 }
 
 /**
- * Uploads transcript content to the user's OneDrive.
- * Uses the simple upload API (good for files up to 4MB).
- * 
- * @param accessToken - A valid Azure AD access token
- * @param fileName    - The name of the file to create (e.g., "meeting-2026-05-07.vtt")
- * @param content     - The string content of the transcript
- * @param folderName  - The folder in OneDrive root to save it in (defaults to "Transcripts")
- * @returns The drive item object returned from Microsoft Graph, or null if failed
- */
-export async function uploadTranscriptToOneDrive(
-  accessToken: string,
-  fileName: string,
-  content: string,
-  folderName: string = "Transcripts"
-): Promise<Record<string, unknown> | null> {
-  const path = `/${encodeURIComponent(folderName)}/${encodeURIComponent(fileName)}`;
-  const url = `${API.GRAPH_BASE_URL}/me/drive/root:${path}:/content`;
-
-  let res: Response;
-
-  try {
-    res = await fetchGraphWithRetry(url, {
-      method: "PUT",
-      headers: { 
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "text/plain",
-      },
-      body: content,
-      cache: "no-store",
-    });
-  } catch (networkError) {
-    logErrorTrace("Network error uploading to OneDrive", networkError);
-    return null;
-  }
-
-  await assertGraphAuth(res);
-
-  if (!res.ok) {
-    await logGraphApiFailure(`uploading transcript to OneDrive (${fileName})`, res);
-    return null;
-  }
-
-  const data = (await res.json()) as Record<string, unknown>;
-  return data;
-}
-
-/**
  * Enriches a list of calendar events with their analyzed status.
  *
  * @param meetings - The list of Outlook events to enrich

@@ -9,6 +9,82 @@ import {
 } from "@/server/clients/graph-client";
 
 /**
+ * Ensures a folder exists in the OneDrive root.
+ * If it doesn't exist, it creates it.
+ *
+ * @param accessToken - A valid Azure AD access token
+ * @param folderName  - The name of the folder to ensure
+ * @returns The drive item object for the folder
+ */
+export async function ensureOneDriveFolder(
+  accessToken: string,
+  folderName: string
+): Promise<Record<string, unknown>> {
+  const url = `${API.GRAPH_BASE_URL}/me/drive/root/children`;
+
+  // First, try to create it. If it exists, Graph returns 409 or we can use conflictBehavior
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      name: folderName,
+      folder: {},
+      "@microsoft.graph.conflictBehavior": "fail",
+    }),
+  });
+
+  if (res.ok) {
+    return res.json();
+  }
+
+  // If 409, it already exists. Fetch and return it.
+  if (res.status === 409) {
+    const getRes = await fetch(`${API.GRAPH_BASE_URL}/me/drive/root:/${encodeURIComponent(folderName)}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (getRes.ok) {
+      return getRes.json();
+    }
+  }
+
+  await assertGraphAuth(res);
+  await logGraphApiFailure(`ensuring OneDrive folder (${folderName})`, res);
+  throw new Error(`Failed to ensure OneDrive folder: ${folderName}`);
+}
+
+/**
+ * Retrieves metadata for a specific OneDrive folder.
+ *
+ * @param accessToken - A valid Azure AD access token
+ * @param folderName  - The name of the folder in OneDrive root
+ * @returns The drive item object for the folder
+ */
+export async function getOneDriveFolder(
+  accessToken: string,
+  folderName: string
+): Promise<Record<string, unknown> | null> {
+  const url = `${API.GRAPH_BASE_URL}/me/drive/root:/${encodeURIComponent(folderName)}`;
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  if (res.ok) {
+    return res.json();
+  }
+
+  if (res.status === 404) {
+    return null;
+  }
+
+  await assertGraphAuth(res);
+  return null;
+}
+
+/**
  * Lists files and folders in a specific OneDrive directory.
  *
  * @param accessToken - A valid Azure AD access token
@@ -104,7 +180,7 @@ export async function uploadOneDriveFile(
       method: "PUT",
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "text/plain",
+        "Content-Type": "text/markdown",
       },
       body: content,
     });
@@ -118,5 +194,28 @@ export async function uploadOneDriveFile(
   if (!res.ok) {
     await logGraphApiFailure(`uploading file (${fileName}) to OneDrive`, res);
     throw new Error(`Upload failed for ${fileName}: HTTP ${res.status}`);
+  }
+}
+
+/**
+ * Deletes a specific file from OneDrive.
+ * 
+ * @param accessToken - A valid Azure AD access token
+ * @param itemId      - The OneDrive item ID to delete
+ */
+export async function deleteOneDriveFile(
+  accessToken: string,
+  itemId: string
+): Promise<void> {
+  const url = `${API.GRAPH_BASE_URL}/me/drive/items/${itemId}`;
+
+  const res = await fetch(url, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  if (!res.ok && res.status !== 404) {
+    await logGraphApiFailure(`deleting OneDrive file (${itemId})`, res);
+    throw new Error(`Failed to delete OneDrive file: ${itemId}`);
   }
 }

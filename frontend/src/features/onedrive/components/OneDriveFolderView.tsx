@@ -15,15 +15,28 @@ import {
 } from "lucide-react"
 import { Button, Card, Input } from "@/components/ui"
 import { FileContentSheet } from "./FileContentSheet"
-import { syncTranscriptsToOneDriveAction } from "@/features/onedrive/server/onedrive.action"
+import { syncAllToOneDriveAction } from "@/features/onedrive/server/onedrive.action"
 import { useSearchParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
 
 interface OneDriveFolderViewProps {
-  files: any[]
+  summaryFiles: any[];
+  transcriptFiles: any[];
+  taskFiles: any[];
+  folderMetadata: {
+    summaries: any;
+    transcripts: any;
+    tasks: any;
+  };
 }
 
-export function OneDriveFolderView({ files }: OneDriveFolderViewProps) {
+export function OneDriveFolderView({ 
+  summaryFiles, 
+  transcriptFiles, 
+  taskFiles,
+  folderMetadata 
+}: OneDriveFolderViewProps) {
+  const files = [...summaryFiles, ...transcriptFiles, ...taskFiles];
   const searchParams = useSearchParams()
   const router = useRouter()
   const selectedFolder = searchParams.get("folder")
@@ -43,21 +56,20 @@ export function OneDriveFolderView({ files }: OneDriveFolderViewProps) {
   const handleSyncTranscripts = async () => {
     setIsSyncing(true)
     try {
-      const result = await syncTranscriptsToOneDriveAction()
+      const result = await syncAllToOneDriveAction()
       if (result.success) {
-        const { uploaded, skipped, unavailable, failed } = result as typeof result & { unavailable: number }
-        if (uploaded === 0 && skipped > 0 && unavailable === 0) {
-          toast.info(`All transcripts are already synced (${skipped} skipped)`, {
+        const { uploaded, skipped, deleted } = result
+        if (uploaded === 0 && deleted === 0) {
+          toast.info(`Folders are already up to date (${skipped} meetings checked)`, {
             icon: <CheckCircle2 className="h-4 w-4" />,
           })
-        } else if (uploaded === 0 && unavailable > 0) {
-          toast.warning(
-            `${unavailable} transcript(s) unavailable — Teams no longer stores them. Re-analyze a meeting to auto-save its transcript.`,
-            { duration: 7000 }
-          )
         } else {
+          const parts = []
+          if (uploaded > 0) parts.push(`${uploaded} uploaded`)
+          if (deleted > 0) parts.push(`${deleted} cleaned up`)
+          
           toast.success(
-            `Sync complete: ${uploaded} uploaded, ${skipped} skipped, ${unavailable ?? 0} unavailable`,
+            `Sync complete: ${parts.join(" & ") || "No changes needed"}`,
             { icon: <CheckCircle2 className="h-4 w-4" /> }
           )
         }
@@ -74,7 +86,11 @@ export function OneDriveFolderView({ files }: OneDriveFolderViewProps) {
     }
   }
 
-  const filteredFiles = files.filter(file =>
+  const filteredFiles = (
+    selectedFolder === "Transcripts" ? transcriptFiles : 
+    selectedFolder === "Tasks" ? taskFiles : 
+    summaryFiles
+  ).filter(file =>
     file.name.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
@@ -163,14 +179,6 @@ export function OneDriveFolderView({ files }: OneDriveFolderViewProps) {
               <h1 className="text-3xl font-bold tracking-tight">Transcripts</h1>
               <p className="text-muted-foreground">Raw meeting transcripts synced from Microsoft Teams</p>
             </div>
-            <Button
-              className="gap-2 self-start sm:self-auto"
-              onClick={handleSyncTranscripts}
-              disabled={isSyncing}
-            >
-              <RefreshCw className={`h-4 w-4 ${isSyncing ? "animate-spin" : ""}`} />
-              <span>{isSyncing ? "Syncing..." : "Sync Transcripts"}</span>
-            </Button>
           </div>
         </div>
 
@@ -224,6 +232,72 @@ export function OneDriveFolderView({ files }: OneDriveFolderViewProps) {
     )
   }
 
+  // Tasks folder view
+  if (selectedFolder === "Tasks") {
+    return (
+      <div className="flex flex-col gap-8 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="flex flex-col gap-4">
+          <div
+            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer w-fit"
+            onClick={() => setSelectedFolder(null)}
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to Drive</span>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Tasks Archive</h1>
+              <p className="text-muted-foreground">Individual action items archived for long-term tracking</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Search */}
+        <div className="relative max-w-sm">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Search in tasks..."
+            className="pl-9"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        {/* Files Table */}
+        <Card className="overflow-hidden border-none shadow-sm ring-1 ring-border/50">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="border-b bg-muted/30 text-xs font-medium uppercase text-muted-foreground">
+                <tr>
+                  <th className="px-6 py-4">Name</th>
+                  <th className="px-6 py-4">Modified</th>
+                  <th className="px-6 py-4">Size</th>
+                  <th className="px-6 py-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/50">
+                {mdFiles.length > 0 ? (
+                  mdFiles.map((file) => (
+                    <FileRow key={file.id} file={file} />
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={4} className="px-6 py-12 text-center">
+                      <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                        <FileText className="h-10 w-10 opacity-20" />
+                        <p>No archived tasks found.</p>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </div>
+    )
+  }
+
   // Root folder grid view
   return (
     <div className="flex flex-col gap-8 pb-10 animate-in fade-in duration-500">
@@ -233,6 +307,14 @@ export function OneDriveFolderView({ files }: OneDriveFolderViewProps) {
           <h1 className="text-3xl font-bold tracking-tight">OneDrive</h1>
           <p className="text-muted-foreground">Manage your meeting summaries and transcripts.</p>
         </div>
+        <Button
+          className="gap-2 self-start sm:self-auto shadow-sm"
+          onClick={handleSyncTranscripts}
+          disabled={isSyncing}
+        >
+          <RefreshCw className={`h-4 w-4 ${isSyncing ? "animate-spin" : ""}`} />
+          <span>{isSyncing ? "Syncing..." : "Sync All Data"}</span>
+        </Button>
       </div>
 
       {/* Folders Section */}
@@ -241,15 +323,27 @@ export function OneDriveFolderView({ files }: OneDriveFolderViewProps) {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <FolderCard
             name="Meeting Summaries"
-            itemCount={files.filter(f => (f.name as string)?.endsWith(".md")).length}
-            updatedAt="Just now"
+            itemCount={summaryFiles.filter(f => (f.name as string)?.endsWith(".md")).length}
+            updatedAt={formatRelativeTime(
+              getLatestFileDate(summaryFiles) || folderMetadata.summaries?.lastModifiedDateTime
+            )}
             onClick={() => setSelectedFolder("Meeting Summaries")}
           />
           <FolderCard
             name="Transcripts"
-            itemCount={0}
-            updatedAt="Sync to update"
+            itemCount={transcriptFiles.filter(f => (f.name as string)?.endsWith(".md")).length}
+            updatedAt={formatRelativeTime(
+              getLatestFileDate(transcriptFiles) || folderMetadata.transcripts?.lastModifiedDateTime
+            )}
             onClick={() => setSelectedFolder("Transcripts")}
+          />
+          <FolderCard
+            name="Tasks"
+            itemCount={taskFiles.filter(f => (f.name as string)?.endsWith(".md")).length}
+            updatedAt={formatRelativeTime(
+              getLatestFileDate(taskFiles) || folderMetadata.tasks?.lastModifiedDateTime
+            )}
+            onClick={() => setSelectedFolder("Tasks")}
           />
         </div>
       </section>
@@ -302,6 +396,34 @@ function FileRow({ file }: { file: any }) {
       </td>
     </tr>
   );
+}
+
+function formatRelativeTime(dateString?: string): string {
+  if (!dateString) return "Not synced";
+  
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+  
+  if (diffInSeconds < 60) return "Just now";
+  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
+  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
+  if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`;
+  
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function getLatestFileDate(files: any[]): string | undefined {
+  if (!files || files.length === 0) return undefined;
+  
+  const dates = files
+    .map(f => f.lastModifiedDateTime)
+    .filter(Boolean)
+    .map(d => new Date(d).getTime());
+    
+  if (dates.length === 0) return undefined;
+  
+  return new Date(Math.max(...dates)).toISOString();
 }
 
 function FolderCard({ name, itemCount, updatedAt, onClick }: { name: string, itemCount: number, updatedAt: string, onClick?: () => void }) {

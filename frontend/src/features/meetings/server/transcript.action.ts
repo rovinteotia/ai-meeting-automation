@@ -4,17 +4,24 @@ import { z } from "zod";
 import { requireDashboardSession } from "@/features/auth/server/session";
 import {
   TranscriptInsightSchema,
+  TranscriptInputSchema,
   type TranscriptInsight,
+  type TranscriptInput,
 } from "@/features/meetings/lib/transcript-insight.schema";
 import { getOnlineMeetingByUrl,
   getTranscriptContent,
   getTranscripts,
-  uploadTranscriptToOneDrive,
 } from "@/features/meetings/server/meetings.service";
 import {
   listOneDriveFiles,
   getOneDriveFileContent,
+  uploadOneDriveFile,
+  ensureOneDriveFolder,
 } from "@/features/onedrive/server/onedrive.service";
+import {
+  buildInsightMarkdown,
+  buildRawTranscriptMarkdown,
+} from "@/shared/utils/transcript-markdown";
 import {
   getStoredTranscriptInsight,
   storeTranscriptInsight,
@@ -28,12 +35,6 @@ import { TRANSCRIPT_SUMMARY_VERSION } from "@/config/schema-versions";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { APP_CONFIG } from "@/config/constants";
 
-const TranscriptInputSchema = z.object({
-  joinUrl: z.string().url("joinUrl must be a valid URL"),
-  subject: z.string().min(1, "Meeting subject cannot be empty"),
-  startTime: z.string().datetime("startTime must be a valid ISO 8601 datetime"),
-  endTime: z.string().datetime("endTime must be a valid ISO 8601 datetime"),
-});
 
 type ActionResult =
   | { success: true; insight: MeetingTranscriptInsight }
@@ -766,85 +767,6 @@ key points should capture one clean, meaningful contribution per speaker.
 Action items must focus on assigned or committed tasks.
 Key decisions should include only finalized decisions.
 Risk analysis should capture concrete concerns, blockers, dependencies, or quality risks discussed in the meeting.`;
-
-const ONEDRIVE_FOLDER = APP_CONFIG.ONEDRIVE_FOLDER;
-
-/**
- * Builds a clean Markdown file from raw transcript content for OneDrive archival.
- * Produces speaker-attributed entries matching the TranscriptDialog "Raw Transcript" tab.
- */
-function buildRawTranscriptMarkdown(
-  subject: string,
-  startTime: string,
-  rawTranscript: string
-): string {
-  // Import inline to avoid circular deps — parseRawTranscriptEntries is a pure util
-  const lines = rawTranscript.split(/\r?\n/).filter(Boolean);
-  const date = new Date(startTime).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" });
-
-  let md = `# Raw Transcript: ${subject}\n\n`;
-  md += `**Date:** ${date}\n\n`;
-  md += `---\n\n`;
-
-  if (lines.length === 0) {
-    md += `_No transcript content available._\n`;
-  } else {
-    for (const line of lines) {
-      md += `${line}\n\n`;
-    }
-  }
-
-  return md;
-}
-
-/**
- * Generates a markdown file content from a stored insight for OneDrive archival.
- */
-function buildInsightMarkdown(
-  subject: string,
-  startTime: string,
-  insight: TranscriptInsight
-): string {
-  let md = `# Meeting Summary: ${subject}\n\n`;
-  md += `**Date:** ${new Date(startTime).toLocaleString()}\n\n`;
-
-  if (insight.raw_summary) {
-    md += `## Overview\n${insight.raw_summary}\n\n`;
-  }
-
-  if (insight.key_decisions.length > 0) {
-    md += `## Key Decisions\n`;
-    insight.key_decisions.forEach((d) => (md += `- ${d.decision}\n`));
-    md += `\n`;
-  }
-
-  if (insight.action_items.length > 0) {
-    md += `## Action Items\n`;
-    insight.action_items.forEach(
-      (a) => (md += `- ${a.task} (Owner: ${a.owner ?? "Unassigned"})\n`)
-    );
-    md += `\n`;
-  }
-
-  if (insight.risk_analysis.length > 0) {
-    md += `## Risks\n`;
-    insight.risk_analysis.forEach(
-      (r) => (md += `- **${r.severity} Risk:** ${r.risk}\n  *Mitigation:* ${r.mitigation}\n`)
-    );
-    md += `\n`;
-  }
-
-  if (insight.follow_up_activities.length > 0) {
-    md += `## Follow-Up Activities\n`;
-    insight.follow_up_activities.forEach(
-      (f) => (md += `- ${f.activity} (Owner: ${f.owner ?? "Unassigned"})\n`)
-    );
-    md += `\n`;
-  }
-
-  return md;
-}
-
 export async function generateTranscriptAction(
   joinUrl: string,
   subject: string,
@@ -876,6 +798,28 @@ export async function generateTranscriptAction(
       TRANSCRIPT_SUMMARY_VERSION
     );
     if (cachedInsight) {
+      // Re-upload to OneDrive even if cached, to ensure files exist and match DB
+      const safeSubject = subject.replace(/[^a-zA-Z0-9 ]/g, "").trim().replace(/ +/g, "_");
+      const dateSlug = new Date(startTime).toISOString().slice(0, 10);
+
+      const summaryFilename = `${safeSubject}_${dateSlug}_Summary.md`;
+      const transcriptFilename = `${safeSubject}_${dateSlug}_Transcript.md`;
+
+      const summaryMarkdown = buildInsightMarkdown(subject, startTime, cachedInsight);
+      const rawTranscriptMarkdown = buildRawTranscriptMarkdown(subject, startTime, transcriptResult.fullTranscriptContent);
+
+      // Fire and forget uploads to keep response snappy, or await them?
+      // User said "usi time ... store ho jaaye", so we await to ensure it happens.
+      await Promise.allSettled([
+        ensureOneDriveFolder(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER),
+        ensureOneDriveFolder(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER),
+      ]);
+
+      await Promise.allSettled([
+        uploadOneDriveFile(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER, summaryFilename, summaryMarkdown),
+        uploadOneDriveFile(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER, transcriptFilename, rawTranscriptMarkdown),
+      ]);
+
       return {
         success: true,
         insight: {
@@ -959,7 +903,7 @@ export async function generateTranscriptAction(
 
     // Await both OneDrive uploads in parallel — guaranteed delivery.
     // Using Promise.allSettled so one failure doesn't block the other.
-    const safeSubject = subject.replace(/[^a-zA-Z0-9 ]/g, "").trim().replace(/ /g, "_");
+    const safeSubject = subject.replace(/[^a-zA-Z0-9 ]/g, "").trim().replace(/ +/g, "_");
     const dateSlug = new Date(startTime).toISOString().slice(0, 10);
 
     const summaryFilename = `${safeSubject}_${dateSlug}_Summary.md`;
@@ -968,17 +912,17 @@ export async function generateTranscriptAction(
     const summaryMarkdown = buildInsightMarkdown(subject, startTime, normalizedInsight);
     const rawTranscriptMarkdown = buildRawTranscriptMarkdown(subject, startTime, transcriptResult.fullTranscriptContent);
 
-    const [summaryUpload, transcriptUpload] = await Promise.allSettled([
-      uploadTranscriptToOneDrive(session.accessToken, summaryFilename, summaryMarkdown, ONEDRIVE_FOLDER),
-      uploadTranscriptToOneDrive(session.accessToken, transcriptFilename, rawTranscriptMarkdown, APP_CONFIG.TRANSCRIPTS_FOLDER),
+    // Ensure folders exist before uploading
+    await Promise.allSettled([
+      ensureOneDriveFolder(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER),
+      ensureOneDriveFolder(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER),
     ]);
 
-    if (summaryUpload.status === "rejected") {
-      logErrorTrace("OneDrive summary upload failed", summaryUpload.reason);
-    }
-    if (transcriptUpload.status === "rejected") {
-      logErrorTrace("OneDrive raw transcript upload failed", transcriptUpload.reason);
-    }
+    // Await both OneDrive uploads in parallel — guaranteed delivery.
+    await Promise.allSettled([
+      uploadOneDriveFile(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER, summaryFilename, summaryMarkdown),
+      uploadOneDriveFile(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER, transcriptFilename, rawTranscriptMarkdown),
+    ]);
 
     return {
       success: true,

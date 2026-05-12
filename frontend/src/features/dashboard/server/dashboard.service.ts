@@ -6,6 +6,8 @@ import type {
   UpcomingMeeting,
   DetailedRisk,
   AnalysedMeeting,
+  RiskSummary,
+  ActionItemsSummary,
 } from "@/features/dashboard/dashboard.types";
 import type { OutlookEvent } from "@/features/meetings/meeting.types";
 import { getMeetings } from "@/features/meetings/server/meetings.service";
@@ -20,6 +22,10 @@ import { logErrorTrace } from "@/shared/observability/error-trace";
 
 const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
 const ONE_WEEK_IN_MS = 7 * ONE_DAY_IN_MS;
+
+interface GraphResponse<T> {
+  value?: T[];
+}
 
 
 
@@ -67,18 +73,16 @@ function endOfLocalDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
 }
 
-function formatDelta(current: number, previous: number, noun = "from last week"): {
-  current: number;
-  previous: number;
+interface DeltaResult {
   delta: string;
   deltaType: "positive" | "negative" | "neutral";
-} {
+}
+
+function formatDelta(current: number, previous: number, noun = "from last week"): DeltaResult {
   const diff = current - previous;
 
   if (diff > 0) {
     return {
-      current,
-      previous,
       delta: `\u2191 ${diff} ${noun}`,
       deltaType: "positive",
     };
@@ -86,17 +90,13 @@ function formatDelta(current: number, previous: number, noun = "from last week")
 
   if (diff < 0) {
     return {
-      current,
-      previous,
       delta: `\u2193 ${Math.abs(diff)} ${noun}`,
       deltaType: "negative",
     };
   }
 
   return {
-    current,
-    previous,
-    delta: `No change ${noun}`,
+    delta: "",
     deltaType: "neutral",
   };
 }
@@ -179,7 +179,7 @@ export async function fetchUpcomingMeetings(accessToken: string): Promise<Upcomi
     return [];
   }
 
-  const data = (await res.json()) as { value?: GraphCalendarEvent[] };
+  const data = (await res.json()) as GraphResponse<GraphCalendarEvent>;
   const meetings = data.value ?? [];
 
   return meetings.map(mapGraphMeeting);
@@ -228,16 +228,11 @@ export async function fetchAnalysedMeetings(): Promise<{
   const now = new Date();
   const previousWeekStart = new Date(now.getTime() - ONE_WEEK_IN_MS);
 
+  // Fetch all analysed meetings to calculate the real count
   const [meetingsResult, previousWeekResult] = await Promise.all([
     supabase
       .from("meeting_transcript_insights")
-      .select(
-        `
-        id,
-        subject,
-        created_at
-      `
-      )
+      .select("id, subject, created_at")
       .order("created_at", { ascending: false }),
     supabase
       .from("meeting_transcript_insights")
@@ -251,14 +246,7 @@ export async function fetchAnalysedMeetings(): Promise<{
     return { meetings: [], previousWeekCount: 0 };
   }
 
-  if (previousWeekResult.error) {
-    logErrorTrace(
-      "Failed to fetch previous week analysed count",
-      previousWeekResult.error
-    );
-  }
-
-  const meetings = (meetingsResult.data as RawAnalysedMeetingRow[]).map((row) => ({
+  const meetings = (meetingsResult.data as RawAnalysedMeetingRow[] ?? []).map((row) => ({
     id: String(row.id),
     subject: row.subject,
     analyzedAt: row.created_at,
@@ -276,11 +264,7 @@ export async function fetchAnalysedMeetings(): Promise<{
  * @returns {Promise<{ counts: RiskCounts; total: number; previousWeekTotal: number }>}
  * Risk counts and prior-week total for KPI trend display.
  */
-export async function fetchRiskCounts(): Promise<{
-  counts: RiskCounts;
-  total: number;
-  previousWeekTotal: number;
-}> {
+export async function fetchRiskCounts(): Promise<RiskSummary> {
   const supabase = getSupabaseAdmin();
   const now = new Date();
   const currentWeekStart = new Date(now.getTime() - ONE_WEEK_IN_MS);
@@ -365,7 +349,7 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
     return [];
   }
 
-  return (data as unknown as RawDetailedRiskRow[]).map((row) => ({
+  return (data as RawDetailedRiskRow[] ?? []).map((row) => ({
     id: String(row.id),
     risk: row.risk,
     severity: (row.severity.charAt(0).toUpperCase() +
@@ -383,11 +367,7 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
  * @returns {Promise<{ items: PendingActionItem[]; totalCount: number; overdueCount: number }>}
  * Top three action items, total pending count, and overdue count.
  */
-export async function fetchPendingActionItems(userName: string): Promise<{
-  items: PendingActionItem[];
-  totalCount: number;
-  overdueCount: number;
-}> {
+export async function fetchPendingActionItems(userName: string): Promise<ActionItemsSummary> {
   const normalizedUserName = userName.trim();
 
   if (!normalizedUserName) {

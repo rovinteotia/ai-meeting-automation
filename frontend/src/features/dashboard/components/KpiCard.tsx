@@ -35,22 +35,22 @@ export function KpiCard({
       )}
       onClick={onClick}
     >
-      <CardContent className="flex min-h-40 flex-col gap-3 p-5">
-        <div className="flex justify-end">
+      <CardContent className="flex flex-col gap-1 px-5 py-4">
+        <div className="flex items-start justify-between gap-4">
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
           <div
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-md bg-muted text-muted-foreground transition-colors",
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground transition-colors",
               isActive && "bg-primary text-primary-foreground"
             )}
           >
             <Icon className="h-4 w-4" />
           </div>
         </div>
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <p className="text-3xl font-semibold leading-none text-foreground">{value}</p>
-        </div>
-        <p className={cn("text-xs font-medium", deltaClassNames[deltaType])}>{delta}</p>
+        <p className="text-3xl font-semibold leading-none text-foreground">{value}</p>
+        {delta && (
+          <p className={cn("text-xs font-medium", deltaClassNames[deltaType])}>{delta}</p>
+        )}
       </CardContent>
     </Card>
   );
