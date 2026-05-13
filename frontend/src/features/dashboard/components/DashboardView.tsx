@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { AlertTriangle, CalendarDays, CheckCircle2, Sparkles } from "lucide-react";
@@ -16,7 +16,7 @@ import type {
   DetailedRisk,
   RiskSummary,
   ActionItemsSummary,
-} from "@/features/dashboard/dashboard.types";
+} from "@/features/dashboard/types/dashboard.types";
 
 interface DashboardViewProps {
   upcomingMeetings: UpcomingMeeting[];
@@ -116,3 +116,4 @@ export function DashboardView({
     </div>
   );
 }
+

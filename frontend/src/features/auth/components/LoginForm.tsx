@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
-import { APP_CONFIG } from "@/config/constants";
+import { APP_CONFIG } from "@/shared/config/constants";
 import { MicrosoftLogo } from "@/features/auth/components/MicrosoftLogo";
 
 interface LoginFormProps {
@@ -60,3 +60,4 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
     </div>
   );
 }
+

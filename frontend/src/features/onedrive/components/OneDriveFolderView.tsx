@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import { 
@@ -38,7 +38,7 @@ import {
 } from "@/features/onedrive/server/onedrive.action"
 import { useSearchParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
-import type { OneDriveDriveItem as OneDriveItem } from "@/features/onedrive/onedrive.types"
+import type { OneDriveDriveItem as OneDriveItem } from "@/features/onedrive/types/onedrive.types"
 
 
 
@@ -240,7 +240,7 @@ export function OneDriveFolderView({
     )
   }
 
-  // Transcripts folder view — shows files from Transcripts folder (fetched on the page level)
+  // Transcripts folder view â€” shows files from Transcripts folder (fetched on the page level)
   if (selectedFolder === "Transcripts") {
     return (
       <div className="flex flex-col gap-8 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -296,7 +296,7 @@ export function OneDriveFolderView({
                         <p className="font-medium">No transcripts found.</p>
                         <div className="text-sm text-center max-w-xs space-y-1">
                           <p>Transcripts are saved automatically when you analyze a meeting.</p>
-                          <p className="text-xs opacity-70">For past meetings, click <strong>Sync Transcripts</strong> — but note Teams only keeps transcript data for a limited time.</p>
+                          <p className="text-xs opacity-70">For past meetings, click <strong>Sync Transcripts</strong> - but note Teams only keeps transcript data for a limited time.</p>
                         </div>
                       </div>
                     </td>
@@ -632,7 +632,7 @@ function FolderCard({
 
         <div className="flex flex-col gap-1">
           <h3 className="font-bold tracking-tight">{name}</h3>
-          <p className="text-xs text-muted-foreground">{itemCount} items • {updatedAt}</p>
+          <p className="text-xs text-muted-foreground">{itemCount} items · {updatedAt}</p>
         </div>
 
         <div className="flex items-center gap-1 text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 transition-all translate-x-[-10px] group-hover:translate-x-0">
@@ -643,3 +643,4 @@ function FolderCard({
     </Card>
   )
 }
+

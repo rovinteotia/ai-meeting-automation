@@ -36,7 +36,7 @@ export function SyncTasksButton() {
           icon: <AlertCircle className="h-4 w-4" />,
         })
       }
-    } catch (err) {
+    } catch {
       toast.error("An unexpected error occurred during sync.")
     } finally {
       setIsSyncing(false)

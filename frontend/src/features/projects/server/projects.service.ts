@@ -1,6 +1,6 @@
-import "server-only";
+﻿import "server-only";
 
-import type { GraphChat, Project, ProjectCacheRow as CacheRow, ProjectCacheResolution as CacheResolution } from "@/features/projects/project.types";
+import type { GraphChat, Project, ProjectCacheRow as CacheRow, ProjectCacheResolution as CacheResolution } from "@/features/projects/types/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import {
   analyzeChatAsProject,
@@ -11,6 +11,7 @@ import {
   getProjectAnalysisCacheKey,
 } from "@/features/projects/server/data/cache";
 import {
+  getChatById,
   getChatMembers,
   getChatMessageSnippets,
   getGroupChats,
@@ -24,6 +25,7 @@ import {
 } from "@/features/projects/server/graph/participants";
 import {
   getBatchStoredProjectInsights,
+  getStoredProjectInsight,
   storeProjectInsight,
 } from "@/features/projects/server/data/store";
 import { logErrorTrace } from "@/shared/observability/error-trace";
@@ -40,7 +42,7 @@ import { GraphAuthError } from "@/server/clients/graph-client";
  */
 const REVALIDATION_CONCURRENCY = 3;
 
-import { PROJECT_ANALYSIS_VERSION } from "@/config/schema-versions";
+import { PROJECT_ANALYSIS_VERSION } from "@/shared/config/schema-versions";
 
 /** Keep in sync with the project-store constant. */
 const ANALYSIS_VERSION = PROJECT_ANALYSIS_VERSION;
@@ -57,6 +59,20 @@ function resolveFromBatchCache(
 ): CacheResolution {
   const row = batchCache.get(chat.id);
   if (!row || row.analysis_version !== ANALYSIS_VERSION) return { kind: "miss" };
+
+  const isFresh = row.chat_last_updated_at === (chat.lastUpdatedDateTime ?? null);
+  return isFresh
+    ? { kind: "fresh", project: row.project_json }
+    : { kind: "stale", project: row.project_json };
+}
+
+function resolveFromStoredRow(
+  chat: GraphChat,
+  row: CacheRow | null
+): CacheResolution {
+  if (!row || row.analysis_version !== ANALYSIS_VERSION) {
+    return { kind: "miss" };
+  }
 
   const isFresh = row.chat_last_updated_at === (chat.lastUpdatedDateTime ?? null);
   return isFresh
@@ -150,13 +166,13 @@ function sortProjects(projects: Project[]): Project[] {
 }
 
 // ---------------------------------------------------------------------------
-// Public API — two-phase stale-while-revalidate
+// Public API â€” two-phase stale-while-revalidate
 // ---------------------------------------------------------------------------
 
 export type ProjectsSnapshot = {
   /** Projects ready to render immediately (fresh or stale-cached). */
   projects: Project[];
-  /** Chats whose cache entries are stale or missing — must be revalidated. */
+  /** Chats whose cache entries are stale or missing â€” must be revalidated. */
   staleChats: Array<{ chat: GraphChat; staleProject: Project | null }>;
 };
 
@@ -164,15 +180,14 @@ export async function getProjectDetailsSnapshot(
   accessToken: string,
   projectId: string
 ): Promise<Project | null> {
-  const chats = await getGroupChats(accessToken);
-  const chat = chats.find((item) => item.id === projectId);
+  const chat = await getChatById(accessToken, projectId);
 
   if (!chat) {
     return null;
   }
 
-  const batchCache = await getBatchStoredProjectInsights([chat.id]);
-  const resolution = resolveFromBatchCache(chat, batchCache as Map<string, CacheRow>);
+  const row = await getStoredProjectInsight(chat.id);
+  const resolution = resolveFromStoredRow(chat, row);
 
   if (resolution.kind === "fresh" || resolution.kind === "stale") {
     return resolution.project;
@@ -181,13 +196,41 @@ export async function getProjectDetailsSnapshot(
   return analyzeChatAndStore(accessToken, chat, null);
 }
 
+export async function getCachedProjectDetails(projectId: string): Promise<Project | null> {
+  const row = await getStoredProjectInsight(projectId);
+  return row?.project_json ?? null;
+}
+
+export async function revalidateProjectDetails(
+  accessToken: string,
+  projectId: string,
+  staleProject: Project | null
+): Promise<void> {
+  const chat = await getChatById(accessToken, projectId);
+
+  if (!chat) {
+    return;
+  }
+
+  const resolution = resolveFromStoredRow(chat, await getStoredProjectInsight(chat.id));
+  if (resolution.kind === "fresh") {
+    return;
+  }
+
+  await analyzeChatAndStore(
+    accessToken,
+    chat,
+    resolution.kind === "stale" ? resolution.project : staleProject
+  );
+}
+
 /**
- * FAST PATH — runs during the HTTP request, blocks the response.
+ * FAST PATH â€” runs during the HTTP request, blocks the response.
  *
  * Returns every project currently in Supabase cache (fresh + stale) plus
  * a list of chats that need background reanalysis.
  *
- * Typical latency: 300–600ms (one Graph chats page + one Supabase batch query).
+ * Typical latency: 300â€“600ms (one Graph chats page + one Supabase batch query).
  */
 export async function getProjectsSnapshot(accessToken: string): Promise<ProjectsSnapshot> {
   const chats = await getGroupChats(accessToken);
@@ -202,14 +245,14 @@ export async function getProjectsSnapshot(accessToken: string): Promise<Projects
     const resolution = resolveFromBatchCache(chat, batchCache as Map<string, CacheRow>);
 
     if (resolution.kind === "fresh") {
-      // Perfect cache hit — serve instantly, no revalidation needed.
+      // Perfect cache hit â€” serve instantly, no revalidation needed.
       projects.push(resolution.project);
     } else if (resolution.kind === "stale") {
       // Serve stale data now; schedule reanalysis for next-request freshness.
       projects.push(resolution.project);
       staleChats.push({ chat, staleProject: resolution.project });
     } else {
-      // No cache entry — will be analyzed in the background.
+      // No cache entry â€” will be analyzed in the background.
       staleChats.push({ chat, staleProject: null });
     }
   }
@@ -218,7 +261,7 @@ export async function getProjectsSnapshot(accessToken: string): Promise<Projects
 }
 
 /**
- * BACKGROUND REVALIDATION — runs AFTER the response is sent via `after()`.
+ * BACKGROUND REVALIDATION â€” runs AFTER the response is sent via `after()`.
  *
  * Analyzes stale/new chats and upserts results into Supabase so the next
  * page visit is a full cache hit.
@@ -247,3 +290,4 @@ export async function revalidateStaleProjects(
     );
   }
 }
+

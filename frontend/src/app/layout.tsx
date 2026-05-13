@@ -1,6 +1,6 @@
-import { DM_Sans } from "next/font/google";
+﻿import { DM_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui";
-import { APP_CONFIG } from "@/config/constants";
+import { APP_CONFIG } from "@/shared/config/constants";
 import { createPageMetadata } from "@/shared/metadata/create-page-metadata";
 import "./globals.css";
 
@@ -33,3 +33,4 @@ export default function RootLayout({
     </html>
   );
 }
+

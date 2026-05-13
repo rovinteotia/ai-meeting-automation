@@ -1,4 +1,4 @@
-import type { GraphChatMessage } from "@/features/projects/project.types";
+﻿import type { GraphChatMessage } from "@/features/projects/types/project.types";
 import "server-only";
 import type { ChatMessageSnippet } from "@/features/projects/server/ai/service";
 
@@ -39,3 +39,4 @@ export function mapMessageToSnippet(message: GraphChatMessage): ChatMessageSnipp
     content,
   };
 }
+

@@ -1,10 +1,10 @@
-import "server-only";
+﻿import "server-only";
 
-import type { Project } from "@/features/projects/project.types";
+import type { Project } from "@/features/projects/types/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { logErrorTrace } from "@/shared/observability/error-trace";
-import { PROJECT_ANALYSIS_VERSION } from "@/config/schema-versions";
+import { PROJECT_ANALYSIS_VERSION } from "@/shared/config/schema-versions";
 
 type ProjectRow = {
   chat_id: string;
@@ -62,6 +62,34 @@ export async function getAllStoredProjectInsights(): Promise<Project[]> {
   );
 }
 
+export async function getStoredProjectInsight(
+  chatId: string
+): Promise<ProjectRow | null> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("project_insights")
+    .select("chat_id, chat_last_updated_at, analysis_version, project_json")
+    .eq("chat_id", chatId)
+    .maybeSingle();
+
+  if (error) {
+    logErrorTrace("Failed to load stored project insight from Supabase", error, {
+      chatId,
+    });
+    return null;
+  }
+
+  if (!data) {
+    return null;
+  }
+
+  const row = data as ProjectRow;
+  return {
+    ...row,
+    project_json: normalizeStoredProject(row.project_json),
+  };
+}
+
 export async function storeProjectInsight(project: Project): Promise<void> {
   const supabase = getSupabaseAdmin();
   const { error } = await supabase.from("project_insights").upsert(
@@ -79,3 +107,4 @@ export async function storeProjectInsight(project: Project): Promise<void> {
     throw error;
   }
 }
+

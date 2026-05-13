@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -16,7 +16,7 @@ import {
   getParticipantDisplayValues,
   isFallbackProjectSummary,
 } from "@/features/projects/lib/project-view";
-import type { Project } from "@/features/projects/project.types";
+import type { Project } from "@/features/projects/types/project.types";
 
 interface ProjectDetailsViewProps {
   project: Project;
@@ -205,3 +205,4 @@ function InfoBlock({
     </section>
   );
 }
+

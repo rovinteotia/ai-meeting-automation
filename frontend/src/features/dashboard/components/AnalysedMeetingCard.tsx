@@ -1,22 +1,21 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import type { AnalysedMeeting } from "@/features/dashboard/dashboard.types";
+import type { AnalysedMeeting } from "@/features/dashboard/types/dashboard.types";
 import { formatMeetingDate } from "@/features/meetings/lib/meeting-time";
 import { fetchInsightByInsightIdAction } from "@/features/meetings/server/transcript.action";
 import { TranscriptDialog } from "@/features/meetings/components/TranscriptDialog";
-import type { MeetingTranscriptInsight } from "@/features/meetings/meeting.types";
+import type { MeetingTranscriptInsight } from "@/features/meetings/types/meeting.types";
 
 interface AnalysedMeetingCardProps {
   meeting: AnalysedMeeting;
 }
 
-/** Reusable trigger element — static, no component state dependency. */
 const VIEW_SUMMARY_TRIGGER = (
-  <span className="text-xs font-black uppercase tracking-widest text-primary hover:text-primary/70 transition-colors cursor-pointer group">
+  <span className="group cursor-pointer text-xs font-black uppercase tracking-widest text-primary transition-colors hover:text-primary/70">
     View Summary{" "}
-    <span className="group-hover:translate-x-1 transition-transform inline-block">&rarr;</span>
+    <span className="inline-block transition-transform group-hover:translate-x-1">&rarr;</span>
   </span>
 );
 
@@ -26,8 +25,9 @@ export function AnalysedMeetingCard({ meeting }: AnalysedMeetingCardProps) {
   const [error, setError] = useState<string | null>(null);
 
   const handleOpen = async () => {
-    // Don't re-fetch if insight is already loaded.
-    if (insight || isLoading) return;
+    if (insight || isLoading) {
+      return;
+    }
 
     setIsLoading(true);
     setError(null);
@@ -47,7 +47,7 @@ export function AnalysedMeetingCard({ meeting }: AnalysedMeetingCardProps) {
   };
 
   return (
-    <div className="flex min-h-40 flex-col justify-between gap-6 rounded-xl border bg-background p-5 transition-all hover:bg-accent/40 hover:shadow-md hover:-translate-y-0.5">
+    <div className="flex min-h-40 flex-col justify-between gap-6 rounded-xl border bg-background p-5 transition-all hover:-translate-y-0.5 hover:bg-accent/40 hover:shadow-md">
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-4">
           <p className="line-clamp-2 min-w-0 text-base font-bold leading-tight text-foreground">
@@ -56,7 +56,7 @@ export function AnalysedMeetingCard({ meeting }: AnalysedMeetingCardProps) {
           <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-success drop-shadow-sm" />
         </div>
         <div className="text-xs font-semibold text-muted-foreground">
-          Analysed on {formatMeetingDate(new Date(meeting.analyzedAt))}
+          Meeting on {formatMeetingDate(new Date(meeting.meetingStartTime))}
         </div>
       </div>
 
@@ -74,3 +74,4 @@ export function AnalysedMeetingCard({ meeting }: AnalysedMeetingCardProps) {
     </div>
   );
 }
+

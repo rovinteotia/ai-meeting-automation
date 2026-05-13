@@ -1,9 +1,9 @@
-import "server-only";
+﻿import "server-only";
 
 import type { NextAuthOptions } from "next-auth";
 import type { JWT } from "next-auth/jwt";
 import AzureADProvider from "next-auth/providers/azure-ad";
-import { ROUTES } from "@/config/constants";
+import { ROUTES } from "@/shared/config/constants";
 import { authEnv } from "@/shared/config/env";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
@@ -98,7 +98,7 @@ export const authOptions: NextAuthOptions = {
 
   callbacks: {
     async jwt({ token, account, user }) {
-      // ── Initial sign-in: populate token from the OAuth response ────────────
+      // â”€â”€ Initial sign-in: populate token from the OAuth response â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       if (account && user) {
         return {
           ...token,
@@ -113,12 +113,12 @@ export const authOptions: NextAuthOptions = {
 
       const appToken = token as AppJWT;
 
-      // ── Token still valid (with 5-minute proactive buffer) ────────────────
+      // â”€â”€ Token still valid (with 5-minute proactive buffer) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       if (Date.now() < (appToken.accessTokenExpires ?? 0) - 5 * 60 * 1000) {
         return token;
       }
 
-      // ── Token expired — attempt silent refresh ────────────────────────────
+      // â”€â”€ Token expired â€” attempt silent refresh â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       return refreshAccessToken(appToken);
     },
 
@@ -137,3 +137,4 @@ export const authOptions: NextAuthOptions = {
 
   secret: authEnv.NEXTAUTH_SECRET,
 };
+

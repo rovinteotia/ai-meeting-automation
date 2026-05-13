@@ -1,4 +1,4 @@
-import { APP_LOG_PREFIX } from "@/config/constants";
+﻿import { APP_LOG_PREFIX } from "@/shared/config/constants";
 
 export type RequestError = Error & { digest?: string };
 
@@ -69,3 +69,4 @@ export async function reportRequestError(
     console.error(`${APP_LOG_PREFIX} onRequestError failed to report error`, reportingError);
   }
 }
+

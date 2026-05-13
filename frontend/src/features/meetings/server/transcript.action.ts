@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 import "server-only";
 
 import { requireDashboardSession } from "@/features/auth/server/session";
@@ -24,18 +24,20 @@ import {
 import {
   getStoredTranscriptInsight,
   storeTranscriptInsight,
-} from "@/features/meetings/server/transcript-insight.store";
+} from "@/features/meetings/server/store/transcript-insight.store";
 import type {
   MeetingTranscript,
   MeetingTranscriptInsight,
-} from "@/features/meetings/meeting.types";
+} from "@/features/meetings/types/meeting.types";
+import { buildTranscriptFallbackInsight } from "@/features/meetings/lib/transcript-fallback";
 import { openai } from "@/server/clients/openai-client";
 import { llmEnv } from "@/shared/config/env";
 import { cleanVttTranscript } from "@/shared/utils/transcript";
 import { logErrorTrace } from "@/shared/observability/error-trace";
-import { TRANSCRIPT_SUMMARY_VERSION } from "@/config/schema-versions";
+import { TRANSCRIPT_SUMMARY_VERSION } from "@/shared/config/schema-versions";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
-import { APP_CONFIG } from "@/config/constants";
+import { APP_CONFIG } from "@/shared/config/constants";
+import { buildAnalysisTranscriptText } from "@/features/meetings/lib/raw-transcript";
 
 
 type ActionResult =
@@ -63,6 +65,43 @@ function tryParseJson(value: string): unknown {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function looksLikeStructuredPayloadText(value: string): boolean {
+  const trimmed = value.trim();
+  return (
+    trimmed.startsWith("{") ||
+    trimmed.startsWith("[") ||
+    normalizeForComparison(trimmed).includes("speaker key points") ||
+    normalizeForComparison(trimmed).includes("action items")
+  );
+}
+
+function looksLikeReadableSummary(value: string): boolean {
+  return !looksLikeStructuredPayloadText(value) && looksLikeMeaningfulSummary(value);
+}
+
+function hasInsightContent(insight: Pick<
+  TranscriptInsight,
+  | "speaker_key_points"
+  | "action_items"
+  | "key_decisions"
+  | "follow_up_activities"
+  | "risk_analysis"
+  | "raw_summary"
+>): boolean {
+  return (
+    looksLikeReadableSummary(insight.raw_summary) ||
+    insight.speaker_key_points.length > 0 ||
+    insight.action_items.length > 0 ||
+    insight.key_decisions.length > 0 ||
+    insight.follow_up_activities.length > 0 ||
+    insight.risk_analysis.length > 0
+  );
+}
+
 function extractSummaryText(value: unknown): string {
   if (typeof value !== "string") {
     return "";
@@ -74,12 +113,12 @@ function extractSummaryText(value: unknown): string {
   }
 
   const parsed = tryParseJson(trimmed);
-  if (parsed && typeof parsed === "object") {
-    const candidate = parsed as Record<string, unknown>;
+  if (isRecord(parsed)) {
     const nestedSummary =
-      coerceString(candidate.raw_summary) ??
-      coerceString(candidate.summary) ??
-      coerceString(candidate.overview) ??
+      coerceString(parsed.raw_summary) ??
+      coerceString(parsed.summary) ??
+      coerceString(parsed.overview) ??
+      coerceString(parsed.description) ??
       "";
     if (nestedSummary) {
       return nestedSummary;
@@ -94,8 +133,8 @@ function extractSummaryText(value: unknown): string {
 function normalizeText(value: string): string {
   return value
     .replace(/\s+/g, " ")
-    .replace(/[“”]/g, '"')
-    .replace(/[‘’]/g, "'")
+    .replace(/[â€œâ€]/g, '"')
+    .replace(/[â€˜â€™]/g, "'")
     .trim();
 }
 
@@ -118,7 +157,7 @@ function looksLowSignal(value: string): boolean {
     return true;
   }
 
-  if (value.includes("?")) {
+  if (value.includes("?") && words.length < 8) {
     return true;
   }
 
@@ -315,7 +354,7 @@ function sanitizeInsight(payload: TranscriptInsight): TranscriptInsight {
   );
 
   const candidateSummary = normalizeText(payload.raw_summary);
-  const raw_summary = looksLikeMeaningfulSummary(candidateSummary)
+  const raw_summary = looksLikeReadableSummary(candidateSummary)
     ? candidateSummary
     : buildStructuredSummary({
         speaker_key_points,
@@ -390,20 +429,40 @@ function normalizeInsightPayload(payload: unknown): unknown {
   }
 
   const candidate = payload as Record<string, unknown>;
+  const embeddedSummaryPayload = (() => {
+    const rawSummary = coerceString(candidate.raw_summary);
+    if (!rawSummary) {
+      return null;
+    }
+
+    const parsed = tryParseJson(rawSummary);
+    return isRecord(parsed) ? parsed : null;
+  })();
+  const source = embeddedSummaryPayload ?? candidate;
   const speakerKeyPoints = Array.isArray(candidate.speaker_key_points)
     ? candidate.speaker_key_points.slice(0, 30)
+    : Array.isArray(source.speaker_key_points)
+      ? source.speaker_key_points.slice(0, 30)
     : [];
   const actionItems = Array.isArray(candidate.action_items)
     ? candidate.action_items.slice(0, 20)
+    : Array.isArray(source.action_items)
+      ? source.action_items.slice(0, 20)
     : [];
   const keyDecisions = Array.isArray(candidate.key_decisions)
     ? candidate.key_decisions.slice(0, 20)
+    : Array.isArray(source.key_decisions)
+      ? source.key_decisions.slice(0, 20)
     : [];
   const followUpActivities = Array.isArray(candidate.follow_up_activities)
     ? candidate.follow_up_activities.slice(0, 20)
+    : Array.isArray(source.follow_up_activities)
+      ? source.follow_up_activities.slice(0, 20)
     : [];
   const riskAnalysis = Array.isArray(candidate.risk_analysis)
     ? candidate.risk_analysis.slice(0, 20)
+    : Array.isArray(source.risk_analysis)
+      ? source.risk_analysis.slice(0, 20)
     : [];
 
   return {
@@ -414,8 +473,11 @@ function normalizeInsightPayload(payload: unknown): unknown {
     risk_analysis: riskAnalysis,
     raw_summary:
       extractSummaryText(candidate.raw_summary) ||
+      extractSummaryText(source.raw_summary) ||
       extractSummaryText(candidate.summary) ||
+      extractSummaryText(source.summary) ||
       extractSummaryText(candidate.overview) ||
+      extractSummaryText(source.overview) ||
       "",
   };
 }
@@ -424,14 +486,78 @@ function buildTranscriptInsightPrompt(
   subject: string,
   startTime: string,
   endTime: string,
-  transcriptContent: string
+  transcriptContent: string,
+  transcriptQualityNotes?: string
 ): string {
   return `Meeting Subject: ${subject}
 Meeting Start: ${startTime}
 Meeting End: ${endTime}
+${transcriptQualityNotes ? `Transcript Quality Notes: ${transcriptQualityNotes}\n` : ""}
 
-Transcript:
+Refined Transcript:
 ${transcriptContent}`;
+}
+
+async function requestTranscriptInsightFromModel(
+  systemPrompt: string,
+  subject: string,
+  startTime: string,
+  endTime: string,
+  transcriptContent: string,
+  transcriptQualityNotes?: string
+): Promise<string> {
+  const messages = [
+    { role: "system" as const, content: systemPrompt },
+    {
+      role: "user" as const,
+      content: buildTranscriptInsightPrompt(
+        subject,
+        startTime,
+        endTime,
+        transcriptContent,
+        transcriptQualityNotes
+      ),
+    },
+  ];
+
+  try {
+    const completion = await openai.chat.completions.create({
+      model: llmEnv.LLM_MODEL_NAME,
+      response_format: { type: "json_object" },
+      temperature: 0.1,
+      messages,
+    });
+
+    const rawContent = completion.choices[0]?.message.content;
+    if (!rawContent) {
+      throw new Error("Summary generation returned an empty response.");
+    }
+
+    return rawContent;
+  } catch (error) {
+    logErrorTrace("Transcript JSON-mode generation failed; retrying without response_format", error);
+  }
+
+  const completion = await openai.chat.completions.create({
+    model: llmEnv.LLM_MODEL_NAME,
+    temperature: 0.1,
+    messages: [
+      messages[0],
+      {
+        role: "user",
+        content: `${messages[1].content}
+
+Important: Return only parseable JSON. Do not wrap it in markdown fences.`,
+      },
+    ],
+  });
+
+  const rawContent = completion.choices[0]?.message.content;
+  if (!rawContent) {
+    throw new Error("Summary generation returned an empty response.");
+  }
+
+  return rawContent;
 }
 
 async function fetchMeetingTranscript(
@@ -444,6 +570,7 @@ async function fetchMeetingTranscript(
   transcriptCreatedAt: string | null;
   transcriptContent: string;   // Truncated for LLM
   fullTranscriptContent: string; // Full clean content for OneDrive
+  analysisTranscriptContent: string; // Refined transcript for LLM/fallback extraction
 } | null> {
   const onlineMeeting = await getOnlineMeetingByUrl(accessToken, joinUrl);
   if (!onlineMeeting) {
@@ -489,12 +616,15 @@ async function fetchMeetingTranscript(
   }
 
   const fullTranscriptContent = cleanVttTranscript(rawVtt);
+  const analysisTranscriptContent = buildAnalysisTranscriptText(fullTranscriptContent, CHAR_LIMIT);
 
-  // Truncate only for the LLM — OneDrive gets the full transcript
+  // Truncate only for the LLM â€” OneDrive gets the full transcript
   const transcriptContent =
-    fullTranscriptContent.length > CHAR_LIMIT
-      ? fullTranscriptContent.slice(0, CHAR_LIMIT)
-      : fullTranscriptContent;
+    analysisTranscriptContent.length > 0
+      ? analysisTranscriptContent
+      : fullTranscriptContent.length > CHAR_LIMIT
+        ? fullTranscriptContent.slice(0, CHAR_LIMIT)
+        : fullTranscriptContent;
 
   return {
     meetingId: teamsMeetingId,
@@ -502,6 +632,7 @@ async function fetchMeetingTranscript(
     transcriptCreatedAt: bestMatch.createdDateTime,
     transcriptContent,
     fullTranscriptContent,
+    analysisTranscriptContent,
   };
 }
 
@@ -694,15 +825,22 @@ function parseTranscriptInsightResponse(rawContent: string): unknown {
   }
 }
 
-const TRANSCRIPT_INSIGHT_SYSTEM_PROMPT = `You are an expert meeting intelligence assistant specializing in processing noisy, multilingual Microsoft Teams transcripts.
+const TRANSCRIPT_INSIGHT_SYSTEM_PROMPT = `You are an expert meeting intelligence assistant specializing in noisy, multilingual Microsoft Teams transcripts.
 
 The transcript you will receive is raw ASR (Automatic Speech Recognition) output. It may contain:
 - Hinglish (Hindi + English mixed speech)
 - ASR errors, garbled words, and broken sentences
 - Filler words, repetitions, and incomplete thoughts
 - Technical jargon related to software development
+- Speaker attribution mistakes or sentence fragments split across turns
 
-Your task is to extract structured meeting insights and rewrite them in clean, professional English.
+Your task is to recover the useful meeting signal and produce structured insights in clean, professional English.
+
+Work in this order internally:
+1. Mentally clean the transcript: merge fragmented adjacent utterances, ignore greetings/fillers, correct obvious ASR mistakes from context, and translate Hinglish to English.
+2. Identify the meeting topic, participants, project/module names, blockers, decisions, and work updates.
+3. Produce a best-effort summary even when the transcript is noisy. The summary can mention uncertainty only when the transcript is genuinely unclear.
+4. Extract structured items only when grounded in the transcript. Do not invent owners, deadlines, decisions, risks, or action items.
 
 Rules:
 - Never copy raw transcript text verbatim unless you are rewriting it into cleaner English.
@@ -712,13 +850,15 @@ Rules:
 - If an owner is unclear, use null.
 - If a deadline is vague, keep the spoken phrase in deadline_text and only set deadline_iso when the exact ISO datetime can be safely inferred.
 - Keep each item concise and meaningful.
-- If a statement is fragmented, ambiguous, repeated, or sounds like ASR noise, omit it.
-- Prefer fewer high-confidence items over many weak items.
-- Do not output vague questions, one-liners, or broken phrases as key points, decisions, actions, risks, or follow-ups.
+- If a statement is fragmented but its intent is clear from surrounding lines, rewrite the intended meaning instead of dropping it.
+- Prefer reliable, useful insights over excessive caution. Avoid returning every section empty unless the transcript has no usable business content.
+- Do not output vague one-liners or broken phrases as key points, decisions, actions, risks, or follow-ups.
 - For speaker_key_points, include at most one strong point per speaker.
+- For speaker_key_points, capture useful updates/questions/concerns from each speaker when they reveal work status or coordination needs.
 - For action_items and follow_up_activities, only include work that is clearly committed or explicitly assigned.
 - For key_decisions, include only final decisions, not proposals or open questions.
 - For risk_analysis, include only concrete blockers or dependencies that were actually discussed.
+- raw_summary must not be empty. If details are sparse, summarize the main topic, participants, and what could reliably be inferred.
 - Return only valid JSON.
 
 Return exactly this JSON shape:
@@ -763,12 +903,96 @@ Return exactly this JSON shape:
 }
 
 If a section has no content, return an empty array. raw_summary must be a short human-readable paragraph summarizing the meeting in plain English. Do not return JSON, arrays, markdown, labels, or schema-like text inside raw_summary.
-raw_summary should be 2-4 sentences, focus on the real meeting outcome, and avoid repeating the same phrase.
+raw_summary should be 2-4 sentences, focus on the real meeting outcome, and avoid repeating the same phrase. It should remain useful even for noisy transcripts.
 
 key points should capture one clean, meaningful contribution per speaker.
 Action items must focus on assigned or committed tasks.
 Key decisions should include only finalized decisions.
 Risk analysis should capture concrete concerns, blockers, dependencies, or quality risks discussed in the meeting.`;
+
+const TRANSCRIPT_INSIGHT_RECOVERY_PROMPT = `You are a senior transcript recovery analyst. The transcript has already been cleaned once, but it may still contain ASR noise, partial sentences, speaker fragmentation, and multilingual wording.
+
+Your job is to salvage the useful business meaning from imperfect transcript text.
+
+Do this aggressively but safely:
+- infer obvious wording corrections from context when the intent is clear
+- merge adjacent fragments mentally
+- rewrite Hinglish or mixed-language discussion into clean English
+- ignore random greetings, accidental speech, and clearly irrelevant chatter
+- keep only grounded, work-relevant insights
+
+Important:
+- Prefer fewer but stronger insights
+- Do not return generic filler such as "participated actively" unless nothing stronger is possible
+- raw_summary must still be useful even if structured arrays remain sparse
+- If a speaker's exact sentence is noisy, rewrite the likely intent only when it is strongly supported by nearby text
+- Never hallucinate owners, deadlines, or decisions
+- Return only valid JSON in the required schema`;
+
+function getTranscriptQualityNotes(
+  fullTranscriptContent: string,
+  analysisTranscriptContent: string
+): string {
+  const fullLineCount = fullTranscriptContent.split(/\r?\n/).filter(Boolean).length;
+  const refinedLineCount = analysisTranscriptContent.split(/\r?\n/).filter(Boolean).length;
+  const compression = fullTranscriptContent.length > 0
+    ? Math.round((analysisTranscriptContent.length / fullTranscriptContent.length) * 100)
+    : 0;
+
+  return `Raw transcript lines: ${fullLineCount}. Refined analysis lines: ${refinedLineCount}. Refined transcript size is approximately ${compression}% of the cleaned raw transcript after removing low-signal fragments.`;
+}
+
+async function generateBestEffortInsight(
+  subject: string,
+  startTime: string,
+  endTime: string,
+  transcriptContent: string,
+  transcriptQualityNotes: string
+): Promise<TranscriptInsight | null> {
+  const rawContent = await requestTranscriptInsightFromModel(
+    TRANSCRIPT_INSIGHT_SYSTEM_PROMPT,
+    subject,
+    startTime,
+    endTime,
+    transcriptContent,
+    transcriptQualityNotes
+  );
+
+  const primaryInsight = TranscriptInsightSchema.safeParse(
+    normalizeInsightPayload(parseTranscriptInsightResponse(rawContent))
+  );
+
+  if (primaryInsight.success) {
+    const sanitizedPrimaryInsight = sanitizeInsight(primaryInsight.data);
+    if (hasInsightContent(sanitizedPrimaryInsight)) {
+      return sanitizedPrimaryInsight;
+    }
+  } else {
+    logErrorTrace("Transcript insight validation failed on primary pass", primaryInsight.error);
+  }
+
+  const recoveryContent = await requestTranscriptInsightFromModel(
+    TRANSCRIPT_INSIGHT_RECOVERY_PROMPT,
+    subject,
+    startTime,
+    endTime,
+    transcriptContent,
+    transcriptQualityNotes
+  );
+
+  const recoveryInsight = TranscriptInsightSchema.safeParse(
+    normalizeInsightPayload(parseTranscriptInsightResponse(recoveryContent))
+  );
+
+  if (!recoveryInsight.success) {
+    logErrorTrace("Transcript insight validation failed on recovery pass", recoveryInsight.error);
+    return null;
+  }
+
+  const sanitizedRecoveryInsight = sanitizeInsight(recoveryInsight.data);
+  return hasInsightContent(sanitizedRecoveryInsight) ? sanitizedRecoveryInsight : null;
+}
+
 export async function generateTranscriptAction(
   joinUrl: string,
   subject: string,
@@ -799,7 +1023,7 @@ export async function generateTranscriptAction(
       endTime,
       TRANSCRIPT_SUMMARY_VERSION
     );
-    if (cachedInsight) {
+    if (cachedInsight && hasInsightContent(cachedInsight)) {
       // Re-upload to OneDrive even if cached, to ensure files exist and match DB
       const safeSubject = subject.replace(/[^a-zA-Z0-9 ]/g, "").trim().replace(/ +/g, "_");
       const dateSlug = new Date(startTime).toISOString().slice(0, 10);
@@ -840,53 +1064,39 @@ export async function generateTranscriptAction(
       };
     }
 
-    const completion = await openai.chat.completions.create({
-      model: llmEnv.LLM_MODEL_NAME,
-      response_format: { type: "json_object" },
-      temperature: 0.1,
-      messages: [
-        { role: "system", content: TRANSCRIPT_INSIGHT_SYSTEM_PROMPT },
-        {
-          role: "user",
-          content: buildTranscriptInsightPrompt(
-            subject,
-            startTime,
-            endTime,
-            transcriptResult.transcriptContent
-          ),
-        },
-      ],
-    });
-
-    const rawContent = completion.choices[0]?.message.content;
-    if (!rawContent) {
-      return { success: false, error: "Summary generation failed." };
-    }
-
-    const insight = TranscriptInsightSchema.safeParse(
-      normalizeInsightPayload(parseTranscriptInsightResponse(rawContent))
+    const fallbackInsight = buildTranscriptFallbackInsight(subject, transcriptResult.fullTranscriptContent);
+    let normalizedInsight: TranscriptInsight = fallbackInsight;
+    const transcriptQualityNotes = getTranscriptQualityNotes(
+      transcriptResult.fullTranscriptContent,
+      transcriptResult.analysisTranscriptContent
     );
 
-    if (!insight.success) {
-      logErrorTrace("Transcript insight validation failed", insight.error);
-      return { success: false, error: "Transcript insight validation failed." };
+    try {
+      const generatedInsight = await generateBestEffortInsight(
+        subject,
+        startTime,
+        endTime,
+        transcriptResult.transcriptContent,
+        transcriptQualityNotes
+      );
+      if (generatedInsight) {
+        normalizedInsight = {
+          ...generatedInsight,
+          raw_summary:
+            generatedInsight.raw_summary ||
+            buildFallbackRawSummary({
+              subject,
+              speaker_key_points: generatedInsight.speaker_key_points,
+              action_items: generatedInsight.action_items,
+              key_decisions: generatedInsight.key_decisions,
+              follow_up_activities: generatedInsight.follow_up_activities,
+              risk_analysis: generatedInsight.risk_analysis,
+            }),
+        };
+      }
+    } catch (generationError) {
+      logErrorTrace("Transcript AI generation failed; using transcript fallback", generationError);
     }
-
-    const sanitizedInsight = sanitizeInsight(insight.data);
-
-    const normalizedInsight: TranscriptInsight = {
-      ...sanitizedInsight,
-      raw_summary:
-        sanitizedInsight.raw_summary ||
-        buildFallbackRawSummary({
-          subject,
-          speaker_key_points: sanitizedInsight.speaker_key_points,
-          action_items: sanitizedInsight.action_items,
-          key_decisions: sanitizedInsight.key_decisions,
-          follow_up_activities: sanitizedInsight.follow_up_activities,
-          risk_analysis: sanitizedInsight.risk_analysis,
-        }),
-    };
 
     await storeTranscriptInsight(
       {
@@ -907,7 +1117,7 @@ export async function generateTranscriptAction(
       TRANSCRIPT_SUMMARY_VERSION
     );
 
-    // Await both OneDrive uploads in parallel — guaranteed delivery.
+    // Await both OneDrive uploads in parallel â€” guaranteed delivery.
     // Using Promise.allSettled so one failure doesn't block the other.
     const safeSubject = subject.replace(/[^a-zA-Z0-9 ]/g, "").trim().replace(/ +/g, "_");
     const dateSlug = new Date(startTime).toISOString().slice(0, 10);
@@ -929,7 +1139,7 @@ export async function generateTranscriptAction(
       ensureOneDriveFolder(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER),
     ]);
 
-    // Await both OneDrive uploads in parallel — guaranteed delivery.
+    // Await both OneDrive uploads in parallel â€” guaranteed delivery.
     await Promise.allSettled([
       uploadOneDriveFile(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER, summaryFilename, summaryMarkdown),
       uploadOneDriveFile(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER, transcriptFilename, rawTranscriptMarkdown),
@@ -1014,7 +1224,7 @@ export async function fetchInsightByInsightIdAction(
 
     const row = data as InsightRow;
 
-    // Fetch raw transcript from OneDrive — it is never stored in the DB.
+    // Fetch raw transcript from OneDrive â€” it is never stored in the DB.
     // The filename matches what generateTranscriptAction uploads.
     let rawTranscript = "";
     try {
@@ -1072,3 +1282,4 @@ export async function fetchInsightByInsightIdAction(
     return { success: false, error: message };
   }
 }
+

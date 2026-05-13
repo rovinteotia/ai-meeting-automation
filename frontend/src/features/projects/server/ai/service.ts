@@ -1,6 +1,6 @@
-import "server-only";
+﻿import "server-only";
 
-import type { Project } from "@/features/projects/project.types";
+import type { Project } from "@/features/projects/types/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import type { ProjectKnowledgeContext } from "@/features/projects/server/lib/knowledge.service";
 import {
@@ -253,3 +253,4 @@ export async function analyzeChatAsProject(
 
   return buildFallbackProject(input, recentMessages, safeKnowledgeContext);
 }
+

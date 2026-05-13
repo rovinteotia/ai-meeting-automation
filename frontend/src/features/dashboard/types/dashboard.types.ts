@@ -1,14 +1,13 @@
+export type RiskSeverity = "High" | "Medium" | "Low";
+export type RiskSeverityKey = Lowercase<RiskSeverity>;
+
 export interface KpiData {
   value: number;
   delta: string;
   deltaType: "positive" | "negative" | "neutral";
 }
 
-export interface RiskCounts {
-  high: number;
-  medium: number;
-  low: number;
-}
+export type RiskCounts = Record<RiskSeverityKey, number>;
 
 export interface PendingActionItem {
   id: string;
@@ -32,13 +31,14 @@ export interface UpcomingMeeting {
 export interface AnalysedMeeting {
   id: string;
   subject: string;
-  analyzedAt: string;
+  meetingStartTime: string;
+  summarizedAt: string;
 }
 
 export interface DetailedRisk {
   id: string;
   risk: string;
-  severity: "High" | "Medium" | "Low";
+  severity: RiskSeverity;
   mitigation: string;
   meetingSubject: string;
   owner: string | null;

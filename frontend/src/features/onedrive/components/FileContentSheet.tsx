@@ -8,10 +8,9 @@ import {
   SheetTitle,
   SheetDescription,
   SheetTrigger,
-  Tabs,
+  Tabs, 
   TabsList,
   TabsTrigger,
-  TabsContent,
 } from "@/components/ui"
 import { Button } from "@/components/ui/button"
 import { Loader2, FileText } from "lucide-react"
@@ -19,7 +18,6 @@ import { getOneDriveFileContentAction } from "@/features/onedrive/server/onedriv
 import { logErrorTrace } from "@/shared/observability/error-trace"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
-import { cn } from "@/shared/utils/cn"
 
 interface FileContentSheetProps {
   itemId: string
@@ -103,21 +101,21 @@ export function FileContentSheet({ itemId, fileName, trigger }: FileContentSheet
                     <ReactMarkdown 
                       remarkPlugins={[remarkGfm]}
                       components={{
-                        h1: ({node, ...props}) => <h1 className="text-3xl font-bold mt-8 mb-4 text-slate-900 border-b pb-2" {...props} />,
-                        h2: ({node, ...props}) => <h2 className="text-2xl font-bold mt-8 mb-4 text-slate-900" {...props} />,
-                        h3: ({node, ...props}) => <h3 className="text-xl font-bold mt-6 mb-3 text-slate-900" {...props} />,
-                        p: ({node, ...props}) => <p className="text-base leading-7 text-slate-700 mb-4" {...props} />,
-                        ul: ({node, ...props}) => <ul className="list-disc ml-6 mb-4 space-y-2 text-slate-700" {...props} />,
-                        ol: ({node, ...props}) => <ol className="list-decimal ml-6 mb-4 space-y-2 text-slate-700" {...props} />,
-                        li: ({node, ...props}) => <li className="pl-1" {...props} />,
-                        code: ({node, inline, ...props}: { node?: unknown, inline?: boolean } & React.HTMLAttributes<HTMLElement>) => 
+                        h1: ({...props}) => <h1 className="text-3xl font-bold mt-8 mb-4 text-slate-900 border-b pb-2" {...props} />,
+                        h2: ({...props}) => <h2 className="text-2xl font-bold mt-8 mb-4 text-slate-900" {...props} />,
+                        h3: ({...props}) => <h3 className="text-xl font-bold mt-6 mb-3 text-slate-900" {...props} />,
+                        p: ({...props}) => <p className="text-base leading-7 text-slate-700 mb-4" {...props} />,
+                        ul: ({...props}) => <ul className="list-disc ml-6 mb-4 space-y-2 text-slate-700" {...props} />,
+                        ol: ({...props}) => <ol className="list-decimal ml-6 mb-4 space-y-2 text-slate-700" {...props} />,
+                        li: ({...props}) => <li className="pl-1" {...props} />,
+                        code: ({inline, ...props}: { inline?: boolean } & React.HTMLAttributes<HTMLElement>) => 
                           inline ? (
                             <code className="bg-slate-200 px-1.5 py-0.5 rounded text-slate-900 font-mono text-sm" {...props} />
                           ) : (
                             <pre className="bg-slate-900 text-slate-50 p-4 rounded-xl overflow-x-auto my-4 font-mono text-sm" {...props} />
                           ),
-                        strong: ({node, ...props}) => <strong className="font-bold text-slate-900" {...props} />,
-                        blockquote: ({node, ...props}) => <blockquote className="border-l-4 border-primary/30 pl-4 italic text-slate-600 my-4" {...props} />,
+                        strong: ({...props}) => <strong className="font-bold text-slate-900" {...props} />,
+                        blockquote: ({...props}) => <blockquote className="border-l-4 border-primary/30 pl-4 italic text-slate-600 my-4" {...props} />,
                       }}
                     >
                       {editedContent || "No content available."}

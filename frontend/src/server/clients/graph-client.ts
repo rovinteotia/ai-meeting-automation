@@ -1,4 +1,4 @@
-import { APP_LOG_PREFIX } from "@/config/constants";
+﻿import { APP_LOG_PREFIX } from "@/shared/config/constants";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
 export class GraphAuthError extends Error {
@@ -70,3 +70,4 @@ export async function logGraphApiFailure(
 
   logErrorTrace(`Graph API ${res.status} ${context}`, text);
 }
+

@@ -1,4 +1,4 @@
-"use server"
+﻿"use server"
 import "server-only";
 
 import { requireDashboardSession } from "@/features/auth/server/session";
@@ -14,8 +14,8 @@ import {
   type SyncResult,
   type DbMeetingRow,
   type OneDriveFile
-} from "@/features/onedrive/onedrive.types";
-import { APP_CONFIG } from "@/config/constants";
+} from "@/features/onedrive/types/onedrive.types";
+import { APP_CONFIG } from "@/shared/config/constants";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import {
@@ -31,12 +31,12 @@ import {
 import { cleanVttTranscript } from "@/shared/utils/transcript";
 import { toFilenames } from "@/features/meetings/lib/transcript-filenames";
 import { getTasks } from "@/features/tasks/server/tasks.service";
-import { MeetingTranscriptInsight } from "@/features/meetings/meeting.types";
+import { MeetingTranscriptInsight } from "@/features/meetings/types/meeting.types";
 import type { TranscriptRisk } from "@/features/meetings/lib/transcript-insight.schema";
 
-// ─── Utilities ────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Utilities â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-// ─── Server Actions ───────────────────────────────────────────────────────────
+// â”€â”€â”€ Server Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
@@ -301,7 +301,7 @@ async function syncMeetingsToOneDriveAction(): Promise<SyncResult> {
   }
 }
 
-/** ─── Private Helpers for Scalable Architecture ─────────────────────────────── */
+/** â”€â”€â”€ Private Helpers for Scalable Architecture â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 function normalizeRiskSeverity(severity: string): TranscriptRisk["severity"] {
   if (severity === "High" || severity === "Medium" || severity === "Low") {
@@ -366,3 +366,4 @@ async function fetchRawTranscriptForMeeting(accessToken: string, joinUrl: string
   const rawVtt = await getTranscriptContent(accessToken, onlineMeeting.id, bestMatch.id).catch(() => null);
   return rawVtt ? cleanVttTranscript(rawVtt) : null;
 }
+

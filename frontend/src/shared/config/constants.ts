@@ -16,6 +16,7 @@ export const ROUTES = {
   PROJECTS: "/projects",
   TASKS: "/tasks",
   ONEDRIVE: "/onedrive",
+  ONEDRIVE_FOLDER: "/onedrive/folder",
   LOGIN: "/login",
   AUTH_SIGN_IN: "/api/auth/signin",
 } as const;
@@ -23,4 +24,3 @@ export const ROUTES = {
 export const API = {
   GRAPH_BASE_URL: "https://graph.microsoft.com/v1.0",
 } as const;
-

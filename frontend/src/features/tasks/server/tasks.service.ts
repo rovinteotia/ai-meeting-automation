@@ -1,8 +1,8 @@
-import "server-only";
+﻿import "server-only";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
-import type { Task, RawTaskRow } from "@/features/tasks/tasks.types";
+import type { Task, RawTaskRow } from "@/features/tasks/types/tasks.types";
 
 const TASK_SELECT = `
   id,
@@ -82,3 +82,4 @@ export async function getTasksForOwner(ownerName: string): Promise<Task[]> {
 
   return mapTaskRows(data as unknown as RawTaskRow[]);
 }
+

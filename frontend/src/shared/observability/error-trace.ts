@@ -1,5 +1,5 @@
-import { ZodError } from "zod";
-import { APP_LOG_PREFIX } from "@/config/constants";
+﻿import { ZodError } from "zod";
+import { APP_LOG_PREFIX } from "@/shared/config/constants";
 
 type ErrorMetadata = Record<string, string | number | boolean | null | undefined>;
 
@@ -39,3 +39,4 @@ export function logErrorTrace(
 
   console.error(`${APP_LOG_PREFIX} ${JSON.stringify(payload, null, 2)}`);
 }
+

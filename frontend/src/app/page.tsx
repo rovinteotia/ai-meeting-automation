@@ -1,7 +1,7 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { ROUTES } from "@/config/constants";
+import { ROUTES } from "@/shared/config/constants";
 import {
   getAuthSession,
   hasValidAccessToken,
@@ -27,3 +27,4 @@ async function RootRedirect() {
 
   return null;
 }
+

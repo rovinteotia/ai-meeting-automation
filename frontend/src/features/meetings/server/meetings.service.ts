@@ -1,7 +1,7 @@
-import "server-only";
+﻿import "server-only";
 
-import type { OutlookEvent, OnlineMeeting, MeetingTranscript } from "@/features/meetings/meeting.types";
-import { API } from "@/config/constants";
+import type { OutlookEvent, OnlineMeeting, MeetingTranscript } from "@/features/meetings/types/meeting.types";
+import { API } from "@/shared/config/constants";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import {
   assertGraphAuth,
@@ -19,7 +19,7 @@ import { parseGraphDateTime } from "@/features/meetings/lib/meeting-time";
  * with optional date range filtering and custom sort order.
  *
  * Uses /me/calendarView which automatically expands recurring meeting
- * instances — unlike /me/events which returns the series parent only.
+ * instances â€” unlike /me/events which returns the series parent only.
  *
  * @param accessToken - A valid Azure AD access token with Calendars.Read scope
  * @param startFilter - ISO 8601 start datetime string (optional)
@@ -53,7 +53,7 @@ export async function getMeetings(
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
-      // Calendar data is private and token-bound — keep it out of Next's
+      // Calendar data is private and token-bound â€” keep it out of Next's
       // persistent Data Cache to avoid stale results across users.
       cache: "no-store",
     });
@@ -213,3 +213,4 @@ export function enrichMeetingsWithAnalyzedStatus(
     };
   });
 }
+

@@ -1,11 +1,11 @@
-import "server-only";
+﻿import "server-only";
 
 import { z } from "zod";
 import type {
   GraphChat,
   GraphChatMember,
-} from "@/features/projects/project.types";
-import { API } from "@/config/constants";
+} from "@/features/projects/types/project.types";
+import { API } from "@/shared/config/constants";
 import {
   GraphChatMemberSchema,
   GraphChatMessageSchema,
@@ -117,6 +117,48 @@ export async function getGroupChats(accessToken: string): Promise<GraphChat[]> {
   );
 }
 
+export async function getChatById(
+  accessToken: string,
+  chatId: string
+): Promise<GraphChat | null> {
+  const params = new URLSearchParams({
+    $select: "id,topic,chatType,createdDateTime,lastUpdatedDateTime,webUrl",
+  });
+  const url = `${API.GRAPH_BASE_URL}/me/chats/${encodeURIComponent(chatId)}?${params.toString()}`;
+
+  const res = await fetchGraphWithRetry(url, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    cache: "no-store",
+  });
+
+  await assertGraphAuth(res);
+
+  if (res.status === 404) {
+    return null;
+  }
+
+  if (!res.ok) {
+    const text = await res.text();
+    logErrorTrace("Failed to load a Teams chat from Microsoft Graph", text, {
+      chatId,
+      status: res.status,
+    });
+    return null;
+  }
+
+  const rawData = await res.json();
+  const parsed = GraphChatSchema.safeParse(rawData);
+
+  if (!parsed.success) {
+    logErrorTrace("Microsoft Graph returned an unexpected project details payload", parsed.error, {
+      chatId,
+    });
+    return null;
+  }
+
+  return isProjectEligibleChat(parsed.data) ? parsed.data : null;
+}
+
 export async function getChatMessageSnippets(
   accessToken: string,
   chatId: string
@@ -183,3 +225,4 @@ export async function getChatMembers(accessToken: string, chatId: string): Promi
 
   return members;
 }
+

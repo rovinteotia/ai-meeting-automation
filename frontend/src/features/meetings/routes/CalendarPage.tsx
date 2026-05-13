@@ -1,6 +1,6 @@
-import { DateFilterClient } from "@/features/meetings/components/DateFilterClient";
+﻿import { DateFilterClient } from "@/features/meetings/components/DateFilterClient";
 import { MeetingList } from "@/features/meetings/components/MeetingList";
-import { getCalendarPageData } from "@/features/meetings/server/calendar-page";
+import { getCalendarPageData } from "@/features/meetings/server/pages/calendar.page";
 import { createPageMetadata } from "@/shared/metadata/create-page-metadata";
 
 export const metadata = createPageMetadata({
@@ -42,3 +42,4 @@ export default async function CalendarPage({
     </div>
   );
 }
+

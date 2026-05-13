@@ -1,17 +1,19 @@
-import "server-only";
+﻿import "server-only";
 
 import type {
   PendingActionItem,
   RiskCounts,
+  RiskSeverity,
+  RiskSeverityKey,
   UpcomingMeeting,
   DetailedRisk,
   RiskSummary,
   ActionItemsSummary,
   AnalysedMeetingsSummary,
-} from "@/features/dashboard/dashboard.types";
-import type { OutlookEvent } from "@/features/meetings/meeting.types";
+} from "@/features/dashboard/types/dashboard.types";
+import type { OutlookEvent } from "@/features/meetings/types/meeting.types";
 import { getMeetings } from "@/features/meetings/server/meetings.service";
-import { API } from "@/config/constants";
+import { API } from "@/shared/config/constants";
 import {
   assertGraphAuth,
   fetchGraphWithRetry,
@@ -23,12 +25,11 @@ import { logErrorTrace } from "@/shared/observability/error-trace";
 const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
 const ONE_WEEK_IN_MS = 7 * ONE_DAY_IN_MS;
 const DASHBOARD_LIST_LIMIT = 12;
+const RISK_SEVERITIES: RiskSeverityKey[] = ["high", "medium", "low"];
 
 interface GraphResponse<T> {
   value?: T[];
 }
-
-
 
 interface RawActionItemRow {
   id: number;
@@ -43,6 +44,7 @@ interface RawActionItemRow {
 interface RawAnalysedMeetingRow {
   id: number;
   subject: string;
+  start_time: string;
   created_at: string;
 }
 
@@ -135,6 +137,32 @@ function mapGraphMeeting(meeting: GraphCalendarEvent): UpcomingMeeting {
   };
 }
 
+function getEmptyRiskCounts(): RiskCounts {
+  return { high: 0, medium: 0, low: 0 };
+}
+
+function normalizeRiskSeverity(severity: string): RiskSeverity {
+  const normalized = severity.trim().toLowerCase();
+
+  if (normalized === "high" || normalized === "low" || normalized === "medium") {
+    return (normalized.charAt(0).toUpperCase() + normalized.slice(1)) as RiskSeverity;
+  }
+
+  return "Medium";
+}
+
+function mapDetailedRiskRow(row: RawDetailedRiskRow): DetailedRisk {
+  return {
+    id: String(row.id),
+    risk: row.risk,
+    severity: normalizeRiskSeverity(row.severity),
+    mitigation: row.mitigation,
+    meetingSubject: row.insight?.subject ?? "Unknown meeting",
+    owner: row.owner,
+    fetchedAt: row.created_at,
+  };
+}
+
 /**
  * Fetches meetings from Microsoft Graph for the next seven days.
  *
@@ -210,7 +238,7 @@ export async function fetchUpcomingMeetingDelta(
 
 /**
  * Fetches all analysed meetings and the previous-week count for the KPI delta.
- * Replaces the former `fetchAnalysedTodayCount` + `fetchAnalysedMeetings` pair —
+ * Replaces the former `fetchAnalysedTodayCount` + `fetchAnalysedMeetings` pair.
  * `current` is derived on the caller side from `meetings.length` so the KPI count
  * is always identical to the rendered list length.
  *
@@ -224,8 +252,8 @@ export async function fetchAnalysedMeetings(): Promise<AnalysedMeetingsSummary> 
   const [meetingsResult, previousWeekResult] = await Promise.all([
     supabase
       .from("meeting_transcript_insights")
-      .select("id, subject, created_at", { count: "exact" })
-      .order("created_at", { ascending: false })
+      .select("id, subject, start_time, created_at", { count: "exact" })
+      .order("start_time", { ascending: false })
       .limit(DASHBOARD_LIST_LIMIT),
     supabase
       .from("meeting_transcript_insights")
@@ -242,7 +270,8 @@ export async function fetchAnalysedMeetings(): Promise<AnalysedMeetingsSummary> 
   const meetings = (meetingsResult.data as RawAnalysedMeetingRow[] ?? []).map((row) => ({
     id: String(row.id),
     subject: row.subject,
-    analyzedAt: row.created_at,
+    meetingStartTime: row.start_time,
+    summarizedAt: row.created_at,
   }));
 
   return {
@@ -264,19 +293,15 @@ export async function fetchRiskCounts(): Promise<RiskSummary> {
   const previousWeekEnd = new Date(now.getTime() - ONE_WEEK_IN_MS);
   const previousWeekStart = new Date(now.getTime() - 2 * ONE_WEEK_IN_MS);
 
-  const [highResult, mediumResult, lowResult, previousWeekResult] = await Promise.all([
-    supabase
-      .from("meeting_risk_analysis")
-      .select("*", { count: "exact", head: true })
-      .ilike("severity", "high"),
-    supabase
-      .from("meeting_risk_analysis")
-      .select("*", { count: "exact", head: true })
-      .ilike("severity", "medium"),
-    supabase
-      .from("meeting_risk_analysis")
-      .select("*", { count: "exact", head: true })
-      .ilike("severity", "low"),
+  const [severityResults, previousWeekResult] = await Promise.all([
+    Promise.all(
+      RISK_SEVERITIES.map((severity) =>
+        supabase
+          .from("meeting_risk_analysis")
+          .select("*", { count: "exact", head: true })
+          .ilike("severity", severity)
+      )
+    ),
     supabase
       .from("meeting_risk_analysis")
       .select("*", { count: "exact", head: true })
@@ -284,16 +309,16 @@ export async function fetchRiskCounts(): Promise<RiskSummary> {
       .lt("created_at", previousWeekEnd.toISOString()),
   ]);
 
-  if (highResult.error || mediumResult.error || lowResult.error) {
-    logErrorTrace("Failed to fetch risk counts", highResult.error ?? mediumResult.error ?? lowResult.error);
-    return { counts: { high: 0, medium: 0, low: 0 }, total: 0, previousWeekTotal: 0 };
+  const failedResult = severityResults.find((result) => result.error);
+  if (failedResult?.error) {
+    logErrorTrace("Failed to fetch risk counts", failedResult.error);
+    return { counts: getEmptyRiskCounts(), total: 0, previousWeekTotal: 0 };
   }
 
-  const counts: RiskCounts = {
-    high: highResult.count ?? 0,
-    medium: mediumResult.count ?? 0,
-    low: lowResult.count ?? 0,
-  };
+  const counts = RISK_SEVERITIES.reduce<RiskCounts>((acc, severity, index) => {
+    acc[severity] = severityResults[index]?.count ?? 0;
+    return acc;
+  }, getEmptyRiskCounts());
 
   return {
     counts,
@@ -310,39 +335,38 @@ export async function fetchRiskCounts(): Promise<RiskSummary> {
 export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
   const supabase = getSupabaseAdmin();
 
-  const { data, error } = await supabase
-    .from("meeting_risk_analysis")
-    .select(
-      `
-      id,
-      risk,
-      severity,
-      mitigation,
-      owner,
-      created_at,
-      insight:meeting_transcript_insights (
-        subject
+  const results = await Promise.all(
+    RISK_SEVERITIES.map((severity) =>
+      supabase
+        .from("meeting_risk_analysis")
+        .select(
+          `
+          id,
+          risk,
+          severity,
+          mitigation,
+          owner,
+          created_at,
+          insight:meeting_transcript_insights (
+            subject
+          )
+        `
+        )
+        .ilike("severity", severity)
+        .order("created_at", { ascending: false })
+        .limit(DASHBOARD_LIST_LIMIT)
       )
-    `
-    )
-    .order("created_at", { ascending: false })
-    .limit(DASHBOARD_LIST_LIMIT);
+    );
 
-  if (error) {
-    logErrorTrace("Failed to fetch detailed risks", error);
+  const failedResult = results.find((result) => result.error);
+  if (failedResult?.error) {
+    logErrorTrace("Failed to fetch detailed risks", failedResult.error);
     return [];
   }
 
-  return ((data ?? []) as unknown as RawDetailedRiskRow[]).map((row) => ({
-    id: String(row.id),
-    risk: row.risk,
-    severity: (row.severity.charAt(0).toUpperCase() +
-      row.severity.slice(1).toLowerCase()) as "High" | "Medium" | "Low",
-    mitigation: row.mitigation,
-    meetingSubject: row.insight?.subject ?? "Unknown meeting",
-    owner: row.owner,
-    fetchedAt: row.created_at,
-  }));
+  return results
+    .flatMap((result) => ((result.data ?? []) as unknown as RawDetailedRiskRow[]).map(mapDetailedRiskRow))
+    .sort((a, b) => new Date(b.fetchedAt).getTime() - new Date(a.fetchedAt).getTime());
 }
 
 /**
@@ -429,3 +453,4 @@ export async function fetchPendingActionItems(userName: string): Promise<ActionI
 export function buildKpiDelta(current: number, previous: number, noun?: string) {
   return formatDelta(current, previous, noun);
 }
+

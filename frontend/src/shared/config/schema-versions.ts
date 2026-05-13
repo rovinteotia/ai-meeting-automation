@@ -5,4 +5,4 @@
  */
 
 export const PROJECT_ANALYSIS_VERSION = 6;
-export const TRANSCRIPT_SUMMARY_VERSION = 5;
+export const TRANSCRIPT_SUMMARY_VERSION = 7;

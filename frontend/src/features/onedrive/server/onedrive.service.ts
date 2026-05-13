@@ -1,13 +1,13 @@
-import "server-only";
+﻿import "server-only";
 
-import { API } from "@/config/constants";
+import { API } from "@/shared/config/constants";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import {
   assertGraphAuth,
   fetchGraphWithRetry,
   logGraphApiFailure,
 } from "@/server/clients/graph-client";
-import type { OneDriveDriveItem } from "@/features/onedrive/onedrive.types";
+import type { OneDriveDriveItem } from "@/features/onedrive/types/onedrive.types";
 
 /**
  * Ensures a folder exists in the OneDrive root.
@@ -283,3 +283,4 @@ export async function renameOneDriveItem(
     throw new Error(`Failed to rename OneDrive item: ${itemId}`);
   }
 }
+

@@ -1,5 +1,5 @@
-import { Suspense } from "react";
-import { ROUTES } from "@/config/constants";
+﻿import { Suspense } from "react";
+import { ROUTES } from "@/shared/config/constants";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import {
   getAuthSession,
@@ -36,3 +36,4 @@ async function LoginContent({ searchParams }: LoginPageProps) {
 function LoginFallback() {
   return <LoginForm callbackUrl={ROUTES.DASHBOARD} />;
 }
+

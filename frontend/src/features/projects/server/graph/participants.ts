@@ -1,5 +1,5 @@
-import "server-only";
-import type { GraphChatMember } from "@/features/projects/project.types";
+﻿import "server-only";
+import type { GraphChatMember } from "@/features/projects/types/project.types";
 import type { ChatMessageSnippet } from "@/features/projects/server/ai/service";
 
 // ---------------------------------------------------------------------------
@@ -50,3 +50,4 @@ export function labelProjectManager(participants: string[], managerName: string 
     p.trim().toLocaleLowerCase() === normalized ? `${p} (Project Manager)` : p
   );
 }
+

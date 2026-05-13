@@ -1,10 +1,10 @@
-import "server-only";
+﻿import "server-only";
 
 import type { Session } from "next-auth";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { ROUTES } from "@/config/constants";
+import { ROUTES } from "@/shared/config/constants";
 import { authOptions } from "@/features/auth/server/auth-options";
 import { GraphAuthError } from "@/server/clients/graph-client";
 
@@ -46,3 +46,4 @@ export function redirectOnGraphAuthError(error: unknown): void {
     redirect(ROUTES.LOGIN);
   }
 }
+

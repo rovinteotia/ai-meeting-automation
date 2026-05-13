@@ -1,4 +1,4 @@
-import type { Project } from "@/features/projects/project.types";
+﻿import type { Project } from "@/features/projects/types/project.types";
 
 
 export function isFallbackProjectSummary(summary: string): boolean {
@@ -45,4 +45,5 @@ export function getParticipantDisplayValues(project: Project): string[] {
 
   return participants;
 }
+
 

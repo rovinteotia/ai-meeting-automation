@@ -1,19 +1,23 @@
-import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
+﻿import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
 import { OneDriveFolderView } from "@/features/onedrive/components/OneDriveFolderView";
 import { 
   listOneDriveFiles,
   listOneDriveRootFolders,
 } from "@/features/onedrive/server/onedrive.service";
-import { APP_CONFIG } from "@/config/constants";
+import { APP_CONFIG } from "@/shared/config/constants";
+import {
+  getSupportedOneDriveFolder,
+} from "@/features/onedrive/lib/folders";
 
-interface OneDriveFolderPageProps {
-  searchParams: Promise<{ folder?: string }>;
-}
+type OneDriveFolderPageProps = {
+  searchParams: Promise<{ folder?: string | string[] }>;
+};
 
 export default async function OneDriveFolderPage({ searchParams }: OneDriveFolderPageProps) {
   return withDashboardSession(async (session) => {
     const { folder } = await searchParams;
-    const selectedFolder = getSupportedFolder(folder);
+    const folderValue = Array.isArray(folder) ? folder[0] : folder;
+    const selectedFolder = getSupportedOneDriveFolder(folderValue);
 
     const [rootFolders, selectedFiles] = await Promise.all([
       listOneDriveRootFolders(session.accessToken),
@@ -39,14 +43,3 @@ export default async function OneDriveFolderPage({ searchParams }: OneDriveFolde
   });
 }
 
-function getSupportedFolder(folder: string | undefined): string | null {
-  if (
-    folder === APP_CONFIG.ONEDRIVE_FOLDER ||
-    folder === APP_CONFIG.TRANSCRIPTS_FOLDER ||
-    folder === APP_CONFIG.TASKS_FOLDER
-  ) {
-    return folder;
-  }
-
-  return null;
-}

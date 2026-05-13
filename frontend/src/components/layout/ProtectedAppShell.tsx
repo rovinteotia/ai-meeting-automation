@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { requireDashboardSession } from "@/features/auth/server/session";
 
@@ -8,6 +9,7 @@ interface ProtectedAppShellProps {
 export async function ProtectedAppShell({
   children,
 }: ProtectedAppShellProps) {
+  await connection();
   const session = await requireDashboardSession();
 
   return (

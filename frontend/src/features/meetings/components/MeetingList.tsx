@@ -1,5 +1,5 @@
-import { MeetingCardClient } from "@/features/meetings/components/MeetingCardClient";
-import type { OutlookEvent } from "@/features/meetings/meeting.types";
+﻿import { MeetingCardClient } from "@/features/meetings/components/MeetingCardClient";
+import type { OutlookEvent } from "@/features/meetings/types/meeting.types";
 
 interface MeetingListProps {
   meetings: OutlookEvent[];
@@ -25,3 +25,4 @@ export function MeetingList({ meetings }: MeetingListProps) {
     </div>
   );
 }
+

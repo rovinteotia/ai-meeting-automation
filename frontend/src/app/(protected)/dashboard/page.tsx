@@ -1,4 +1,4 @@
-import {
+﻿import {
   buildKpiDelta,
   fetchAnalysedMeetings,
   fetchDetailedRisks,
@@ -7,7 +7,7 @@ import {
   fetchUpcomingMeetingDelta,
   fetchUpcomingMeetings,
 } from "@/features/dashboard/server/dashboard.service";
-import type { KpiData } from "@/features/dashboard/dashboard.types";
+import type { KpiData } from "@/features/dashboard/types/dashboard.types";
 import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
 import { DashboardView } from "@/features/dashboard/components/DashboardView";
 
@@ -77,3 +77,4 @@ export default async function DashboardPage() {
     );
   });
 }
+

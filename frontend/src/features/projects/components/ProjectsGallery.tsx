@@ -1,4 +1,4 @@
-import type React from "react";
+﻿import type React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -20,7 +20,7 @@ import {
   getParticipantDisplayValues,
   isFallbackProjectSummary,
 } from "@/features/projects/lib/project-view";
-import type { Project } from "@/features/projects/project.types";
+import type { Project } from "@/features/projects/types/project.types";
 
 interface ProjectsGalleryProps {
   projects: Project[];
@@ -151,3 +151,4 @@ function InfoRow({
     </div>
   );
 }
+

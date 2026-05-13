@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { APP_CONFIG } from "@/config/constants";
+﻿import type { Metadata } from "next";
+import { APP_CONFIG } from "@/shared/config/constants";
 
 type CreatePageMetadataInput = {
   title: string;
@@ -22,3 +22,4 @@ export function createPageMetadata({
     },
   };
 }
+

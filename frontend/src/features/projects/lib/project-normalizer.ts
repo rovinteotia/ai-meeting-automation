@@ -1,9 +1,9 @@
-import type {
+﻿import type {
   Project,
   ProjectHealth,
   ProjectKnowledgeSource,
   ProjectSignal,
-} from "@/features/projects/project.types";
+} from "@/features/projects/types/project.types";
 
 type PartialProject = Partial<Project> & Pick<Project, "id" | "name" | "source">;
 
@@ -143,3 +143,4 @@ export function normalizeStoredProject(project: PartialProject): Project {
     webUrl: normalizeOptionalString(project.webUrl) ?? null,
   };
 }
+

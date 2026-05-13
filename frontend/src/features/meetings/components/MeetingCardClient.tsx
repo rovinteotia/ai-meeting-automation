@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { ExternalLink, CheckCircle2 } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
-import type { MeetingTranscriptInsight, OutlookEvent } from "@/features/meetings/meeting.types";
+import type { MeetingTranscriptInsight, OutlookEvent } from "@/features/meetings/types/meeting.types";
 import {
   formatMeetingDate,
   formatMeetingTime,
@@ -145,3 +145,4 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
     </Card>
   );
 }
+

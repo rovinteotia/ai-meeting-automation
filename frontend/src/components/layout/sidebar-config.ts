@@ -1,13 +1,14 @@
-import { 
-  Calendar, 
+import {
+  Calendar,
   FolderKanban,
-  LayoutDashboard, 
+  LayoutDashboard,
   CheckSquare,
   Cloud,
   Folder,
 } from "lucide-react"
-import { ROUTES } from "@/config/constants"
+import { ROUTES } from "@/shared/config/constants"
 import React from "react"
+import { buildOneDriveFolderHref } from "@/features/onedrive/lib/folders"
 
 interface NavSubItem {
   title: string
@@ -46,15 +47,14 @@ export const sidebarItems: NavItem[] = [
   },
   {
     title: "OneDrive",
-    href: `${ROUTES.ONEDRIVE}/folder`,
+    href: buildOneDriveFolderHref(),
     icon: Cloud,
-    showArrow: false, // User requested to hide the arrow
     items: [
       {
         title: "My Workspace",
-        href: `${ROUTES.ONEDRIVE}/folder`,
+        href: buildOneDriveFolderHref(),
         icon: Folder,
       },
     ],
   },
-];
+]

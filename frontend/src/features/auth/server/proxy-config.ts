@@ -1,6 +1,6 @@
-import "server-only";
+﻿import "server-only";
 import { withAuth } from "next-auth/middleware";
-import { ROUTES } from "@/config/constants";
+import { ROUTES } from "@/shared/config/constants";
 
 export const authProxy = withAuth({
   callbacks: {
@@ -11,3 +11,4 @@ export const authProxy = withAuth({
     signIn: ROUTES.LOGIN,
   },
 });
+

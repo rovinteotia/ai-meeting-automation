@@ -1,8 +1,8 @@
-import "server-only";
+﻿import "server-only";
 
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectKnowledgeSource } from "@/features/projects/project.types";
+import type { ProjectKnowledgeSource } from "@/features/projects/types/project.types";
 
 const DOCUMENTATION_DIR = path.join(process.cwd(), "..", "documentation");
 const MAX_MATCHED_SOURCES = 3;
@@ -81,7 +81,7 @@ async function loadKnowledgeDocuments(): Promise<KnowledgeDocument[]> {
   try {
     entries = await readdir(DOCUMENTATION_DIR, { withFileTypes: true });
   } catch {
-    // documentation directory is absent or unreadable — skip gracefully
+    // documentation directory is absent or unreadable â€” skip gracefully
     return [];
   }
 
@@ -130,3 +130,4 @@ export async function resolveProjectKnowledgeContext(input: {
     excerpts: ranked.flatMap(({ document }) => getTopSections(document.content, queryTokens)),
   };
 }
+
