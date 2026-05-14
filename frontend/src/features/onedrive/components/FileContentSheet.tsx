@@ -14,10 +14,15 @@ import {
 } from "@/components/ui"
 import { Button } from "@/components/ui/button"
 import { Loader2, FileText } from "lucide-react"
-import { getOneDriveFileContentAction } from "@/features/onedrive/server/onedrive.action"
+import {
+  getOneDriveFileContentAction,
+  updateOneDriveFileContentAction,
+} from "@/features/onedrive/server/onedrive.action"
 import { logErrorTrace } from "@/shared/observability/error-trace"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
+import { toast } from "sonner"
+import { useRouter } from "next/navigation"
 
 interface FileContentSheetProps {
   itemId: string
@@ -26,9 +31,11 @@ interface FileContentSheetProps {
 }
 
 export function FileContentSheet({ itemId, fileName, trigger }: FileContentSheetProps) {
+  const router = useRouter()
   const [content, setContent] = React.useState<string | null>(null)
   const [editedContent, setEditedContent] = React.useState<string | null>(null)
   const [isLoading, setIsLoading] = React.useState(false)
+  const [isSaving, setIsSaving] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [activeTab, setActiveTab] = React.useState("preview")
 
@@ -39,7 +46,7 @@ export function FileContentSheet({ itemId, fileName, trigger }: FileContentSheet
     setError(null)
 
     try {
-      const result = await getOneDriveFileContentAction(itemId)
+      const result = await getOneDriveFileContentAction(itemId, fileName)
       if (result.success) {
         setContent(result.content ?? null)
         setEditedContent(result.content ?? null)
@@ -51,6 +58,33 @@ export function FileContentSheet({ itemId, fileName, trigger }: FileContentSheet
       setError("An unexpected error occurred while fetching content.")
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const handleSave = async () => {
+    if (editedContent === null || editedContent === content || isSaving) return
+
+    setIsSaving(true)
+    setError(null)
+
+    try {
+      const result = await updateOneDriveFileContentAction(itemId, editedContent)
+      if (result.success) {
+        setContent(editedContent)
+        setActiveTab("preview")
+        toast.success("File saved successfully")
+        router.refresh()
+      } else {
+        const message = result.error ?? "Failed to save content"
+        setError(message)
+        toast.error(message)
+      }
+    } catch (err) {
+      logErrorTrace("FileContentSheet: save failed", err)
+      setError("An unexpected error occurred while saving content.")
+      toast.error("An unexpected error occurred while saving content.")
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -136,11 +170,17 @@ export function FileContentSheet({ itemId, fileName, trigger }: FileContentSheet
                           size="sm" 
                           onClick={() => setEditedContent(content)}
                           className="text-slate-500"
+                          disabled={isSaving}
                         >
                           Reset
                         </Button>
-                        <Button size="sm" className="shadow-md shadow-primary/20">
-                          Save Changes
+                        <Button
+                          size="sm"
+                          className="shadow-md shadow-primary/20"
+                          onClick={handleSave}
+                          disabled={isSaving}
+                        >
+                          {isSaving ? "Saving..." : "Save Changes"}
                         </Button>
                       </div>
                     )}

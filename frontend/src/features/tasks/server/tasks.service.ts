@@ -83,3 +83,24 @@ export async function getTasksForOwner(ownerName: string): Promise<Task[]> {
   return mapTaskRows(data as unknown as RawTaskRow[]);
 }
 
+export async function getTaskById(taskId: number): Promise<Task | null> {
+  const supabase = getSupabaseAdmin();
+
+  const { data, error } = await supabase
+    .from("meeting_action_items")
+    .select(TASK_SELECT)
+    .eq("id", taskId)
+    .maybeSingle();
+
+  if (error) {
+    logErrorTrace("Failed to fetch task by id", error, { taskId });
+    return null;
+  }
+
+  if (!data) {
+    return null;
+  }
+
+  return mapTaskRows([data as unknown as RawTaskRow])[0] ?? null;
+}
+

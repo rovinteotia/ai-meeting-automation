@@ -233,6 +233,44 @@ export async function uploadOneDriveFile(
 }
 
 /**
+ * Overwrites the content of an existing OneDrive file by item ID.
+ *
+ * @param accessToken - A valid Azure AD access token
+ * @param itemId      - The OneDrive file item ID
+ * @param content     - The markdown content to write
+ */
+export async function updateOneDriveFileContent(
+  accessToken: string,
+  itemId: string,
+  content: string
+): Promise<void> {
+  const url = `${API.GRAPH_BASE_URL}/me/drive/items/${itemId}/content`;
+
+  let res: Response;
+
+  try {
+    res = await fetchGraphWithRetry(url, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "text/markdown",
+      },
+      body: content,
+    });
+  } catch (networkError) {
+    logErrorTrace(`Network error updating OneDrive file (${itemId})`, networkError);
+    throw networkError;
+  }
+
+  await assertGraphAuth(res);
+
+  if (!res.ok) {
+    await logGraphApiFailure(`updating OneDrive file (${itemId})`, res);
+    throw new Error(`Update failed for ${itemId}: HTTP ${res.status}`);
+  }
+}
+
+/**
  * Deletes a specific item (file or folder) from OneDrive.
  *
  * @param accessToken - A valid Azure AD access token

@@ -125,17 +125,15 @@ export function buildTaskMarkdown(task: {
   const date = task.meetingDate ? new Date(task.meetingDate).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" }) : "N/A";
 
   let md = `# Task: ${task.task}\n\n`;
-  md += `**Meeting:** ${task.meetingSubject}\n`;
-  md += `**Meeting Date:** ${date}\n`;
-  md += `**Owner:** ${task.owner ?? "Unassigned"}\n`;
+  md += `**Meeting:** ${task.meetingSubject}  \n`;
+  md += `**Meeting Date:** ${date}  \n`;
+  md += `**Owner:** ${task.owner ?? "Unassigned"}  \n`;
   md += `**Deadline:** ${task.deadlineText ?? "None"}\n\n`;
   md += `---\n\n`;
 
   if (task.notes) {
     md += `## Notes\n${task.notes}\n\n`;
   }
-
-  md += `_Automatically archived from AI Meeting Automation._\n`;
 
   return md;
 }

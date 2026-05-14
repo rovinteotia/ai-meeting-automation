@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
   //   npm install --save-dev babel-plugin-react-compiler
   // Then add inside experimental: { reactCompiler: true }
   // Ref: NEXTJS15_BEST_PRACTICES.md section 13, React Compiler Integration
+  experimental: {
+    cacheComponents: true,
+  },
   turbopack: {
     root: path.resolve(__dirname),
   },

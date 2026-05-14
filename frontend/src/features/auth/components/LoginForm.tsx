@@ -1,10 +1,9 @@
-﻿"use client";
+"use client";
 
-import { useState } from "react";
-import { signIn } from "next-auth/react";
+import { useEffect, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
-import { APP_CONFIG } from "@/shared/config/constants";
+import { APP_CONFIG, ROUTES } from "@/shared/config/constants";
 import { MicrosoftLogo } from "@/features/auth/components/MicrosoftLogo";
 
 interface LoginFormProps {
@@ -13,12 +12,47 @@ interface LoginFormProps {
 
 export function LoginForm({ callbackUrl }: LoginFormProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [csrfToken, setCsrfToken] = useState("");
+  const [isPreparingAuth, setIsPreparingAuth] = useState(true);
 
-  async function handleMicrosoftSignIn() {
+  useEffect(() => {
+    let isMounted = true;
+
+    async function prepareAuthForm() {
+      try {
+        const response = await fetch("/api/auth/csrf", {
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+
+        const data = (await response.json()) as { csrfToken?: string };
+
+        if (isMounted) {
+          setCsrfToken(data.csrfToken ?? "");
+        }
+      } catch {
+        if (isMounted) {
+          setCsrfToken("");
+        }
+      } finally {
+        if (isMounted) {
+          setIsPreparingAuth(false);
+        }
+      }
+    }
+
+    void prepareAuthForm();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  function handleMicrosoftSignIn() {
     setIsLoading(true);
-    await signIn("azure-ad", { callbackUrl });
-    setIsLoading(false);
   }
+
+  const isButtonDisabled = isLoading || isPreparingAuth || !csrfToken;
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top,hsl(var(--primary)/0.18),transparent_45%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--muted)/0.45))] px-4 py-10">
@@ -38,19 +72,28 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
         </CardHeader>
 
         <CardContent className="space-y-6">
-          <Button className="h-12 w-full text-base font-medium" onClick={handleMicrosoftSignIn} disabled={isLoading}>
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Redirecting...
-              </>
-            ) : (
-              <>
-                <MicrosoftLogo className="mr-3 h-5 w-5" />
-                Continue with Microsoft
-              </>
-            )}
-          </Button>
+          <form
+            action={`${ROUTES.AUTH_SIGN_IN}/azure-ad`}
+            method="post"
+            onSubmit={handleMicrosoftSignIn}
+          >
+            <input type="hidden" name="csrfToken" value={csrfToken} />
+            <input type="hidden" name="callbackUrl" value={callbackUrl} />
+
+            <Button className="h-12 w-full text-base font-medium" type="submit" disabled={isButtonDisabled}>
+              {isLoading || isPreparingAuth ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  {isPreparingAuth ? "Preparing sign-in..." : "Redirecting..."}
+                </>
+              ) : (
+                <>
+                  <MicrosoftLogo className="mr-3 h-5 w-5" />
+                  Continue with Microsoft
+                </>
+              )}
+            </Button>
+          </form>
 
           <p className="text-center text-xs leading-5 text-muted-foreground">
             Your Microsoft account is used only to read the meetings, chats, and transcript data needed for this workspace.
@@ -60,4 +103,3 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
     </div>
   );
 }
-

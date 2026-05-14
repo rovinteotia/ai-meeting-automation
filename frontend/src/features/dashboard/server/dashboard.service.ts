@@ -253,8 +253,7 @@ export async function fetchAnalysedMeetings(): Promise<AnalysedMeetingsSummary> 
     supabase
       .from("meeting_transcript_insights")
       .select("id, subject, start_time, created_at", { count: "exact" })
-      .order("start_time", { ascending: false })
-      .limit(DASHBOARD_LIST_LIMIT),
+      .order("start_time", { ascending: false }),
     supabase
       .from("meeting_transcript_insights")
       .select("*", { count: "exact", head: true })
@@ -444,7 +443,7 @@ export async function fetchPendingActionItems(userName: string): Promise<ActionI
   });
 
   return {
-    items: sortedItems.slice(0, 3),
+    items: sortedItems,
     totalCount: count ?? items.length,
     overdueCount: overdueResult.count ?? items.filter((item) => item.status === "overdue").length,
   };

@@ -6,6 +6,7 @@ import {
   listOneDriveFiles, 
   getOneDriveFileContent, 
   uploadOneDriveFile, 
+  updateOneDriveFileContent,
   deleteOneDriveItem,
   renameOneDriveItem,
   ensureOneDriveFolder 
@@ -30,7 +31,7 @@ import {
 } from "@/shared/utils/transcript-markdown";
 import { cleanVttTranscript } from "@/shared/utils/transcript";
 import { toFilenames } from "@/features/meetings/lib/transcript-filenames";
-import { getTasks } from "@/features/tasks/server/tasks.service";
+import { getTaskById, getTasks } from "@/features/tasks/server/tasks.service";
 import { MeetingTranscriptInsight } from "@/features/meetings/types/meeting.types";
 import type { TranscriptRisk } from "@/features/meetings/lib/transcript-insight.schema";
 
@@ -40,10 +41,23 @@ import type { TranscriptRisk } from "@/features/meetings/lib/transcript-insight.
 
 
 
-export async function getOneDriveFileContentAction(itemId: string) {
+export async function getOneDriveFileContentAction(itemId: string, fileName?: string) {
   const session = await requireDashboardSession();
   try {
-    const content = await getOneDriveFileContent(session.accessToken, itemId);
+    let content = await getOneDriveFileContent(session.accessToken, itemId);
+
+    if (!content.trim() && fileName?.startsWith("Task_")) {
+      const repairedContent = await rebuildTaskMarkdownIfPossible(
+        session.accessToken,
+        itemId,
+        fileName
+      );
+
+      if (repairedContent) {
+        content = repairedContent;
+      }
+    }
+
     return { success: true, content };
   } catch (error) {
     logErrorTrace("Error fetching OneDrive file content", error);
@@ -59,6 +73,17 @@ export async function renameOneDriveItemAction(itemId: string, newName: string) 
   } catch (error) {
     logErrorTrace("Error renaming OneDrive item", error);
     return { success: false, error: "Failed to rename item" };
+  }
+}
+
+export async function updateOneDriveFileContentAction(itemId: string, content: string) {
+  const session = await requireDashboardSession();
+  try {
+    await updateOneDriveFileContent(session.accessToken, itemId, content);
+    return { success: true };
+  } catch (error) {
+    logErrorTrace("Error updating OneDrive file content", error, { itemId });
+    return { success: false, error: "Failed to save file changes" };
   }
 }
 
@@ -140,9 +165,11 @@ export async function syncTasksToOneDriveAction(): Promise<SyncResult> {
       const safeSubject = t.meetingSubject.replace(/[^a-z0-9]/gi, '_').substring(0, 50);
       const filename = `Task_${t.id}_${safeSubject}.md`;
       expectedNames.add(filename);
+      const content = buildTaskMarkdown(t);
 
-      if (!currentFilesMap.has(filename)) {
-        const content = buildTaskMarkdown(t);
+      const existingFileId = currentFilesMap.get(filename);
+
+      if (!existingFileId) {
         syncPromises.push(
           uploadOneDriveFile(session.accessToken, APP_CONFIG.TASKS_FOLDER, filename, content)
             .then(() => { uploaded++; })
@@ -152,7 +179,22 @@ export async function syncTasksToOneDriveAction(): Promise<SyncResult> {
             })
         );
       } else {
-        skipped++;
+        syncPromises.push(
+          getOneDriveFileContent(session.accessToken, existingFileId)
+            .then(async (existingContent) => {
+              if (existingContent === content) {
+                skipped++;
+                return;
+              }
+
+              await updateOneDriveFileContent(session.accessToken, existingFileId, content);
+              uploaded++;
+            })
+            .catch(err => {
+              console.error(`Failed to reconcile task ${t.id}:`, err);
+              failed++;
+            })
+        );
       }
     }
 
@@ -365,5 +407,27 @@ async function fetchRawTranscriptForMeeting(accessToken: string, joinUrl: string
 
   const rawVtt = await getTranscriptContent(accessToken, onlineMeeting.id, bestMatch.id).catch(() => null);
   return rawVtt ? cleanVttTranscript(rawVtt) : null;
+}
+
+async function rebuildTaskMarkdownIfPossible(
+  accessToken: string,
+  itemId: string,
+  fileName: string
+): Promise<string | null> {
+  const taskIdMatch = fileName.match(/^Task_(\d+)_/i);
+  const taskId = taskIdMatch ? Number(taskIdMatch[1]) : Number.NaN;
+
+  if (!Number.isFinite(taskId)) {
+    return null;
+  }
+
+  const task = await getTaskById(taskId);
+  if (!task) {
+    return null;
+  }
+
+  const content = buildTaskMarkdown(task);
+  await updateOneDriveFileContent(accessToken, itemId, content);
+  return content;
 }
 
