@@ -25,6 +25,7 @@ import {
   getStoredTranscriptInsight,
   storeTranscriptInsight,
 } from "@/features/meetings/server/store/transcript-insight.store";
+import { toFilenames } from "@/features/meetings/lib/transcript-filenames";
 import type {
   MeetingTranscript,
   MeetingTranscriptInsight,
@@ -1162,6 +1163,8 @@ type InsightRow = {
   raw_summary: string | null;
   subject: string;
   start_time: string;
+  end_time: string;
+  join_url: string;
   meeting_speaker_key_points: { speaker: string; point: string }[];
   meeting_action_items: {
     task: string;
@@ -1185,6 +1188,29 @@ type InsightRow = {
   }[];
 };
 
+function extractTranscriptBodyFromMarkdown(markdown: string): string {
+  return markdown
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => {
+      if (!line) {
+        return false;
+      }
+
+      if (line === "---" || line === "_No transcript content available._") {
+        return false;
+      }
+
+      if (line.startsWith("# Raw Transcript:") || line.startsWith("**Date:**")) {
+        return false;
+      }
+
+      return true;
+    })
+    .join("\n")
+    .trim();
+}
+
 /**
  * Fetches a stored transcript insight by its `meeting_transcript_insights` row ID.
  * Used on the dashboard to open already-analysed meetings without re-running the LLM.
@@ -1202,7 +1228,7 @@ export async function fetchInsightByInsightIdAction(
       .from("meeting_transcript_insights")
       .select(
         `
-        id, raw_summary, subject, start_time,
+        id, raw_summary, subject, start_time, end_time, join_url,
         meeting_action_items (task, owner, deadline_text, deadline_iso, notes),
         meeting_key_decisions (decision),
         meeting_follow_up_activities (activity, owner, deadline_text, deadline_iso),
@@ -1224,24 +1250,33 @@ export async function fetchInsightByInsightIdAction(
 
     const row = data as InsightRow;
 
-    // Fetch raw transcript from OneDrive â€” it is never stored in the DB.
-    // The filename matches what generateTranscriptAction uploads.
+    // Fetch raw transcript from OneDrive first, then fall back to Graph if needed.
     let rawTranscript = "";
     try {
-      const safeSubject = row.subject.replace(/[^a-zA-Z0-9 ]/g, "").trim().replace(/ /g, "_");
-      const dateSlug = new Date(row.start_time).toISOString().slice(0, 10);
-      const expectedFilename = `${safeSubject}_${dateSlug}_Transcript.md`;
+      const expectedFilename = toFilenames(row.subject, row.start_time).transcript;
 
       const files = await listOneDriveFiles(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER);
-      const match = files.find(
-        (f) => f.name === expectedFilename
-      );
+      const match = files.find((f) => f.name === expectedFilename);
 
       if (match?.id) {
-        rawTranscript = await getOneDriveFileContent(session.accessToken, match.id);
+        const archivedTranscript = await getOneDriveFileContent(session.accessToken, match.id);
+        rawTranscript = extractTranscriptBodyFromMarkdown(archivedTranscript);
       }
     } catch (oneDriveErr) {
       logErrorTrace("fetchInsightByInsightIdAction: OneDrive transcript fetch failed", oneDriveErr);
+    }
+
+    if (!rawTranscript && row.join_url && row.end_time) {
+      try {
+        const transcriptResult = await fetchMeetingTranscript(
+          session.accessToken,
+          row.join_url,
+          row.end_time
+        );
+        rawTranscript = transcriptResult?.fullTranscriptContent ?? "";
+      } catch (graphErr) {
+        logErrorTrace("fetchInsightByInsightIdAction: Graph transcript fallback failed", graphErr);
+      }
     }
 
     const insight: MeetingTranscriptInsight = {
@@ -1282,4 +1317,3 @@ export async function fetchInsightByInsightIdAction(
     return { success: false, error: message };
   }
 }
-
