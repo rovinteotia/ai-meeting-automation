@@ -1,1 +1,7 @@
-export { default, metadata } from "@/features/projects/routes/ProjectsPage";
+import ProjectsPage, {
+  metadata,
+} from "@/features/projects/routes/ProjectsPage";
+
+export { metadata };
+
+export default ProjectsPage;

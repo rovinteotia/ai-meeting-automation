@@ -1,8 +1,9 @@
-﻿import type {
+import type {
   RequestContext,
   RequestDetails,
   RequestError,
 } from "@/shared/observability/request-error";
+import { initializeObservability } from "@/shared/observability/observability-reporting";
 import { reportRequestError } from "@/shared/observability/request-error";
 
 export async function onRequestError(
@@ -14,6 +15,5 @@ export async function onRequestError(
 }
 
 export function register() {
-  // Initialize observability SDKs here when needed.
+  initializeObservability();
 }
-

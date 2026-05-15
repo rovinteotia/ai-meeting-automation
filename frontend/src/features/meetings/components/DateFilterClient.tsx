@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 import {
   Button,
@@ -18,15 +18,40 @@ import {
   SelectValue,
 } from "@/components/ui";
 
-export function DateFilterClient() {
+interface DateFilterClientProps {
+  currentFilter: string;
+  currentStart?: string;
+  currentEnd?: string;
+}
+
+export function DateFilterClient({
+  currentFilter,
+  currentStart,
+  currentEnd,
+}: DateFilterClientProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   const [isCustomOpen, setIsCustomOpen] = React.useState(false);
   const [customStart, setCustomStart] = React.useState<Date | undefined>(undefined);
   const [customEnd, setCustomEnd] = React.useState<Date | undefined>(undefined);
 
-  const currentFilter = searchParams.get("filter") || "upcoming";
+  function buildBaseParams() {
+    const params = new URLSearchParams();
+
+    if (currentFilter) {
+      params.set("filter", currentFilter);
+    }
+
+    if (currentStart) {
+      params.set("start", currentStart);
+    }
+
+    if (currentEnd) {
+      params.set("end", currentEnd);
+    }
+
+    return params;
+  }
 
   const handleFilterChange = (value: string) => {
     if (value === "custom") {
@@ -34,7 +59,7 @@ export function DateFilterClient() {
       return;
     }
 
-    const params = new URLSearchParams(searchParams.toString());
+    const params = buildBaseParams();
     params.set("filter", value);
     params.delete("start");
     params.delete("end");
@@ -45,7 +70,7 @@ export function DateFilterClient() {
   const applyCustomDate = () => {
     if (!customStart || !customEnd) return;
 
-    const params = new URLSearchParams(searchParams.toString());
+    const params = buildBaseParams();
     params.set("filter", "custom");
     params.set("start", customStart.toISOString());
 

@@ -12,7 +12,13 @@ import type {
   AnalysedMeetingsSummary,
 } from "@/features/dashboard/types/dashboard.types";
 import type { OutlookEvent } from "@/features/meetings/types/meeting.types";
+import type { Session } from "next-auth";
 import { getMeetings } from "@/features/meetings/server/meetings.service";
+import {
+  buildTaskAssigneeIdentity,
+  filterTasksForAssignee,
+} from "@/features/tasks/lib/task-assignee";
+import { getTasks } from "@/features/tasks/server/tasks.service";
 import { API } from "@/shared/config/constants";
 import {
   assertGraphAuth,
@@ -29,16 +35,6 @@ const RISK_SEVERITIES: RiskSeverityKey[] = ["high", "medium", "low"];
 
 interface GraphResponse<T> {
   value?: T[];
-}
-
-interface RawActionItemRow {
-  id: number;
-  task: string;
-  owner: string | null;
-  deadline_iso: string | null;
-  insight: {
-    subject: string;
-  } | null;
 }
 
 interface RawAnalysedMeetingRow {
@@ -374,60 +370,22 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
  * @returns {Promise<{ items: PendingActionItem[]; totalCount: number; overdueCount: number }>}
  * Top three action items, total pending count, and overdue count.
  */
-export async function fetchPendingActionItems(userName: string): Promise<ActionItemsSummary> {
-  const normalizedUserName = userName.trim();
+export async function fetchPendingActionItems(
+  user: Session["user"] | null | undefined
+): Promise<ActionItemsSummary> {
+  const assignee = buildTaskAssigneeIdentity(user);
 
-  if (!normalizedUserName) {
+  if (assignee.aliases.length === 0) {
     return { items: [], totalCount: 0, overdueCount: 0 };
   }
 
-  const supabase = getSupabaseAdmin();
-
-  const today = startOfLocalDay(new Date()).toISOString();
-
-  const [itemsResult, overdueResult] = await Promise.all([
-    supabase
-      .from("meeting_action_items")
-      .select(
-        `
-      id,
-      task,
-      owner,
-      deadline_iso,
-      insight:meeting_transcript_insights (
-        subject
-      )
-    `,
-        { count: "exact" }
-      )
-      .ilike("owner", normalizedUserName)
-      .order("deadline_iso", { ascending: true, nullsFirst: false })
-      .order("id", { ascending: false })
-      .limit(DASHBOARD_LIST_LIMIT),
-    supabase
-      .from("meeting_action_items")
-      .select("*", { count: "exact", head: true })
-      .ilike("owner", normalizedUserName)
-      .lt("deadline_iso", today),
-  ]);
-
-  const { data, error, count } = itemsResult;
-
-  if (error) {
-    logErrorTrace("Failed to fetch pending action items", error);
-    return { items: [], totalCount: 0, overdueCount: 0 };
-  }
-
-  if (!data) {
-    return { items: [], totalCount: 0, overdueCount: 0 };
-  }
-
-  const items = (data as unknown as RawActionItemRow[]).map((row) => ({
-    id: String(row.id),
-    title: row.task,
-    dueDate: row.deadline_iso,
-    status: getActionItemStatus(row.deadline_iso),
-    meetingSubject: row.insight?.subject ?? "Unknown meeting",
+  const tasks = filterTasksForAssignee(await getTasks(), assignee);
+  const items = tasks.map((task) => ({
+    id: String(task.id),
+    title: task.task,
+    dueDate: task.deadlineIso,
+    status: getActionItemStatus(task.deadlineIso),
+    meetingSubject: task.meetingSubject,
   }));
 
   const sortedItems = [...items].sort((a, b) => {
@@ -444,12 +402,11 @@ export async function fetchPendingActionItems(userName: string): Promise<ActionI
 
   return {
     items: sortedItems,
-    totalCount: count ?? items.length,
-    overdueCount: overdueResult.count ?? items.filter((item) => item.status === "overdue").length,
+    totalCount: items.length,
+    overdueCount: items.filter((item) => item.status === "overdue").length,
   };
 }
 
 export function buildKpiDelta(current: number, previous: number, noun?: string) {
   return formatDelta(current, previous, noun);
 }
-

@@ -1,5 +1,10 @@
-﻿import "server-only";
+import "server-only";
+import type { Session } from "next-auth";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
+import {
+  buildTaskAssigneeIdentity,
+  filterTasksForAssignee,
+} from "@/features/tasks/lib/task-assignee";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
 import type { Task, RawTaskRow } from "@/features/tasks/types/tasks.types";
@@ -32,7 +37,7 @@ function mapTaskRows(data: RawTaskRow[]): Task[] {
 
 /**
  * Fetches all action items across all meetings, joined with meeting details.
- * 
+ *
  * @returns {Promise<Task[]>} A list of tasks sorted by ID descending.
  */
 export async function getTasks(): Promise<Task[]> {
@@ -54,33 +59,28 @@ export async function getTasks(): Promise<Task[]> {
 }
 
 /**
- * Fetches action items assigned to one user directly from Supabase.
+ * Fetches action items assigned to the current user by matching stable aliases
+ * derived from their account identity (email + display-name variants).
  */
-export async function getTasksForOwner(ownerName: string): Promise<Task[]> {
-  const normalizedOwnerName = ownerName.trim();
+export async function getTasksForOwner(
+  user: Session["user"] | null | undefined
+): Promise<Task[]> {
+  const assignee = buildTaskAssigneeIdentity(user);
 
-  if (!normalizedOwnerName) {
+  if (assignee.aliases.length === 0) {
     return [];
   }
 
-  const supabase = getSupabaseAdmin();
-
-  const { data, error } = await supabase
-    .from("meeting_action_items")
-    .select(TASK_SELECT)
-    .ilike("owner", normalizedOwnerName)
-    .order("id", { ascending: false });
-
-  if (error) {
-    logErrorTrace("Failed to fetch tasks for owner", error, {
-      owner: normalizedOwnerName,
+  try {
+    const tasks = await getTasks();
+    return filterTasksForAssignee(tasks, assignee);
+  } catch (error) {
+    logErrorTrace("Failed to fetch tasks for assignee", error, {
+      displayName: assignee.displayName,
+      email: assignee.email,
     });
     return [];
   }
-
-  if (!data) return [];
-
-  return mapTaskRows(data as unknown as RawTaskRow[]);
 }
 
 export async function getTaskById(taskId: number): Promise<Task | null> {
@@ -103,4 +103,3 @@ export async function getTaskById(taskId: number): Promise<Task | null> {
 
   return mapTaskRows([data as unknown as RawTaskRow])[0] ?? null;
 }
-

@@ -1,5 +1,5 @@
 ﻿import { ZodError } from "zod";
-import { APP_LOG_PREFIX } from "@/shared/config/constants";
+import { reportObservabilityEvent } from "@/shared/observability/observability-reporting";
 
 type ErrorMetadata = Record<string, string | number | boolean | null | undefined>;
 
@@ -37,6 +37,6 @@ export function logErrorTrace(
     metadata,
   };
 
-  console.error(`${APP_LOG_PREFIX} ${JSON.stringify(payload, null, 2)}`);
+  void reportObservabilityEvent("application-error", message, payload);
 }
 

@@ -36,9 +36,11 @@ import {
   renameOneDriveItemAction, 
   deleteOneDriveItemAction 
 } from "@/features/onedrive/server/onedrive.action"
-import { useSearchParams, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import type { OneDriveDriveItem as OneDriveItem } from "@/features/onedrive/types/onedrive.types"
+import type { SupportedOneDriveFolder } from "@/features/onedrive/lib/folders"
+import { buildOneDriveFolderHref } from "@/features/onedrive/lib/folders"
 
 
 
@@ -52,6 +54,7 @@ interface FolderMeta {
 }
 
 interface OneDriveFolderViewProps {
+  selectedFolder: SupportedOneDriveFolder | null;
   summaryFiles: OneDriveItem[];
   transcriptFiles: OneDriveItem[];
   taskFiles: OneDriveItem[];
@@ -63,14 +66,13 @@ interface OneDriveFolderViewProps {
 }
 
 export function OneDriveFolderView({ 
+  selectedFolder,
   summaryFiles, 
   transcriptFiles, 
   taskFiles,
   folderMetadata 
 }: OneDriveFolderViewProps) {
-  const searchParams = useSearchParams()
   const router = useRouter()
-  const selectedFolder = searchParams.get("folder")
   const [searchQuery, setSearchQuery] = React.useState("")
   const [isSyncing, setIsSyncing] = React.useState(false)
   
@@ -81,13 +83,7 @@ export function OneDriveFolderView({
   const [isProcessing, setIsProcessing] = React.useState(false)
 
   const setSelectedFolder = (folder: string | null) => {
-    const params = new URLSearchParams(searchParams.toString())
-    if (folder) {
-      params.set("folder", folder)
-    } else {
-      params.delete("folder")
-    }
-    router.push(`?${params.toString()}`)
+    router.push(buildOneDriveFolderHref(folder as SupportedOneDriveFolder | undefined))
   }
 
   const handleSyncTranscripts = async () => {

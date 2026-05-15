@@ -30,6 +30,7 @@ export default async function OneDriveFolderPage({ searchParams }: OneDriveFolde
 
     return (
       <OneDriveFolderView 
+        selectedFolder={selectedFolder}
         summaryFiles={selectedFolder === APP_CONFIG.ONEDRIVE_FOLDER ? selectedFiles : []}
         transcriptFiles={selectedFolder === APP_CONFIG.TRANSCRIPTS_FOLDER ? selectedFiles : []}
         taskFiles={selectedFolder === APP_CONFIG.TASKS_FOLDER ? selectedFiles : []}

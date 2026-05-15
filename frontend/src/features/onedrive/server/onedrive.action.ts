@@ -1,45 +1,68 @@
-﻿"use server"
+"use server";
 import "server-only";
 
+import type { Session } from "next-auth";
 import { requireDashboardSession } from "@/features/auth/server/session";
-import { 
-  listOneDriveFiles, 
-  getOneDriveFileContent, 
-  uploadOneDriveFile, 
+import {
+  listOneDriveFiles,
+  getOneDriveFileContent,
+  uploadOneDriveFile,
   updateOneDriveFileContent,
   deleteOneDriveItem,
   renameOneDriveItem,
-  ensureOneDriveFolder 
+  ensureOneDriveFolder,
 } from "@/features/onedrive/server/onedrive.service";
-import {
-  type SyncResult,
-  type DbMeetingRow,
-  type OneDriveFile
+import type {
+  SyncResult,
+  DbMeetingRow,
+  OneDriveFile,
 } from "@/features/onedrive/types/onedrive.types";
 import { APP_CONFIG } from "@/shared/config/constants";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { logErrorTrace } from "@/shared/observability/error-trace";
+import { runWithConcurrency } from "@/shared/utils/run-with-concurrency";
 import {
   getOnlineMeetingByUrl,
   getTranscripts,
   getTranscriptContent,
 } from "@/features/meetings/server/meetings.service";
-import { 
-  buildInsightMarkdown, 
+import {
+  buildInsightMarkdown,
   buildRawTranscriptMarkdown,
-  buildTaskMarkdown 
+  buildTaskMarkdown,
 } from "@/shared/utils/transcript-markdown";
 import { cleanVttTranscript } from "@/shared/utils/transcript";
 import { toFilenames } from "@/features/meetings/lib/transcript-filenames";
 import { getTaskById, getTasks } from "@/features/tasks/server/tasks.service";
-import { MeetingTranscriptInsight } from "@/features/meetings/types/meeting.types";
+import {
+  buildTaskAssigneeIdentity,
+  filterTasksForAssignee,
+} from "@/features/tasks/lib/task-assignee";
+import type { MeetingTranscriptInsight } from "@/features/meetings/types/meeting.types";
 import type { TranscriptRisk } from "@/features/meetings/lib/transcript-insight.schema";
 
-// â”€â”€â”€ Utilities â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const TASK_SYNC_CONCURRENCY = 4;
+const MEETING_SYNC_CONCURRENCY = 3;
 
-// â”€â”€â”€ Server Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function createEmptySyncResult(error?: string): SyncResult {
+  return {
+    success: false,
+    uploaded: 0,
+    skipped: 0,
+    deleted: 0,
+    failed: 0,
+    error,
+  };
+}
 
+function buildTaskFileName(task: { id: number; meetingSubject: string }) {
+  const safeSubject = task.meetingSubject.replace(/[^a-z0-9]/gi, "_").substring(0, 50);
+  return `Task_${task.id}_${safeSubject}.md`;
+}
 
+function getTaskSyncAssignee(user: Session["user"] | null | undefined) {
+  return buildTaskAssigneeIdentity(user);
+}
 
 export async function getOneDriveFileContentAction(itemId: string, fileName?: string) {
   const session = await requireDashboardSession();
@@ -100,15 +123,12 @@ export async function deleteOneDriveItemAction(itemId: string) {
 
 /**
  * Syncs both summaries and raw transcripts for all analyzed meetings to OneDrive.
- * Reconciles DB with OneDrive:
- * 1. Uploads missing files.
- * 2. Deletes orphaned files (those in OneDrive but not in DB).
  */
 export async function syncAllToOneDriveAction(): Promise<SyncResult> {
   try {
     const [meetingResult, taskResult] = await Promise.all([
       syncMeetingsToOneDriveAction(),
-      syncTasksToOneDriveAction()
+      syncTasksToOneDriveAction(),
     ]);
 
     if (!meetingResult.success) return meetingResult;
@@ -122,115 +142,106 @@ export async function syncAllToOneDriveAction(): Promise<SyncResult> {
       failed: meetingResult.failed + taskResult.failed,
     };
   } catch (error) {
-    return { 
-      success: false, 
-      uploaded: 0, 
-      skipped: 0, 
-      deleted: 0, 
-      failed: 0, 
-      error: error instanceof Error ? error.message : "Batch sync failed" 
-    };
+    logErrorTrace("syncAllToOneDriveAction failed", error);
+    return createEmptySyncResult(
+      error instanceof Error ? error.message : "Batch sync failed"
+    );
   }
 }
 
 /**
- * Syncs all action items from the database to the "Tasks" folder in OneDrive.
- * Performs full reconciliation (uploads missing, deletes orphaned).
+ * Syncs action items assigned to the current user to the "Tasks" folder in OneDrive.
  */
 export async function syncTasksToOneDriveAction(): Promise<SyncResult> {
   try {
     const session = await requireDashboardSession();
-    const allTasks = await getTasks();
-    const userName = (session.user?.name ?? "").toLowerCase();
-    
-    // Filter tasks to only include those assigned to the logged-in user
-    const tasks = allTasks.filter(t => t.owner?.toLowerCase() === userName);
+    const assignee = getTaskSyncAssignee(session.user);
+    const tasks = filterTasksForAssignee(await getTasks(), assignee);
 
-    // 1. Ensure Folder
     await ensureOneDriveFolder(session.accessToken, APP_CONFIG.TASKS_FOLDER);
 
-    // 2. List current files
-    const currentFiles = (await listOneDriveFiles(session.accessToken, APP_CONFIG.TASKS_FOLDER)) as OneDriveFile[];
-    const currentFilesMap = new Map(currentFiles.map((f) => [f.name, f.id]));
+    const currentFiles = (await listOneDriveFiles(
+      session.accessToken,
+      APP_CONFIG.TASKS_FOLDER
+    )) as OneDriveFile[];
+    const currentFilesMap = new Map(currentFiles.map((file) => [file.name, file.id]));
 
-    // 3. Expected files
     const expectedNames = new Set<string>();
-    const syncPromises: Promise<void>[] = [];
     let uploaded = 0;
     let skipped = 0;
     let failed = 0;
 
-    for (const t of tasks) {
-      // Filename: TaskID_Subject.md (Safe)
-      const safeSubject = t.meetingSubject.replace(/[^a-z0-9]/gi, '_').substring(0, 50);
-      const filename = `Task_${t.id}_${safeSubject}.md`;
+    await runWithConcurrency(tasks, TASK_SYNC_CONCURRENCY, async (task) => {
+      const filename = buildTaskFileName(task);
       expectedNames.add(filename);
-      const content = buildTaskMarkdown(t);
-
+      const content = buildTaskMarkdown(task);
       const existingFileId = currentFilesMap.get(filename);
 
-      if (!existingFileId) {
-        syncPromises.push(
-          uploadOneDriveFile(session.accessToken, APP_CONFIG.TASKS_FOLDER, filename, content)
-            .then(() => { uploaded++; })
-            .catch(err => {
-              console.error(`Failed to upload task ${t.id}:`, err);
-              failed++;
-            })
-        );
-      } else {
-        syncPromises.push(
-          getOneDriveFileContent(session.accessToken, existingFileId)
-            .then(async (existingContent) => {
-              if (existingContent === content) {
-                skipped++;
-                return;
-              }
+      try {
+        if (!existingFileId) {
+          await uploadOneDriveFile(
+            session.accessToken,
+            APP_CONFIG.TASKS_FOLDER,
+            filename,
+            content
+          );
+          uploaded += 1;
+          return;
+        }
 
-              await updateOneDriveFileContent(session.accessToken, existingFileId, content);
-              uploaded++;
-            })
-            .catch(err => {
-              console.error(`Failed to reconcile task ${t.id}:`, err);
-              failed++;
-            })
+        const existingContent = await getOneDriveFileContent(
+          session.accessToken,
+          existingFileId
         );
+
+        if (existingContent === content) {
+          skipped += 1;
+          return;
+        }
+
+        await updateOneDriveFileContent(session.accessToken, existingFileId, content);
+        uploaded += 1;
+      } catch (error) {
+        failed += 1;
+        logErrorTrace("Task sync operation failed", error, {
+          taskId: task.id,
+          fileName: filename,
+        });
       }
-    }
+    });
 
-    // 4. Delete orphans
     let deleted = 0;
-    const deletePromises: Promise<void>[] = [];
-    for (const [name, id] of currentFilesMap.entries()) {
-      if (!expectedNames.has(name)) {
-        deletePromises.push(
-          deleteOneDriveItem(session.accessToken, id)
-            .then(() => { deleted++; })
-            .catch(err => console.error(`Failed to delete orphaned task ${name}:`, err))
-        );
-      }
-    }
+    const orphanedFiles = Array.from(currentFilesMap.entries()).filter(
+      ([name]) => !expectedNames.has(name)
+    );
 
-    await Promise.allSettled([...syncPromises, ...deletePromises]);
+    await runWithConcurrency(
+      orphanedFiles,
+      TASK_SYNC_CONCURRENCY,
+      async ([name, id]) => {
+        try {
+          await deleteOneDriveItem(session.accessToken, id);
+          deleted += 1;
+        } catch (error) {
+          failed += 1;
+          logErrorTrace("Failed to delete orphaned task file", error, {
+            fileName: name,
+            itemId: id,
+          });
+        }
+      }
+    );
 
     return {
       success: true,
       uploaded,
       skipped,
       deleted,
-      failed
+      failed,
     };
-
   } catch (error) {
     logErrorTrace("syncTasksToOneDriveAction failed", error);
-    return { 
-      success: false, 
-      uploaded: 0, 
-      skipped: 0, 
-      deleted: 0, 
-      failed: 0, 
-      error: "Failed to sync tasks to OneDrive" 
-    };
+    return createEmptySyncResult("Failed to sync tasks to OneDrive");
   }
 }
 
@@ -252,98 +263,134 @@ async function syncMeetingsToOneDriveAction(): Promise<SyncResult> {
 
     if (dbError) {
       logErrorTrace("syncMeetingsToOneDriveAction: DB error", dbError);
-      return { success: false, uploaded: 0, skipped: 0, deleted: 0, failed: 0, error: "Failed to fetch analyzed meetings." };
+      return createEmptySyncResult("Failed to fetch analyzed meetings.");
     }
 
     const meetings = (data as unknown as DbMeetingRow[]) ?? [];
-    
-    // 1. Prepare expected filenames
     const expectedSummaries = new Set<string>();
     const expectedTranscripts = new Set<string>();
-    for (const m of meetings) {
-      const { summary, transcript } = toFilenames(m.subject, m.start_time);
+
+    for (const meeting of meetings) {
+      const { summary, transcript } = toFilenames(meeting.subject, meeting.start_time);
       expectedSummaries.add(summary);
       expectedTranscripts.add(transcript);
     }
 
-    // 2. Ensure folders & List current files
     await Promise.all([
       ensureOneDriveFolder(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER),
       ensureOneDriveFolder(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER),
     ]);
 
-    const currentSummaries = (await listOneDriveFiles(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER)) as OneDriveFile[];
-    const currentTranscripts = (await listOneDriveFiles(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER)) as OneDriveFile[];
+    const currentSummaries = (await listOneDriveFiles(
+      session.accessToken,
+      APP_CONFIG.ONEDRIVE_FOLDER
+    )) as OneDriveFile[];
+    const currentTranscripts = (await listOneDriveFiles(
+      session.accessToken,
+      APP_CONFIG.TRANSCRIPTS_FOLDER
+    )) as OneDriveFile[];
 
     let uploaded = 0;
     let skipped = 0;
     let deleted = 0;
     let failed = 0;
 
-    // 3. Cleanup orphaned files
-    const deletePromises = [];
-    for (const file of currentSummaries) {
-      if (!expectedSummaries.has(file.name)) {
-        deletePromises.push(deleteOneDriveItem(session.accessToken, file.id));
-        deleted++;
-      }
-    }
-    for (const file of currentTranscripts) {
-      if (!expectedTranscripts.has(file.name)) {
-        deletePromises.push(deleteOneDriveItem(session.accessToken, file.id));
-        deleted++;
-      }
-    }
-    await Promise.allSettled(deletePromises);
+    const orphanedFiles = [
+      ...currentSummaries
+        .filter((file) => !expectedSummaries.has(file.name))
+        .map((file) => ({ file, folder: APP_CONFIG.ONEDRIVE_FOLDER })),
+      ...currentTranscripts
+        .filter((file) => !expectedTranscripts.has(file.name))
+        .map((file) => ({ file, folder: APP_CONFIG.TRANSCRIPTS_FOLDER })),
+    ];
 
-    // 4. Sync missing files
-    const existingSummaryNames = new Set(currentSummaries.map(f => f.name));
-    const existingTranscriptNames = new Set(currentTranscripts.map(f => f.name));
+    await runWithConcurrency(
+      orphanedFiles,
+      MEETING_SYNC_CONCURRENCY,
+      async ({ file, folder }) => {
+        try {
+          await deleteOneDriveItem(session.accessToken, file.id);
+          deleted += 1;
+        } catch (error) {
+          failed += 1;
+          logErrorTrace("Failed to delete orphaned meeting file", error, {
+            folder,
+            fileName: file.name,
+            itemId: file.id,
+          });
+        }
+      }
+    );
 
-    for (const m of meetings) {
-      const { summary, transcript } = toFilenames(m.subject, m.start_time);
+    const existingSummaryNames = new Set(currentSummaries.map((file) => file.name));
+    const existingTranscriptNames = new Set(currentTranscripts.map((file) => file.name));
+
+    await runWithConcurrency(meetings, MEETING_SYNC_CONCURRENCY, async (meeting) => {
+      const { summary, transcript } = toFilenames(meeting.subject, meeting.start_time);
       const needsSummary = !existingSummaryNames.has(summary);
       const needsTranscript = !existingTranscriptNames.has(transcript);
 
       if (!needsSummary && !needsTranscript) {
-        skipped++;
-        continue;
+        skipped += 1;
+        return;
       }
 
       try {
-        const uploadOps = [];
+        const uploadOps: Promise<void>[] = [];
+
         if (needsSummary) {
-          const insight = mapDbRowToInsight(m);
-          const md = buildInsightMarkdown(m.subject, m.start_time, insight);
-          uploadOps.push(uploadOneDriveFile(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER, summary, md));
+          const insight = mapDbRowToInsight(meeting);
+          const markdown = buildInsightMarkdown(meeting.subject, meeting.start_time, insight);
+          uploadOps.push(
+            uploadOneDriveFile(
+              session.accessToken,
+              APP_CONFIG.ONEDRIVE_FOLDER,
+              summary,
+              markdown
+            )
+          );
         }
 
         if (needsTranscript) {
-          const rawTranscript = await fetchRawTranscriptForMeeting(session.accessToken, m.join_url, m.end_time);
+          const rawTranscript = await fetchRawTranscriptForMeeting(
+            session.accessToken,
+            meeting.join_url,
+            meeting.end_time
+          );
+
           if (rawTranscript) {
-            const md = buildRawTranscriptMarkdown(m.subject, m.start_time, rawTranscript);
-            uploadOps.push(uploadOneDriveFile(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER, transcript, md));
+            const markdown = buildRawTranscriptMarkdown(
+              meeting.subject,
+              meeting.start_time,
+              rawTranscript
+            );
+            uploadOps.push(
+              uploadOneDriveFile(
+                session.accessToken,
+                APP_CONFIG.TRANSCRIPTS_FOLDER,
+                transcript,
+                markdown
+              )
+            );
           }
         }
 
         if (uploadOps.length > 0) {
           await Promise.all(uploadOps);
-          uploaded++;
+          uploaded += 1;
         }
-      } catch (err) {
-        logErrorTrace(`syncMeetings: failed for "${m.subject}"`, err);
-        failed++;
+      } catch (error) {
+        failed += 1;
+        logErrorTrace(`syncMeetings: failed for "${meeting.subject}"`, error);
       }
-    }
+    });
 
     return { success: true, uploaded, skipped, deleted, failed };
   } catch (error) {
     logErrorTrace("syncMeetingsToOneDriveAction: unexpected error", error);
-    return { success: false, uploaded: 0, skipped: 0, deleted: 0, failed: 0, error: "An unexpected error occurred." };
+    return createEmptySyncResult("An unexpected error occurred.");
   }
 }
-
-/** â”€â”€â”€ Private Helpers for Scalable Architecture â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 function normalizeRiskSeverity(severity: string): TranscriptRisk["severity"] {
   if (severity === "High" || severity === "Medium" || severity === "Low") {
@@ -352,41 +399,51 @@ function normalizeRiskSeverity(severity: string): TranscriptRisk["severity"] {
 
   const normalized = severity.toLowerCase();
   if (normalized === "high" || normalized === "medium" || normalized === "low") {
-    return (normalized.charAt(0).toUpperCase() + normalized.slice(1)) as TranscriptRisk["severity"];
+    return (normalized.charAt(0).toUpperCase() +
+      normalized.slice(1)) as TranscriptRisk["severity"];
   }
 
   return "Medium";
 }
 
-function mapDbRowToInsight(m: DbMeetingRow): MeetingTranscriptInsight {
+function mapDbRowToInsight(meeting: DbMeetingRow): MeetingTranscriptInsight {
   return {
-    speaker_key_points: (m.meeting_speaker_key_points ?? []).map((p) => ({ speaker: p.speaker, point: p.point })),
-    action_items: (m.meeting_action_items ?? []).map((a) => ({
-      task: a.task,
-      owner: a.owner,
-      deadline_text: a.deadline_text,
-      deadline_iso: a.deadline_iso,
-      notes: a.notes,
+    speaker_key_points: (meeting.meeting_speaker_key_points ?? []).map((point) => ({
+      speaker: point.speaker,
+      point: point.point,
     })),
-    key_decisions: (m.meeting_key_decisions ?? []).map((d) => ({ decision: d.decision })),
-    follow_up_activities: (m.meeting_follow_up_activities ?? []).map((f) => ({
-      activity: f.activity,
-      owner: f.owner,
-      deadline_text: f.deadline_text,
-      deadline_iso: f.deadline_iso,
+    action_items: (meeting.meeting_action_items ?? []).map((item) => ({
+      task: item.task,
+      owner: item.owner,
+      deadline_text: item.deadline_text,
+      deadline_iso: item.deadline_iso,
+      notes: item.notes,
     })),
-    risk_analysis: (m.meeting_risk_analysis ?? []).map((r) => ({
-      risk: r.risk,
-      severity: normalizeRiskSeverity(r.severity),
-      owner: r.owner,
-      mitigation: r.mitigation ?? "",
+    key_decisions: (meeting.meeting_key_decisions ?? []).map((decision) => ({
+      decision: decision.decision,
     })),
-    raw_summary: m.raw_summary ?? "",
+    follow_up_activities: (meeting.meeting_follow_up_activities ?? []).map((activity) => ({
+      activity: activity.activity,
+      owner: activity.owner,
+      deadline_text: activity.deadline_text,
+      deadline_iso: activity.deadline_iso,
+    })),
+    risk_analysis: (meeting.meeting_risk_analysis ?? []).map((risk) => ({
+      risk: risk.risk,
+      severity: normalizeRiskSeverity(risk.severity),
+      owner: risk.owner,
+      mitigation: risk.mitigation ?? "",
+    })),
+    raw_summary: meeting.raw_summary ?? "",
     raw_transcript: "",
   };
 }
 
-async function fetchRawTranscriptForMeeting(accessToken: string, joinUrl: string, endTime: string): Promise<string | null> {
+async function fetchRawTranscriptForMeeting(
+  accessToken: string,
+  joinUrl: string,
+  endTime: string
+): Promise<string | null> {
   const onlineMeeting = await getOnlineMeetingByUrl(accessToken, joinUrl).catch(() => null);
   if (!onlineMeeting) return null;
 
@@ -397,15 +454,20 @@ async function fetchRawTranscriptForMeeting(accessToken: string, joinUrl: string
   let bestMatch = transcripts[0];
   let smallestDiff = Number.MAX_VALUE;
 
-  for (const t of transcripts) {
-    const diff = Math.abs(new Date(t.createdDateTime).getTime() - meetingEnd);
+  for (const transcript of transcripts) {
+    const diff = Math.abs(new Date(transcript.createdDateTime).getTime() - meetingEnd);
     if (diff < smallestDiff) {
       smallestDiff = diff;
-      bestMatch = t;
+      bestMatch = transcript;
     }
   }
 
-  const rawVtt = await getTranscriptContent(accessToken, onlineMeeting.id, bestMatch.id).catch(() => null);
+  const rawVtt = await getTranscriptContent(
+    accessToken,
+    onlineMeeting.id,
+    bestMatch.id
+  ).catch(() => null);
+
   return rawVtt ? cleanVttTranscript(rawVtt) : null;
 }
 
@@ -430,4 +492,3 @@ async function rebuildTaskMarkdownIfPossible(
   await updateOneDriveFileContent(accessToken, itemId, content);
   return content;
 }
-

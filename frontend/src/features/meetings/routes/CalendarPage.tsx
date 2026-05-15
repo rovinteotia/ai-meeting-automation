@@ -15,7 +15,8 @@ interface CalendarPageProps {
 export default async function CalendarPage({
   searchParams,
 }: CalendarPageProps) {
-  const { meetings, description, firstName } = await getCalendarPageData(searchParams);
+  const { meetings, description, firstName, filter, start, end } =
+    await getCalendarPageData(searchParams);
 
   return (
     <div className="space-y-8">
@@ -32,7 +33,7 @@ export default async function CalendarPage({
         </div>
 
         <div className="flex items-center gap-4">
-          <DateFilterClient />
+          <DateFilterClient currentFilter={filter} currentStart={start} currentEnd={end} />
         </div>
       </header>
 

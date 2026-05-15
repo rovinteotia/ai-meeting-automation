@@ -6,7 +6,7 @@ import { getTasksForOwner } from "@/features/tasks/server/tasks.service";
 
 export default async function TasksPage() {
   return withDashboardSession(async (session) => {
-    const userTasks = await getTasksForOwner(session.user?.name ?? "");
+    const userTasks = await getTasksForOwner(session.user);
 
     return (
       <div className="flex flex-col gap-8 pb-10">

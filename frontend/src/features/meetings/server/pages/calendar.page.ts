@@ -36,6 +36,9 @@ export async function getCalendarPageData(searchParams: Promise<CalendarSearchPa
       meetings: enrichedMeetings,
       description,
       firstName: (session.user?.name ?? "User").split(" ")[0],
+      filter,
+      start: params.start,
+      end: params.end,
     };
   });
 }

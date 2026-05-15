@@ -1,4 +1,4 @@
-﻿import { APP_LOG_PREFIX } from "@/shared/config/constants";
+import { reportObservabilityEvent } from "@/shared/observability/observability-reporting";
 
 export type RequestError = Error & { digest?: string };
 
@@ -47,26 +47,5 @@ export async function reportRequestError(
   context: RequestContext
 ) {
   const payload = buildErrorPayload(error, request, context);
-
-  if (process.env.NODE_ENV !== "production") {
-    console.error(`${APP_LOG_PREFIX} onRequestError`, payload);
-    return;
-  }
-
-  const endpoint = process.env.OBSERVABILITY_ENDPOINT?.trim();
-  if (!endpoint) {
-    console.error(`${APP_LOG_PREFIX} onRequestError OBSERVABILITY_ENDPOINT is not configured`, payload);
-    return;
-  }
-
-  try {
-    await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  } catch (reportingError) {
-    console.error(`${APP_LOG_PREFIX} onRequestError failed to report error`, reportingError);
-  }
+  await reportObservabilityEvent("request-error", "onRequestError", payload);
 }
-
