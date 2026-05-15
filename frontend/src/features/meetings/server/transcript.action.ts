@@ -909,7 +909,7 @@ raw_summary should be 2-4 sentences, focus on the real meeting outcome, and avoi
 key points should capture one clean, meaningful contribution per speaker.
 Action items must focus on assigned or committed tasks.
 Key decisions should include only finalized decisions.
-Risk analysis should capture concrete concerns, blockers, dependencies, or quality risks discussed in the meeting.`;
+Risk Items should capture concrete concerns, blockers, dependencies, or quality risks discussed in the meeting.`;
 
 const TRANSCRIPT_INSIGHT_RECOVERY_PROMPT = `You are a senior transcript recovery analyst. The transcript has already been cleaned once, but it may still contain ASR noise, partial sentences, speaker fragmentation, and multilingual wording.
 

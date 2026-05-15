@@ -2,6 +2,7 @@
 
 import type { GraphChat, Project, ProjectCacheRow as CacheRow, ProjectCacheResolution as CacheResolution } from "@/features/projects/types/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
+import { PROJECT_ANALYSIS_VERSION } from "@/shared/config/schema-versions";
 import {
   analyzeChatAsProject,
 } from "@/features/projects/server/ai/service";
@@ -42,17 +43,12 @@ import { GraphAuthError } from "@/server/clients/graph-client";
  */
 const REVALIDATION_CONCURRENCY = 3;
 
-import { PROJECT_ANALYSIS_VERSION } from "@/shared/config/schema-versions";
-
 /** Keep in sync with the project-store constant. */
 const ANALYSIS_VERSION = PROJECT_ANALYSIS_VERSION;
 
 // ---------------------------------------------------------------------------
 // Batch cache resolution
 // ---------------------------------------------------------------------------
-
-
-
 function resolveFromBatchCache(
   chat: GraphChat,
   batchCache: Map<string, CacheRow>
@@ -180,7 +176,10 @@ export async function getProjectDetailsSnapshot(
   accessToken: string,
   projectId: string
 ): Promise<Project | null> {
-  const chat = await getChatById(accessToken, projectId);
+  const chat =
+    (await getChatById(accessToken, projectId)) ??
+    (await getGroupChats(accessToken)).find((candidate) => candidate.id === projectId) ??
+    null;
 
   if (!chat) {
     return null;

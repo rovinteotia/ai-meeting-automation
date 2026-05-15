@@ -199,7 +199,7 @@ export function TranscriptDialog({
                     )}
                   </InsightSection>
 
-                  <InsightSection title="Risk Analysis">
+                  <InsightSection title="Risk Items">
                     {riskAnalysis.length > 0 ? (
                       <ul className="space-y-3">
                         {riskAnalysis.map((item, index) => (

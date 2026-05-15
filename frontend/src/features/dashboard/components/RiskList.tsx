@@ -68,7 +68,7 @@ export function RiskList({ risks, counts }: RiskListProps) {
     <div className="rounded-2xl border bg-card/40 p-6 shadow-sm">
       <div className="mb-6 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">Risk Analysis</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">Risk Items</h2>
           <p className="text-sm font-medium text-muted-foreground">Potential issues identified in meetings</p>
         </div>
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground shadow-sm">

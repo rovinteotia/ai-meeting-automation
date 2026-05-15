@@ -56,9 +56,9 @@ export function buildInsightMarkdown(
     md += `\n`;
   }
 
-  // 5. Risk Analysis
+  // 5. Risk Items
   if (insight.risk_analysis?.length > 0) {
-    md += `## Risk Analysis\n`;
+    md += `## Risk Items\n`;
     insight.risk_analysis.forEach((ra) => {
       md += `- **[${ra.severity}]** ${ra.risk}\n`;
       if (ra.mitigation) md += `  - _Mitigation:_ ${ra.mitigation}\n`;

@@ -57,8 +57,8 @@ export function Sidebar({ user }: SidebarProps) {
   }
 
   const isItemActive = (item: NavItem) => {
-    if (pathname === item.href) return true
-    if (item.items?.some((subItem) => pathname === subItem.href)) return true
+    if (matchesRoute(pathname, item.href)) return true
+    if (item.items?.some((subItem) => matchesRoute(pathname, subItem.href))) return true
     return false
   }
 
@@ -104,6 +104,16 @@ export function Sidebar({ user }: SidebarProps) {
       />
     </div>
   )
+}
+
+function matchesRoute(pathname: string, href: string) {
+  if (pathname === href) return true
+
+  if (href === "/") {
+    return false
+  }
+
+  return pathname.startsWith(`${href}/`)
 }
 
 function SidebarHeader({ isCollapsed }: { isCollapsed: boolean }) {
@@ -170,15 +180,15 @@ function SidebarNavItem({
       ) : (
         <Link href={item.href}>
           <Button
-            variant={pathname === item.href ? "secondary" : "ghost"}
+            variant={isActive ? "secondary" : "ghost"}
             className={cn(
               "w-full justify-start gap-3 transition-all duration-200",
-              pathname === item.href && "bg-secondary font-semibold text-secondary-foreground shadow-sm",
+              isActive && "bg-secondary font-semibold text-secondary-foreground shadow-sm",
               isCollapsed && "justify-center px-0"
             )}
             title={isCollapsed ? item.title : undefined}
           >
-            <item.icon className={cn("h-5 w-5", pathname === item.href ? "text-primary" : "text-muted-foreground")} />
+            <item.icon className={cn("h-5 w-5", isActive ? "text-primary" : "text-muted-foreground")} />
             {!isCollapsed && <span>{item.title}</span>}
           </Button>
         </Link>

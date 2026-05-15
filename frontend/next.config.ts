@@ -10,6 +10,7 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   // `after` is stable in Next.js 16.x, so no config flag is needed.
   // Import it directly from `next/server` when background work is needed.
   // Ref: NEXTJS15_BEST_PRACTICES.md section 8, Background Processing

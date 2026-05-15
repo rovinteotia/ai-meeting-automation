@@ -71,7 +71,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-6">
+        <CardContent>
           <form
             action={`${ROUTES.AUTH_SIGN_IN}/azure-ad`}
             method="post"
@@ -94,10 +94,6 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
               )}
             </Button>
           </form>
-
-          <p className="text-center text-xs leading-5 text-muted-foreground">
-            Your Microsoft account is used only to read the meetings, chats, and transcript data needed for this workspace.
-          </p>
         </CardContent>
       </Card>
     </div>

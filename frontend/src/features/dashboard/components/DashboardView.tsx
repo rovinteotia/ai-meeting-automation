@@ -51,7 +51,7 @@ export function DashboardView({
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          label="Upcoming (7 days)"
+          label="Upcoming Meetings (7 days)"
           value={kpis.upcoming.value}
           delta={kpis.upcoming.delta}
           deltaType={kpis.upcoming.deltaType}
@@ -60,7 +60,7 @@ export function DashboardView({
           onClick={() => setActiveTab("upcoming")}
         />
         <KpiCard
-          label="Analysed meetings"
+          label="Analysed Meetings"
           value={kpis.analysed.value}
           delta={kpis.analysed.delta}
           deltaType={kpis.analysed.deltaType}
@@ -69,7 +69,7 @@ export function DashboardView({
           onClick={() => setActiveTab("analysed")}
         />
         <KpiCard
-          label="Risk analysis"
+          label="Risk Items"
           value={kpis.risk.value}
           delta={kpis.risk.delta}
           deltaType={kpis.risk.deltaType}
@@ -78,7 +78,7 @@ export function DashboardView({
           onClick={() => setActiveTab("risks")}
         />
         <KpiCard
-          label="Action items"
+          label="Action Items"
           value={kpis.action.value}
           delta={kpis.action.delta}
           deltaType={kpis.action.deltaType}
