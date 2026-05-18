@@ -1,39 +1,36 @@
 import { ListTodo } from "lucide-react";
 
-import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
 import { TaskList } from "@/features/tasks/components/TaskList";
-import { getTasksForOwner } from "@/features/tasks/server/tasks.service";
+import { getTasksPageData } from "@/features/tasks/server/pages/tasks.page";
 
 export default async function TasksPage() {
-  return withDashboardSession(async (session) => {
-    const userTasks = await getTasksForOwner(session.user);
+  const { userTasks } = await getTasksPageData();
 
-    return (
-      <div className="flex flex-col gap-8 pb-10">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-primary/10 p-2">
-              <ListTodo className="h-6 w-6 text-primary" />
-            </div>
-            <h1 className="text-4xl font-bold tracking-tight text-foreground">
-              My Tasks
-            </h1>
+  return (
+    <div className="flex flex-col gap-8 pb-10">
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-3">
+          <div className="rounded-lg bg-primary/10 p-2">
+            <ListTodo className="h-6 w-6 text-primary" />
           </div>
-          <p className="ml-11 max-w-2xl text-lg text-muted-foreground">
-            Action items assigned to you from recent meetings.
-          </p>
+          <h1 className="text-4xl font-bold tracking-tight text-foreground">
+            My Tasks
+          </h1>
         </div>
-
-        <div className="mt-2">
-          {userTasks.length > 0 ? (
-            <TaskList initialTasks={userTasks} />
-          ) : (
-            <InitialEmptyState />
-          )}
-        </div>
+        <p className="ml-11 max-w-2xl text-lg text-muted-foreground">
+          Action items assigned to you from recent meetings.
+        </p>
       </div>
-    );
-  });
+
+      <div className="mt-2">
+        {userTasks.length > 0 ? (
+          <TaskList initialTasks={userTasks} />
+        ) : (
+          <InitialEmptyState />
+        )}
+      </div>
+    </div>
+  );
 }
 
 function InitialEmptyState() {

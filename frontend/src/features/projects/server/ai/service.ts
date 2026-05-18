@@ -1,8 +1,8 @@
-﻿import "server-only";
+import "server-only";
 
 import type { Project } from "@/features/projects/types/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
-import type { ProjectKnowledgeContext } from "@/features/projects/server/lib/knowledge.service";
+import type { ProjectKnowledgeContext } from "@/features/projects/server/analysis/knowledge.service";
 import {
   ProjectAnalysisSchema,
   normalizeParsedAnalysisPayload,
@@ -13,7 +13,7 @@ import {
   getRecentActivityCutoff,
   LLM_SYSTEM_PROMPT,
 } from "@/features/projects/server/ai/prompt";
-import { buildFallbackProject } from "@/features/projects/server/lib/heuristic.service";
+import { buildFallbackProject } from "@/features/projects/server/analysis/heuristic.service";
 import { openai } from "@/server/clients/openai-client";
 import { llmEnv } from "@/shared/config/env";
 import { logErrorTrace } from "@/shared/observability/error-trace";

@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 
 import type { Session } from "next-auth";
 import { getServerSession } from "next-auth";
@@ -44,6 +44,19 @@ export function redirectAuthenticatedUser(
 export function redirectOnGraphAuthError(error: unknown): void {
   if (error instanceof GraphAuthError) {
     redirect(ROUTES.LOGIN);
+  }
+}
+
+export async function withDashboardSession<T>(
+  query: (session: DashboardSession) => Promise<T>
+): Promise<T> {
+  const session = await requireDashboardSession();
+
+  try {
+    return await query(session);
+  } catch (error) {
+    redirectOnGraphAuthError(error);
+    throw error;
   }
 }
 

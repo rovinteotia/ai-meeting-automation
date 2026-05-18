@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 
 import type { GraphChat, Project, ProjectCacheRow as CacheRow, ProjectCacheResolution as CacheResolution } from "@/features/projects/types/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
@@ -17,7 +17,7 @@ import {
   getChatMessageSnippets,
   getGroupChats,
 } from "@/features/projects/server/graph/service";
-import { resolveProjectKnowledgeContext } from "@/features/projects/server/lib/knowledge.service";
+import { resolveProjectKnowledgeContext } from "@/features/projects/server/analysis/knowledge.service";
 import {
   getParticipantNames,
   getMemberRolePriority,

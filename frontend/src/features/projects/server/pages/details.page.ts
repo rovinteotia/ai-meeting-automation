@@ -3,7 +3,7 @@ import "server-only";
 import { unstable_noStore as noStore } from "next/cache";
 import { after } from "next/server";
 import { notFound } from "next/navigation";
-import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
+import { withDashboardSession } from "@/features/auth/server/session";
 import { getAllStoredProjectInsights } from "@/features/projects/server/data/store";
 import {
   getCachedProjectDetails,

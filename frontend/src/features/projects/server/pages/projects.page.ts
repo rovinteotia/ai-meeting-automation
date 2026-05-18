@@ -1,7 +1,7 @@
 import "server-only";
 
 import { after } from "next/server";
-import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
+import { withDashboardSession } from "@/features/auth/server/session";
 import {
   getProjectsSnapshot,
   revalidateStaleProjects,

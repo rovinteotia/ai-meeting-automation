@@ -1,8 +1,8 @@
-﻿import "server-only";
+import "server-only";
 import type { Project, ProjectSignal } from "@/features/projects/types/project.types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import type { ChatMessageSnippet, ProjectAnalysisInput } from "@/features/projects/server/ai/service";
-import type { ProjectKnowledgeContext } from "@/features/projects/server/lib/knowledge.service";
+import type { ProjectKnowledgeContext } from "@/features/projects/server/analysis/knowledge.service";
 import {
   BLOCKER_KEYWORDS,
   BLOCKER_SUMMARY_RULES,

@@ -1,6 +1,6 @@
 import "server-only";
 import type { ChatMessageSnippet, ProjectAnalysisInput } from "@/features/projects/server/ai/service";
-import type { ProjectKnowledgeContext } from "@/features/projects/server/lib/knowledge.service";
+import type { ProjectKnowledgeContext } from "@/features/projects/server/analysis/knowledge.service";
 
 // ---------------------------------------------------------------------------
 // Constants

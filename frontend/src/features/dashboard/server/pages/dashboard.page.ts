@@ -1,8 +1,7 @@
 import "server-only";
 
-import { withDashboardSession } from "@/features/auth/server/with-dashboard-session";
+import { withDashboardSession } from "@/features/auth/server/session";
 import {
-  buildKpiDelta,
   fetchAnalysedMeetings,
   fetchDetailedRisks,
   fetchPendingActionItems,
@@ -10,6 +9,7 @@ import {
   fetchUpcomingMeetingDelta,
   fetchUpcomingMeetings,
 } from "@/features/dashboard/server/dashboard.service";
+import { buildKpiDelta } from "@/features/dashboard/lib/dashboard-utils";
 import type { KpiData } from "@/features/dashboard/types/dashboard.types";
 
 function createKpiData(value: number, previous: number, noun?: string): KpiData {
