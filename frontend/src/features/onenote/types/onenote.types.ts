@@ -1,0 +1,103 @@
+export interface OneNoteExternalLink {
+  href: string;
+}
+
+export interface OneNoteSection {
+  id: string;
+  displayName?: string;
+  createdDateTime?: string;
+  lastModifiedDateTime?: string;
+  pagesUrl?: string;
+  parentNotebook?: {
+    id?: string;
+    displayName?: string;
+  };
+}
+
+export interface OneNoteNotebook {
+  id: string;
+  displayName: string;
+  createdDateTime?: string;
+  lastModifiedDateTime?: string;
+  isDefault?: boolean;
+  isShared?: boolean;
+  links?: {
+    oneNoteWebUrl?: OneNoteExternalLink;
+    oneNoteClientUrl?: OneNoteExternalLink;
+  };
+  sections?: OneNoteSection[];
+}
+
+export interface OneNoteNotebookSummary {
+  id: string;
+  displayName: string;
+  webUrl: string | null;
+  clientUrl: string | null;
+  createdDateTime: string | null;
+  lastModifiedDateTime: string | null;
+  isDefault: boolean;
+  isShared: boolean;
+  sectionCount: number;
+}
+
+export interface OneNoteSectionSummary {
+  id: string;
+  displayName: string;
+  createdDateTime: string | null;
+  lastModifiedDateTime: string | null;
+}
+
+export interface OneNotePage {
+  id: string;
+  title?: string;
+  createdDateTime?: string;
+  lastModifiedDateTime?: string;
+  links?: {
+    oneNoteWebUrl?: OneNoteExternalLink;
+    oneNoteClientUrl?: OneNoteExternalLink;
+  };
+}
+
+export interface OneNotePageSummary {
+  id: string;
+  title: string;
+  webUrl: string | null;
+  clientUrl: string | null;
+  createdDateTime: string | null;
+  lastModifiedDateTime: string | null;
+}
+
+export interface CreateOneNoteNotebookInput {
+  displayName: string;
+}
+
+export interface CreateOneNoteSectionInput {
+  notebookId: string;
+  displayName: string;
+}
+
+export interface CreateOneNotePageInput {
+  sectionId: string;
+  title: string;
+}
+
+export interface CreateOneNoteNotebookResult {
+  success: boolean;
+  notebook?: OneNoteNotebookSummary;
+  error?: string;
+  errorCode?: "forbidden" | "validation" | "unknown";
+}
+
+export interface CreateOneNoteSectionResult {
+  success: boolean;
+  section?: OneNoteSectionSummary;
+  error?: string;
+  errorCode?: "forbidden" | "validation" | "unknown";
+}
+
+export interface CreateOneNotePageResult {
+  success: boolean;
+  page?: OneNotePageSummary;
+  error?: string;
+  errorCode?: "forbidden" | "validation" | "unknown";
+}

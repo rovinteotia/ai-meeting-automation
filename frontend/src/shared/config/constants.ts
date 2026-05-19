@@ -3,6 +3,7 @@ export const APP_CONFIG = {
   DESCRIPTION:
     "A production-grade workspace for exploring AI initiatives, meetings, and Microsoft Teams project signals.",
   VERSION: "0.1.0",
+  ONENOTE_NOTEBOOK: "Workspace.AI Notebook",
   ONEDRIVE_FOLDER: "Meeting Summaries",
   TRANSCRIPTS_FOLDER: "Transcripts",
   TASKS_FOLDER: "Tasks",
@@ -15,6 +16,8 @@ export const ROUTES = {
   CALENDAR: "/calendar",
   PROJECTS: "/projects",
   TASKS: "/tasks",
+  NOTEBOOK: "/notebook",
+  NOTEBOOK_DETAIL: "/notebook",
   ONEDRIVE: "/onedrive",
   ONEDRIVE_FOLDER: "/onedrive/folder",
   LOGIN: "/login",

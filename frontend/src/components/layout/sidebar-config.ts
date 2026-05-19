@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Calendar,
   FolderKanban,
   LayoutDashboard,
@@ -44,6 +45,11 @@ export const sidebarItems: NavItem[] = [
     title: "Tasks",
     href: ROUTES.TASKS,
     icon: CheckSquare,
+  },
+  {
+    title: "Notebook",
+    href: ROUTES.NOTEBOOK,
+    icon: BookOpen,
   },
   {
     title: "OneDrive",
