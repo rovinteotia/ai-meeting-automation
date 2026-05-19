@@ -79,15 +79,17 @@ Each business domain is isolated within its own folder under `src/features`. Thi
 **Internal Structure of a Feature:**
 ```text
 features/{name}/
-├── components/    # UI components scoped exclusively to this feature
-├── lib/           # Internal helpers or feature-specific logic
-├── routes/        # Page-level components and views for this feature (imported by /app)
-├── server/        # Server Actions, API integrations, and feature-specific services
-└── types/         # Feature-specific TypeScript interfaces/types
+├── components/    # Feature-specific UI components and page-level views (e.g. ProjectsPage, NotebookDetailsPage)
+├── lib/           # Internal helpers, hooks, or feature-specific business logic
+├── server/        # Server Actions, data-fetching routines, and feature-specific services (e.g. onenote-service.ts)
+├── types/         # Feature-specific TypeScript interfaces/types
+├── index.ts       # Server entrypoint (exports components, server actions, and types)
+└── index.client.ts # Client entrypoint (exports components, hooks, and types for use in client components)
 ```
 
 - **Feature-first**: If a component is only used within "Meetings", it stays in `features/meetings/components`. If it becomes shared, it is refactored into the global `components/` directory.
 - **Server Actions**: Mutations and backend queries are handled via Next.js Server Actions within the feature's `server/` directory, promoting close co-location of client and server code.
+- **Export Discipline**: The `index.ts` and `index.client.ts` act as public boundaries. The App Router imports page-level views directly from the feature's index file.
 
 ---
 
@@ -149,6 +151,13 @@ All data mutations are handled via **Next.js Server Actions**. This provides typ
 
 ### 4. Runtime Config Validation
 The `shared/config/env.ts` contract ensures that the application fails fast if critical environment variables (like `LLM_API_KEY`) are missing.
+
+### 5. Runtime Caching & Database Query Pushdown
+To combat high latency and rate-limiting from external APIs (Microsoft Graph, OpenAI):
+- **Graph Caching:** An in-memory runtime caching layer (`onenote-runtime-cache.ts`) caches list requests for notebooks, sections, and pages, ensuring instant navigation.
+- **Database Query Pushdown:** Critical filters (such as date ranges for meetings and owner matching for tasks) are executed directly in the Supabase database using Postgres query operators (`gte`, `lte`, `.or(...)`), avoiding fetching all records into Next.js memory.
+- **Graph Paging Limits:** External endpoints like the Graph group chats API are limited to a safe number of pages (e.g., maximum 2 pages) during live requests to guarantee responsive loading times.
+- **Batch Processing:** Project details utilize cached batch fetches (`getBatchStoredProjectInsights`) to minimize roundtrips for stored insights.
 
 ---
 
