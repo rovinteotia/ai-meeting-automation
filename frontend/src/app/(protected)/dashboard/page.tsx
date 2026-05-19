@@ -1,6 +1,4 @@
-import DashboardPage, {
-  metadata,
-} from "@/features/dashboard/routes/DashboardPage";
+import { DashboardPage, metadata } from "@/features/dashboard";
 
 export { metadata };
 

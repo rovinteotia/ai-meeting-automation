@@ -1,12 +1,12 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import type { AnalysedMeeting } from "@/features/dashboard/types/dashboard.types";
 import { formatMeetingDate } from "@/features/meetings/lib/meeting-time";
-import { fetchInsightByInsightIdAction } from "@/features/meetings/server/transcript.action";
-import { TranscriptDialog } from "@/features/meetings/components/TranscriptDialog";
-import type { MeetingTranscriptInsight } from "@/features/meetings/types/meeting.types";
+import { fetchInsightByInsightIdAction } from "@/features/meetings/server/transcript-action";
+import { TranscriptDialog } from "@/features/meetings/index.client";
+import type { MeetingTranscriptInsight } from "@/features/meetings/types/meeting-types";
 
 interface AnalysedMeetingCardProps {
   meeting: AnalysedMeeting;

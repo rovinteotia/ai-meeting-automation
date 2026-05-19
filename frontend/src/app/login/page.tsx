@@ -1,6 +1,4 @@
-import LoginPage, {
-  metadata,
-} from "@/features/auth/routes/LoginPage";
+import { LoginPage, metadata } from "@/features/auth";
 
 export { metadata };
 

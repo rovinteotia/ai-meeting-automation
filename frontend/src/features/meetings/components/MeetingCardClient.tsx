@@ -1,16 +1,16 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { ExternalLink, CheckCircle2 } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
-import type { MeetingTranscriptInsight, OutlookEvent } from "@/features/meetings/types/meeting.types";
+import type { MeetingTranscriptInsight, OutlookEvent } from "@/features/meetings/types/meeting-types";
 import {
   formatMeetingDate,
   formatMeetingTime,
   getMeetingTimeState,
 } from "@/features/meetings/lib/meeting-time";
-import { generateTranscriptAction } from "@/features/meetings/server/transcript.action";
-import { TranscriptDialog } from "@/features/meetings/components/TranscriptDialog";
+import { generateTranscriptAction } from "@/features/meetings/server/transcript-action";
+import { TranscriptDialog } from "./TranscriptDialog";
 
 interface MeetingCardClientProps {
   meeting: OutlookEvent;

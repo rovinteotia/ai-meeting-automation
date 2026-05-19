@@ -1,8 +1,8 @@
-﻿import "server-only";
+import "server-only";
 
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectKnowledgeSource } from "@/features/projects/types/project.types";
+import type { ProjectKnowledgeSource } from "@/features/projects/types/project-types";
 
 const DOCUMENTATION_DIR = path.join(process.cwd(), "..", "documentation");
 const MAX_MATCHED_SOURCES = 3;

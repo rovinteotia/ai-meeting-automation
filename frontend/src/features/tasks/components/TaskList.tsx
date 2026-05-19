@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, ListTodo } from "lucide-react";
 import { format } from "date-fns";
-import type { Task } from "@/features/tasks/types/tasks.types";
+import type { Task } from "@/features/tasks/types/tasks-types";
 
 interface TaskListProps {
   initialTasks: Task[];

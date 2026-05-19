@@ -1,4 +1,4 @@
-﻿import type { Project } from "@/features/projects/types/project.types";
+import type { Project } from "@/features/projects/types/project-types";
 
 
 export function isFallbackProjectSummary(summary: string): boolean {

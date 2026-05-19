@@ -1,6 +1,6 @@
 import ProjectsPage, {
   metadata,
-} from "@/features/projects/routes/ProjectsPage";
+} from "@/features/projects";
 
 export { metadata };
 

@@ -1,9 +1,9 @@
-﻿import type {
+import type {
   Project,
   ProjectHealth,
   ProjectKnowledgeSource,
   ProjectSignal,
-} from "@/features/projects/types/project.types";
+} from "@/features/projects/types/project-types";
 
 type PartialProject = Partial<Project> & Pick<Project, "id" | "name" | "source">;
 

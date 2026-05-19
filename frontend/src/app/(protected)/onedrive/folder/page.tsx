@@ -1,5 +1,5 @@
 import { OneDriveFolderView } from "@/features/onedrive/components/OneDriveFolderView";
-import { getOneDriveFolderPageData } from "@/features/onedrive/server/pages/onedrive.page";
+import { getOneDriveFolderPageData } from "@/features/onedrive";
 
 type OneDriveFolderPageProps = {
   searchParams: Promise<{ folder?: string | string[] }>;

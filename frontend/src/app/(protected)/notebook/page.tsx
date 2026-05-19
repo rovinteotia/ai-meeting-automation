@@ -1,6 +1,4 @@
-import NotebookPage, {
-  metadata,
-} from "@/features/onenote/routes/NotebookPage";
+import { NotebookPage, notebookMetadata as metadata } from "@/features/onenote";
 
 export { metadata };
 

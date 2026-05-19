@@ -1,11 +1,11 @@
-﻿import "server-only";
+import "server-only";
 
 // ---------------------------------------------------------------------------
 // In-process runtime cache
 // Deduplicates inflight background analysis for the same chat version.
 // ---------------------------------------------------------------------------
 
-import type { GraphChat, Project } from "@/features/projects/types/project.types";
+import type { GraphChat, Project } from "@/features/projects/types/project-types";
 
 type ProjectAnalysisCacheEntry = {
   expiresAt: number;

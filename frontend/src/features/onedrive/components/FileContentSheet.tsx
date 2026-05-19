@@ -17,7 +17,7 @@ import { Loader2, FileText } from "lucide-react"
 import {
   getOneDriveFileContentAction,
   updateOneDriveFileContentAction,
-} from "@/features/onedrive/server/onedrive.action"
+} from "@/features/onedrive/server/onedrive-action"
 import { logErrorTrace } from "@/shared/observability/error-trace"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"

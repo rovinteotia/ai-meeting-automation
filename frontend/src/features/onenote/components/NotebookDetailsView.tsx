@@ -29,15 +29,12 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { buildNotebookDetailHref } from "@/features/onenote/lib/notebook-routes";
-import {
-  createOneNotePageAction,
-  createOneNoteSectionAction,
-} from "@/features/onenote/server/onenote.action";
+import { createOneNotePageAction, createOneNoteSectionAction } from "@/features/onenote/server/onenote-action";
 import type {
   OneNoteNotebookSummary,
   OneNotePageSummary,
   OneNoteSectionSummary,
-} from "@/features/onenote/types/onenote.types";
+} from "@/features/onenote/types/onenote-types";
 import { ROUTES } from "@/shared/config/constants";
 
 interface NotebookDetailsViewProps {

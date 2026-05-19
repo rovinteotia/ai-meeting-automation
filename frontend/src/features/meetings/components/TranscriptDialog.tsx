@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import {
@@ -23,7 +23,7 @@ import {
   DialogTrigger,
 } from "@/components/ui";
 import { parseRawTranscriptEntries } from "@/features/meetings/lib/raw-transcript";
-import type { MeetingTranscriptInsight } from "@/features/meetings/types/meeting.types";
+import type { MeetingTranscriptInsight } from "@/features/meetings/types/meeting-types";
 
 interface TranscriptDialogProps {
   subject: string;

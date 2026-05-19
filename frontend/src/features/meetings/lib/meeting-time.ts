@@ -1,4 +1,4 @@
-﻿import type { OutlookEvent } from "@/features/meetings/types/meeting.types";
+import type { OutlookEvent } from "@/features/meetings/types/meeting-types";
 
 const DISPLAY_LOCALE = "en-IN";
 const DISPLAY_TIME_ZONE = "Asia/Kolkata";

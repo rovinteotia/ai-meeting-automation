@@ -1,10 +1,10 @@
-﻿import "server-only";
+import "server-only";
 
 import { z } from "zod";
 import type {
   GraphChat,
   GraphChatMember,
-} from "@/features/projects/types/project.types";
+} from "@/features/projects/types/project-types";
 import { API } from "@/shared/config/constants";
 import {
   GraphChatMemberSchema,

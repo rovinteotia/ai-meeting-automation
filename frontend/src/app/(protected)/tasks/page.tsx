@@ -1,3 +1,3 @@
-import TasksPage from "@/features/tasks/routes/TasksPage";
+import { TasksPage } from "@/features/tasks";
 
 export default TasksPage;

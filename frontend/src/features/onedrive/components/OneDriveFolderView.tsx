@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 
 import * as React from "react"
 import { 
@@ -34,11 +34,11 @@ import { FileContentSheet } from "./FileContentSheet"
 import { 
   syncAllToOneDriveAction, 
   renameOneDriveItemAction, 
-  deleteOneDriveItemAction 
-} from "@/features/onedrive/server/onedrive.action"
+  deleteOneDriveItemAction,
+} from "@/features/onedrive/server/onedrive-action"
+import type { OneDriveDriveItem as OneDriveItem } from "@/features/onedrive/types/onedrive-types"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import type { OneDriveDriveItem as OneDriveItem } from "@/features/onedrive/types/onedrive.types"
 import type { SupportedOneDriveFolder } from "@/features/onedrive/lib/folders"
 import { buildOneDriveFolderHref } from "@/features/onedrive/lib/folders"
 

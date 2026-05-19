@@ -1,15 +1,17 @@
 # AI Meeting Automation - Project Structure
 
-This document provides a detailed overview of the directory structure and organization of the project, reflecting the current feature-based modular architecture and Next.js 15+ patterns.
+This document provides a detailed overview of the directory structure and organization of the project, reflecting the current feature-based modular architecture and Next.js 16+ patterns.
 
 ## Repository Overview
 
 ```text
 AI Meeting Automation/
-├── documentation/          # Project documentation and architecture maps
-├── frontend/               # Next.js 15+ App Router frontend
-├── supabase/               # Database configuration and migrations
-├── package.json            # Root-level dependencies (Supabase CLI)
+├── documentation/          # Project documentation, high-level overviews, media assets, and architecture maps
+│   ├── Application Photos/ # Screenshots and images of the application interface
+│   └── Application Videos/ # Demo videos and screen recordings
+├── frontend/               # Next.js 16+ App Router frontend
+├── supabase/               # Database configuration, local setup, and migrations
+├── package.json            # Root-level scripts (delegating to frontend) and Supabase CLI dependency
 └── README.md               # Project overview and setup instructions
 ```
 
@@ -24,40 +26,49 @@ The frontend is built using **Next.js 16+**, **Tailwind CSS 4**, and **TypeScrip
 ```text
 src/
 ├── app/                    # Routing, layouts, and page entrypoints
-│   ├── (protected)/        # Auth-guarded routes (dashboard, calendar, etc.)
+│   ├── (protected)/        # Auth-guarded routes (calendar, dashboard, notebook, onedrive, projects, tasks)
 │   ├── api/                # API route handlers (Auth, Webhooks)
 │   ├── login/              # Public login route
+│   ├── error.tsx           # Global error page
+│   ├── globals.css         # Global styles and Tailwind 4 entry
 │   ├── layout.tsx          # Root layout
-│   └── globals.css         # Global styles and Tailwind 4 entry
-├── components/             # Global UI primitives and shared layout components
-│   ├── layout/             # Sidebar, Navbar, etc.
-│   └── ui/                 # shadcn/ui primitives (Button, Card, etc.)
-├── config/                 # Global application constants
+│   ├── not-found.tsx       # 404 fallback page
+│   └── page.tsx            # Initial landing page & authentication redirect
+├── components/             # Global UI primitives and shared layout/feedback components
+│   ├── feedback/           # Loading, error, and status UI components (CenteredLoadingState, FullscreenMessage, InlineErrorState)
+│   ├── layout/             # Sidebar navigation (ProtectedAppShell, Sidebar, sidebar-config)
+│   └── ui/                 # shadcn/ui primitives (Button, Card, Dialog, etc.)
 ├── features/               # Modular business logic (The core of the app)
 │   ├── auth/               # Azure AD authentication logic
-│   ├── dashboard/          # Dashboard KPIs and overview
-│   ├── meetings/           # Calendar and transcript analysis
-│   ├── projects/           # AI project discovery
-│   └── tasks/              # Action item management
+│   ├── dashboard/          # Dashboard KPIs, metrics, and overview charts
+│   ├── meetings/           # Calendar, transcript extraction, and transcript analysis
+│   ├── onedrive/           # OneDrive folder syncing & file management (Rename, Delete, Sync operations)
+│   ├── onenote/            # OneNote integration, notebooks, section lists, page views, and workspace views
+│   ├── projects/           # AI project discovery and classification
+│   └── tasks/              # Action item extraction, updates, and tracking
 ├── server/                 # Global server-side infrastructure
-│   ├── clients/            # Shared API clients (Supabase, Graph, OpenAI)
-│   └── observability/      # Logging and error reporting helpers
-├── shared/                 # Shared utilities and configuration
-│   ├── config/             # Runtime environment validation (Zod)
-│   ├── metadata/           # SEO and app metadata helpers
-│   └── utils/              # Pure utility functions
+│   ├── cache/              # Caching layer for heavy/expensive external API responses (e.g. MS Graph queries)
+│   └── clients/            # Shared API clients (Supabase, Microsoft Graph, OpenAI)
+├── shared/                 # Shared utilities, configuration, and helpers
+│   ├── config/             # Runtime environment validation (Zod), constants, and schema versions
+│   ├── metadata/           # SEO and page metadata helpers
+│   ├── observability/      # Logging, error tracing, and request error helpers
+│   └── utils/              # Pure utility functions (formatting, concurrency, cn, transcript parsing)
 ├── types/                  # Global TypeScript definitions
 ├── instrumentation.ts      # Next.js observability entrypoint
-└── middleware.ts           # Edge-level route protection
+├── middleware.ts           # Edge-level route protection & token management
+└── proxy.ts                # Dev proxy helper (if applicable)
 ```
 
 ---
 
 ### `/app` — Routing & Layouts
 
-- **`/(protected)`**: A route group that wraps all authenticated pages. Uses a shared layout for the sidebar and navigation.
-- **`/api`**: Contains route handlers, primarily for NextAuth.js and any external-facing endpoints.
-- **`globals.css`**: Utilizes **Tailwind CSS 4** with theme tokens defined as CSS variables.
+- **`/(protected)`**: A route group that wraps all authenticated pages. Uses a shared layout that includes the sidebar navigation and app shell.
+- **`/api`**: Contains route handlers, primarily for NextAuth.js credentials/OAuth and webhooks.
+- **`globals.css`**: Utilizes **Tailwind CSS 4** with theme tokens defined as standard CSS variables.
+- **`page.tsx`**: Serves as the landing redirect page, routing users to `/dashboard` if authenticated, or `/login` if not.
+- **`error.tsx` / `not-found.tsx`**: Provides global error handling and custom 404 pages.
 
 ---
 
@@ -68,15 +79,15 @@ Each business domain is isolated within its own folder under `src/features`. Thi
 **Internal Structure of a Feature:**
 ```text
 features/{name}/
-├── components/    # Components scoped to this feature
+├── components/    # UI components scoped exclusively to this feature
 ├── lib/           # Internal helpers or feature-specific logic
-├── routes/        # Page-level components for this feature
-├── server/        # Server Actions and feature-specific services
-└── {name}.types.ts # TypeScript interfaces for the feature
+├── routes/        # Page-level components and views for this feature (imported by /app)
+├── server/        # Server Actions, API integrations, and feature-specific services
+└── types/         # Feature-specific TypeScript interfaces/types
 ```
 
-- **Feature-first**: If a component is only used within "Meetings", it stays in `features/meetings/components`.
-- **Server Actions**: Mutations are handled via Server Actions within the feature's `server/` directory, promoting co-location.
+- **Feature-first**: If a component is only used within "Meetings", it stays in `features/meetings/components`. If it becomes shared, it is refactored into the global `components/` directory.
+- **Server Actions**: Mutations and backend queries are handled via Next.js Server Actions within the feature's `server/` directory, promoting close co-location of client and server code.
 
 ---
 
@@ -85,25 +96,28 @@ features/{name}/
 - **`/clients`**: Centralized initialization of external SDKs.
     - `supabase-admin.ts`: Supabase service-role client for backend operations.
     - `graph-client.ts`: Microsoft Graph API wrapper.
-    - `openai-client.ts`: LLM provider configuration.
+    - `openai-client.ts`: OpenAI client configuration.
+- **`/cache`**: Caching infrastructure for caching heavy/expensive external API responses to avoid performance bottlenecks.
 
 ---
 
 ### `/shared` — Cross-Cutting Concerns
 
 - **`/config`**: Uses **Zod** to validate environment variables at runtime (`env.ts`), ensuring the app doesn't start with missing configuration.
-- **`/utils`**: High-level utilities like transcript cleaning, formatting, and common data transformations.
+- **`/observability`**: Global error handling, tracing, and logging system (e.g., `error-trace.ts`, `request-error.ts`).
+- **`/metadata`**: Helper functions to generate page SEO titles and meta tags dynamically.
+- **`/utils`**: Pure, side-effect-free helper functions like transcript markdown parsing, concurrency controllers, classname merging, etc.
 
 ---
 
 ## Database (`/supabase`)
 
-The backend is powered by Supabase (PostgreSQL) with a normalized relational schema.
+The backend database is powered by Supabase (PostgreSQL) with a normalized relational schema.
 
 - **`config.toml`**: Supabase CLI configuration.
 - **`migrations/`**: SQL migration files.
     - Standardized naming: `YYYYMMDDHHMMSS_description.sql`.
-    - Focuses on relational integrity (FKs, Sequences) for `meeting_action_items`, `meeting_decisions`, etc.
+    - Focuses on relational integrity (FKs, Sequences, Indexes) for `meeting_action_items`, `meeting_decisions`, etc.
 
 ---
 
@@ -111,10 +125,14 @@ The backend is powered by Supabase (PostgreSQL) with a normalized relational sch
 
 | File | Purpose |
 |---|---|
-| `next.config.ts` | Next.js configuration (Experimental features, Image domains) |
-| `tailwind.config.js` | Tailwind 4 legacy config (if applicable) |
+| `next.config.ts` | Next.js configuration (Experimental features, Image domains, Custom headers) |
+| `postcss.config.mjs` / `@tailwindcss/postcss` | Tailwind v4 PostCSS compilation setup |
 | `components.json` | shadcn/ui configuration |
-| `package.json` | Project dependencies (React 19, Next 16) |
+| `eslint.config.mjs` | ESLint rules and style checks |
+| `tsconfig.json` | TypeScript compilation configurations |
+| `vitest.config.ts` | Vitest testing framework configuration |
+| `knip.json` | Dead code and unused dependency analysis configuration |
+| `package.json` | Frontend dependencies (React 19, Next 16) and scripts |
 
 ---
 
@@ -134,4 +152,4 @@ The `shared/config/env.ts` contract ensures that the application fails fast if c
 
 ---
 
-*Updated: 2026-05-08*
+*Updated: 2026-05-19*

@@ -1,8 +1,8 @@
-﻿/**
+/**
  * Shared utilities for building Markdown strings from meeting transcripts and insights.
  */
 
-import { MeetingTranscriptInsight } from "@/features/meetings/types/meeting.types";
+import { MeetingTranscriptInsight } from "@/features/meetings";
 
 /**
  * Builds a structured Markdown summary of meeting insights.

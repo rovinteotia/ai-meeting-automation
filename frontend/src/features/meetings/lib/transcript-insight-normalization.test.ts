@@ -4,7 +4,7 @@ import {
   normalizeInsightPayload,
   sanitizeInsight,
 } from "./transcript-insight-normalization";
-import type { TranscriptInsight } from "./transcript-insight.schema";
+import type { TranscriptInsight } from "./transcript-insight-schema";
 
 describe("transcript insight normalization", () => {
   it("sanitizes duplicate and low-signal items", () => {

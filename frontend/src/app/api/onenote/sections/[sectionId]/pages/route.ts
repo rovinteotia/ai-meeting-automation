@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 
-import { withDashboardSession } from "@/features/auth/server/session";
-import { OneNotePermissionError } from "@/features/onenote/server/onenote.errors";
-import { listOneNotePagesForSection } from "@/features/onenote/server/onenote.service";
+import { withDashboardSession } from "@/features/auth";
+import { OneNotePermissionError } from "@/features/onenote/server/onenote-errors";
+import { listOneNotePagesForSection } from "@/features/onenote/server/onenote-service";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
 type RouteContext = {

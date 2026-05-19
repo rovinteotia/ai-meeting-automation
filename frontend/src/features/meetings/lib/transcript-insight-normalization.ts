@@ -1,4 +1,4 @@
-import type { TranscriptInsight } from "@/features/meetings/lib/transcript-insight.schema";
+import type { TranscriptInsight } from "@/features/meetings/lib/transcript-insight-schema";
 
 const MAX_SPEAKER_KEY_POINTS = 8;
 const MAX_ACTION_ITEMS = 6;

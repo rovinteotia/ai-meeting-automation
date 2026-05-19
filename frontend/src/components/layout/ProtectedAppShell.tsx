@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { CenteredLoadingState } from "@/components/feedback/CenteredLoadingState";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { requireDashboardSession } from "@/features/auth/server/session";
+import { requireDashboardSession } from "@/features/auth";
 
 interface ProtectedAppShellProps {
   children: React.ReactNode;

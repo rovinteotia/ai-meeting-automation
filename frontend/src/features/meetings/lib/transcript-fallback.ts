@@ -1,4 +1,4 @@
-import type { TranscriptInsight } from "@/features/meetings/lib/transcript-insight.schema";
+import type { TranscriptInsight } from "@/features/meetings/lib/transcript-insight-schema";
 import {
   buildAnalysisTranscriptEntries,
   isLikelyLowSignalTranscriptText,

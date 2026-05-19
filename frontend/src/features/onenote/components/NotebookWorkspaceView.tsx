@@ -28,8 +28,8 @@ import {
   Input,
 } from "@/components/ui";
 import { buildNotebookDetailHref } from "@/features/onenote/lib/notebook-routes";
-import { createOneNoteNotebookAction } from "@/features/onenote/server/onenote.action";
-import type { OneNoteNotebookSummary } from "@/features/onenote/types/onenote.types";
+import { createOneNoteNotebookAction } from "@/features/onenote/server/onenote-action";
+import type { OneNoteNotebookSummary } from "@/features/onenote/types/onenote-types";
 
 interface NotebookWorkspaceViewProps {
   notebooks: OneNoteNotebookSummary[];
