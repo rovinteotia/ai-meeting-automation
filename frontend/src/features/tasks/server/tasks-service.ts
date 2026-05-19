@@ -72,8 +72,25 @@ export async function getTasksForOwner(
   }
 
   try {
-    const tasks = await getTasks();
-    return filterTasksForAssignee(tasks, assignee);
+    const supabase = getSupabaseAdmin();
+    const orCondition = assignee.aliases
+      .map((alias) => `owner.ilike."${alias}"`)
+      .join(",");
+
+    const { data, error } = await supabase
+      .from("meeting_action_items")
+      .select(TASK_SELECT)
+      .or(orCondition)
+      .order("id", { ascending: false });
+
+    if (error) {
+      logErrorTrace("Failed to fetch tasks for assignee from database", error);
+      return [];
+    }
+
+    if (!data) return [];
+
+    return mapTaskRows(data as unknown as RawTaskRow[]);
   } catch (error) {
     logErrorTrace("Failed to fetch tasks for assignee", error, {
       displayName: assignee.displayName,

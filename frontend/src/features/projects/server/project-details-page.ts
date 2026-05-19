@@ -4,7 +4,8 @@ import { unstable_noStore as noStore } from "next/cache";
 import { after } from "next/server";
 import { notFound } from "next/navigation";
 import { withDashboardSession } from "@/features/auth";
-import { getAllStoredProjectInsights } from "@/features/projects/server/data/store";
+import { getBatchStoredProjectInsights } from "@/features/projects/server/data/store";
+import type { Project } from "@/features/projects/types/project-types";
 import {
   getCachedProjectDetails,
   getProjectDetailsSnapshot,
@@ -35,15 +36,20 @@ export async function getProjectDetailsPageData(projectId: string) {
 
   return withDashboardSession(async (session) => {
     const candidateIds = getCandidateProjectIds(projectId);
-    const storedProjects = await getAllStoredProjectInsights();
+    const storedMap = await getBatchStoredProjectInsights(candidateIds);
 
-    const storedProjectMatch = storedProjects.find((project) =>
-      candidateIds.includes(project.id)
-    );
+    let storedProjectMatch: Project | null = null;
+    for (const id of candidateIds) {
+      const match = storedMap.get(id);
+      if (match) {
+        storedProjectMatch = match.project_json;
+        break;
+      }
+    }
 
     if (storedProjectMatch) {
       after(() => {
-        void revalidateProjectDetails(session.accessToken, storedProjectMatch.id, storedProjectMatch);
+        void revalidateProjectDetails(session.accessToken, storedProjectMatch!.id, storedProjectMatch);
       });
 
       return storedProjectMatch;

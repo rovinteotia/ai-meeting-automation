@@ -16,11 +16,20 @@ export async function getCalendarPageData(searchParams: Promise<CalendarSearchPa
   const { startFilter, endFilter, order, description } = getFilterParams(filter, params);
 
   return withDashboardSession(async (session) => {
+    let dbQuery = getSupabaseAdmin()
+      .from("meeting_transcript_insights")
+      .select("join_url, start_time");
+
+    if (startFilter) {
+      dbQuery = dbQuery.gte("start_time", startFilter);
+    }
+    if (endFilter) {
+      dbQuery = dbQuery.lte("start_time", endFilter);
+    }
+
     const [meetings, { data: analyzedData }] = await Promise.all([
       getMeetings(session.accessToken, startFilter, endFilter, order),
-      getSupabaseAdmin()
-        .from("meeting_transcript_insights")
-        .select("join_url, start_time"),
+      dbQuery,
     ]);
 
     // Use a composite key (URL + StartTime) to distinguish instances of recurring meetings.

@@ -19,11 +19,7 @@ import {
 } from "@/features/dashboard/lib/dashboard-utils";
 import type { Session } from "next-auth";
 import { getMeetings } from "@/features/meetings";
-import {
-  buildTaskAssigneeIdentity,
-  filterTasksForAssignee,
-  getTasks,
-} from "@/features/tasks";
+import { getTasksForOwner } from "@/features/tasks";
 import { API } from "@/shared/config/constants";
 import {
   assertGraphAuth,
@@ -179,15 +175,10 @@ export async function fetchRiskCounts(): Promise<RiskSummary> {
   const previousWeekEnd = new Date(now.getTime() - ONE_WEEK_IN_MS);
   const previousWeekStart = new Date(now.getTime() - 2 * ONE_WEEK_IN_MS);
 
-  const [severityResults, previousWeekResult] = await Promise.all([
-    Promise.all(
-      RISK_SEVERITIES.map((severity) =>
-        supabase
-          .from("meeting_risk_analysis")
-          .select("*", { count: "exact", head: true })
-          .ilike("severity", severity)
-      )
-    ),
+  const [allRisksResult, previousWeekResult] = await Promise.all([
+    supabase
+      .from("meeting_risk_analysis")
+      .select("severity"),
     supabase
       .from("meeting_risk_analysis")
       .select("*", { count: "exact", head: true })
@@ -195,16 +186,18 @@ export async function fetchRiskCounts(): Promise<RiskSummary> {
       .lt("created_at", previousWeekEnd.toISOString()),
   ]);
 
-  const failedResult = severityResults.find((result) => result.error);
-  if (failedResult?.error) {
-    logErrorTrace("Failed to fetch risk counts", failedResult.error);
+  if (allRisksResult.error) {
+    logErrorTrace("Failed to fetch risk counts", allRisksResult.error);
     return { counts: getEmptyRiskCounts(), total: 0, previousWeekTotal: 0 };
   }
 
-  const counts = RISK_SEVERITIES.reduce<RiskCounts>((acc, severity, index) => {
-    acc[severity] = severityResults[index]?.count ?? 0;
-    return acc;
-  }, getEmptyRiskCounts());
+  const counts = getEmptyRiskCounts();
+  for (const row of allRisksResult.data ?? []) {
+    const sev = String(row.severity || "").toLowerCase();
+    if (sev === "high") counts.high++;
+    else if (sev === "medium") counts.medium++;
+    else if (sev === "low") counts.low++;
+  }
 
   return {
     counts,
@@ -221,38 +214,38 @@ export async function fetchRiskCounts(): Promise<RiskSummary> {
 export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
   const supabase = getSupabaseAdmin();
 
-  const results = await Promise.all(
-    RISK_SEVERITIES.map((severity) =>
-      supabase
-        .from("meeting_risk_analysis")
-        .select(
-          `
-          id,
-          risk,
-          severity,
-          mitigation,
-          owner,
-          created_at,
-          insight:meeting_transcript_insights (
-            subject
-          )
-        `
-        )
-        .ilike("severity", severity)
-        .order("created_at", { ascending: false })
-        .limit(DASHBOARD_LIST_LIMIT)
+  const { data, error } = await supabase
+    .from("meeting_risk_analysis")
+    .select(
+      `
+      id,
+      risk,
+      severity,
+      mitigation,
+      owner,
+      created_at,
+      insight:meeting_transcript_insights (
+        subject
       )
-    );
+    `
+    )
+    .order("created_at", { ascending: false })
+    .limit(100);
 
-  const failedResult = results.find((result) => result.error);
-  if (failedResult?.error) {
-    logErrorTrace("Failed to fetch detailed risks", failedResult.error);
+  if (error) {
+    logErrorTrace("Failed to fetch detailed risks", error);
     return [];
   }
 
-  return results
-    .flatMap((result) => ((result.data ?? []) as unknown as RawDetailedRiskRow[]).map(mapDetailedRiskRow))
-    .sort((a, b) => new Date(b.fetchedAt).getTime() - new Date(a.fetchedAt).getTime());
+  const mapped = (data ?? []).map((row) => mapDetailedRiskRow(row as unknown as RawDetailedRiskRow));
+
+  const high = mapped.filter((r) => r.severity === "High").slice(0, DASHBOARD_LIST_LIMIT);
+  const medium = mapped.filter((r) => r.severity === "Medium").slice(0, DASHBOARD_LIST_LIMIT);
+  const low = mapped.filter((r) => r.severity === "Low").slice(0, DASHBOARD_LIST_LIMIT);
+
+  return [...high, ...medium, ...low].sort(
+    (a, b) => new Date(b.fetchedAt).getTime() - new Date(a.fetchedAt).getTime()
+  );
 }
 
 /**
@@ -264,13 +257,7 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
 export async function fetchPendingActionItems(
   user: Session["user"] | null | undefined
 ): Promise<ActionItemsSummary> {
-  const assignee = buildTaskAssigneeIdentity(user);
-
-  if (assignee.aliases.length === 0) {
-    return { items: [], totalCount: 0, overdueCount: 0 };
-  }
-
-  const tasks = filterTasksForAssignee(await getTasks(), assignee);
+  const tasks = await getTasksForOwner(user);
   const items = tasks.map((task) => ({
     id: String(task.id),
     title: task.task,

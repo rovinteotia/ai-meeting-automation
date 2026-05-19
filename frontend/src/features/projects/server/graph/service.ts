@@ -80,8 +80,11 @@ export async function getGroupChats(accessToken: string): Promise<GraphChat[]> {
 
   let url = `${API.GRAPH_BASE_URL}/me/chats?${params.toString()}`;
   const chats: GraphChat[] = [];
+  let pageCount = 0;
+  const MAX_PAGES = 2;
 
-  while (url) {
+  while (url && pageCount < MAX_PAGES) {
+    pageCount++;
     const res = await fetchGraphWithRetry(url, {
       headers: { Authorization: `Bearer ${accessToken}` },
       cache: "no-store",
