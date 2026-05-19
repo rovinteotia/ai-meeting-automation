@@ -39,7 +39,6 @@ interface NotebookWorkspaceViewProps {
 
 export function NotebookWorkspaceView({
   notebooks,
-  workspaceNotebookName,
   loadError,
 }: NotebookWorkspaceViewProps) {
   const router = useRouter();
@@ -86,13 +85,6 @@ export function NotebookWorkspaceView({
               </p>
             </div>
           </div>
-          <p className="text-sm text-muted-foreground">
-            The app automatically ensures{" "}
-            <span className="font-semibold text-foreground">
-              {workspaceNotebookName}
-            </span>{" "}
-            exists in your OneNote workspace.
-          </p>
         </div>
 
         <Button
@@ -187,6 +179,13 @@ export function NotebookWorkspaceView({
 }
 
 function NotebookCard({ notebook }: { notebook: OneNoteNotebookSummary }) {
+  const sectionSummary =
+    notebook.sectionCount === null
+      ? formatRelativeTime(notebook.lastModifiedDateTime)
+      : `${notebook.sectionCount} sections - ${formatRelativeTime(
+          notebook.lastModifiedDateTime
+        )}`;
+
   return (
     <Card className="group border-none p-5 shadow-sm ring-1 ring-border/50 transition-all hover:-translate-y-0.5 hover:ring-primary/30 hover:shadow-md">
       <div className="flex flex-col gap-4">
@@ -224,10 +223,7 @@ function NotebookCard({ notebook }: { notebook: OneNoteNotebookSummary }) {
           <h3 className="line-clamp-2 font-bold tracking-tight">
             {notebook.displayName}
           </h3>
-          <p className="text-xs text-muted-foreground">
-            {notebook.sectionCount} sections -{" "}
-            {formatRelativeTime(notebook.lastModifiedDateTime)}
-          </p>
+          <p className="text-xs text-muted-foreground">{sectionSummary}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">

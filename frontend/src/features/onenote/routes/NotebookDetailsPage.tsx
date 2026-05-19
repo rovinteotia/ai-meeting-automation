@@ -21,8 +21,7 @@ export default async function NotebookDetailsPage({
   params,
   searchParams,
 }: NotebookDetailsPageProps) {
-  const { notebookId } = await params;
-  const { section } = await searchParams;
+  const [{ notebookId }, { section }] = await Promise.all([params, searchParams]);
   const pageData = await getNotebookDetailsPageData(notebookId, section);
 
   return <NotebookDetailsView {...pageData} />;

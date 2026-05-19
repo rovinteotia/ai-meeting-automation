@@ -26,6 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
+  Skeleton,
 } from "@/components/ui";
 import { buildNotebookDetailHref } from "@/features/onenote/lib/notebook-routes";
 import {
@@ -43,17 +44,15 @@ interface NotebookDetailsViewProps {
   notebook: OneNoteNotebookSummary;
   sections: OneNoteSectionSummary[];
   selectedSection: OneNoteSectionSummary | null;
-  pages: OneNotePageSummary[];
-  selectedPage: OneNotePageSummary | null;
   loadError: string | null;
 }
+
+const PAGE_REFRESH_INTERVAL_MS = 15_000;
 
 export function NotebookDetailsView({
   notebook,
   sections,
   selectedSection,
-  pages,
-  selectedPage,
   loadError,
 }: NotebookDetailsViewProps) {
   const router = useRouter();
@@ -63,6 +62,8 @@ export function NotebookDetailsView({
   const [pageTitle, setPageTitle] = React.useState("");
   const [isCreatingSection, startCreatingSection] = React.useTransition();
   const [isCreatingPage, startCreatingPage] = React.useTransition();
+  const { pages, pagesError, isPagesLoading } = useSectionPages(selectedSection?.id);
+  const selectedPage = pages[0] ?? null;
 
   const handleCreateSection = () => {
     if (!sectionName.trim() || isCreatingSection) {
@@ -204,7 +205,7 @@ export function NotebookDetailsView({
                   {selectedSection?.displayName ?? "Pages"}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  {pages.length} pages
+                  {isPagesLoading ? "Loading pages..." : `${pages.length} pages`}
                 </p>
               </div>
               <Button
@@ -221,7 +222,15 @@ export function NotebookDetailsView({
 
             <div className="space-y-2">
               {selectedSection ? (
-                pages.length > 0 ? (
+                isPagesLoading ? (
+                  <PagesPanelSkeleton />
+                ) : pagesError ? (
+                  <EmptyColumnState
+                    icon={<Info className="h-5 w-5" />}
+                    title="Pages could not load"
+                    description={pagesError}
+                  />
+                ) : pages.length > 0 ? (
                   pages.map((page) => (
                     <div
                       key={page.id}
@@ -264,30 +273,19 @@ export function NotebookDetailsView({
               <Card className="border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 shadow-none">
                 {loadError}
               </Card>
+            ) : isPagesLoading && selectedSection ? (
+              <NotebookCanvasSkeleton sectionName={selectedSection.displayName} />
             ) : selectedSection ? (
               selectedPage ? (
                 <div className="space-y-6">
                   <div className="space-y-3">
-                    <Badge variant="outline">{selectedSection.displayName}</Badge>
+                    <PageMetaBadges
+                      sectionName={selectedSection.displayName}
+                      page={selectedPage}
+                    />
                     <h2 className="text-3xl font-bold tracking-tight">
                       {selectedPage.title}
                     </h2>
-                    <p className="max-w-2xl text-sm leading-7 text-muted-foreground">
-                      This in-app detail screen is now fetching the notebook, its
-                      sections, and the pages inside the selected section. We can
-                      build the full editable page canvas on top of this next.
-                    </p>
-                  </div>
-
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <MetaCard
-                      label="Last updated"
-                      value={formatRelativeTime(selectedPage.lastModifiedDateTime)}
-                    />
-                    <MetaCard
-                      label="Created"
-                      value={formatRelativeTime(selectedPage.createdDateTime)}
-                    />
                   </div>
 
                   {selectedPage.webUrl ? (
@@ -436,25 +434,250 @@ function NotebookEmptyCanvas({
   );
 }
 
-function MetaCard({ label, value }: { label: string; value: string }) {
+function PagesPanelSkeleton() {
   return (
-    <div className="rounded-[20px] border border-border/70 bg-background p-4">
-      <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-2 text-sm font-medium text-foreground">{value}</p>
+    <div className="space-y-2">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div
+          key={index}
+          className="rounded-2xl border border-border/70 bg-background px-4 py-3"
+        >
+          <div className="flex items-start gap-3">
+            <Skeleton className="mt-1 h-4 w-4 rounded-sm" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-3 w-1/2" />
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 
-function formatRelativeTime(dateString: string | null): string {
+function NotebookCanvasSkeleton({ sectionName }: { sectionName: string }) {
+  return (
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <Badge variant="outline">{sectionName}</Badge>
+          <Skeleton className="h-6 w-28 rounded-full" />
+          <Skeleton className="h-6 w-24 rounded-full" />
+        </div>
+        <Skeleton className="h-10 w-2/3" />
+        <Skeleton className="h-4 w-full max-w-2xl" />
+        <Skeleton className="h-4 w-full max-w-xl" />
+      </div>
+
+      <Skeleton className="h-10 w-56" />
+    </div>
+  );
+}
+
+function PageMetaBadges({
+  sectionName,
+  page,
+}: {
+  sectionName: string;
+  page: OneNotePageSummary;
+}) {
+  const now = useRelativeTimeTicker();
+  const effectiveUpdatedAt = getEffectiveUpdatedAt(page);
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Badge variant="outline">{sectionName}</Badge>
+      <Badge variant="secondary" className="gap-1.5">
+        <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+          Updated
+        </span>
+        <span>{formatRelativeTime(effectiveUpdatedAt, now)}</span>
+      </Badge>
+      <Badge variant="secondary" className="gap-1.5">
+        <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+          Created
+        </span>
+        <span>{formatRelativeTime(page.createdDateTime, now)}</span>
+      </Badge>
+    </div>
+  );
+}
+
+function useSectionPages(sectionId?: string) {
+  const [state, setState] = React.useState<{
+    sectionId: string | null;
+    pages: OneNotePageSummary[];
+    pagesError: string | null;
+    isPagesLoading: boolean;
+  }>({
+    sectionId: sectionId ?? null,
+    pages: [],
+    pagesError: null,
+    isPagesLoading: Boolean(sectionId),
+  });
+
+  React.useEffect(() => {
+    if (!sectionId) {
+      return;
+    }
+
+    let isActive = true;
+    let controller: AbortController | null = null;
+
+    const loadPages = async (showLoadingState: boolean) => {
+      controller?.abort();
+      controller = new AbortController();
+
+      if (showLoadingState) {
+        setState((current) => ({
+          sectionId,
+          pages:
+            current.sectionId === sectionId
+              ? current.pages
+              : [],
+          pagesError: null,
+          isPagesLoading: true,
+        }));
+      }
+
+      try {
+        const pagesResult = await fetchSectionPages(sectionId, controller.signal);
+
+        if (!isActive) {
+          return;
+        }
+
+        setState({
+          sectionId,
+          pages: pagesResult,
+          pagesError: null,
+          isPagesLoading: false,
+        });
+      } catch (error) {
+        if (!isActive || controller.signal.aborted) {
+          return;
+        }
+
+        setState({
+          sectionId,
+          pages: [],
+          pagesError:
+            error instanceof Error
+              ? error.message
+              : "We could not load pages for this section right now.",
+          isPagesLoading: false,
+        });
+      }
+    };
+
+    void loadPages(true);
+
+    const intervalId = window.setInterval(() => {
+      void loadPages(false);
+    }, PAGE_REFRESH_INTERVAL_MS);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void loadPages(false);
+      }
+    };
+
+    window.addEventListener("focus", handleVisibilityChange);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      isActive = false;
+      controller?.abort();
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", handleVisibilityChange);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [sectionId]);
+
+  if (!sectionId) {
+    return {
+      pages: [],
+      pagesError: null,
+      isPagesLoading: false,
+    };
+  }
+
+  if (state.sectionId !== sectionId) {
+    return {
+      pages: [],
+      pagesError: null,
+      isPagesLoading: true,
+    };
+  }
+
+  return {
+    pages: state.pages,
+    pagesError: state.pagesError,
+    isPagesLoading: state.isPagesLoading,
+  };
+}
+
+function useRelativeTimeTicker() {
+  const [now, setNow] = React.useState(() => Date.now());
+
+  React.useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setNow(Date.now());
+    }, 30_000);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, []);
+
+  return now;
+}
+
+async function fetchSectionPages(
+  sectionId: string,
+  signal: AbortSignal
+): Promise<OneNotePageSummary[]> {
+  const response = await fetch(`/api/onenote/sections/${sectionId}/pages`, {
+    signal,
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => ({}))) as {
+      error?: string;
+    };
+    throw new Error(
+      payload.error ?? "We could not load pages for this section right now."
+    );
+  }
+
+  const payload = (await response.json()) as {
+    pages?: OneNotePageSummary[];
+  };
+
+  return payload.pages ?? [];
+}
+
+function getEffectiveUpdatedAt(page: OneNotePageSummary): string | null {
+  const createdAt = page.createdDateTime ? new Date(page.createdDateTime).getTime() : 0;
+  const modifiedAt = page.lastModifiedDateTime
+    ? new Date(page.lastModifiedDateTime).getTime()
+    : 0;
+
+  if (!createdAt && !modifiedAt) {
+    return null;
+  }
+
+  return new Date(Math.max(createdAt, modifiedAt)).toISOString();
+}
+
+function formatRelativeTime(dateString: string | null, now = Date.now()): string {
   if (!dateString) {
     return "Recently";
   }
 
   const date = new Date(dateString);
-  const now = new Date();
-  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+  const diffInSeconds = Math.floor((now - date.getTime()) / 1000);
 
   if (diffInSeconds < 60) return "Just now";
   if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;

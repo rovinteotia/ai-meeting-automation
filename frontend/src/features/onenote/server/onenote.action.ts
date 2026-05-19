@@ -13,6 +13,7 @@ import {
   createOneNotePage,
   createOneNoteSection,
 } from "@/features/onenote/server/onenote.service";
+import { clearOneNoteRuntimeCache } from "@/features/onenote/server/onenote.runtime-cache";
 import type {
   CreateOneNoteNotebookInput,
   CreateOneNoteNotebookResult,
@@ -59,6 +60,7 @@ export async function createOneNoteNotebookAction(
     const notebook = await withDashboardSession((session) =>
       createOneNoteNotebook(session.accessToken, parsed.data)
     );
+    clearOneNoteRuntimeCache();
 
     return {
       success: true,
@@ -90,6 +92,7 @@ export async function createOneNoteSectionAction(
     const section = await withDashboardSession((session) =>
       createOneNoteSection(session.accessToken, parsed.data)
     );
+    clearOneNoteRuntimeCache();
 
     return {
       success: true,
@@ -121,6 +124,7 @@ export async function createOneNotePageAction(
     const page = await withDashboardSession((session) =>
       createOneNotePage(session.accessToken, parsed.data)
     );
+    clearOneNoteRuntimeCache();
 
     return {
       success: true,

@@ -6,6 +6,10 @@ import {
   fetchGraphWithRetry,
   logGraphApiFailure,
 } from "@/server/clients/graph-client";
+import {
+  cacheOneNoteValue,
+  getCachedOneNoteValue,
+} from "@/features/onenote/server/onenote.runtime-cache";
 import { OneNotePermissionError } from "@/features/onenote/server/onenote.errors";
 import type {
   CreateOneNoteNotebookInput,
@@ -37,8 +41,18 @@ function mapOneNoteNotebook(notebook: OneNoteNotebook): OneNoteNotebookSummary {
     lastModifiedDateTime: notebook.lastModifiedDateTime ?? null,
     isDefault: notebook.isDefault ?? false,
     isShared: notebook.isShared ?? false,
-    sectionCount: notebook.sections?.length ?? 0,
+    sectionCount: notebook.sections?.length ?? null,
   };
+}
+
+function findWorkspaceNotebook(
+  notebooks: OneNoteNotebookSummary[]
+): OneNoteNotebookSummary | undefined {
+  return notebooks.find(
+    (notebook) =>
+      notebook.displayName.trim().toLowerCase() ===
+      APP_CONFIG.ONENOTE_NOTEBOOK.toLowerCase()
+  );
 }
 
 function mapOneNoteSection(section: OneNoteSection): OneNoteSectionSummary {
@@ -85,35 +99,55 @@ function buildSimpleOneNotePageHtml(title: string): string {
   ].join("\n");
 }
 
+function getOneNoteCacheKey(
+  scope: "notebooks" | "notebook" | "sections" | "pages",
+  accessToken: string,
+  entityId?: string
+): string {
+  return [scope, accessToken, entityId ?? "all"].join(":");
+}
+
 export async function listOneNoteNotebooks(
   accessToken: string
 ): Promise<OneNoteNotebookSummary[]> {
+  const cacheKey = getOneNoteCacheKey("notebooks", accessToken);
+  const cachedValue = getCachedOneNoteValue<OneNoteNotebookSummary[]>(cacheKey);
+
+  if (cachedValue) {
+    return cachedValue;
+  }
+
   const params = new URLSearchParams({
-    "$expand": "sections",
+    "$select":
+      "id,displayName,createdDateTime,lastModifiedDateTime,isDefault,isShared,links",
   });
   const url = `${API.GRAPH_BASE_URL}/me/onenote/notebooks?${params.toString()}`;
 
-  const res = await fetchGraphWithRetry(url, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      Accept: "application/json",
-    },
-    cache: "no-store",
-  });
+  const promise = (async () => {
+    const res = await fetchGraphWithRetry(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    });
 
-  await assertGraphAuth(res);
-  throwIfOneNoteForbidden(res);
+    await assertGraphAuth(res);
+    throwIfOneNoteForbidden(res);
 
-  if (!res.ok) {
-    await logGraphApiFailure("listing OneNote notebooks", res);
-    throw new Error(`Failed to list OneNote notebooks: HTTP ${res.status}`);
-  }
+    if (!res.ok) {
+      await logGraphApiFailure("listing OneNote notebooks", res);
+      throw new Error(`Failed to list OneNote notebooks: HTTP ${res.status}`);
+    }
 
-  const data = (await res.json()) as { value?: OneNoteNotebook[] };
+    const data = (await res.json()) as { value?: OneNoteNotebook[] };
 
-  return (data.value ?? [])
-    .map(mapOneNoteNotebook)
-    .sort((left, right) => left.displayName.localeCompare(right.displayName));
+    return (data.value ?? [])
+      .map(mapOneNoteNotebook)
+      .sort((left, right) => left.displayName.localeCompare(right.displayName));
+  })();
+
+  return cacheOneNoteValue(cacheKey, promise);
 }
 
 export async function createOneNoteNotebook(
@@ -149,91 +183,132 @@ export async function getOneNoteNotebook(
   accessToken: string,
   notebookId: string
 ): Promise<OneNoteNotebookSummary | null> {
-  const url = `${API.GRAPH_BASE_URL}/me/onenote/notebooks/${encodeURIComponent(notebookId)}`;
+  const cacheKey = getOneNoteCacheKey("notebook", accessToken, notebookId);
+  const cachedValue = getCachedOneNoteValue<OneNoteNotebookSummary | null>(cacheKey);
 
-  const res = await fetchGraphWithRetry(url, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      Accept: "application/json",
-    },
-    cache: "no-store",
+  if (cachedValue) {
+    return cachedValue;
+  }
+
+  const params = new URLSearchParams({
+    "$select":
+      "id,displayName,createdDateTime,lastModifiedDateTime,isDefault,isShared,links",
   });
+  const url = `${API.GRAPH_BASE_URL}/me/onenote/notebooks/${encodeURIComponent(notebookId)}?${params.toString()}`;
 
-  await assertGraphAuth(res);
-  throwIfOneNoteForbidden(res);
+  const promise = (async () => {
+    const res = await fetchGraphWithRetry(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    });
 
-  if (res.status === 404) {
-    return null;
-  }
+    await assertGraphAuth(res);
+    throwIfOneNoteForbidden(res);
 
-  if (!res.ok) {
-    await logGraphApiFailure(`loading OneNote notebook (${notebookId})`, res);
-    throw new Error(`Failed to load OneNote notebook: HTTP ${res.status}`);
-  }
+    if (res.status === 404) {
+      return null;
+    }
 
-  const notebook = (await res.json()) as OneNoteNotebook;
-  return mapOneNoteNotebook(notebook);
+    if (!res.ok) {
+      await logGraphApiFailure(`loading OneNote notebook (${notebookId})`, res);
+      throw new Error(`Failed to load OneNote notebook: HTTP ${res.status}`);
+    }
+
+    const notebook = (await res.json()) as OneNoteNotebook;
+    return mapOneNoteNotebook(notebook);
+  })();
+
+  return cacheOneNoteValue(cacheKey, promise);
 }
 
 export async function listOneNoteSections(
   accessToken: string,
   notebookId: string
 ): Promise<OneNoteSectionSummary[]> {
-  const url = `${API.GRAPH_BASE_URL}/me/onenote/notebooks/${encodeURIComponent(notebookId)}/sections`;
+  const cacheKey = getOneNoteCacheKey("sections", accessToken, notebookId);
+  const cachedValue = getCachedOneNoteValue<OneNoteSectionSummary[]>(cacheKey);
 
-  const res = await fetchGraphWithRetry(url, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      Accept: "application/json",
-    },
-    cache: "no-store",
-  });
-
-  await assertGraphAuth(res);
-  throwIfOneNoteForbidden(res);
-
-  if (!res.ok) {
-    await logGraphApiFailure(`listing OneNote sections (${notebookId})`, res);
-    throw new Error(`Failed to list OneNote sections: HTTP ${res.status}`);
+  if (cachedValue) {
+    return cachedValue;
   }
 
-  const data = (await res.json()) as { value?: OneNoteSection[] };
+  const params = new URLSearchParams({
+    "$select": "id,displayName,createdDateTime,lastModifiedDateTime",
+  });
+  const url = `${API.GRAPH_BASE_URL}/me/onenote/notebooks/${encodeURIComponent(notebookId)}/sections?${params.toString()}`;
 
-  return (data.value ?? [])
-    .map(mapOneNoteSection)
-    .sort((left, right) => left.displayName.localeCompare(right.displayName));
+  const promise = (async () => {
+    const res = await fetchGraphWithRetry(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    });
+
+    await assertGraphAuth(res);
+    throwIfOneNoteForbidden(res);
+
+    if (!res.ok) {
+      await logGraphApiFailure(`listing OneNote sections (${notebookId})`, res);
+      throw new Error(`Failed to list OneNote sections: HTTP ${res.status}`);
+    }
+
+    const data = (await res.json()) as { value?: OneNoteSection[] };
+
+    return (data.value ?? [])
+      .map(mapOneNoteSection)
+      .sort((left, right) => left.displayName.localeCompare(right.displayName));
+  })();
+
+  return cacheOneNoteValue(cacheKey, promise);
 }
 
 export async function listOneNotePagesForSection(
   accessToken: string,
   sectionId: string
 ): Promise<OneNotePageSummary[]> {
+  const cacheKey = getOneNoteCacheKey("pages", accessToken, sectionId);
+  const cachedValue = getCachedOneNoteValue<OneNotePageSummary[]>(cacheKey);
+
+  if (cachedValue) {
+    return cachedValue;
+  }
+
   const params = new URLSearchParams({
     "$top": "100",
+    "$select": "id,title,createdDateTime,lastModifiedDateTime,links",
   });
   const url = `${API.GRAPH_BASE_URL}/me/onenote/sections/${encodeURIComponent(sectionId)}/pages?${params.toString()}`;
 
-  const res = await fetchGraphWithRetry(url, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      Accept: "application/json",
-    },
-    cache: "no-store",
-  });
+  const promise = (async () => {
+    const res = await fetchGraphWithRetry(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    });
 
-  await assertGraphAuth(res);
-  throwIfOneNoteForbidden(res);
+    await assertGraphAuth(res);
+    throwIfOneNoteForbidden(res);
 
-  if (!res.ok) {
-    await logGraphApiFailure(`listing OneNote pages (${sectionId})`, res);
-    throw new Error(`Failed to list OneNote pages: HTTP ${res.status}`);
-  }
+    if (!res.ok) {
+      await logGraphApiFailure(`listing OneNote pages (${sectionId})`, res);
+      throw new Error(`Failed to list OneNote pages: HTTP ${res.status}`);
+    }
 
-  const data = (await res.json()) as { value?: OneNotePage[] };
+    const data = (await res.json()) as { value?: OneNotePage[] };
 
-  return (data.value ?? [])
-    .map(mapOneNotePage)
-    .sort((left, right) => left.title.localeCompare(right.title));
+    return (data.value ?? [])
+      .map(mapOneNotePage)
+      .sort((left, right) => left.title.localeCompare(right.title));
+  })();
+
+  return cacheOneNoteValue(cacheKey, promise);
 }
 
 export async function createOneNoteSection(
@@ -294,14 +369,11 @@ export async function createOneNotePage(
 }
 
 export async function ensureWorkspaceOneNoteNotebook(
-  accessToken: string
+  accessToken: string,
+  notebooks?: OneNoteNotebookSummary[]
 ): Promise<OneNoteNotebookSummary> {
-  const notebooks = await listOneNoteNotebooks(accessToken);
-  const existingNotebook = notebooks.find(
-    (notebook) =>
-      notebook.displayName.trim().toLowerCase() ===
-      APP_CONFIG.ONENOTE_NOTEBOOK.toLowerCase()
-  );
+  const availableNotebooks = notebooks ?? (await listOneNoteNotebooks(accessToken));
+  const existingNotebook = findWorkspaceNotebook(availableNotebooks);
 
   if (existingNotebook) {
     return existingNotebook;

@@ -1,9 +1,7 @@
 import "server-only";
 
 import type {
-  PendingActionItem,
   RiskCounts,
-  RiskSeverity,
   RiskSeverityKey,
   UpcomingMeeting,
   DetailedRisk,
@@ -19,7 +17,6 @@ import {
   mapDetailedRiskRow,
   getActionItemStatus,
 } from "@/features/dashboard/lib/dashboard-utils";
-import type { OutlookEvent } from "@/features/meetings/types/meeting.types";
 import type { Session } from "next-auth";
 import { getMeetings } from "@/features/meetings/server/meetings.service";
 import {
@@ -300,4 +297,3 @@ export async function fetchPendingActionItems(
     overdueCount: items.filter((item) => item.status === "overdue").length,
   };
 }
-

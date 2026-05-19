@@ -37,7 +37,7 @@ export interface OneNoteNotebookSummary {
   lastModifiedDateTime: string | null;
   isDefault: boolean;
   isShared: boolean;
-  sectionCount: number;
+  sectionCount: number | null;
 }
 
 export interface OneNoteSectionSummary {

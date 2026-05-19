@@ -19,11 +19,21 @@ export interface NotebookPageData {
 export async function getNotebookPageData(): Promise<NotebookPageData> {
   return withDashboardSession(async (session) => {
     try {
-      await ensureWorkspaceOneNoteNotebook(session.accessToken);
       const notebooks = await listOneNoteNotebooks(session.accessToken);
+      const workspaceNotebook = await ensureWorkspaceOneNoteNotebook(
+        session.accessToken,
+        notebooks
+      );
+      const notebookItems = notebooks.some(
+        (notebook) => notebook.id === workspaceNotebook.id
+      )
+        ? notebooks
+        : [...notebooks, workspaceNotebook].sort((left, right) =>
+            left.displayName.localeCompare(right.displayName)
+          );
 
       return {
-        notebooks,
+        notebooks: notebookItems,
         workspaceNotebookName: APP_CONFIG.ONENOTE_NOTEBOOK,
         loadError: null,
       };

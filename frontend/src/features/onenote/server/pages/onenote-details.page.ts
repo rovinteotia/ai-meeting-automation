@@ -7,12 +7,10 @@ import { withDashboardSession } from "@/features/auth/server/session";
 import { OneNotePermissionError } from "@/features/onenote/server/onenote.errors";
 import {
   getOneNoteNotebook,
-  listOneNotePagesForSection,
   listOneNoteSections,
 } from "@/features/onenote/server/onenote.service";
 import type {
   OneNoteNotebookSummary,
-  OneNotePageSummary,
   OneNoteSectionSummary,
 } from "@/features/onenote/types/onenote.types";
 import { logErrorTrace } from "@/shared/observability/error-trace";
@@ -21,9 +19,21 @@ export interface NotebookDetailsPageData {
   notebook: OneNoteNotebookSummary;
   sections: OneNoteSectionSummary[];
   selectedSection: OneNoteSectionSummary | null;
-  pages: OneNotePageSummary[];
-  selectedPage: OneNotePageSummary | null;
   loadError: string | null;
+}
+
+function createFallbackNotebook(notebookId: string): OneNoteNotebookSummary {
+  return {
+    id: notebookId,
+    displayName: "Notebook",
+    webUrl: null,
+    clientUrl: null,
+    createdDateTime: null,
+    lastModifiedDateTime: null,
+    isDefault: false,
+    isShared: false,
+    sectionCount: null,
+  };
 }
 
 export async function getNotebookDetailsPageData(
@@ -34,67 +44,41 @@ export async function getNotebookDetailsPageData(
 
   return withDashboardSession(async (session) => {
     try {
-      const notebook = await getOneNoteNotebook(session.accessToken, notebookId);
+      const [notebook, sections] = await Promise.all([
+        getOneNoteNotebook(session.accessToken, notebookId),
+        listOneNoteSections(session.accessToken, notebookId),
+      ]);
 
       if (!notebook) {
         notFound();
       }
 
-      const sections = await listOneNoteSections(session.accessToken, notebookId);
-      const selectedSection =
-        sections.find((section) => section.id === sectionParam) ?? sections[0] ?? null;
-      const pages = selectedSection
-        ? await listOneNotePagesForSection(session.accessToken, selectedSection.id)
-        : [];
-      const selectedPage = pages[0] ?? null;
+      const preferredSection = sectionParam
+        ? sections.find((section) => section.id === sectionParam) ?? null
+        : null;
+      const selectedSection = preferredSection ?? sections[0] ?? null;
 
       return {
         notebook,
         sections,
         selectedSection,
-        pages,
-        selectedPage,
         loadError: null,
       };
     } catch (error) {
       if (error instanceof OneNotePermissionError) {
         return {
-          notebook: {
-            id: notebookId,
-            displayName: "Notebook",
-            webUrl: null,
-            clientUrl: null,
-            createdDateTime: null,
-            lastModifiedDateTime: null,
-            isDefault: false,
-            isShared: false,
-            sectionCount: 0,
-          },
+          notebook: createFallbackNotebook(notebookId),
           sections: [],
           selectedSection: null,
-          pages: [],
-          selectedPage: null,
           loadError: error.message,
         };
       }
 
       logErrorTrace("getNotebookDetailsPageData failed", error, { notebookId, sectionParam });
       return {
-        notebook: {
-          id: notebookId,
-          displayName: "Notebook",
-          webUrl: null,
-          clientUrl: null,
-          createdDateTime: null,
-          lastModifiedDateTime: null,
-          isDefault: false,
-          isShared: false,
-          sectionCount: 0,
-        },
+        notebook: createFallbackNotebook(notebookId),
         sections: [],
         selectedSection: null,
-        pages: [],
-        selectedPage: null,
         loadError: "We could not load this notebook right now.",
       };
     }
