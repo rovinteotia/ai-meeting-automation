@@ -1,164 +1,297 @@
 # AI Meeting Automation - Project Structure
 
-This document provides a detailed overview of the directory structure and organization of the project, reflecting the current feature-based modular architecture and Next.js 16+ patterns.
+This document reflects the current repository layout and the active frontend architecture in the workspace today.
 
 ## Repository Overview
 
 ```text
 AI Meeting Automation/
-├── documentation/          # Project documentation, high-level overviews, media assets, and architecture maps
-│   ├── Application Photos/ # Screenshots and images of the application interface
-│   └── Application Videos/ # Demo videos and screen recordings
-├── frontend/               # Next.js 16+ App Router frontend
-├── supabase/               # Database configuration, local setup, and migrations
-├── package.json            # Root-level scripts (delegating to frontend) and Supabase CLI dependency
-└── README.md               # Project overview and setup instructions
+|-- documentation/               # Product notes, architecture docs, screenshots, and videos
+|   |-- Application Photos/
+|   |-- Application Videos/
+|   |-- ProjectHighLevelOverview.md
+|   |-- frontend-design.md
+|   |-- frontend-knowledge-base.md
+|   |-- project_structure.md
+|   `-- roadmap.md
+|-- frontend/                    # Next.js 16 application
+|-- supabase/                    # Local Supabase config, temp state, snippets, migrations
+|-- package.json                 # Root scripts delegating to frontend
+|-- package-lock.json
+`-- README.md
 ```
 
----
+## Frontend Overview
 
-## Frontend Directory Structure (`/frontend`)
+The product frontend lives in `frontend/` and is a Next.js `16.2.4` App Router app using React `19`, TypeScript, Tailwind CSS `4`, NextAuth, Supabase, Microsoft Graph, and the OpenAI SDK.
 
-The frontend is built using **Next.js 16+**, **Tailwind CSS 4**, and **TypeScript**. It follows a strictly modular, feature-based architecture to ensure scalability and isolation of concerns.
+### Top-Level Frontend Files
 
-### `/src` (Core Source Code)
+```text
+frontend/
+|-- .env.example
+|-- components.json
+|-- eslint.config.mjs
+|-- knip.json
+|-- next.config.ts
+|-- package.json
+|-- postcss.config.mjs
+|-- tsconfig.json
+|-- vitest.config.ts
+`-- src/
+```
+
+## `frontend/src`
 
 ```text
 src/
-├── app/                    # Routing, layouts, and page entrypoints
-│   ├── (protected)/        # Auth-guarded routes (calendar, dashboard, notebook, onedrive, projects, tasks)
-│   ├── api/                # API route handlers (Auth, Webhooks)
-│   ├── login/              # Public login route
-│   ├── error.tsx           # Global error page
-│   ├── globals.css         # Global styles and Tailwind 4 entry
-│   ├── layout.tsx          # Root layout
-│   ├── not-found.tsx       # 404 fallback page
-│   └── page.tsx            # Initial landing page & authentication redirect
-├── components/             # Global UI primitives and shared layout/feedback components
-│   ├── feedback/           # Loading, error, and status UI components (CenteredLoadingState, FullscreenMessage, InlineErrorState)
-│   ├── layout/             # Sidebar navigation (ProtectedAppShell, Sidebar, sidebar-config)
-│   └── ui/                 # shadcn/ui primitives (Button, Card, Dialog, etc.)
-├── features/               # Modular business logic (The core of the app)
-│   ├── auth/               # Azure AD authentication logic
-│   ├── dashboard/          # Dashboard KPIs, metrics, and overview charts
-│   ├── meetings/           # Calendar, transcript extraction, and transcript analysis
-│   ├── onedrive/           # OneDrive folder syncing & file management (Rename, Delete, Sync operations)
-│   ├── onenote/            # OneNote integration, notebooks, section lists, page views, and workspace views
-│   ├── projects/           # AI project discovery and classification
-│   └── tasks/              # Action item extraction, updates, and tracking
-├── server/                 # Global server-side infrastructure
-│   ├── cache/              # Caching layer for heavy/expensive external API responses (e.g. MS Graph queries)
-│   └── clients/            # Shared API clients (Supabase, Microsoft Graph, OpenAI)
-├── shared/                 # Shared utilities, configuration, and helpers
-│   ├── config/             # Runtime environment validation (Zod), constants, and schema versions
-│   ├── metadata/           # SEO and page metadata helpers
-│   ├── observability/      # Logging, error tracing, and request error helpers
-│   └── utils/              # Pure utility functions (formatting, concurrency, cn, transcript parsing)
-├── types/                  # Global TypeScript definitions
-├── instrumentation.ts      # Next.js observability entrypoint
-├── middleware.ts           # Edge-level route protection & token management
-└── proxy.ts                # Dev proxy helper (if applicable)
+|-- app/                         # Routes, layouts, route groups, API handlers
+|-- components/                  # Shared UI and app-shell components
+|-- features/                    # Feature modules
+|-- server/                      # Shared server-side clients
+|-- shared/                      # Shared config, metadata, observability, utilities
+|-- types/                       # Global type declarations
+|-- instrumentation.ts
+`-- proxy.ts
 ```
 
----
+## App Router Structure
 
-### `/app` — Routing & Layouts
-
-- **`/(protected)`**: A route group that wraps all authenticated pages. Uses a shared layout that includes the sidebar navigation and app shell.
-- **`/api`**: Contains route handlers, primarily for NextAuth.js credentials/OAuth and webhooks.
-- **`globals.css`**: Utilizes **Tailwind CSS 4** with theme tokens defined as standard CSS variables.
-- **`page.tsx`**: Serves as the landing redirect page, routing users to `/dashboard` if authenticated, or `/login` if not.
-- **`error.tsx` / `not-found.tsx`**: Provides global error handling and custom 404 pages.
-
----
-
-### `/features` — Feature-Based Modularity
-
-Each business domain is isolated within its own folder under `src/features`. This is where the majority of the application logic resides.
-
-**Internal Structure of a Feature:**
 ```text
-features/{name}/
-├── components/    # Feature-specific UI components and page-level views (e.g. ProjectsPage, NotebookDetailsPage)
-├── lib/           # Internal helpers, hooks, or feature-specific business logic
-├── server/        # Server Actions, data-fetching routines, and feature-specific services (e.g. onenote-service.ts)
-├── types/         # Feature-specific TypeScript interfaces/types
-├── index.ts       # Server entrypoint (exports components, server actions, and types)
-└── index.client.ts # Client entrypoint (exports components, hooks, and types for use in client components)
+src/app/
+|-- (protected)/                 # Authenticated app routes
+|   |-- calendar/
+|   |-- dashboard/
+|   |-- notebook/
+|   |-- onedrive/
+|   |-- projects/
+|   |-- tasks/
+|   |-- error.tsx
+|   |-- layout.tsx
+|   `-- loading.tsx
+|-- api/
+|   |-- auth/[...nextauth]/
+|   `-- onenote/
+|       |-- pages/[pageId]/
+|       |-- sections/[sectionId]/
+|       `-- sections/[sectionId]/pages/
+|-- login/
+|-- error.tsx
+|-- favicon.ico
+|-- globals.css
+|-- layout.tsx
+|-- not-found.tsx
+`-- page.tsx
 ```
 
-- **Feature-first**: If a component is only used within "Meetings", it stays in `features/meetings/components`. If it becomes shared, it is refactored into the global `components/` directory.
-- **Server Actions**: Mutations and backend queries are handled via Next.js Server Actions within the feature's `server/` directory, promoting close co-location of client and server code.
-- **Export Discipline**: The `index.ts` and `index.client.ts` act as public boundaries. The App Router imports page-level views directly from the feature's index file.
+### Current Protected Routes
 
----
+- `/calendar`
+- `/dashboard`
+- `/notebook`
+- `/notebook/[notebookId]`
+- `/onedrive`
+- `/onedrive/folder`
+- `/projects`
+- `/projects/[projectId]`
+- `/tasks`
 
-### `/server` — Global Infrastructure
+### Current API Surface
 
-- **`/clients`**: Centralized initialization of external SDKs.
-    - `supabase-admin.ts`: Supabase service-role client for backend operations.
-    - `graph-client.ts`: Microsoft Graph API wrapper.
-    - `openai-client.ts`: OpenAI client configuration.
-- **`/cache`**: Caching infrastructure for caching heavy/expensive external API responses to avoid performance bottlenecks.
+- `api/auth/[...nextauth]` for authentication
+- `api/onenote/pages/[pageId]`
+- `api/onenote/sections/[sectionId]`
+- `api/onenote/sections/[sectionId]/pages`
 
----
+## Shared Components
 
-### `/shared` — Cross-Cutting Concerns
+```text
+src/components/
+|-- feedback/                    # Loading, empty, inline error, and full-screen status states
+|-- layout/                      # Sidebar and protected shell components
+`-- ui/                          # Reusable UI primitives
+```
 
-- **`/config`**: Uses **Zod** to validate environment variables at runtime (`env.ts`), ensuring the app doesn't start with missing configuration.
-- **`/observability`**: Global error handling, tracing, and logging system (e.g., `error-trace.ts`, `request-error.ts`).
-- **`/metadata`**: Helper functions to generate page SEO titles and meta tags dynamically.
-- **`/utils`**: Pure, side-effect-free helper functions like transcript markdown parsing, concurrency controllers, classname merging, etc.
+## Feature Modules
 
----
+The application is organized primarily by feature. Each feature owns its UI, actions, server logic, and types where appropriate.
 
-## Database (`/supabase`)
+```text
+src/features/
+|-- auth/
+|-- dashboard/
+|-- meetings/
+|-- onedrive/
+|-- onenote/
+|-- projects/
+`-- tasks/
+```
 
-The backend database is powered by Supabase (PostgreSQL) with a normalized relational schema.
+### Common Feature Pattern
 
-- **`config.toml`**: Supabase CLI configuration.
-- **`migrations/`**: SQL migration files.
-    - Standardized naming: `YYYYMMDDHHMMSS_description.sql`.
-    - Focuses on relational integrity (FKs, Sequences, Indexes) for `meeting_action_items`, `meeting_decisions`, etc.
+Not every feature has every folder, but the active pattern is:
 
----
+```text
+features/<feature>/
+|-- actions/                     # Server actions or mutation entrypoints
+|-- components/                  # Feature UI
+|-- hooks/                       # Client hooks when needed
+|-- lib/                         # Feature-specific helpers and schemas
+|-- server/                      # Feature data loaders and service integrations
+|-- index.ts                     # Server-safe barrel
+|-- index.client.ts              # Client-safe barrel when needed
+`-- types.ts
+```
 
-## Configuration Files
+### OneNote Feature
 
-| File | Purpose |
-|---|---|
-| `next.config.ts` | Next.js configuration (Experimental features, Image domains, Custom headers) |
-| `postcss.config.mjs` / `@tailwindcss/postcss` | Tailwind v4 PostCSS compilation setup |
-| `components.json` | shadcn/ui configuration |
-| `eslint.config.mjs` | ESLint rules and style checks |
-| `tsconfig.json` | TypeScript compilation configurations |
-| `vitest.config.ts` | Vitest testing framework configuration |
-| `knip.json` | Dead code and unused dependency analysis configuration |
-| `package.json` | Frontend dependencies (React 19, Next 16) and scripts |
+The current OneNote module includes:
 
----
+```text
+src/features/onenote/
+|-- actions/onenote.action.ts
+|-- components/
+|   |-- CreatePageDialog.tsx
+|   |-- DeletePageDialog.tsx
+|   |-- NotebookDetailsView.tsx
+|   |-- NotebookWorkspaceView.tsx
+|   |-- PageEditor.tsx
+|   |-- PagesPanel.tsx
+|   |-- SectionsPanel.tsx
+|   `-- notebook-details.utils.ts
+|-- hooks/useNotebookSelection.ts
+|-- lib/
+|   |-- notebook-routes.ts
+|   |-- onenote-detail-schema.ts
+|   `-- onenote-notebook-schema.ts
+|-- server/
+|   |-- onenote-details-page.ts
+|   |-- onenote-errors.ts
+|   |-- onenote-page.ts
+|   |-- onenote-runtime-cache.ts
+|   `-- onenote-service.ts
+|-- index.client.ts
+|-- index.ts
+`-- types.ts
+```
 
-## Key Architecture Decisions
+This feature currently powers notebook listing, notebook detail pages, section/page navigation, page editing, and page creation/deletion flows.
 
-### 1. Feature-Based vs. Layer-Based
-We chose a **feature-based** approach over a traditional layer-based (controllers, services, views) approach. This reduces "folder hopping" when working on a specific piece of functionality.
+### OneDrive Feature
 
-### 2. Normalized Relational Schema
-Transcript insights were migrated from unstructured JSONB to **normalized tables**. This allows for cross-meeting task aggregation, better indexing, and structured reporting.
+The current OneDrive module includes:
 
-### 3. Server Actions for Mutations
-All data mutations are handled via **Next.js Server Actions**. This provides type safety between the client and server and simplifies the data flow by removing the need for ad-hoc API routes.
+```text
+src/features/onedrive/
+|-- actions/onedrive.action.ts
+|-- components/
+|   |-- FileContentSheet.tsx
+|   `-- OneDriveFolderView.tsx
+|-- lib/folders.ts
+|-- server/
+|   |-- onedrive-page.ts
+|   `-- onedrive-service.ts
+|-- index.client.ts
+|-- index.ts
+`-- types.ts
+```
 
-### 4. Runtime Config Validation
-The `shared/config/env.ts` contract ensures that the application fails fast if critical environment variables (like `LLM_API_KEY`) are missing.
+This feature currently handles folder views, file reading/updating, rename/delete actions, and sync operations for meetings and tasks.
 
-### 5. Runtime Caching & Database Query Pushdown
-To combat high latency and rate-limiting from external APIs (Microsoft Graph, OpenAI):
-- **Graph Caching:** An in-memory runtime caching layer (`onenote-runtime-cache.ts`) caches list requests for notebooks, sections, and pages, ensuring instant navigation.
-- **Database Query Pushdown:** Critical filters (such as date ranges for meetings and owner matching for tasks) are executed directly in the Supabase database using Postgres query operators (`gte`, `lte`, `.or(...)`), avoiding fetching all records into Next.js memory.
-- **Graph Paging Limits:** External endpoints like the Graph group chats API are limited to a safe number of pages (e.g., maximum 2 pages) during live requests to guarantee responsive loading times.
-- **Batch Processing:** Project details utilize cached batch fetches (`getBatchStoredProjectInsights`) to minimize roundtrips for stored insights.
+## Server Infrastructure
 
----
+Shared server-side integrations are kept in `src/server/clients`:
 
-*Updated: 2026-05-19*
+```text
+src/server/
+`-- clients/
+    |-- graph-client.ts
+    |-- openai-client.ts
+    `-- supabase-admin.ts
+```
+
+- `graph-client.ts` centralizes Microsoft Graph access and retry/error behavior.
+- `openai-client.ts` configures AI provider access.
+- `supabase-admin.ts` provides privileged database access for server-side workflows.
+
+## Shared Cross-Cutting Code
+
+```text
+src/shared/
+|-- config/
+|   |-- constants.ts
+|   |-- env.ts
+|   `-- schema-versions.ts
+|-- metadata/
+|   `-- create-page-metadata.ts
+|-- observability/
+|   |-- error-trace.ts
+|   |-- observability-reporting.ts
+|   `-- request-error.ts
+`-- utils/
+    |-- cn.ts
+    |-- person.ts
+    |-- run-with-concurrency.ts
+    |-- run-with-concurrency.test.ts
+    |-- transcript-markdown.ts
+    `-- transcript.ts
+```
+
+These folders hold repo-wide concerns such as environment validation, app constants, page metadata, error reporting, concurrency helpers, and transcript formatting/parsing utilities.
+
+## Global Types
+
+```text
+src/types/
+`-- next-auth.d.ts
+```
+
+This folder currently contains the NextAuth type augmentation used across the app.
+
+## Supabase Structure
+
+```text
+supabase/
+|-- .branches/
+|-- .temp/
+|-- migrations/
+|   |-- 20260505190000_init_project_and_...
+|   |-- 20260505194500_add_transcript_spe...
+|   |-- 20260506113945_normalize_transcri...
+|   |-- 20260506115705_convert_ids_to_seq...
+|   `-- 20260506121614_reorder_columns.sql
+|-- snippets/
+|-- .gitignore
+`-- config.toml
+```
+
+The migration history shows the current backend emphasis on transcript schema evolution and normalized relational storage.
+
+## Scripts
+
+### Root `package.json`
+
+- `npm run dev` -> runs the frontend dev server from the repo root
+- `npm run build`
+- `npm run start`
+- `npm run lint`
+
+### Frontend `package.json`
+
+- `npm run dev` -> `next dev --webpack`
+- `npm run dev:turbo` -> `next dev`
+- `npm run build`
+- `npm run start`
+- `npm run lint`
+- `npm run test`
+- `npm run test:watch`
+
+## Notes on the Current Architecture
+
+- The repo is feature-first rather than layer-first.
+- App Router pages are thin entrypoints that delegate to feature barrels and feature server loaders.
+- OneNote currently has the most explicit internal modularization, including client hooks, detail schemas, and runtime caching.
+- OneDrive and OneNote both expose server-side services plus UI views, keeping Graph-facing code out of route files.
+- Shared infrastructure is intentionally small: most domain behavior lives under `src/features`.
+
+*Updated: 2026-05-20*

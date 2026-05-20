@@ -1,41 +1,45 @@
 # AI Meeting Automation
 
-AI Meeting Automation is a Next.js workspace for Microsoft 365 users that centralizes meeting management, transcript analysis, and task tracking.
+AI Meeting Automation is a Microsoft 365-focused workspace built with Next.js. It brings meeting analysis, task tracking, OneDrive sync, and OneNote workspace management into a single app backed by Supabase and Microsoft Graph.
 
-## Features
+## Current Status
 
-- **Microsoft 365 Integration:** Secure sign-in via Azure AD and automated Outlook calendar retrieval.
-- **Transcript Analysis:** Converts raw Teams transcripts into structured summaries, action items, decisions, and risk profiles using AI.
-- **OneDrive Storage:** Automatically exports and syncs analyzed meeting insights to OneDrive as Markdown files.
-- **Project Discovery:** AI-driven classification of Teams chats into workstreams and projects.
-- **OneNote Integration:** Browse, create, and manage collaborative notebooks, sections, and pages directly from the app, backed by a robust runtime caching layer.
-- **Task Management:** Unified dashboard for tracking action items extracted from meetings.
-- **Interactive Workspace:** Preview and edit synced OneDrive files directly within the application.
+- Frontend runs from `frontend/` as a Next.js 16 App Router application.
+- Protected product areas currently available are `calendar`, `dashboard`, `notebook`, `onedrive`, `projects`, and `tasks`.
+- OneNote support includes notebook listing, notebook detail pages, section/page browsing, page creation/deletion, and in-app page editing.
+- OneDrive support includes folder views, file content preview/editing, rename/delete actions, and sync flows for meetings and tasks.
+- Supabase is configured locally through the `supabase/` folder and SQL migrations.
 
 ## Tech Stack
 
-- **Framework:** Next.js (App Router)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS & shadcn/ui
-- **Database:** Supabase (PostgreSQL)
-- **APIs:** Microsoft Graph (Calendar, OneDrive, Teams)
-- **AI:** OpenAI SDK (compatible with various LLM providers)
-- **Auth:** NextAuth.js
+- Next.js `16.2.4`
+- React `19.2.4`
+- TypeScript `5`
+- Tailwind CSS `4`
+- shadcn/ui + Radix UI
+- NextAuth.js
+- Supabase
+- Microsoft Graph
+- OpenAI SDK
+- Vitest
 
-## Repository Structure
+## Repository Layout
 
 ```text
 AI Meeting Automation/
-|-- frontend/
+|-- documentation/            # Product and architecture documentation
+|-- frontend/                 # Next.js application
 |   |-- src/
-|   |   |-- app/                # Next.js routes and layouts
-|   |   |-- components/         # Shared UI components
-|   |   |-- features/           # Modular logic (Auth, Dashboard, Meetings, OneDrive, OneNote, Projects, Tasks)
-|   |   |-- server/             # External service clients (Supabase, Graph, OpenAI) and caching
-|   |   `-- shared/             # Global utilities, config, observability, and metadata
-|-- supabase/
-|   `-- migrations/             # Database schema and migrations
-|-- package.json                # Root-level scripts
+|   |   |-- app/              # App Router pages, layouts, route groups, API routes
+|   |   |-- components/       # Shared UI primitives and app shell pieces
+|   |   |-- features/         # Feature modules: auth, dashboard, meetings, onedrive, onenote, projects, tasks
+|   |   |-- server/           # Shared server clients for Graph, OpenAI, Supabase
+|   |   |-- shared/           # Cross-cutting config, metadata, observability, utilities
+|   |   `-- types/            # Global type augmentations
+|   |-- package.json
+|   `-- next.config.ts
+|-- supabase/                 # Supabase config and SQL migrations
+|-- package.json              # Root helper scripts that delegate to frontend
 `-- README.md
 ```
 
@@ -44,46 +48,83 @@ AI Meeting Automation/
 ### Prerequisites
 
 - Node.js 20+
-- Docker Desktop (for local Supabase)
-- Azure AD App Registration (Graph scopes: `openid`, `profile`, `email`, `offline_access`, `User.Read`, `Chat.Read`, `OnlineMeetings.Read`, `OnlineMeetingTranscript.Read.All`, `Calendars.Read`, `Notes.ReadWrite`, `Files.ReadWrite`)
-- OpenAI-compatible API Key
+- npm
+- Docker Desktop
+- Supabase CLI
+- Azure AD app registration with Microsoft Graph permissions
+- OpenAI-compatible API key
 
-### Installation
+### Install Dependencies
 
-1. Clone the repository and install dependencies:
-   ```bash
-   npm install
-   npm install --prefix frontend
-   ```
+```bash
+npm install
+npm install --prefix frontend
+```
 
-2. Configure environment variables in `frontend/.env.local`:
-   ```env
-   AZURE_CLIENT_ID=...
-   AZURE_TENANT_ID=...
-   MICROSOFT_CLIENT_SECRET=...
-   NEXTAUTH_SECRET=...
-   LLM_API_KEY=...
-   LLM_BASE_URL=...
-   NEXT_PUBLIC_SUPABASE_URL=...
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-   ```
+### Environment Variables
 
-### Running the Project
+Create `frontend/.env.local`. The app validates runtime config in `frontend/src/shared/config/env.ts`.
 
-1. Start the local Supabase services:
+Typical values include:
+
+```env
+AZURE_CLIENT_ID=...
+AZURE_TENANT_ID=...
+MICROSOFT_CLIENT_SECRET=...
+NEXTAUTH_SECRET=...
+LLM_API_KEY=...
+LLM_BASE_URL=...
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=...
+```
+
+### Run Locally
+
+1. Start Supabase:
    ```bash
    npx supabase start
    ```
-
-2. Start the development server:
+2. Start the app from the repo root:
    ```bash
    npm run dev
    ```
+3. Open `http://localhost:3000`.
 
-3. Open [http://localhost:3000](http://localhost:3000) in your browser.
+## Available Scripts
+
+From the repo root:
+
+- `npm run dev` - starts the frontend dev server
+- `npm run build` - builds the frontend app
+- `npm run start` - runs the production Next server
+- `npm run lint` - runs frontend linting
+
+From `frontend/`:
+
+- `npm run dev` - `next dev --webpack`
+- `npm run dev:turbo` - `next dev`
+- `npm run build`
+- `npm run start`
+- `npm run lint`
+- `npm run test`
+- `npm run test:watch`
+
+## Current App Surface
+
+- `/dashboard` for the main overview experience
+- `/calendar` for meeting/calendar workflows
+- `/notebook` and `/notebook/[notebookId]` for OneNote browsing and editing
+- `/onedrive` and `/onedrive/folder` for synced file management
+- `/projects` and `/projects/[projectId]` for project discovery
+- `/tasks` for extracted action-item tracking
+- `/api/auth/[...nextauth]` for authentication
+- `/api/onenote/...` for OneNote page and section operations
 
 ## Documentation
 
 - [Project High-Level Overview](./documentation/ProjectHighLevelOverview.md)
 - [Project Structure](./documentation/project_structure.md)
+- [Frontend Design Notes](./documentation/frontend-design.md)
+- [Frontend Knowledge Base](./documentation/frontend-knowledge-base.md)
 - [Roadmap](./documentation/roadmap.md)
