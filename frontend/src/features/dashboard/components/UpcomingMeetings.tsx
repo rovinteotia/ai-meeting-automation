@@ -1,5 +1,5 @@
 ﻿import { Calendar, Clock, Users } from "lucide-react";
-import type { UpcomingMeeting } from "@/features/dashboard/types/dashboard.types";
+import type { UpcomingMeeting } from "@/features/dashboard/types";
 import {
   formatMeetingDate,
   formatMeetingTime as formatCalendarMeetingTime,

@@ -67,8 +67,39 @@ export interface OneNotePageSummary {
   lastModifiedDateTime: string | null;
 }
 
+export interface OneNotePageContent {
+  id: string;
+  title: string;
+  webUrl: string | null;
+  clientUrl: string | null;
+  createdDateTime: string | null;
+  lastModifiedDateTime: string | null;
+  contentText: string;
+}
+
+export interface NotebookDetailsPageData {
+  notebook: OneNoteNotebookSummary;
+  sections: OneNoteSectionSummary[];
+  pages: OneNotePageSummary[];
+  selectedSection: OneNoteSectionSummary | null;
+  selectedPage: OneNotePageSummary | null;
+  selectedPageContent: OneNotePageContent | null;
+  loadError: string | null;
+  pagesError: string | null;
+  pageError: string | null;
+}
+
 export interface CreateOneNoteNotebookInput {
   displayName: string;
+}
+
+export interface UpdateOneNoteNotebookInput {
+  notebookId: string;
+  displayName: string;
+}
+
+export interface DeleteOneNoteNotebookInput {
+  notebookId: string;
 }
 
 export interface CreateOneNoteSectionInput {
@@ -76,14 +107,35 @@ export interface CreateOneNoteSectionInput {
   displayName: string;
 }
 
+export interface DeleteOneNoteSectionInput {
+  sectionId: string;
+}
+
 export interface CreateOneNotePageInput {
   sectionId: string;
   title: string;
 }
 
+export interface DeleteOneNotePageInput {
+  pageId: string;
+}
+
 export interface CreateOneNoteNotebookResult {
   success: boolean;
   notebook?: OneNoteNotebookSummary;
+  error?: string;
+  errorCode?: "forbidden" | "validation" | "unknown";
+}
+
+export interface UpdateOneNoteNotebookResult {
+  success: boolean;
+  notebook?: OneNoteNotebookSummary;
+  error?: string;
+  errorCode?: "forbidden" | "validation" | "unknown";
+}
+
+export interface DeleteOneNoteNotebookResult {
+  success: boolean;
   error?: string;
   errorCode?: "forbidden" | "validation" | "unknown";
 }
@@ -95,9 +147,43 @@ export interface CreateOneNoteSectionResult {
   errorCode?: "forbidden" | "validation" | "unknown";
 }
 
+export interface DeleteOneNoteSectionResult {
+  success: boolean;
+  error?: string;
+  errorCode?: "forbidden" | "validation" | "unknown";
+}
+
 export interface CreateOneNotePageResult {
   success: boolean;
   page?: OneNotePageSummary;
+  error?: string;
+  errorCode?: "forbidden" | "validation" | "unknown";
+}
+
+export interface DeleteOneNotePageResult {
+  success: boolean;
+  error?: string;
+  errorCode?: "forbidden" | "validation" | "unknown";
+}
+
+export interface UpdateOneNotePageTitleInput {
+  pageId: string;
+  title: string;
+}
+
+export interface UpdateOneNotePageTitleResult {
+  success: boolean;
+  error?: string;
+  errorCode?: "forbidden" | "validation" | "unknown";
+}
+
+export interface UpdateOneNotePageContentInput {
+  pageId: string;
+  content: string;
+}
+
+export interface UpdateOneNotePageContentResult {
+  success: boolean;
   error?: string;
   errorCode?: "forbidden" | "validation" | "unknown";
 }

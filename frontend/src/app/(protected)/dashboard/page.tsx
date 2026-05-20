@@ -1,5 +1,13 @@
-import { DashboardPage, metadata } from "@/features/dashboard";
+import { getDashboardPageData } from "@/features/dashboard";
+import { DashboardView } from "@/features/dashboard/index.client";
+import { createPageMetadata } from "@/shared/metadata/create-page-metadata";
 
-export { metadata };
+export const metadata = createPageMetadata({
+  title: "Dashboard",
+  description: "Review your meeting activity, risks, and action items in Workspace.AI.",
+});
 
-export default DashboardPage;
+export default async function DashboardPage() {
+  const dashboardData = await getDashboardPageData();
+  return <DashboardView {...dashboardData} />;
+}

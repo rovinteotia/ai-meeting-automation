@@ -35,8 +35,8 @@ import {
   syncAllToOneDriveAction, 
   renameOneDriveItemAction, 
   deleteOneDriveItemAction,
-} from "@/features/onedrive/server/onedrive-action"
-import type { OneDriveDriveItem as OneDriveItem } from "@/features/onedrive/types/onedrive-types"
+} from "@/features/onedrive/actions/onedrive.action"
+import type { OneDriveDriveItem as OneDriveItem } from "@/features/onedrive/types"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import type { SupportedOneDriveFolder } from "@/features/onedrive/lib/folders"

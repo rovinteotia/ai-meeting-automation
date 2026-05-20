@@ -4,7 +4,7 @@ import {
   filterTasksForAssignee,
   taskMatchesAssignee,
 } from "./task-assignee";
-import type { Task } from "../types/tasks.types";
+import type { Task } from "../types";
 
 describe("task assignee identity", () => {
   it("builds stable aliases from display name and email", () => {

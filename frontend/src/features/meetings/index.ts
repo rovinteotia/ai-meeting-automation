@@ -1,4 +1,3 @@
-export { default as CalendarPage, metadata } from "./components/CalendarPage";
 export { getCalendarPageData } from "./server/calendar-page";
 export {
   getMeetings,
@@ -11,7 +10,7 @@ export {
 export {
   generateTranscriptAction,
   fetchInsightByInsightIdAction,
-} from "./server/transcript-action";
+} from "./actions/transcript.action";
 export type {
   OutlookEvent,
   MeetingTranscriptInsight,
@@ -22,4 +21,4 @@ export type {
   TranscriptSpeakerKeyPoint,
   TranscriptFollowUp,
   TranscriptRisk,
-} from "./types/meeting-types";
+} from "./types";

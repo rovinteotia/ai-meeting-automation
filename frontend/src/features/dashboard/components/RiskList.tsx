@@ -3,7 +3,7 @@
 import type { LucideIcon } from "lucide-react";
 import { AlertTriangle, AlertCircle, Info, ShieldCheck, Calendar } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { DetailedRisk, RiskCounts, RiskSeverityKey } from "@/features/dashboard/types/dashboard.types";
+import type { DetailedRisk, RiskCounts, RiskSeverityKey } from "@/features/dashboard/types";
 import { cn } from "@/shared/utils/cn";
 
 interface RiskListProps {
@@ -153,4 +153,3 @@ export function RiskList({ risks, counts }: RiskListProps) {
     </div>
   );
 }
-

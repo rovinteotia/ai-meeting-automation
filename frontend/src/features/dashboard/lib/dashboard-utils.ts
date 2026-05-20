@@ -4,7 +4,7 @@ import type {
   RiskSeverity,
   DetailedRisk,
   UpcomingMeeting,
-} from "@/features/dashboard/types/dashboard.types";
+} from "@/features/dashboard/types";
 import type { OutlookEvent } from "@/features/meetings";
 
 export interface DeltaResult {

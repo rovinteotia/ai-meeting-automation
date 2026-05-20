@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Project } from "@/features/projects/types/project-types";
+import type { Project } from "@/features/projects/types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { logErrorTrace } from "@/shared/observability/error-trace";
@@ -107,4 +107,3 @@ export async function storeProjectInsight(project: Project): Promise<void> {
     throw error;
   }
 }
-

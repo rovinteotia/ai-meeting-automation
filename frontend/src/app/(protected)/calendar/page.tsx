@@ -1,5 +1,17 @@
-import { CalendarPage, metadata } from "@/features/meetings";
+import { getCalendarPageData } from "@/features/meetings";
+import { CalendarView } from "@/features/meetings/components/CalendarView";
+import { createPageMetadata } from "@/shared/metadata/create-page-metadata";
 
-export { metadata };
+export const metadata = createPageMetadata({
+  title: "Calendar",
+  description: "View and analyze your Microsoft Teams meeting transcripts.",
+});
 
-export default CalendarPage;
+interface CalendarPageProps {
+  searchParams: Promise<{ [key: string]: string | undefined }>;
+}
+
+export default async function CalendarPage({ searchParams }: CalendarPageProps) {
+  const calendarData = await getCalendarPageData(searchParams);
+  return <CalendarView {...calendarData} />;
+}

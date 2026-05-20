@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { OutlookEvent, OnlineMeeting, MeetingTranscript } from "@/features/meetings/types/meeting-types";
+import type { OutlookEvent, OnlineMeeting, MeetingTranscript } from "@/features/meetings/types";
 import { API } from "@/shared/config/constants";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import {
@@ -213,4 +213,3 @@ export function enrichMeetingsWithAnalyzedStatus(
     };
   });
 }
-

@@ -1,5 +1,5 @@
 import type { Session } from "next-auth";
-import type { Task } from "@/features/tasks/types/tasks-types";
+import type { Task } from "@/features/tasks/types";
 
 export type TaskAssigneeIdentity = {
   aliases: string[];

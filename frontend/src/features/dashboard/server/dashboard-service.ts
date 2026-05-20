@@ -1,14 +1,12 @@
 import "server-only";
 
 import type {
-  RiskCounts,
-  RiskSeverityKey,
   UpcomingMeeting,
   DetailedRisk,
   RiskSummary,
   ActionItemsSummary,
   AnalysedMeetingsSummary,
-} from "@/features/dashboard/types/dashboard.types";
+} from "@/features/dashboard/types";
 import {
   GraphCalendarEvent,
   RawDetailedRiskRow,
@@ -32,7 +30,6 @@ import { logErrorTrace } from "@/shared/observability/error-trace";
 const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
 const ONE_WEEK_IN_MS = 7 * ONE_DAY_IN_MS;
 const DASHBOARD_LIST_LIMIT = 12;
-const RISK_SEVERITIES: RiskSeverityKey[] = ["high", "medium", "low"];
 
 interface GraphResponse<T> {
   value?: T[];

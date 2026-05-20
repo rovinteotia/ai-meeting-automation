@@ -5,17 +5,25 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   BookOpen,
+  Edit3,
   LibraryBig,
   Loader2,
   MoreHorizontal,
   Plus,
   Share2,
   Star,
+  Trash2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   Badge,
   Button,
   Card,
@@ -25,11 +33,19 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   Input,
 } from "@/components/ui";
 import { buildNotebookDetailHref } from "@/features/onenote/lib/notebook-routes";
-import { createOneNoteNotebookAction } from "@/features/onenote/server/onenote-action";
-import type { OneNoteNotebookSummary } from "@/features/onenote/types/onenote-types";
+import {
+  createOneNoteNotebookAction,
+  deleteOneNoteNotebookAction,
+  updateOneNoteNotebookAction,
+} from "@/features/onenote/actions/onenote.action";
+import type { OneNoteNotebookSummary } from "@/features/onenote/types";
 
 interface NotebookWorkspaceViewProps {
   notebooks: OneNoteNotebookSummary[];
@@ -44,7 +60,14 @@ export function NotebookWorkspaceView({
   const router = useRouter();
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [notebookName, setNotebookName] = React.useState("");
+  const [renameNotebook, setRenameNotebook] =
+    React.useState<OneNoteNotebookSummary | null>(null);
+  const [deleteNotebook, setDeleteNotebook] =
+    React.useState<OneNoteNotebookSummary | null>(null);
+  const [renameValue, setRenameValue] = React.useState("");
   const [isCreating, startCreating] = React.useTransition();
+  const [isRenaming, startRenaming] = React.useTransition();
+  const [isDeleting, startDeleting] = React.useTransition();
 
   const handleCreateNotebook = () => {
     if (!notebookName.trim() || isCreating) {
@@ -66,6 +89,52 @@ export function NotebookWorkspaceView({
       );
       setNotebookName("");
       setIsDialogOpen(false);
+      router.refresh();
+    });
+  };
+
+  const handleRenameNotebook = () => {
+    if (!renameNotebook || !renameValue.trim() || isRenaming) {
+      return;
+    }
+
+    startRenaming(async () => {
+      const result = await updateOneNoteNotebookAction({
+        notebookId: renameNotebook.id,
+        displayName: renameValue.trim(),
+      });
+
+      if (!result.success) {
+        toast.error(result.error ?? "Failed to rename notebook.");
+        return;
+      }
+
+      toast.success(
+        `Notebook renamed to "${result.notebook?.displayName ?? renameValue.trim()}".`
+      );
+      setRenameNotebook(null);
+      setRenameValue("");
+      router.refresh();
+    });
+  };
+
+  const handleDeleteNotebook = () => {
+    if (!deleteNotebook || isDeleting) {
+      return;
+    }
+
+    startDeleting(async () => {
+      const result = await deleteOneNoteNotebookAction({
+        notebookId: deleteNotebook.id,
+      });
+
+      if (!result.success) {
+        toast.error(result.error ?? "Failed to delete notebook.");
+        return;
+      }
+
+      toast.success(`Notebook "${deleteNotebook.displayName}" deleted.`);
+      setDeleteNotebook(null);
       router.refresh();
     });
   };
@@ -111,7 +180,15 @@ export function NotebookWorkspaceView({
         {notebooks.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {notebooks.map((notebook) => (
-              <NotebookCard key={notebook.id} notebook={notebook} />
+              <NotebookCard
+                key={notebook.id}
+                notebook={notebook}
+                onRename={(selectedNotebook) => {
+                  setRenameNotebook(selectedNotebook);
+                  setRenameValue(selectedNotebook.displayName);
+                }}
+                onDelete={(selectedNotebook) => setDeleteNotebook(selectedNotebook)}
+              />
             ))}
           </div>
         ) : (
@@ -174,11 +251,125 @@ export function NotebookWorkspaceView({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog
+        open={Boolean(renameNotebook)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRenameNotebook(null);
+            setRenameValue("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Rename notebook</DialogTitle>
+            <DialogDescription>
+              Enter a new name for this notebook. This change will sync to OneNote Web.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <label
+              htmlFor="rename-notebook-name"
+              className="text-sm font-medium text-foreground"
+            >
+              New notebook name
+            </label>
+            <Input
+              id="rename-notebook-name"
+              value={renameValue}
+              onChange={(event) => setRenameValue(event.target.value)}
+              placeholder="Example: Product Notes"
+              maxLength={128}
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setRenameNotebook(null);
+                setRenameValue("");
+              }}
+              disabled={isRenaming}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleRenameNotebook}
+              disabled={
+                !renameNotebook ||
+                !renameValue.trim() ||
+                renameValue.trim() === renameNotebook.displayName ||
+                isRenaming
+              }
+            >
+              {isRenaming ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Renaming...
+                </>
+              ) : (
+                "OK"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog
+        open={Boolean(deleteNotebook)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleteNotebook(null);
+          }
+        }}
+      >
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete notebook</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this Notebook
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteNotebook(null)}
+              disabled={isDeleting}
+            >
+              No
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteNotebook}
+              disabled={!deleteNotebook || isDeleting}
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                "Yes"
+              )}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
 
-function NotebookCard({ notebook }: { notebook: OneNoteNotebookSummary }) {
+function NotebookCard({
+  notebook,
+  onRename,
+  onDelete,
+}: {
+  notebook: OneNoteNotebookSummary;
+  onRename: (notebook: OneNoteNotebookSummary) => void;
+  onDelete: (notebook: OneNoteNotebookSummary) => void;
+}) {
   const sectionSummary =
     notebook.sectionCount === null
       ? formatRelativeTime(notebook.lastModifiedDateTime)
@@ -199,23 +390,32 @@ function NotebookCard({ notebook }: { notebook: OneNoteNotebookSummary }) {
                 Default
               </Badge>
             ) : null}
-            {notebook.webUrl ? (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground"
-                asChild
-              >
-                <a
-                  href={notebook.webUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Open ${notebook.displayName} in OneNote`}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-muted-foreground"
+                  aria-label={`Notebook actions for ${notebook.displayName}`}
                 >
                   <MoreHorizontal className="h-4 w-4" />
-                </a>
-              </Button>
-            ) : null}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuItem className="gap-2" onClick={() => onRename(notebook)}>
+                  <Edit3 className="h-4 w-4" />
+                  Rename
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="gap-2 text-destructive focus:text-destructive"
+                  onClick={() => onDelete(notebook)}
+                  disabled={notebook.isDefault}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 

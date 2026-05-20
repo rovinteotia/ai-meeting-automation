@@ -1,5 +1,5 @@
 import "server-only";
-import type { Project, ProjectSignal } from "@/features/projects/types/project-types";
+import type { Project, ProjectSignal } from "@/features/projects/types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import type { ChatMessageSnippet, ProjectAnalysisInput } from "@/features/projects/server/ai/service";
 import type { ProjectKnowledgeContext } from "@/features/projects/server/analysis/knowledge.service";

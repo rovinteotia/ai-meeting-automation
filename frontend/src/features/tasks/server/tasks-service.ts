@@ -3,11 +3,10 @@ import type { Session } from "next-auth";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import {
   buildTaskAssigneeIdentity,
-  filterTasksForAssignee,
 } from "@/features/tasks/lib/task-assignee";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
-import type { Task, RawTaskRow } from "@/features/tasks/types/tasks-types";
+import type { Task, RawTaskRow } from "@/features/tasks/types";
 
 const TASK_SELECT = `
   id,

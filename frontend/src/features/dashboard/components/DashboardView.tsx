@@ -16,7 +16,7 @@ import type {
   DetailedRisk,
   RiskSummary,
   ActionItemsSummary,
-} from "@/features/dashboard/types/dashboard.types";
+} from "@/features/dashboard/types";
 
 interface DashboardViewProps {
   upcomingMeetings: UpcomingMeeting[];
@@ -116,4 +116,3 @@ export function DashboardView({
     </div>
   );
 }
-

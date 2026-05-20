@@ -1,6 +1,6 @@
 ﻿import { CheckCircle2, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui";
-import type { PendingActionItem } from "@/features/dashboard/types/dashboard.types";
+import type { PendingActionItem } from "@/features/dashboard/types";
 import { cn } from "@/shared/utils/cn";
 import { format } from "date-fns";
 

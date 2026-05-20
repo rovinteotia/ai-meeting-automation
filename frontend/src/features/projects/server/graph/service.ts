@@ -4,7 +4,7 @@ import { z } from "zod";
 import type {
   GraphChat,
   GraphChatMember,
-} from "@/features/projects/types/project-types";
+} from "@/features/projects/types";
 import { API } from "@/shared/config/constants";
 import {
   GraphChatMemberSchema,
@@ -228,4 +228,3 @@ export async function getChatMembers(accessToken: string, chatId: string): Promi
 
   return members;
 }
-

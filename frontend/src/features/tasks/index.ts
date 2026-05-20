@@ -1,5 +1,4 @@
-export { default as TasksPage } from "./components/TasksPage";
-export { getTasksPageData } from "./server/pages/tasks-page";
+export { getTasksPageData } from "./server/tasks-page";
 export { getTasks, getTasksForOwner, getTaskById } from "./server/tasks-service";
 export {
   buildTaskAssigneeIdentity,
@@ -7,4 +6,4 @@ export {
   filterTasksForAssignee,
   type TaskAssigneeIdentity,
 } from "./lib/task-assignee";
-export type { Task, RawTaskRow } from "./types/tasks-types";
+export type { Task, RawTaskRow } from "./types";

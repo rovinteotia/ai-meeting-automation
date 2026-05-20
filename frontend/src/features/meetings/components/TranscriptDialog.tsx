@@ -23,7 +23,7 @@ import {
   DialogTrigger,
 } from "@/components/ui";
 import { parseRawTranscriptEntries } from "@/features/meetings/lib/raw-transcript";
-import type { MeetingTranscriptInsight } from "@/features/meetings/types/meeting-types";
+import type { MeetingTranscriptInsight } from "@/features/meetings/types";
 
 interface TranscriptDialogProps {
   subject: string;
@@ -343,4 +343,3 @@ function formatSummaryText(value: string): string {
 
   return trimmed;
 }
-

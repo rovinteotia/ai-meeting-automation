@@ -10,7 +10,7 @@ import {
   fetchUpcomingMeetings,
 } from "./dashboard-service";
 import { buildKpiDelta } from "@/features/dashboard/lib/dashboard-utils";
-import type { KpiData } from "@/features/dashboard/types/dashboard.types";
+import type { KpiData } from "@/features/dashboard/types";
 
 function createKpiData(value: number, previous: number, noun?: string): KpiData {
   const delta = buildKpiDelta(value, previous, noun);

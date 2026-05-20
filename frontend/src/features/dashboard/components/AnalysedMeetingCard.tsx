@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import type { AnalysedMeeting } from "@/features/dashboard/types/dashboard.types";
+import type { AnalysedMeeting } from "@/features/dashboard/types";
 import { formatMeetingDate } from "@/features/meetings/lib/meeting-time";
-import { fetchInsightByInsightIdAction } from "@/features/meetings/server/transcript-action";
+import { fetchInsightByInsightIdAction } from "@/features/meetings/actions/transcript.action";
 import { TranscriptDialog } from "@/features/meetings/index.client";
-import type { MeetingTranscriptInsight } from "@/features/meetings/types/meeting-types";
+import type { MeetingTranscriptInsight } from "@/features/meetings/types";
 
 interface AnalysedMeetingCardProps {
   meeting: AnalysedMeeting;

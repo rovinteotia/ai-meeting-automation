@@ -6,7 +6,7 @@ export {
   deleteOneDriveItemAction,
   syncAllToOneDriveAction,
   syncTasksToOneDriveAction,
-} from "./server/onedrive-action";
+} from "./actions/onedrive.action";
 export {
   listOneDriveFiles,
   getOneDriveFileContent,
@@ -23,4 +23,4 @@ export type {
   SyncResult,
   DbMeetingRow,
   OneDriveFile,
-} from "./types/onedrive-types";
+} from "./types";

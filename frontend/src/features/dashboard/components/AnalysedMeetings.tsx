@@ -1,6 +1,6 @@
 ﻿
 import { History, MessageSquare } from "lucide-react";
-import type { AnalysedMeeting } from "@/features/dashboard/types/dashboard.types";
+import type { AnalysedMeeting } from "@/features/dashboard/types";
 import { AnalysedMeetingCard } from "@/features/dashboard/components/AnalysedMeetingCard";
 
 interface AnalysedMeetingsProps {

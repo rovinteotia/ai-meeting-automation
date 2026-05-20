@@ -1,11 +1,13 @@
 import { ListTodo } from "lucide-react";
 
 import { TaskList } from "@/features/tasks/index.client";
-import { getTasksPageData } from "@/features/tasks";
+import type { Task } from "@/features/tasks/types";
 
-export default async function TasksPage() {
-  const { userTasks } = await getTasksPageData();
+interface TasksViewProps {
+  userTasks: Task[];
+}
 
+export function TasksView({ userTasks }: TasksViewProps) {
   return (
     <div className="flex flex-col gap-8 pb-10">
       <div className="flex flex-col gap-2">

@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Project } from "@/features/projects/types/project-types";
+import type { Project } from "@/features/projects/types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import type { ProjectKnowledgeContext } from "@/features/projects/server/analysis/knowledge.service";
 import {

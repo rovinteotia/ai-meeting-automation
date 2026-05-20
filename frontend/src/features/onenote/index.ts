@@ -1,12 +1,16 @@
-export { default as NotebookPage, metadata as notebookMetadata } from "./components/NotebookPage";
-export { default as NotebookDetailsPage, metadata as notebookDetailsMetadata } from "./components/NotebookDetailsPage";
-export { getNotebookPageData } from "./server/pages/onenote-page";
-export { getNotebookDetailsPageData } from "./server/pages/onenote-details-page";
+export { getNotebookPageData } from "./server/onenote-page";
+export { getNotebookDetailsPageData } from "./server/onenote-details-page";
 export {
   createOneNoteNotebookAction,
+  updateOneNoteNotebookAction,
+  deleteOneNoteNotebookAction,
   createOneNoteSectionAction,
+  deleteOneNoteSectionAction,
   createOneNotePageAction,
-} from "./server/onenote-action";
+  deleteOneNotePageAction,
+  updateOneNotePageTitleAction,
+  updateOneNotePageContentAction,
+} from "./actions/onenote.action";
 export type {
   OneNoteNotebookSummary,
   OneNotePageSummary,
@@ -20,4 +24,16 @@ export type {
   CreateOneNotePageResult,
   CreateOneNoteSectionInput,
   CreateOneNoteSectionResult,
-} from "./types/onenote-types";
+  DeleteOneNoteNotebookInput,
+  DeleteOneNoteNotebookResult,
+  DeleteOneNotePageInput,
+  DeleteOneNotePageResult,
+  DeleteOneNoteSectionInput,
+  DeleteOneNoteSectionResult,
+  UpdateOneNoteNotebookInput,
+  UpdateOneNoteNotebookResult,
+  UpdateOneNotePageContentInput,
+  UpdateOneNotePageContentResult,
+  UpdateOneNotePageTitleInput,
+  UpdateOneNotePageTitleResult,
+} from "./types";

@@ -7,7 +7,7 @@ import {
   fetchGraphWithRetry,
   logGraphApiFailure,
 } from "@/server/clients/graph-client";
-import type { OneDriveDriveItem } from "@/features/onedrive/types/onedrive-types";
+import type { OneDriveDriveItem } from "@/features/onedrive/types";
 
 /**
  * Ensures a folder exists in the OneDrive root.
@@ -321,4 +321,3 @@ export async function renameOneDriveItem(
     throw new Error(`Failed to rename OneDrive item: ${itemId}`);
   }
 }
-

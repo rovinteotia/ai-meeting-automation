@@ -20,7 +20,7 @@ import {
   getParticipantDisplayValues,
   isFallbackProjectSummary,
 } from "@/features/projects/lib/project-view";
-import type { Project } from "@/features/projects/types/project-types";
+import type { Project } from "@/features/projects/types";
 
 interface ProjectsGalleryProps {
   projects: Project[];

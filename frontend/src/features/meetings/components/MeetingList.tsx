@@ -1,5 +1,5 @@
 import { MeetingCardClient } from "./MeetingCardClient";
-import type { OutlookEvent } from "@/features/meetings/types/meeting-types";
+import type { OutlookEvent } from "@/features/meetings/types";
 
 interface MeetingListProps {
   meetings: OutlookEvent[];

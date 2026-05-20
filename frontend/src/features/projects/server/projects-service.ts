@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { GraphChat, Project, ProjectCacheRow as CacheRow, ProjectCacheResolution as CacheResolution } from "@/features/projects/types/project-types";
+import type { GraphChat, Project, ProjectCacheRow as CacheRow, ProjectCacheResolution as CacheResolution } from "@/features/projects/types";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import { PROJECT_ANALYSIS_VERSION } from "@/shared/config/schema-versions";
 import {
@@ -289,4 +289,3 @@ export async function revalidateStaleProjects(
     );
   }
 }
-

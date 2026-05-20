@@ -13,7 +13,8 @@ import {
   normalizeInsightPayload,
   sanitizeInsight,
 } from "@/features/meetings/lib/transcript-insight-normalization";
-import { getOnlineMeetingByUrl,
+import {
+  getOnlineMeetingByUrl,
   getTranscriptContent,
   getTranscripts,
 } from "@/features/meetings/server/meetings-service";
@@ -30,12 +31,12 @@ import {
 import {
   getStoredTranscriptInsight,
   storeTranscriptInsight,
-} from "./transcript-insight-store";
+} from "@/features/meetings/server/transcript-insight-store";
 import { toFilenames } from "@/features/meetings/lib/transcript-filenames";
 import type {
   MeetingTranscript,
   MeetingTranscriptInsight,
-} from "@/features/meetings/types/meeting-types";
+} from "@/features/meetings/types";
 import { buildTranscriptFallbackInsight } from "@/features/meetings/lib/transcript-fallback";
 import { openai } from "@/server/clients/openai-client";
 import { llmEnv } from "@/shared/config/env";
@@ -45,7 +46,6 @@ import { TRANSCRIPT_SUMMARY_VERSION } from "@/shared/config/schema-versions";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { APP_CONFIG } from "@/shared/config/constants";
 import { buildAnalysisTranscriptText } from "@/features/meetings/lib/raw-transcript";
-
 
 type ActionResult =
   | { success: true; insight: MeetingTranscriptInsight }
@@ -140,9 +140,9 @@ async function fetchMeetingTranscript(
   meetingId: string;
   transcriptId: string;
   transcriptCreatedAt: string | null;
-  transcriptContent: string;   // Truncated for LLM
-  fullTranscriptContent: string; // Full clean content for OneDrive
-  analysisTranscriptContent: string; // Refined transcript for LLM/fallback extraction
+  transcriptContent: string;
+  fullTranscriptContent: string;
+  analysisTranscriptContent: string;
 } | null> {
   const onlineMeeting = await getOnlineMeetingByUrl(accessToken, joinUrl);
   if (!onlineMeeting) {
@@ -189,8 +189,6 @@ async function fetchMeetingTranscript(
 
   const fullTranscriptContent = cleanVttTranscript(rawVtt);
   const analysisTranscriptContent = buildAnalysisTranscriptText(fullTranscriptContent, CHAR_LIMIT);
-
-  // Truncate only for the LLM â€” OneDrive gets the full transcript
   const transcriptContent =
     analysisTranscriptContent.length > 0
       ? analysisTranscriptContent
@@ -412,7 +410,7 @@ Work in this order internally:
 1. Mentally clean the transcript: merge fragmented adjacent utterances, ignore greetings/fillers, correct obvious ASR mistakes from context, and translate Hinglish to English.
 2. Identify the meeting topic, participants, project/module names, blockers, decisions, and work updates.
 3. Produce a best-effort summary even when the transcript is noisy. The summary can mention uncertainty only when the transcript is genuinely unclear.
-4. Extract structured items only when grounded in the transcript. Do not invent owners, deadlines, decisions, risks, or action items.
+4. Extract structured items only when grounded in the transcript. Do not invent owners, deadlines, decisions, or risks.
 
 Rules:
 - Never copy raw transcript text verbatim unless you are rewriting it into cleaner English.
@@ -596,7 +594,6 @@ export async function generateTranscriptAction(
       TRANSCRIPT_SUMMARY_VERSION
     );
     if (cachedInsight && hasInsightContent(cachedInsight)) {
-      // Re-upload to OneDrive even if cached, to ensure files exist and match DB
       const safeSubject = subject.replace(/[^a-zA-Z0-9 ]/g, "").trim().replace(/ +/g, "_");
       const dateSlug = new Date(startTime).toISOString().slice(0, 10);
 
@@ -616,8 +613,6 @@ export async function generateTranscriptAction(
       const summaryMarkdown = buildInsightMarkdown(subject, startTime, cachedInsightWithTranscript);
       const rawTranscriptMarkdown = buildRawTranscriptMarkdown(subject, startTime, transcriptResult.fullTranscriptContent);
 
-      // Fire and forget uploads to keep response snappy, or await them?
-      // User said "usi time ... store ho jaaye", so we await to ensure it happens.
       await Promise.allSettled([
         ensureOneDriveFolder(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER),
         ensureOneDriveFolder(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER),
@@ -689,8 +684,6 @@ export async function generateTranscriptAction(
       TRANSCRIPT_SUMMARY_VERSION
     );
 
-    // Await both OneDrive uploads in parallel â€” guaranteed delivery.
-    // Using Promise.allSettled so one failure doesn't block the other.
     const safeSubject = subject.replace(/[^a-zA-Z0-9 ]/g, "").trim().replace(/ +/g, "_");
     const dateSlug = new Date(startTime).toISOString().slice(0, 10);
 
@@ -705,13 +698,11 @@ export async function generateTranscriptAction(
     const summaryMarkdown = buildInsightMarkdown(subject, startTime, insightWithTranscript);
     const rawTranscriptMarkdown = buildRawTranscriptMarkdown(subject, startTime, transcriptResult.fullTranscriptContent);
 
-    // Ensure folders exist before uploading
     await Promise.allSettled([
       ensureOneDriveFolder(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER),
       ensureOneDriveFolder(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER),
     ]);
 
-    // Await both OneDrive uploads in parallel â€” guaranteed delivery.
     await Promise.allSettled([
       uploadOneDriveFile(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER, summaryFilename, summaryMarkdown),
       uploadOneDriveFile(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER, transcriptFilename, rawTranscriptMarkdown),
@@ -728,7 +719,6 @@ export async function generateTranscriptAction(
   }
 }
 
-/** Shape of the Supabase row returned by fetchInsightByInsightIdAction. */
 type InsightRow = {
   id: number;
   raw_summary: string | null;
@@ -782,12 +772,6 @@ function extractTranscriptBodyFromMarkdown(markdown: string): string {
     .trim();
 }
 
-/**
- * Fetches a stored transcript insight by its `meeting_transcript_insights` row ID.
- * Used on the dashboard to open already-analysed meetings without re-running the LLM.
- *
- * @param insightId - The numeric primary key of the `meeting_transcript_insights` row.
- */
 export async function fetchInsightByInsightIdAction(
   insightId: number
 ): Promise<ActionResult> {
@@ -820,8 +804,6 @@ export async function fetchInsightByInsightIdAction(
     }
 
     const row = data as InsightRow;
-
-    // Fetch raw transcript from OneDrive first, then fall back to Graph if needed.
     let rawTranscript = "";
     try {
       const expectedFilename = toFilenames(row.subject, row.start_time).transcript;

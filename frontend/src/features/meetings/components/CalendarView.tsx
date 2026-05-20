@@ -1,23 +1,17 @@
 import { DateFilterClient } from "./DateFilterClient";
 import { MeetingList } from "./MeetingList";
-import { getCalendarPageData } from "../server/calendar-page";
-import { createPageMetadata } from "@/shared/metadata/create-page-metadata";
+import type { getCalendarPageData } from "@/features/meetings/server/calendar-page";
 
-export const metadata = createPageMetadata({
-  title: "Calendar",
-  description: "View and analyze your Microsoft Teams meeting transcripts.",
-});
+type CalendarViewProps = Awaited<ReturnType<typeof getCalendarPageData>>;
 
-interface CalendarPageProps {
-  searchParams: Promise<{ [key: string]: string | undefined }>;
-}
-
-export default async function CalendarPage({
-  searchParams,
-}: CalendarPageProps) {
-  const { meetings, description, firstName, filter, start, end } =
-    await getCalendarPageData(searchParams);
-
+export function CalendarView({
+  meetings,
+  description,
+  firstName,
+  filter,
+  start,
+  end,
+}: CalendarViewProps) {
   return (
     <div className="space-y-8">
       <header className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
@@ -43,4 +37,3 @@ export default async function CalendarPage({
     </div>
   );
 }
-

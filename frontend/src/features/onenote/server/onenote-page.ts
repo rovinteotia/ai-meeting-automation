@@ -6,7 +6,7 @@ import {
   ensureWorkspaceOneNoteNotebook,
   listOneNoteNotebooks,
 } from "@/features/onenote/server/onenote-service";
-import type { OneNoteNotebookSummary } from "@/features/onenote/types/onenote-types";
+import type { OneNoteNotebookSummary } from "@/features/onenote/types";
 import { APP_CONFIG } from "@/shared/config/constants";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 

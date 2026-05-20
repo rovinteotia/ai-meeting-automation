@@ -11,12 +11,12 @@ import {
   deleteOneDriveItem,
   renameOneDriveItem,
   ensureOneDriveFolder,
-} from "./onedrive-service";
+} from "../server/onedrive-service";
 import type {
   SyncResult,
   DbMeetingRow,
   OneDriveFile,
-} from "../types/onedrive-types";
+} from "../types";
 import { APP_CONFIG } from "@/shared/config/constants";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { logErrorTrace } from "@/shared/observability/error-trace";
