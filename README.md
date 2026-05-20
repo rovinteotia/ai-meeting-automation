@@ -7,7 +7,7 @@ AI Meeting Automation is a Microsoft 365-focused workspace built with Next.js. I
 - Frontend runs from `frontend/` as a Next.js 16 App Router application.
 - Protected product areas currently available are `calendar`, `dashboard`, `notebook`, `onedrive`, `projects`, and `tasks`.
 - OneNote support includes notebook listing, notebook detail pages, section/page browsing, page creation/deletion, and in-app page editing.
-- OneDrive support includes folder views, file content preview/editing, rename/delete actions, and sync flows for meetings and tasks.
+- OneDrive support includes folder views, file content preview/editing, rename/delete actions, and the public `syncAllToOneDriveAction` workflow for meetings and tasks.
 - Supabase is configured locally through the `supabase/` folder and SQL migrations.
 
 ## Tech Stack
@@ -120,6 +120,12 @@ From `frontend/`:
 - `/tasks` for extracted action-item tracking
 - `/api/auth/[...nextauth]` for authentication
 - `/api/onenote/...` for OneNote page and section operations
+
+## Feature Entry Points
+
+- `frontend/src/features/onenote/index.ts` exposes only server-safe notebook loaders, OneNote actions, and types.
+- `frontend/src/features/onenote/index.client.ts` exposes the current OneNote client components plus `useNotebookSelection`.
+- `frontend/src/features/onedrive/index.ts` exposes the current OneDrive page loader, file actions, `syncAllToOneDriveAction`, service helpers, and types.
 
 ## Documentation
 

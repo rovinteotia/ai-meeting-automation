@@ -177,6 +177,17 @@ src/features/onenote/
 
 This feature currently powers notebook listing, notebook detail pages, section/page navigation, page editing, and page creation/deletion flows.
 
+Current client barrel exports:
+
+- `CreatePageDialog`
+- `DeletePageDialog`
+- `NotebookDetailsView`
+- `NotebookWorkspaceView`
+- `PageEditor`
+- `PagesPanel`
+- `SectionsPanel`
+- `useNotebookSelection`
+
 ### OneDrive Feature
 
 The current OneDrive module includes:
@@ -191,12 +202,19 @@ src/features/onedrive/
 |-- server/
 |   |-- onedrive-page.ts
 |   `-- onedrive-service.ts
-|-- index.client.ts
 |-- index.ts
 `-- types.ts
 ```
 
 This feature currently handles folder views, file reading/updating, rename/delete actions, and sync operations for meetings and tasks.
+
+Current public action exports from the OneDrive barrel:
+
+- `getOneDriveFileContentAction`
+- `renameOneDriveItemAction`
+- `updateOneDriveFileContentAction`
+- `deleteOneDriveItemAction`
+- `syncAllToOneDriveAction`
 
 ## Server Infrastructure
 

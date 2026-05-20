@@ -153,7 +153,7 @@ export async function syncAllToOneDriveAction(): Promise<SyncResult> {
 /**
  * Syncs action items assigned to the current user to the "Tasks" folder in OneDrive.
  */
-export async function syncTasksToOneDriveAction(): Promise<SyncResult> {
+async function syncTasksToOneDriveAction(): Promise<SyncResult> {
   try {
     const session = await requireDashboardSession();
     const assignee = getTaskSyncAssignee(session.user);

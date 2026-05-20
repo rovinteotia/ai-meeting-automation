@@ -5,7 +5,6 @@ export {
   updateOneDriveFileContentAction,
   deleteOneDriveItemAction,
   syncAllToOneDriveAction,
-  syncTasksToOneDriveAction,
 } from "./actions/onedrive.action";
 export {
   listOneDriveFiles,
