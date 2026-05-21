@@ -5,7 +5,7 @@ import { ArrowUpRight, Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { Badge, Button, Card } from "@/components/ui";
+import { Badge, Button, Card, Separator } from "@/components/ui";
 import {
   updateOneNotePageContentAction,
   updateOneNotePageTitleAction,
@@ -99,7 +99,7 @@ export function PageEditor({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
+      <div className="space-y-4">
         <div className="flex flex-wrap gap-2">
           <Badge variant="outline">{sectionName}</Badge>
           <Badge variant="secondary" className="gap-1.5">
@@ -163,6 +163,8 @@ export function PageEditor({
             </Button>
           ) : null}
         </div>
+
+        <Separator />
       </div>
 
       {pageError ? (
@@ -170,75 +172,73 @@ export function PageEditor({
           {pageError}
         </Card>
       ) : (
-        <Card className="rounded-[24px] border border-border/70 bg-background/80 p-5 shadow-none">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                Page content
-              </div>
-              {isEditingContent ? (
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setDraftContent(pageContent?.contentText ?? "");
-                      setIsEditingContent(false);
-                    }}
-                    disabled={isSavingContent}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={handleSaveContent}
-                    disabled={isSavingContent}
-                  >
-                    {isSavingContent ? "Saving..." : "Save changes"}
-                  </Button>
-                </div>
-              ) : (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+              Page content
+            </div>
+            {isEditingContent ? (
+              <div className="flex items-center gap-2">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
-                  className="gap-2"
-                  onClick={() => setIsEditingContent(true)}
-                >
-                  <Pencil className="h-4 w-4" />
-                  Edit content
-                </Button>
-              )}
-            </div>
-
-            {isEditingContent ? (
-              <div className="space-y-3">
-                <textarea
-                  value={draftContent}
-                  onChange={(event) => setDraftContent(event.target.value)}
-                  className="min-h-[240px] w-full resize-y rounded-2xl border border-border bg-background px-4 py-3 text-sm leading-7 text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
-                  placeholder={`Start writing in ${page.title}...`}
+                  onClick={() => {
+                    setDraftContent(pageContent?.contentText ?? "");
+                    setIsEditingContent(false);
+                  }}
                   disabled={isSavingContent}
-                />
-                <p className="text-xs text-muted-foreground">
-                  Line breaks are preserved. Rich OneNote formatting is simplified to plain
-                  text here for reliable inline editing.
-                </p>
-              </div>
-            ) : pageContent?.contentText ? (
-              <div className="whitespace-pre-wrap break-words text-sm leading-7 text-foreground/90">
-                {pageContent.contentText}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleSaveContent}
+                  disabled={isSavingContent}
+                >
+                  {isSavingContent ? "Saving..." : "Save changes"}
+                </Button>
               </div>
             ) : (
-              <p className="text-sm leading-7 text-muted-foreground">
-                No readable content was found for {page.title}. The page may only contain
-                embedded objects or formatting that OneNote does not return as plain text.
-              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={() => setIsEditingContent(true)}
+              >
+                <Pencil className="h-4 w-4" />
+                Edit content
+              </Button>
             )}
           </div>
-        </Card>
+
+          {isEditingContent ? (
+            <div className="space-y-3">
+              <textarea
+                value={draftContent}
+                onChange={(event) => setDraftContent(event.target.value)}
+                className="min-h-[240px] w-full resize-y rounded-2xl border border-border bg-background px-4 py-3 text-sm leading-7 text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+                placeholder={`Start writing in ${page.title}...`}
+                disabled={isSavingContent}
+              />
+              <p className="text-xs text-muted-foreground">
+                Line breaks are preserved. Rich OneNote formatting is simplified to plain
+                text here for reliable inline editing.
+              </p>
+            </div>
+          ) : pageContent?.contentText ? (
+            <div className="whitespace-pre-wrap break-words text-sm leading-7 text-foreground/90">
+              {pageContent.contentText}
+            </div>
+          ) : (
+            <p className="text-sm leading-7 text-muted-foreground">
+              No readable content was found for {page.title}. The page may only contain
+              embedded objects or formatting that OneNote does not return as plain text.
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

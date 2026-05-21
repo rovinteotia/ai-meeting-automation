@@ -204,7 +204,7 @@ export function NotebookWorkspaceView({
               Create a new notebook in your connected OneNote workspace.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-2 py-2">
+          <div className="flex flex-col gap-3 py-2">
             <label
               htmlFor="notebook-name"
               className="text-sm font-medium text-foreground"
@@ -219,7 +219,7 @@ export function NotebookWorkspaceView({
               maxLength={128}
               autoFocus
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs leading-5 text-muted-foreground">
               Keep names unique. Reserved characters are blocked by validation
               before submit.
             </p>
@@ -268,7 +268,7 @@ export function NotebookWorkspaceView({
               Enter a new name for this notebook. This change will sync to OneNote Web.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-2 py-2">
+          <div className="flex flex-col gap-3 py-2">
             <label
               htmlFor="rename-notebook-name"
               className="text-sm font-medium text-foreground"

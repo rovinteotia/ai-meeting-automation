@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Info } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
 
 import { Button, Card } from "@/components/ui";
 import { PageEditor } from "@/features/onenote/components/PageEditor";
@@ -30,15 +30,6 @@ export function NotebookDetailsView({
             Back to notebooks
           </Link>
         </Button>
-
-        {notebook.webUrl ? (
-          <Button asChild variant="outline" className="rounded-full px-4">
-            <a href={notebook.webUrl} target="_blank" rel="noreferrer">
-              <ArrowUpRight className="h-4 w-4" />
-              Open in OneNote Web
-            </a>
-          </Button>
-        ) : null}
       </div>
 
       <Card className="rounded-[28px] border border-border/70 shadow-none">
