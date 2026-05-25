@@ -1,6 +1,6 @@
 import "server-only";
 
-import { API } from "@/shared/config/constants";
+import { API, APP_CONFIG } from "@/shared/config/constants";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import {
   assertGraphAuth,
@@ -128,7 +128,7 @@ export async function listOneDriveRootFolders(
  */
 export async function listOneDriveFiles(
   accessToken: string,
-  folderName: string = "Transcripts"
+  folderName: string = APP_CONFIG.TRANSCRIPTS_FOLDER
 ): Promise<OneDriveDriveItem[]> {
   const url = `${API.GRAPH_BASE_URL}/me/drive/root:/${encodeURIComponent(folderName)}:/children`;
 

@@ -14,8 +14,6 @@ import {
   Star,
   Trash2,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 
 import {
   AlertDialog,
@@ -40,11 +38,8 @@ import {
   Input,
 } from "@/components/ui";
 import { buildNotebookDetailHref } from "@/features/onenote/lib/notebook-routes";
-import {
-  createOneNoteNotebookAction,
-  deleteOneNoteNotebookAction,
-  updateOneNoteNotebookAction,
-} from "@/features/onenote/actions/onenote.action";
+import { formatRelativeTime } from "@/features/onenote/components/notebook-details.utils";
+import { useNotebookWorkspaceActions } from "@/features/onenote/hooks/useNotebookWorkspaceActions";
 import type { OneNoteNotebookSummary } from "@/features/onenote/types";
 
 interface NotebookWorkspaceViewProps {
@@ -57,87 +52,7 @@ export function NotebookWorkspaceView({
   notebooks,
   loadError,
 }: NotebookWorkspaceViewProps) {
-  const router = useRouter();
-  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
-  const [notebookName, setNotebookName] = React.useState("");
-  const [renameNotebook, setRenameNotebook] =
-    React.useState<OneNoteNotebookSummary | null>(null);
-  const [deleteNotebook, setDeleteNotebook] =
-    React.useState<OneNoteNotebookSummary | null>(null);
-  const [renameValue, setRenameValue] = React.useState("");
-  const [isCreating, startCreating] = React.useTransition();
-  const [isRenaming, startRenaming] = React.useTransition();
-  const [isDeleting, startDeleting] = React.useTransition();
-
-  const handleCreateNotebook = () => {
-    if (!notebookName.trim() || isCreating) {
-      return;
-    }
-
-    startCreating(async () => {
-      const result = await createOneNoteNotebookAction({
-        displayName: notebookName,
-      });
-
-      if (!result.success) {
-        toast.error(result.error ?? "Failed to create notebook.");
-        return;
-      }
-
-      toast.success(
-        `Notebook "${result.notebook?.displayName ?? notebookName}" created.`
-      );
-      setNotebookName("");
-      setIsDialogOpen(false);
-      router.refresh();
-    });
-  };
-
-  const handleRenameNotebook = () => {
-    if (!renameNotebook || !renameValue.trim() || isRenaming) {
-      return;
-    }
-
-    startRenaming(async () => {
-      const result = await updateOneNoteNotebookAction({
-        notebookId: renameNotebook.id,
-        displayName: renameValue.trim(),
-      });
-
-      if (!result.success) {
-        toast.error(result.error ?? "Failed to rename notebook.");
-        return;
-      }
-
-      toast.success(
-        `Notebook renamed to "${result.notebook?.displayName ?? renameValue.trim()}".`
-      );
-      setRenameNotebook(null);
-      setRenameValue("");
-      router.refresh();
-    });
-  };
-
-  const handleDeleteNotebook = () => {
-    if (!deleteNotebook || isDeleting) {
-      return;
-    }
-
-    startDeleting(async () => {
-      const result = await deleteOneNoteNotebookAction({
-        notebookId: deleteNotebook.id,
-      });
-
-      if (!result.success) {
-        toast.error(result.error ?? "Failed to delete notebook.");
-        return;
-      }
-
-      toast.success(`Notebook "${deleteNotebook.displayName}" deleted.`);
-      setDeleteNotebook(null);
-      router.refresh();
-    });
-  };
+  const notebookActions = useNotebookWorkspaceActions();
 
   return (
     <div className="flex flex-col gap-8 pb-10 animate-in fade-in duration-500">
@@ -158,7 +73,7 @@ export function NotebookWorkspaceView({
 
         <Button
           className="gap-2 self-start shadow-sm sm:self-auto"
-          onClick={() => setIsDialogOpen(true)}
+          onClick={() => notebookActions.create.setIsOpen(true)}
         >
           <Plus className="h-4 w-4" />
           <span>Create New Notebook</span>
@@ -183,20 +98,20 @@ export function NotebookWorkspaceView({
               <NotebookCard
                 key={notebook.id}
                 notebook={notebook}
-                onRename={(selectedNotebook) => {
-                  setRenameNotebook(selectedNotebook);
-                  setRenameValue(selectedNotebook.displayName);
-                }}
-                onDelete={(selectedNotebook) => setDeleteNotebook(selectedNotebook)}
+                onRename={notebookActions.rename.openDialog}
+                onDelete={notebookActions.remove.setNotebook}
               />
             ))}
           </div>
         ) : (
-          <EmptyNotebookState onCreate={() => setIsDialogOpen(true)} />
+          <EmptyNotebookState onCreate={() => notebookActions.create.setIsOpen(true)} />
         )}
       </section>
 
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog
+        open={notebookActions.create.isOpen}
+        onOpenChange={notebookActions.create.setIsOpen}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Create OneNote notebook</DialogTitle>
@@ -213,8 +128,10 @@ export function NotebookWorkspaceView({
             </label>
             <Input
               id="notebook-name"
-              value={notebookName}
-              onChange={(event) => setNotebookName(event.target.value)}
+              value={notebookActions.create.notebookName}
+              onChange={(event) =>
+                notebookActions.create.setNotebookName(event.target.value)
+              }
               placeholder="Example: Product Notes"
               maxLength={128}
               autoFocus
@@ -227,16 +144,19 @@ export function NotebookWorkspaceView({
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => setIsDialogOpen(false)}
-              disabled={isCreating}
+              onClick={() => notebookActions.create.setIsOpen(false)}
+              disabled={notebookActions.create.isCreating}
             >
               Cancel
             </Button>
             <Button
-              onClick={handleCreateNotebook}
-              disabled={!notebookName.trim() || isCreating}
+              onClick={notebookActions.create.handleCreateNotebook}
+              disabled={
+                !notebookActions.create.notebookName.trim() ||
+                notebookActions.create.isCreating
+              }
             >
-              {isCreating ? (
+              {notebookActions.create.isCreating ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
                   Creating...
@@ -253,11 +173,10 @@ export function NotebookWorkspaceView({
       </Dialog>
 
       <Dialog
-        open={Boolean(renameNotebook)}
+        open={Boolean(notebookActions.rename.notebook)}
         onOpenChange={(open) => {
           if (!open) {
-            setRenameNotebook(null);
-            setRenameValue("");
+            notebookActions.rename.closeDialog();
           }
         }}
       >
@@ -277,8 +196,10 @@ export function NotebookWorkspaceView({
             </label>
             <Input
               id="rename-notebook-name"
-              value={renameValue}
-              onChange={(event) => setRenameValue(event.target.value)}
+              value={notebookActions.rename.value}
+              onChange={(event) =>
+                notebookActions.rename.setValue(event.target.value)
+              }
               placeholder="Example: Product Notes"
               maxLength={128}
               autoFocus
@@ -287,24 +208,22 @@ export function NotebookWorkspaceView({
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => {
-                setRenameNotebook(null);
-                setRenameValue("");
-              }}
-              disabled={isRenaming}
+              onClick={notebookActions.rename.closeDialog}
+              disabled={notebookActions.rename.isRenaming}
             >
               Cancel
             </Button>
             <Button
-              onClick={handleRenameNotebook}
+              onClick={notebookActions.rename.handleRenameNotebook}
               disabled={
-                !renameNotebook ||
-                !renameValue.trim() ||
-                renameValue.trim() === renameNotebook.displayName ||
-                isRenaming
+                !notebookActions.rename.notebook ||
+                !notebookActions.rename.value.trim() ||
+                notebookActions.rename.value.trim() ===
+                  notebookActions.rename.notebook.displayName ||
+                notebookActions.rename.isRenaming
               }
             >
-              {isRenaming ? (
+              {notebookActions.rename.isRenaming ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
                   Renaming...
@@ -318,10 +237,10 @@ export function NotebookWorkspaceView({
       </Dialog>
 
       <AlertDialog
-        open={Boolean(deleteNotebook)}
+        open={Boolean(notebookActions.remove.notebook)}
         onOpenChange={(open) => {
           if (!open) {
-            setDeleteNotebook(null);
+            notebookActions.remove.setNotebook(null);
           }
         }}
       >
@@ -335,17 +254,20 @@ export function NotebookWorkspaceView({
           <AlertDialogFooter>
             <Button
               variant="outline"
-              onClick={() => setDeleteNotebook(null)}
-              disabled={isDeleting}
+              onClick={() => notebookActions.remove.setNotebook(null)}
+              disabled={notebookActions.remove.isDeleting}
             >
               No
             </Button>
             <Button
               variant="destructive"
-              onClick={handleDeleteNotebook}
-              disabled={!deleteNotebook || isDeleting}
+              onClick={notebookActions.remove.handleDeleteNotebook}
+              disabled={
+                !notebookActions.remove.notebook ||
+                notebookActions.remove.isDeleting
+              }
             >
-              {isDeleting ? (
+              {notebookActions.remove.isDeleting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
                   Deleting...
@@ -372,9 +294,11 @@ function NotebookCard({
 }) {
   const sectionSummary =
     notebook.sectionCount === null
-      ? formatRelativeTime(notebook.lastModifiedDateTime)
+      ? formatRelativeTime(notebook.lastModifiedDateTime, undefined, "Recently created")
       : `${notebook.sectionCount} sections - ${formatRelativeTime(
-          notebook.lastModifiedDateTime
+          notebook.lastModifiedDateTime,
+          undefined,
+          "Recently created"
         )}`;
 
   return (
@@ -475,24 +399,4 @@ function EmptyNotebookState({ onCreate }: { onCreate: () => void }) {
       </div>
     </Card>
   );
-}
-
-function formatRelativeTime(dateString: string | null): string {
-  if (!dateString) {
-    return "Recently created";
-  }
-
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-  if (diffInSeconds < 60) return "Just now";
-  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
-  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
-  if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`;
-
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
 }

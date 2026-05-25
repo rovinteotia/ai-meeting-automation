@@ -17,13 +17,18 @@ export function getEffectiveUpdatedAt({
   return new Date(Math.max(createdAt, modifiedAt)).toISOString();
 }
 
-export function formatRelativeTime(dateString: string | null, now = Date.now()): string {
+export function formatRelativeTime(
+  dateString: string | null,
+  now: number | undefined = undefined,
+  fallback = "Recently"
+): string {
   if (!dateString) {
-    return "Recently";
+    return fallback;
   }
 
   const date = new Date(dateString);
-  const diffInSeconds = Math.floor((now - date.getTime()) / 1000);
+  const timestamp = now ?? Date.now();
+  const diffInSeconds = Math.floor((timestamp - date.getTime()) / 1000);
 
   if (diffInSeconds < 60) return "Just now";
   if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
