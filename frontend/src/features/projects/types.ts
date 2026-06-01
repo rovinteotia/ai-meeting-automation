@@ -42,6 +42,8 @@ export type Project = {
   blockers: string[];
   participants: string[];
   signals: ProjectSignal[];
+  sourceChatIds: string[];
+  sourceChatTitles: string[];
   /** The inferred admin/organizer of the group chat — detected from message patterns. */
   projectOwner?: string | null;
   messageWindow: {

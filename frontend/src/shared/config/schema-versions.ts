@@ -4,5 +4,5 @@
  * that requires re-analyzing existing data.
  */
 
-export const PROJECT_ANALYSIS_VERSION = 6;
+export const PROJECT_ANALYSIS_VERSION = 7;
 export const TRANSCRIPT_SUMMARY_VERSION = 7;

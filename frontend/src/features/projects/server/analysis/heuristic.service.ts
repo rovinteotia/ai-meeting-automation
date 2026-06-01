@@ -143,26 +143,6 @@ function inferHealthFromMessages(recentMessages: ChatMessageSnippet[]): Project[
   return "on-track";
 }
 
-function deriveKnowledgeFallback(
-  knowledgeContext: ProjectKnowledgeContext
-): Pick<Project, "contextSummary" | "keyCapabilities" | "techStack" | "stakeholders" | "businessOutcomes" | "knowledgeSources"> {
-  const safeKnowledgeContext = knowledgeContext ?? { sources: [], excerpts: [] };
-  const joinedContext = safeKnowledgeContext.excerpts.join(" ");
-  const sentences = joinedContext
-    .split(/(?<=[.!?])\s+/)
-    .map((sentence) => sentence.trim())
-    .filter(Boolean);
-
-  return {
-    contextSummary: sentences[0] ?? "",
-    keyCapabilities: sentences.slice(1, 4),
-    techStack: [],
-    stakeholders: [],
-    businessOutcomes: sentences.slice(4, 7),
-    knowledgeSources: safeKnowledgeContext.sources,
-  };
-}
-
 // ---------------------------------------------------------------------------
 // Public: Heuristic fallback builder
 // ---------------------------------------------------------------------------
@@ -226,7 +206,6 @@ export function buildFallbackProject(
           "Post the next concrete milestone update in the project thread.",
         ];
   const participants = normalizeParticipantNames(input.participantNames);
-  const knowledgeFallback = deriveKnowledgeFallback(knowledgeContext);
 
   return normalizeStoredProject({
     id: input.chatId,
@@ -236,12 +215,12 @@ export function buildFallbackProject(
     confidence: Math.min(78, 58 + workScore * 4 + Math.min(uniqueAuthors, 3)),
     health: inferHealthFromMessages(recentMessages),
     summary: `Recent chat activity suggests active delivery work around ${input.chatTopic}. This project was identified using deterministic activity signals because the AI output was unavailable or low-confidence.`,
-    contextSummary: knowledgeFallback.contextSummary,
-    keyCapabilities: knowledgeFallback.keyCapabilities,
-    techStack: knowledgeFallback.techStack,
-    stakeholders: knowledgeFallback.stakeholders,
-    businessOutcomes: knowledgeFallback.businessOutcomes,
-    knowledgeSources: knowledgeFallback.knowledgeSources,
+    contextSummary: "",
+    keyCapabilities: [],
+    techStack: [],
+    stakeholders: [],
+    businessOutcomes: [],
+    knowledgeSources: [],
     objectives,
     currentWork,
     recentHighlights,

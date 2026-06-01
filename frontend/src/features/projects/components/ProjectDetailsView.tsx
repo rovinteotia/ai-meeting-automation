@@ -22,8 +22,20 @@ interface ProjectDetailsViewProps {
   project: Project;
 }
 
+type ProjectDetailSection = {
+  title: string;
+  values: string[];
+};
+
+type ProjectMetadataSection = {
+  label: string;
+  values: string[];
+};
+
 export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
   const showSummary = project.summary.trim().length > 0 && !isFallbackProjectSummary(project.summary);
+  const detailSections = getProjectDetailSections(project);
+  const metadataSections = getProjectMetadataSections(project);
 
   return (
     <div className="space-y-8">
@@ -65,36 +77,20 @@ export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
               </section>
             ) : null}
 
-
-            <ProjectListSection
-              title="Business Outcomes"
-              values={project.businessOutcomes || []}
-              emptyValue="No business outcomes mapped."
-            />
-
-            <ProjectListSection
-              title="Objectives"
-              values={project.objectives}
-              emptyValue="No project objectives were identified yet."
-            />
-
-            <ProjectListSection
-              title="Current work"
-              values={project.currentWork}
-              emptyValue="No current work items detected yet."
-            />
-
-            <ProjectListSection
-              title="Next steps"
-              values={project.nextSteps}
-              emptyValue="No next steps were inferred yet."
-            />
-
-            <ProjectListSection
-              title="Blockers"
-              values={project.blockers}
-              emptyValue="No blockers detected right now."
-            />
+            {detailSections.length > 0 ? (
+              detailSections.map((section) => (
+                <ProjectListSection
+                  key={section.title}
+                  title={section.title}
+                  values={section.values}
+                />
+              ))
+            ) : (
+              <ProjectListSection
+                title="Recent Teams signals"
+                values={getRecentTeamsSignals(project)}
+              />
+            )}
 
           </div>
 
@@ -104,48 +100,30 @@ export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
                 <CardTitle className="text-base">Project metadata</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
-                <InfoBlock label="Project Owner">
-                  <p>{project.projectOwner || "Unassigned"}</p>
-                </InfoBlock>
+                {project.projectOwner ? (
+                  <InfoBlock label="Project Owner">
+                    <p>{project.projectOwner}</p>
+                  </InfoBlock>
+                ) : null}
 
-                <InfoBlock label="Key Capabilities">
-                  <ul className="flex flex-wrap gap-2">
-                    {(project.keyCapabilities?.length ? project.keyCapabilities : ["None identified"]).map((item) => (
-                      <li key={item} className="rounded-full border border-border/70 bg-background px-3 py-1 text-xs leading-5 text-muted-foreground">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </InfoBlock>
-
-                <InfoBlock label="Tech Stack">
-                  <ul className="flex flex-wrap gap-2">
-                    {(project.techStack?.length ? project.techStack : ["Not specified"]).map((item) => (
-                      <li key={item} className="rounded-full border border-border/70 bg-background px-3 py-1 text-xs leading-5 text-muted-foreground">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </InfoBlock>
-
-                <InfoBlock label="Stakeholders">
-                  <ul className="flex flex-wrap gap-2">
-                    {(project.stakeholders?.length ? project.stakeholders : ["None identified"]).map((item) => (
-                      <li key={item} className="rounded-full border border-border/70 bg-background px-3 py-1 text-xs leading-5 text-muted-foreground">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </InfoBlock>
+                {metadataSections.map((section) => (
+                  <InfoBlock key={section.label} label={section.label}>
+                    <PillList values={section.values} />
+                  </InfoBlock>
+                ))}
 
                 <InfoBlock label="People">
-                  <ul className="flex flex-wrap gap-2">
-                    {getParticipantDisplayValues(project).map((participant) => (
+                  <PillList values={getParticipantDisplayValues(project)} />
+                </InfoBlock>
+
+                <InfoBlock label="Source chats">
+                  <ul className="space-y-2">
+                    {(project.sourceChatTitles.length ? project.sourceChatTitles : [project.name]).map((title) => (
                       <li
-                        key={participant}
-                        className="rounded-full border border-border/70 bg-background px-3 py-1 text-xs leading-5 text-muted-foreground"
+                        key={title}
+                        className="rounded-[16px] border border-border/70 bg-background px-3 py-2 text-xs leading-5 text-muted-foreground"
                       >
-                        {participant}
+                        {title}
                       </li>
                     ))}
                   </ul>
@@ -164,31 +142,72 @@ export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
 function ProjectListSection({
   title,
   values,
-  emptyValue,
 }: {
   title: string;
   values: string[];
-  emptyValue: string;
 }) {
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">{title}</h2>
-      {values.length > 0 ? (
-        <ul className="space-y-2">
-          {values.map((value) => (
-            <li
-              key={value}
-              className="rounded-[16px] border border-border/70 bg-background px-4 py-3 text-sm leading-6 text-muted-foreground"
-            >
-              {value}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-muted-foreground">{emptyValue}</p>
-      )}
+      <ul className="space-y-2">
+        {values.map((value) => (
+          <li
+            key={value}
+            className="rounded-[16px] border border-border/70 bg-background px-4 py-3 text-sm leading-6 text-muted-foreground"
+          >
+            {value}
+          </li>
+        ))}
+      </ul>
     </section>
   );
+}
+
+function PillList({ values }: { values: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {values.map((item) => (
+        <li
+          key={item}
+          className="rounded-full border border-border/70 bg-background px-3 py-1 text-xs leading-5 text-muted-foreground"
+        >
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function getProjectDetailSections(project: Project): ProjectDetailSection[] {
+  return [
+    { title: "Current work", values: project.currentWork },
+    { title: "Next steps", values: project.nextSteps },
+    { title: "Blockers", values: project.blockers },
+    { title: "Recent highlights", values: project.recentHighlights },
+    { title: "Objectives", values: project.objectives },
+    { title: "Business outcomes", values: project.businessOutcomes },
+  ].filter((section) => section.values.length > 0);
+}
+
+function getProjectMetadataSections(project: Project): ProjectMetadataSection[] {
+  return [
+    { label: "Key capabilities", values: project.keyCapabilities },
+    { label: "Tech stack", values: project.techStack },
+    { label: "Stakeholders", values: project.stakeholders },
+  ].filter((section) => section.values.length > 0);
+}
+
+function getRecentTeamsSignals(project: Project): string[] {
+  const signalValues = project.signals.map((signal) =>
+    signal.detail ? `${signal.label}: ${signal.detail}` : signal.label
+  );
+
+  if (signalValues.length > 0) {
+    return signalValues;
+  }
+
+  const chatCount = project.sourceChatIds.length || project.sourceChatTitles.length || 1;
+  return [`This project is linked to ${chatCount} Teams chat${chatCount === 1 ? "" : "s"}.`];
 }
 
 function InfoBlock({

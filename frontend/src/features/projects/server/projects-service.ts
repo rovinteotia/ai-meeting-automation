@@ -1,6 +1,10 @@
 import "server-only";
 
 import type { GraphChat, Project, ProjectCacheRow as CacheRow, ProjectCacheResolution as CacheResolution } from "@/features/projects/types";
+import {
+  aggregateProjects,
+  isProjectMatch,
+} from "@/features/projects/lib/project-aggregator";
 import { normalizeStoredProject } from "@/features/projects/lib/project-normalizer";
 import { PROJECT_ANALYSIS_VERSION } from "@/shared/config/schema-versions";
 import {
@@ -54,7 +58,10 @@ function resolveFromBatchCache(
   batchCache: Map<string, CacheRow>
 ): CacheResolution {
   const row = batchCache.get(chat.id);
-  if (!row || row.analysis_version !== ANALYSIS_VERSION) return { kind: "miss" };
+  if (!row) return { kind: "miss" };
+  if (row.analysis_version !== ANALYSIS_VERSION) {
+    return { kind: "stale", project: row.project_json };
+  }
 
   const isFresh = row.chat_last_updated_at === (chat.lastUpdatedDateTime ?? null);
   return isFresh
@@ -66,8 +73,11 @@ function resolveFromStoredRow(
   chat: GraphChat,
   row: CacheRow | null
 ): CacheResolution {
-  if (!row || row.analysis_version !== ANALYSIS_VERSION) {
+  if (!row) {
     return { kind: "miss" };
+  }
+  if (row.analysis_version !== ANALYSIS_VERSION) {
+    return { kind: "stale", project: row.project_json };
   }
 
   const isFresh = row.chat_last_updated_at === (chat.lastUpdatedDateTime ?? null);
@@ -161,6 +171,10 @@ function sortProjects(projects: Project[]): Project[] {
   });
 }
 
+function aggregateAndSortProjects(projects: Project[]): Project[] {
+  return sortProjects(aggregateProjects(projects));
+}
+
 // ---------------------------------------------------------------------------
 // Public API â€” two-phase stale-while-revalidate
 // ---------------------------------------------------------------------------
@@ -198,6 +212,16 @@ export async function getProjectDetailsSnapshot(
 export async function getCachedProjectDetails(projectId: string): Promise<Project | null> {
   const row = await getStoredProjectInsight(projectId);
   return row?.project_json ?? null;
+}
+
+export async function getProjectAggregateDetailsSnapshot(
+  accessToken: string,
+  projectId: string
+): Promise<ProjectsSnapshot & { project: Project | null }> {
+  const { projects, staleChats } = await getProjectsSnapshot(accessToken);
+  const project = projects.find((candidate) => isProjectMatch(candidate, projectId)) ?? null;
+
+  return { project, projects, staleChats };
 }
 
 export async function revalidateProjectDetails(
@@ -256,7 +280,7 @@ export async function getProjectsSnapshot(accessToken: string): Promise<Projects
     }
   }
 
-  return { projects: sortProjects(projects), staleChats };
+  return { projects: aggregateAndSortProjects(projects), staleChats };
 }
 
 /**

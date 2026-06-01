@@ -7,8 +7,10 @@ import { withDashboardSession } from "@/features/auth";
 import { getBatchStoredProjectInsights } from "@/features/projects/server/data/store";
 import type { Project } from "@/features/projects/types";
 import {
+  getProjectAggregateDetailsSnapshot,
   getCachedProjectDetails,
   getProjectDetailsSnapshot,
+  revalidateStaleProjects,
   revalidateProjectDetails,
 } from "./projects-service";
 
@@ -36,6 +38,27 @@ export async function getProjectDetailsPageData(projectId: string) {
 
   return withDashboardSession(async (session) => {
     const candidateIds = getCandidateProjectIds(projectId);
+    const aggregateSnapshot = await getProjectAggregateDetailsSnapshot(
+      session.accessToken,
+      projectId
+    );
+
+    if (aggregateSnapshot.project) {
+      if (aggregateSnapshot.staleChats.length > 0) {
+        after(() => {
+          void revalidateStaleProjects(session.accessToken, aggregateSnapshot.staleChats);
+        });
+      }
+
+      return aggregateSnapshot.project;
+    }
+
+    if (aggregateSnapshot.staleChats.length > 0) {
+      after(() => {
+        void revalidateStaleProjects(session.accessToken, aggregateSnapshot.staleChats);
+      });
+    }
+
     const storedMap = await getBatchStoredProjectInsights(candidateIds);
 
     let storedProjectMatch: Project | null = null;

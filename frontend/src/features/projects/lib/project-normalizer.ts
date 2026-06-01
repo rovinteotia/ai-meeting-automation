@@ -128,6 +128,12 @@ export function normalizeStoredProject(project: PartialProject): Project {
     blockers: normalizeStringArray(project.blockers),
     participants: normalizeStringArray(project.participants),
     signals: normalizeSignals(project.signals),
+    sourceChatIds: normalizeStringArray(project.sourceChatIds).length
+      ? normalizeStringArray(project.sourceChatIds)
+      : [project.id],
+    sourceChatTitles: normalizeStringArray(project.sourceChatTitles).length
+      ? normalizeStringArray(project.sourceChatTitles)
+      : [project.name],
     projectOwner: normalizeOptionalString(project.projectOwner) ?? null,
     messageWindow: {
       messageCount:

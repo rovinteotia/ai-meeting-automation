@@ -6,7 +6,6 @@ import {
   getProjectsSnapshot,
   revalidateStaleProjects,
 } from "./projects-service";
-import { getAllStoredProjectInsights } from "@/features/projects/server/data/store";
 
 /**
  * Fetches the projects page data using a stale-while-revalidate strategy:
@@ -22,17 +21,6 @@ import { getAllStoredProjectInsights } from "@/features/projects/server/data/sto
  */
 export async function getProjectsPageData() {
   return withDashboardSession(async (session) => {
-    const storedProjects = await getAllStoredProjectInsights();
-
-    if (storedProjects.length > 0) {
-      after(async () => {
-        const { staleChats } = await getProjectsSnapshot(session.accessToken);
-        await revalidateStaleProjects(session.accessToken, staleChats);
-      });
-
-      return storedProjects;
-    }
-
     const { projects, staleChats } = await getProjectsSnapshot(session.accessToken);
 
     if (staleChats.length > 0) {
