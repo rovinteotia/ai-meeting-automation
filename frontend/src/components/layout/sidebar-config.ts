@@ -4,6 +4,7 @@ import {
   FolderKanban,
   LayoutDashboard,
   CheckSquare,
+  AlertTriangle,
   Cloud,
   Folder,
 } from "lucide-react"
@@ -45,6 +46,11 @@ export const sidebarItems: NavItem[] = [
     title: "Tasks",
     href: ROUTES.TASKS,
     icon: CheckSquare,
+  },
+  {
+    title: "Risk Items",
+    href: ROUTES.RISK_ITEMS,
+    icon: AlertTriangle,
   },
   {
     title: "Notebook",

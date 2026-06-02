@@ -16,6 +16,7 @@ export const ROUTES = {
   CALENDAR: "/calendar",
   PROJECTS: "/projects",
   TASKS: "/tasks",
+  RISK_ITEMS: "/risk-items",
   NOTEBOOK: "/notebook",
   NOTEBOOK_DETAIL: "/notebook",
   ONEDRIVE: "/onedrive",
