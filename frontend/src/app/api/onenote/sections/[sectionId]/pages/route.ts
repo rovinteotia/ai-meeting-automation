@@ -17,9 +17,9 @@ export async function GET(
     });
 
     return NextResponse.json({ pages });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || "Failed to load pages" },
+      { error: error instanceof Error ? error.message : "Failed to load pages" },
       { status: 500 }
     );
   }

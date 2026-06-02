@@ -15,7 +15,6 @@ import type {
 } from "@/features/onenote/types";
 
 interface PagesPanelProps {
-  notebookId: string;
   selectedSection: OneNoteSectionSummary | null;
   pages: OneNotePageSummary[];
   selectedPage: OneNotePageSummary | null;
@@ -29,7 +28,6 @@ interface PagesPanelProps {
 }
 
 export function PagesPanel({
-  notebookId,
   selectedSection,
   pages,
   selectedPage,

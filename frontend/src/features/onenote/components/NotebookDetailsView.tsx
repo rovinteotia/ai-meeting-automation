@@ -125,10 +125,10 @@ export function NotebookDetailsView({
 
       setPageContentCache((prev) => ({ ...prev, [pageId]: data.pageContent }));
       setPageErrors((prev) => ({ ...prev, [pageId]: null }));
-    } catch (err: any) {
+    } catch (err: unknown) {
       setPageErrors((prev) => ({
         ...prev,
-        [pageId]: err?.message || "We could not load this page right now.",
+        [pageId]: err instanceof Error ? err.message : "We could not load this page right now.",
       }));
     } finally {
       setIsLoadingPageContent(false);
@@ -168,10 +168,10 @@ export function NotebookDetailsView({
           setActivePageId(null);
           updateUrl(sectionId, null);
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         setPagesErrors((prev) => ({
           ...prev,
-          [sectionId]: err?.message || "We could not load pages for this section.",
+          [sectionId]: err instanceof Error ? err.message : "We could not load pages for this section.",
         }));
       } finally {
         setIsLoadingPages(false);
@@ -304,7 +304,7 @@ export function NotebookDetailsView({
   const activePage = React.useMemo(() => {
     if (!activeSectionId || !activePageId) return null;
     return activePages.find((p) => p.id === activePageId) || null;
-  }, [activePages, activePageId]);
+  }, [activePages, activePageId, activeSectionId]);
 
   const activePageContent = React.useMemo(() => {
     if (!activePageId) return null;
@@ -339,14 +339,12 @@ export function NotebookDetailsView({
             notebookName={notebook.displayName}
             sections={localSections}
             selectedSection={activeSection}
-            selectedPageId={activePageId}
             onSectionCreated={handleSectionCreated}
             onSectionSelect={selectSection}
             onSectionCleared={handleSectionCleared}
           />
 
           <PagesPanel
-            notebookId={notebook.id}
             selectedSection={activeSection}
             pages={activePages}
             selectedPage={activePage}

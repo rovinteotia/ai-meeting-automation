@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { BookOpen, ExternalLink, FolderPlus, LayoutPanelLeft, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import {
@@ -30,7 +29,6 @@ interface SectionsPanelProps {
   notebookName: string;
   sections: OneNoteSectionSummary[];
   selectedSection: OneNoteSectionSummary | null;
-  selectedPageId: string | null;
   /** Called immediately after a section is created (optimistic). */
   onSectionCreated?: (section: OneNoteSectionSummary) => void;
   onSectionSelect?: (sectionId: string) => void;
@@ -42,7 +40,6 @@ export function SectionsPanel({
   notebookName,
   sections,
   selectedSection,
-  selectedPageId,
   onSectionCreated,
   onSectionSelect,
   onSectionCleared,
