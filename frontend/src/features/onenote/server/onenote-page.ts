@@ -1,6 +1,6 @@
 import "server-only";
 
-import { withDashboardSession } from "@/features/auth";
+import { withDashboardSession } from "@/features/auth/server/session";
 import { OneNotePermissionError } from "@/features/onenote/server/onenote-errors";
 import {
   ensureWorkspaceOneNoteNotebook,

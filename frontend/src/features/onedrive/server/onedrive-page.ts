@@ -1,6 +1,6 @@
 import "server-only";
 
-import { withDashboardSession } from "@/features/auth";
+import { withDashboardSession } from "@/features/auth/server/session";
 import { 
   listOneDriveFiles,
   listOneDriveRootFolders,
@@ -9,17 +9,19 @@ import { APP_CONFIG } from "@/shared/config/constants";
 import {
   getSupportedOneDriveFolder,
 } from "@/features/onedrive/lib/folders";
+import { getLatestOneDriveSyncRun } from "@/features/onedrive/server/onedrive-sync-store";
 
 export async function getOneDriveFolderPageData(folderParam?: string | string[]) {
   return withDashboardSession(async (session) => {
     const folderValue = Array.isArray(folderParam) ? folderParam[0] : folderParam;
     const selectedFolder = getSupportedOneDriveFolder(folderValue);
 
-    const [rootFolders, selectedFiles] = await Promise.all([
+    const [rootFolders, selectedFiles, latestSyncRun] = await Promise.all([
       listOneDriveRootFolders(session.accessToken),
       selectedFolder
         ? listOneDriveFiles(session.accessToken, selectedFolder)
         : Promise.resolve([]),
+      getLatestOneDriveSyncRun(),
     ]);
 
     const folderByName = new Map(rootFolders.map((item) => [item.name, item]));
@@ -33,7 +35,8 @@ export async function getOneDriveFolderPageData(folderParam?: string | string[])
         summaries: folderByName.get(APP_CONFIG.ONEDRIVE_FOLDER) ?? null,
         transcripts: folderByName.get(APP_CONFIG.TRANSCRIPTS_FOLDER) ?? null,
         tasks: folderByName.get(APP_CONFIG.TASKS_FOLDER) ?? null,
-      }
+      },
+      latestSyncRun,
     };
   });
 }

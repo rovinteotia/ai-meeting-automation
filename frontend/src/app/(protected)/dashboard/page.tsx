@@ -1,5 +1,5 @@
-import { getDashboardPageData } from "@/features/dashboard";
-import { DashboardView } from "@/features/dashboard/index.client";
+import { DashboardView } from "@/features/dashboard/components/DashboardView";
+import { getDashboardPageData } from "@/features/dashboard/server/dashboard-page";
 import { createPageMetadata } from "@/shared/metadata/create-page-metadata";
 
 export const metadata = createPageMetadata({

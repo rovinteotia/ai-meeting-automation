@@ -5,7 +5,7 @@ import type {
   DetailedRisk,
   UpcomingMeeting,
 } from "@/features/dashboard/types";
-import type { OutlookEvent } from "@/features/meetings";
+import type { OutlookEvent } from "@/features/meetings/types";
 
 export interface DeltaResult {
   delta: string;
@@ -28,15 +28,15 @@ export type GraphCalendarEvent = OutlookEvent & {
   attendees?: unknown[];
 };
 
-export function startOfLocalDay(date: Date): Date {
+function startOfLocalDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-export function endOfLocalDay(date: Date): Date {
+function endOfLocalDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
 }
 
-export function formatDelta(current: number, previous: number, noun = "from last week"): DeltaResult {
+function formatDelta(current: number, previous: number, noun = "from last week"): DeltaResult {
   const diff = current - previous;
 
   if (diff > 0) {
@@ -100,7 +100,7 @@ export function getEmptyRiskCounts(): RiskCounts {
   return { high: 0, medium: 0, low: 0 };
 }
 
-export function normalizeRiskSeverity(severity: string): RiskSeverity {
+function normalizeRiskSeverity(severity: string): RiskSeverity {
   const normalized = severity.trim().toLowerCase();
 
   if (normalized === "high" || normalized === "low" || normalized === "medium") {

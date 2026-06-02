@@ -1,13 +1,19 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, Info } from "lucide-react";
 
-import { Button, Card } from "@/components/ui";
+import { Button, Card, Skeleton } from "@/components/ui";
 import { PageEditor } from "@/features/onenote/components/PageEditor";
 import { PagesPanel } from "@/features/onenote/components/PagesPanel";
 import { SectionsPanel } from "@/features/onenote/components/SectionsPanel";
-import type { NotebookDetailsPageData } from "@/features/onenote/types";
+import type {
+  NotebookDetailsPageData,
+  OneNotePageContent,
+  OneNotePageSummary,
+  OneNoteSectionSummary,
+} from "@/features/onenote/types";
 import { ROUTES } from "@/shared/config/constants";
 
 export function NotebookDetailsView({
@@ -21,6 +27,300 @@ export function NotebookDetailsView({
   pagesError,
   pageError,
 }: NotebookDetailsPageData) {
+  // Optimistic local sections — seeded from server prop
+  const [localSections, setLocalSections] = React.useState<OneNoteSectionSummary[]>(sections);
+
+  // Sync with server prop whenever it changes (e.g. after refresh/initial load).
+  React.useEffect(() => {
+    setLocalSections(sections);
+  }, [sections]);
+
+  // Client-side selection state
+  const [activeSectionId, setActiveSectionId] = React.useState<string | null>(
+    selectedSection?.id ?? sections[0]?.id ?? null
+  );
+  const [activePageId, setActivePageId] = React.useState<string | null>(
+    selectedPage?.id ?? null
+  );
+
+  // In-memory client caches for pages list and page contents
+  const [pagesCache, setPagesCache] = React.useState<Record<string, OneNotePageSummary[]>>(() => {
+    if (selectedSection?.id) {
+      return { [selectedSection.id]: pages };
+    }
+    return {};
+  });
+
+  const [pageContentCache, setPageContentCache] = React.useState<Record<string, OneNotePageContent>>(() => {
+    if (selectedPage?.id && selectedPageContent) {
+      return { [selectedPage.id]: selectedPageContent };
+    }
+    return {};
+  });
+
+  // Client-side errors state
+  const [pagesErrors, setPagesErrors] = React.useState<Record<string, string | null>>(() => {
+    if (selectedSection?.id && pagesError) {
+      return { [selectedSection.id]: pagesError };
+    }
+    return {};
+  });
+
+  const [pageErrors, setPageErrors] = React.useState<Record<string, string | null>>(() => {
+    if (selectedPage?.id && pageError) {
+      return { [selectedPage.id]: pageError };
+    }
+    return {};
+  });
+
+  // Loading states
+  const [isLoadingPages, setIsLoadingPages] = React.useState(false);
+  const [isLoadingPageContent, setIsLoadingPageContent] = React.useState(false);
+
+  // Sync caches when server props change (e.g. on hard reload / first render)
+  React.useEffect(() => {
+    if (selectedSection?.id) {
+      setPagesCache((prev) => ({ ...prev, [selectedSection.id]: pages }));
+      if (pagesError) {
+        setPagesErrors((prev) => ({ ...prev, [selectedSection.id]: pagesError }));
+      }
+    }
+  }, [pages, selectedSection?.id, pagesError]);
+
+  React.useEffect(() => {
+    if (selectedPage?.id && selectedPageContent) {
+      setPageContentCache((prev) => ({ ...prev, [selectedPage.id]: selectedPageContent }));
+      if (pageError) {
+        setPageErrors((prev) => ({ ...prev, [selectedPage.id]: pageError }));
+      }
+    }
+  }, [selectedPageContent, selectedPage?.id, pageError]);
+
+  // Synchronize browser URL parameters without triggering full server re-renders
+  const updateUrl = React.useCallback((sectionId?: string | null, pageId?: string | null) => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (sectionId) {
+      params.set("section", sectionId);
+    }
+    if (pageId) {
+      params.set("page", pageId);
+    }
+    const newUrl = `${window.location.pathname}?${params.toString()}`;
+    window.history.pushState(null, "", newUrl);
+  }, []);
+
+  // Fetch page content on-demand
+  const fetchPageContent = React.useCallback(async (pageId: string) => {
+    setIsLoadingPageContent(true);
+    try {
+      const response = await fetch(`/api/onenote/pages/${encodeURIComponent(pageId)}`);
+      if (!response.ok) {
+        throw new Error("Failed to fetch page content.");
+      }
+      const data = await response.json();
+      if (!data.pageContent) {
+        throw new Error("Page content could not be found.");
+      }
+
+      setPageContentCache((prev) => ({ ...prev, [pageId]: data.pageContent }));
+      setPageErrors((prev) => ({ ...prev, [pageId]: null }));
+    } catch (err: any) {
+      setPageErrors((prev) => ({
+        ...prev,
+        [pageId]: err?.message || "We could not load this page right now.",
+      }));
+    } finally {
+      setIsLoadingPageContent(false);
+    }
+  }, []);
+
+  // Fetch pages inside a section on-demand
+  const fetchPages = React.useCallback(
+    async (sectionId: string, autoSelectPageId?: string | null) => {
+      setIsLoadingPages(true);
+      try {
+        const response = await fetch(
+          `/api/onenote/sections/${encodeURIComponent(sectionId)}/pages`
+        );
+        if (!response.ok) {
+          throw new Error("Failed to fetch pages.");
+        }
+        const data = await response.json();
+        const fetchedPages = data.pages ?? [];
+
+        setPagesCache((prev) => ({ ...prev, [sectionId]: fetchedPages }));
+        setPagesErrors((prev) => ({ ...prev, [sectionId]: null }));
+
+        // Decide which page to select
+        let targetPageId = autoSelectPageId;
+        if (targetPageId === undefined) {
+          targetPageId = fetchedPages[0]?.id ?? null;
+        }
+
+        if (targetPageId) {
+          setActivePageId(targetPageId);
+          updateUrl(sectionId, targetPageId);
+          if (!pageContentCache[targetPageId]) {
+            fetchPageContent(targetPageId);
+          }
+        } else {
+          setActivePageId(null);
+          updateUrl(sectionId, null);
+        }
+      } catch (err: any) {
+        setPagesErrors((prev) => ({
+          ...prev,
+          [sectionId]: err?.message || "We could not load pages for this section.",
+        }));
+      } finally {
+        setIsLoadingPages(false);
+      }
+    },
+    [pageContentCache, fetchPageContent, updateUrl]
+  );
+
+  // Selection actions
+  const selectSection = React.useCallback(
+    (sectionId: string) => {
+      setActiveSectionId(sectionId);
+      setActivePageId(null);
+      updateUrl(sectionId, null);
+
+      const cached = pagesCache[sectionId];
+      if (cached) {
+        const firstPage = cached[0]?.id ?? null;
+        if (firstPage) {
+          setActivePageId(firstPage);
+          updateUrl(sectionId, firstPage);
+          if (!pageContentCache[firstPage]) {
+            fetchPageContent(firstPage);
+          }
+        }
+      } else {
+        fetchPages(sectionId);
+      }
+    },
+    [pagesCache, pageContentCache, fetchPages, fetchPageContent, updateUrl]
+  );
+
+  const selectPage = React.useCallback(
+    (sectionId: string, pageId: string) => {
+      setActiveSectionId(sectionId);
+      setActivePageId(pageId);
+      updateUrl(sectionId, pageId);
+
+      if (!pageContentCache[pageId]) {
+        fetchPageContent(pageId);
+      }
+    },
+    [pageContentCache, fetchPageContent, updateUrl]
+  );
+
+  // Listen to browser Back/Forward navigation
+  React.useEffect(() => {
+    const handlePopState = () => {
+      const searchParams = new URLSearchParams(window.location.search);
+      const section = searchParams.get("section");
+      const page = searchParams.get("page");
+
+      if (section) {
+        setActiveSectionId(section);
+        const cached = pagesCache[section];
+        if (cached) {
+          setActivePageId(page);
+          if (page && !pageContentCache[page]) {
+            fetchPageContent(page);
+          }
+        } else {
+          fetchPages(section, page);
+        }
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [pagesCache, pageContentCache, fetchPages, fetchPageContent]);
+
+  // Optimistic handler callbacks
+  const handleSectionCreated = React.useCallback(
+    (section: OneNoteSectionSummary) => {
+      setLocalSections((prev) =>
+        prev.some((s) => s.id === section.id) ? prev : [...prev, section]
+      );
+      selectSection(section.id);
+    },
+    [selectSection]
+  );
+
+  const handlePageCreated = React.useCallback(
+    (sectionId: string, page: OneNotePageSummary) => {
+      setPagesCache((prev) => {
+        const sectionPages = prev[sectionId] ?? [];
+        const updated = sectionPages.some((p) => p.id === page.id)
+          ? sectionPages
+          : [...sectionPages, page];
+        return { ...prev, [sectionId]: updated };
+      });
+      selectPage(sectionId, page.id);
+    },
+    [selectPage]
+  );
+
+  const handlePageDeleted = React.useCallback((sectionId: string, pageId: string) => {
+    setPagesCache((prev) => {
+      const sectionPages = prev[sectionId] ?? [];
+      const updated = sectionPages.filter((p) => p.id !== pageId);
+      return { ...prev, [sectionId]: updated };
+    });
+    setPageContentCache((prev) => {
+      const copy = { ...prev };
+      delete copy[pageId];
+      return copy;
+    });
+  }, []);
+
+  const handleSectionCleared = React.useCallback(
+    (sectionId: string) => {
+      setPagesCache((prev) => ({ ...prev, [sectionId]: [] }));
+      if (activeSectionId === sectionId) {
+        setActivePageId(null);
+        updateUrl(sectionId, null);
+      }
+    },
+    [activeSectionId, updateUrl]
+  );
+
+  // Computations
+  const activeSection = React.useMemo(() => {
+    return localSections.find((s) => s.id === activeSectionId) || null;
+  }, [localSections, activeSectionId]);
+
+  const activePages = React.useMemo(() => {
+    if (!activeSectionId) return [];
+    return pagesCache[activeSectionId] ?? [];
+  }, [pagesCache, activeSectionId]);
+
+  const activePage = React.useMemo(() => {
+    if (!activeSectionId || !activePageId) return null;
+    return activePages.find((p) => p.id === activePageId) || null;
+  }, [activePages, activePageId]);
+
+  const activePageContent = React.useMemo(() => {
+    if (!activePageId) return null;
+    return pageContentCache[activePageId] || null;
+  }, [pageContentCache, activePageId]);
+
+  const activePagesError = React.useMemo(() => {
+    if (!activeSectionId) return null;
+    return pagesErrors[activeSectionId] ?? null;
+  }, [pagesErrors, activeSectionId]);
+
+  const activePageError = React.useMemo(() => {
+    if (!activePageId) return null;
+    return pageErrors[activePageId] ?? null;
+  }, [pageErrors, activePageId]);
+
   return (
     <div className="space-y-8 pb-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -37,17 +337,32 @@ export function NotebookDetailsView({
           <SectionsPanel
             notebookId={notebook.id}
             notebookName={notebook.displayName}
-            sections={sections}
-            selectedSection={selectedSection}
-            selectedPageId={selectedPage?.id ?? null}
+            sections={localSections}
+            selectedSection={activeSection}
+            selectedPageId={activePageId}
+            onSectionCreated={handleSectionCreated}
+            onSectionSelect={selectSection}
+            onSectionCleared={handleSectionCleared}
           />
 
           <PagesPanel
             notebookId={notebook.id}
-            selectedSection={selectedSection}
-            pages={pages}
-            selectedPage={selectedPage}
-            pagesError={pagesError}
+            selectedSection={activeSection}
+            pages={activePages}
+            selectedPage={activePage}
+            pagesError={activePagesError}
+            isLoading={isLoadingPages}
+            onPageCreated={(page) => {
+              if (activeSectionId) {
+                handlePageCreated(activeSectionId, page);
+              }
+            }}
+            onPageDeleted={(pageId) => {
+              if (activeSectionId) {
+                handlePageDeleted(activeSectionId, pageId);
+              }
+            }}
+            onPageSelect={selectPage}
           />
 
           <div className="p-6">
@@ -55,14 +370,21 @@ export function NotebookDetailsView({
               <Card className="border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 shadow-none">
                 {loadError}
               </Card>
-            ) : selectedSection ? (
-              selectedPage ? (
+            ) : activeSection ? (
+              isLoadingPageContent ? (
+                <div className="space-y-4">
+                  <Skeleton className="h-8 w-1/3" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-5/6" />
+                </div>
+              ) : activePage ? (
                 <PageEditor
-                  key={`${selectedPage.id}:${selectedPage.lastModifiedDateTime ?? ""}:${selectedPage.title}`}
-                  sectionName={selectedSection.displayName}
-                  page={selectedPage}
-                  pageContent={selectedPageContent}
-                  pageError={pageError}
+                  key={`${activePage.id}:${activePage.lastModifiedDateTime ?? ""}:${activePage.title}`}
+                  sectionName={activeSection.displayName}
+                  page={activePage}
+                  pageContent={activePageContent}
+                  pageError={activePageError}
                 />
               ) : (
                 <NotebookEmptyCanvas
@@ -97,9 +419,7 @@ function NotebookEmptyCanvas({
       </div>
       <div className="space-y-2">
         <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
-        <p className="max-w-xl text-sm leading-7 text-muted-foreground">
-          {description}
-        </p>
+        <p className="max-w-xl text-sm leading-7 text-muted-foreground">{description}</p>
       </div>
     </div>
   );

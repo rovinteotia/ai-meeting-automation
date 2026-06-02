@@ -1,6 +1,6 @@
 import { ListTodo } from "lucide-react";
 
-import { TaskList } from "@/features/tasks/index.client";
+import { TaskList } from "@/features/tasks/components/TaskList";
 import type { Task } from "@/features/tasks/types";
 
 interface TasksViewProps {

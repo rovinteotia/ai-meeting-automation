@@ -1,4 +1,4 @@
-﻿import { APP_LOG_PREFIX } from "@/shared/config/constants";
+import { APP_LOG_PREFIX } from "@/shared/config/constants";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
 export class GraphAuthError extends Error {
@@ -11,7 +11,53 @@ export class GraphAuthError extends Error {
   }
 }
 
+export class GraphApiError extends Error {
+  public readonly status: number;
+  public readonly code?: string;
+  public readonly requestId?: string;
+  public readonly retryable: boolean;
+
+  constructor(
+    status: number,
+    message: string,
+    options?: {
+      code?: string;
+      requestId?: string;
+      retryable?: boolean;
+    }
+  ) {
+    super(message);
+    this.name = "GraphApiError";
+    this.status = status;
+    this.code = options?.code;
+    this.requestId = options?.requestId;
+    this.retryable = options?.retryable ?? (status === 429 || status === 503);
+  }
+}
+
 const GRAPH_TRANSIENT_STATUS_CODES = new Set([408, 429, 500, 502, 503, 504]);
+
+type GraphErrorBody = {
+  error?: {
+    code?: string;
+    message?: string;
+    innerError?: {
+      requestId?: string;
+      date?: string;
+    };
+  };
+  message?: string;
+  code?: string;
+};
+
+export interface GraphApiFailureDetails {
+  status: number;
+  context: string;
+  message: string;
+  code?: string;
+  requestId?: string;
+  rawBody?: string;
+}
 
 function isGraphTransientStatus(status: number): boolean {
   return GRAPH_TRANSIENT_STATUS_CODES.has(status);
@@ -87,24 +133,86 @@ export async function assertGraphAuth(res: Response): Promise<void> {
   throw new GraphAuthError(401, message);
 }
 
-async function getGraphErrorText(res: Response): Promise<string> {
-  return res.text().catch(() => "");
+function cleanGraphErrorMessage(message: string): string {
+  return message.replace(/\s+/g, " ").trim();
 }
 
-function isGraphThrottleStatus(status: number): boolean {
-  return status === 429;
+function buildGraphFallbackMessage(status: number, context: string): string {
+  if (status === 503) {
+    return `Microsoft Graph is temporarily unavailable while ${context}. Please try again in a moment.`;
+  }
+
+  if (status === 429) {
+    return `Microsoft Graph is rate limiting requests while ${context}. Please retry shortly.`;
+  }
+
+  return `Microsoft Graph returned HTTP ${status} while ${context}.`;
+}
+
+async function parseGraphErrorBody(res: Response): Promise<GraphErrorBody> {
+  const rawBody = await res.text().catch(() => "");
+
+  if (!rawBody) {
+    return {};
+  }
+
+  try {
+    return JSON.parse(rawBody) as GraphErrorBody;
+  } catch {
+    return { message: rawBody };
+  }
+}
+
+function getRequestId(res: Response, body: GraphErrorBody): string | undefined {
+  return (
+    body.error?.innerError?.requestId ??
+    res.headers.get("request-id") ??
+    res.headers.get("client-request-id") ??
+    res.headers.get("x-ms-request-id") ??
+    undefined
+  );
 }
 
 export async function logGraphApiFailure(
   context: string,
   res: Response
-): Promise<void> {
-  const text = await getGraphErrorText(res);
+): Promise<GraphApiFailureDetails> {
+  const body = await parseGraphErrorBody(res);
+  const error = body.error ?? {};
+  const message =
+    cleanGraphErrorMessage(error.message ?? body.message ?? "") ||
+    buildGraphFallbackMessage(res.status, context);
+  const details: GraphApiFailureDetails = {
+    status: res.status,
+    context,
+    message,
+    code: error.code ?? body.code,
+    requestId: getRequestId(res, body),
+    rawBody: JSON.stringify(body),
+  };
 
-  if (isGraphThrottleStatus(res.status)) {
-    console.warn(`${APP_LOG_PREFIX} Graph API ${res.status} throttled ${context}:`, text);
-    return;
+  if (res.status === 429) {
+    console.warn(`${APP_LOG_PREFIX} Graph API ${res.status} throttled ${context}:`, details.message);
+    return details;
   }
 
-  logErrorTrace(`Graph API ${res.status} ${context}`, text);
+  logErrorTrace(`Graph API ${res.status} ${context}`, details.message, {
+    code: details.code,
+    requestId: details.requestId,
+  });
+  return details;
+}
+
+export async function throwGraphApiFailure(
+  context: string,
+  res: Response,
+  friendlyAction: string
+): Promise<never> {
+  const details = await logGraphApiFailure(context, res);
+
+  throw new GraphApiError(details.status, `Failed to ${friendlyAction}.`, {
+    code: details.code,
+    requestId: details.requestId,
+    retryable: details.status === 429 || details.status === 503 || details.code === "10002" || details.code === "10003" || details.code === "10007" || details.code === "30103",
+  });
 }

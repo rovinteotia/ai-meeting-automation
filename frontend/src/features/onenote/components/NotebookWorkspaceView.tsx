@@ -52,7 +52,48 @@ export function NotebookWorkspaceView({
   notebooks,
   loadError,
 }: NotebookWorkspaceViewProps) {
-  const notebookActions = useNotebookWorkspaceActions();
+  // Local optimistic state — seeded from the server prop.
+  // We mutate this immediately on create/rename/delete so the UI
+  // doesn't flicker or show stale data while Graph API catches up.
+  const [localNotebooks, setLocalNotebooks] = React.useState<OneNoteNotebookSummary[]>(notebooks);
+  // Track IDs that have been optimistically deleted, so we can filter
+  // them out when the server prop re-hydrates after router.refresh().
+  const deletedIdsRef = React.useRef<Set<string>>(new Set());
+
+  // When the server prop updates (after router.refresh()), sync local state
+  // but keep filtering out any IDs we already deleted optimistically.
+  React.useEffect(() => {
+    setLocalNotebooks(
+      notebooks.filter((nb) => !deletedIdsRef.current.has(nb.id))
+    );
+  }, [notebooks]);
+
+  const handleNotebookCreated = React.useCallback((notebook: OneNoteNotebookSummary) => {
+    setLocalNotebooks((prev) =>
+      prev.some((nb) => nb.id === notebook.id)
+        ? prev
+        : [...prev, notebook].sort((a, b) => a.displayName.localeCompare(b.displayName))
+    );
+  }, []);
+
+  const handleNotebookRenamed = React.useCallback((updated: OneNoteNotebookSummary) => {
+    setLocalNotebooks((prev) =>
+      prev
+        .map((nb) => (nb.id === updated.id ? updated : nb))
+        .sort((a, b) => a.displayName.localeCompare(b.displayName))
+    );
+  }, []);
+
+  const handleNotebookDeleted = React.useCallback((notebookId: string) => {
+    deletedIdsRef.current.add(notebookId);
+    setLocalNotebooks((prev) => prev.filter((nb) => nb.id !== notebookId));
+  }, []);
+
+  const notebookActions = useNotebookWorkspaceActions({
+    onNotebookCreated: handleNotebookCreated,
+    onNotebookRenamed: handleNotebookRenamed,
+    onNotebookDeleted: handleNotebookDeleted,
+  });
 
   return (
     <div className="flex flex-col gap-8 pb-10 animate-in fade-in duration-500">
@@ -89,12 +130,12 @@ export function NotebookWorkspaceView({
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-semibold tracking-tight">My Notebooks</h2>
-          <Badge variant="outline">{notebooks.length} total</Badge>
+          <Badge variant="outline">{localNotebooks.length} total</Badge>
         </div>
 
-        {notebooks.length > 0 ? (
+        {localNotebooks.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {notebooks.map((notebook) => (
+            {localNotebooks.map((notebook) => (
               <NotebookCard
                 key={notebook.id}
                 notebook={notebook}
@@ -248,16 +289,31 @@ export function NotebookWorkspaceView({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete notebook</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this Notebook
+              &ldquo;{notebookActions.remove.notebook?.displayName ?? "this notebook"}&rdquo; will be
+              moved to your <strong>OneDrive Recycle Bin</strong>. You can restore it from there
+              if needed.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
+            {notebookActions.remove.notebook?.webUrl ? (
+              <Button asChild variant="outline" disabled={notebookActions.remove.isDeleting}>
+                <a
+                  href="https://onedrive.live.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  title="Open OneDrive to delete manually if automatic deletion fails"
+                >
+                  <ArrowUpRight className="h-4 w-4" />
+                  Open OneDrive
+                </a>
+              </Button>
+            ) : null}
             <Button
               variant="outline"
               onClick={() => notebookActions.remove.setNotebook(null)}
               disabled={notebookActions.remove.isDeleting}
             >
-              No
+              Cancel
             </Button>
             <Button
               variant="destructive"
@@ -273,7 +329,7 @@ export function NotebookWorkspaceView({
                   Deleting...
                 </>
               ) : (
-                "Yes"
+                "Move to Recycle Bin"
               )}
             </Button>
           </AlertDialogFooter>

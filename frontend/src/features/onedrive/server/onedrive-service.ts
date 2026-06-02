@@ -57,35 +57,6 @@ export async function ensureOneDriveFolder(
 }
 
 /**
- * Retrieves metadata for a specific OneDrive folder.
- *
- * @param accessToken - A valid Azure AD access token
- * @param folderName  - The name of the folder in OneDrive root
- * @returns The drive item object for the folder
- */
-export async function getOneDriveFolder(
-  accessToken: string,
-  folderName: string
-): Promise<OneDriveDriveItem | null> {
-  const url = `${API.GRAPH_BASE_URL}/me/drive/root:/${encodeURIComponent(folderName)}`;
-
-  const res = await fetchGraphWithRetry(url, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-
-  if (res.ok) {
-    return res.json();
-  }
-
-  if (res.status === 404) {
-    return null;
-  }
-
-  await assertGraphAuth(res);
-  return null;
-}
-
-/**
  * Retrieves root-level OneDrive folder metadata in one request.
  */
 export async function listOneDriveRootFolders(

@@ -2,16 +2,13 @@
 
 import * as React from "react";
 import { FilePlus2, FileText, Info, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui";
+import { Button, Skeleton } from "@/components/ui";
 import { CreatePageDialog } from "@/features/onenote/components/CreatePageDialog";
 import { DeletePageDialog } from "@/features/onenote/components/DeletePageDialog";
 import { formatRelativeTime } from "@/features/onenote/components/notebook-details.utils";
-import { useNotebookSelection } from "@/features/onenote/hooks/useNotebookSelection";
 import { createOneNotePageAction, deleteOneNotePageAction } from "@/features/onenote/actions/onenote.action";
-import { buildNotebookDetailHref } from "@/features/onenote/lib/notebook-routes";
 import type {
   OneNotePageSummary,
   OneNoteSectionSummary,
@@ -23,6 +20,12 @@ interface PagesPanelProps {
   pages: OneNotePageSummary[];
   selectedPage: OneNotePageSummary | null;
   pagesError: string | null;
+  isLoading?: boolean;
+  /** Called immediately after a page is created (optimistic). */
+  onPageCreated?: (page: OneNotePageSummary) => void;
+  /** Called immediately after a page is deleted (optimistic). */
+  onPageDeleted?: (pageId: string) => void;
+  onPageSelect?: (sectionId: string, pageId: string) => void;
 }
 
 export function PagesPanel({
@@ -31,13 +34,24 @@ export function PagesPanel({
   pages,
   selectedPage,
   pagesError,
+  isLoading = false,
+  onPageCreated,
+  onPageDeleted,
+  onPageSelect,
 }: PagesPanelProps) {
-  const router = useRouter();
-  const { isPending, selectPage } = useNotebookSelection(notebookId);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false);
   const [pendingDeletePage, setPendingDeletePage] = React.useState<OneNotePageSummary | null>(null);
   const [isCreatingPage, startCreatingPage] = React.useTransition();
   const [isDeletingPage, startDeletingPage] = React.useTransition();
+
+  // Optimistic local list — seeded from pages prop
+  const [localPages, setLocalPages] = React.useState<OneNotePageSummary[]>(pages);
+  const deletedPageIdsRef = React.useRef<Set<string>>(new Set());
+
+  // Sync with pages prop when it changes
+  React.useEffect(() => {
+    setLocalPages(pages.filter((p) => !deletedPageIdsRef.current.has(p.id)));
+  }, [pages]);
 
   const handleCreatePage = (title: string) => {
     if (!selectedSection || !title.trim() || isCreatingPage) {
@@ -58,13 +72,15 @@ export function PagesPanel({
       toast.success(`Page "${result.page?.title ?? title.trim()}" created.`);
       setIsCreateDialogOpen(false);
 
-      const href = buildNotebookDetailHref(
-        notebookId,
-        selectedSection.id,
-        result.page?.id
-      );
-      router.push(href, { scroll: false });
-      router.refresh();
+      // Optimistic update: show the new page immediately.
+      if (result.page) {
+        setLocalPages((prev) =>
+          prev.some((p) => p.id === result.page!.id)
+            ? prev
+            : [...prev, result.page!]
+        );
+        onPageCreated?.(result.page);
+      }
     });
   };
 
@@ -73,7 +89,7 @@ export function PagesPanel({
       return;
     }
 
-    const remainingPages = pages.filter((page) => page.id !== pendingDeletePage.id);
+    const remainingPages = localPages.filter((page) => page.id !== pendingDeletePage.id);
     const nextPageId =
       pendingDeletePage.id === selectedPage?.id
         ? (remainingPages[0]?.id ?? null)
@@ -91,11 +107,18 @@ export function PagesPanel({
 
       toast.success(`Page "${pendingDeletePage.title}" deleted.`);
       setPendingDeletePage(null);
-      router.push(
-        buildNotebookDetailHref(notebookId, selectedSection.id, nextPageId ?? undefined),
-        { scroll: false }
-      );
-      router.refresh();
+
+      // Optimistic removal: remove the deleted page immediately.
+      deletedPageIdsRef.current.add(pendingDeletePage.id);
+      setLocalPages((prev) => prev.filter((p) => p.id !== pendingDeletePage.id));
+      
+      onPageDeleted?.(pendingDeletePage.id);
+
+      if (nextPageId) {
+        onPageSelect?.(selectedSection.id, nextPageId);
+      } else {
+        onPageSelect?.(selectedSection.id, "");
+      }
     });
   };
 
@@ -106,7 +129,7 @@ export function PagesPanel({
           <div>
             <h2 className="font-semibold">{selectedSection?.displayName ?? "Pages"}</h2>
             <p className="text-sm text-muted-foreground">
-              {selectedSection ? `${pages.length} pages` : "Select a section first"}
+              {selectedSection ? `${localPages.length} page${localPages.length === 1 ? "" : "s"}` : "Select a section first"}
             </p>
           </div>
           <Button
@@ -114,7 +137,7 @@ export function PagesPanel({
             size="sm"
             className="gap-2"
             onClick={() => setIsCreateDialogOpen(true)}
-            disabled={!selectedSection || isPending}
+            disabled={!selectedSection || isLoading}
           >
             <FilePlus2 className="h-4 w-4" />
             Add page
@@ -123,21 +146,27 @@ export function PagesPanel({
 
         <div className="space-y-2">
           {selectedSection ? (
-            pagesError ? (
+            isLoading ? (
+              <div className="space-y-2">
+                <Skeleton className="h-[68px] w-full rounded-2xl" />
+                <Skeleton className="h-[68px] w-full rounded-2xl" />
+                <Skeleton className="h-[68px] w-full rounded-2xl" />
+              </div>
+            ) : pagesError ? (
               <EmptyColumnState
                 icon={<Info className="h-5 w-5" />}
                 title="Pages could not load"
                 description={pagesError}
               />
-            ) : pages.length > 0 ? (
-              pages.map((page) => {
+            ) : localPages.length > 0 ? (
+              localPages.map((page) => {
                 const isActive = page.id === selectedPage?.id;
 
                 return (
                   <button
                     key={page.id}
                     type="button"
-                    onClick={() => selectPage(selectedSection.id, page.id)}
+                    onClick={() => onPageSelect?.(selectedSection.id, page.id)}
                     className={`block w-full rounded-2xl border px-4 py-3 text-left transition-colors ${
                       isActive
                         ? "border-primary/30 bg-primary/5"

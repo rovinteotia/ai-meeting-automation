@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { OutlookEvent, OnlineMeeting, MeetingTranscript } from "@/features/meetings/types";
+import type { MeetingAnalysisStatus, OutlookEvent, OnlineMeeting, MeetingTranscript } from "@/features/meetings/types";
 import { API } from "@/shared/config/constants";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import {
@@ -195,7 +195,7 @@ export async function getTranscriptContent(
  */
 export function enrichMeetingsWithAnalyzedStatus(
   meetings: OutlookEvent[],
-  analyzedKeys: Set<string>
+  analysisByKey: Map<string, { status: MeetingAnalysisStatus; error: string | null }>
 ): OutlookEvent[] {
   return meetings.map((meeting) => {
     const joinUrl = meeting.onlineMeeting?.joinUrl;
@@ -207,9 +207,13 @@ export function enrichMeetingsWithAnalyzedStatus(
     
     const key = joinUrl && startTimeISO ? `${joinUrl}_${startTimeISO}` : null;
 
+    const analysis = key ? analysisByKey.get(key) : undefined;
+
     return {
       ...meeting,
-      isAnalyzed: key ? analyzedKeys.has(key) : false,
+      isAnalyzed: analysis?.status === "completed",
+      analysisStatus: analysis?.status,
+      analysisError: analysis?.error ?? null,
     };
   });
 }

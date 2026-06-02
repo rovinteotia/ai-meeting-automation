@@ -1,5 +1,5 @@
-import { getProjectsPageData } from "@/features/projects";
 import { ProjectsView } from "@/features/projects/components/ProjectsView";
+import { getProjectsPageData } from "@/features/projects/server/projects-page";
 import { createPageMetadata } from "@/shared/metadata/create-page-metadata";
 
 export const metadata = createPageMetadata({

@@ -1,9 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@latest/schema.json",
   "ignoreDependencies": ["server-only"],
-  "ignore": [
-    "src/components/ui/**",
-    "src/features/meetings/lib/transcript-insight.schema.ts",
-    "src/features/meetings/meeting.types.ts"
-  ]
+  "ignore": ["src/components/ui/**"]
 }

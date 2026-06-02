@@ -1,5 +1,5 @@
-import { getCalendarPageData } from "@/features/meetings";
 import { CalendarView } from "@/features/meetings/components/CalendarView";
+import { getCalendarPageData } from "@/features/meetings/server/calendar-page";
 import { createPageMetadata } from "@/shared/metadata/create-page-metadata";
 
 export const metadata = createPageMetadata({

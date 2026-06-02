@@ -35,6 +35,16 @@ export interface AnalysedMeeting {
   summarizedAt: string;
 }
 
+export interface FailedAnalysis {
+  id: string;
+  subject: string;
+  joinUrl: string;
+  meetingStartTime: string;
+  meetingEndTime: string;
+  error: string;
+  failedAt: string;
+}
+
 export interface DetailedRisk {
   id: string;
   risk: string;
@@ -46,7 +56,7 @@ export interface DetailedRisk {
   fetchedAt: string;
 }
 
-export type DashboardTab = "upcoming" | "analysed" | "risks" | "actions";
+export type DashboardTab = "upcoming" | "analysed" | "risks" | "actions" | "failures";
 
 export interface RiskSummary {
   counts: RiskCounts;

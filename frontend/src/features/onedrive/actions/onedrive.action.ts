@@ -2,7 +2,7 @@
 import "server-only";
 
 import type { Session } from "next-auth";
-import { requireDashboardSession } from "@/features/auth";
+import { requireDashboardSession } from "@/features/auth/server/session";
 import {
   listOneDriveFiles,
   getOneDriveFileContent,
@@ -20,12 +20,16 @@ import type {
 import { APP_CONFIG } from "@/shared/config/constants";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { logErrorTrace } from "@/shared/observability/error-trace";
+import {
+  createOneDriveSyncRun,
+  finishOneDriveSyncRun,
+} from "@/features/onedrive/server/onedrive-sync-store";
 import { runWithConcurrency } from "@/shared/utils/run-with-concurrency";
 import {
   getOnlineMeetingByUrl,
   getTranscripts,
   getTranscriptContent,
-} from "@/features/meetings";
+} from "@/features/meetings/server/meetings-service";
 import {
   buildInsightMarkdown,
   buildRawTranscriptMarkdown,
@@ -36,10 +40,13 @@ import { toFilenames } from "@/features/meetings/lib/transcript-filenames";
 import {
   getTaskById,
   getTasks,
+  isActiveTaskStatus,
+} from "@/features/tasks/server/tasks-service";
+import {
   buildTaskAssigneeIdentity,
   filterTasksForAssignee,
-} from "@/features/tasks";
-import type { MeetingTranscriptInsight } from "@/features/meetings";
+} from "@/features/tasks/lib/task-assignee";
+import type { MeetingTranscriptInsight } from "@/features/meetings/types";
 import type { TranscriptRisk } from "@/features/meetings/lib/transcript-insight-schema";
 
 const TASK_SYNC_CONCURRENCY = 4;
@@ -54,6 +61,10 @@ function createEmptySyncResult(error?: string): SyncResult {
     failed: 0,
     error,
   };
+}
+
+function attachSyncRunId(result: SyncResult, runId: number | null): SyncResult {
+  return runId ? { ...result, runId } : result;
 }
 
 function buildTaskFileName(task: { id: number; meetingSubject: string }) {
@@ -126,27 +137,47 @@ export async function deleteOneDriveItemAction(itemId: string) {
  * Syncs both summaries and raw transcripts for all analyzed meetings to OneDrive.
  */
 export async function syncAllToOneDriveAction(): Promise<SyncResult> {
+  const session = await requireDashboardSession();
+  const runId = await createOneDriveSyncRun(session.user);
+
   try {
     const [meetingResult, taskResult] = await Promise.all([
       syncMeetingsToOneDriveAction(),
       syncTasksToOneDriveAction(),
     ]);
 
-    if (!meetingResult.success) return meetingResult;
-    if (!taskResult.success) return taskResult;
+    if (!meetingResult.success) {
+      const result = attachSyncRunId(meetingResult, runId);
+      await finishOneDriveSyncRun(runId, result);
+      return result;
+    }
+    if (!taskResult.success) {
+      const result = attachSyncRunId(taskResult, runId);
+      await finishOneDriveSyncRun(runId, result);
+      return result;
+    }
 
-    return {
+    const result: SyncResult = {
       success: true,
       uploaded: meetingResult.uploaded + taskResult.uploaded,
       skipped: meetingResult.skipped + taskResult.skipped,
       deleted: meetingResult.deleted + taskResult.deleted,
       failed: meetingResult.failed + taskResult.failed,
+      ...(runId ? { runId } : {}),
     };
+
+    await finishOneDriveSyncRun(runId, result);
+    return result;
   } catch (error) {
     logErrorTrace("syncAllToOneDriveAction failed", error);
-    return createEmptySyncResult(
+    const result = createEmptySyncResult(
       error instanceof Error ? error.message : "Batch sync failed"
     );
+    if (runId) {
+      result.runId = runId;
+    }
+    await finishOneDriveSyncRun(runId, result);
+    return result;
   }
 }
 
@@ -157,7 +188,9 @@ async function syncTasksToOneDriveAction(): Promise<SyncResult> {
   try {
     const session = await requireDashboardSession();
     const assignee = getTaskSyncAssignee(session.user);
-    const tasks = filterTasksForAssignee(await getTasks(), assignee);
+    const tasks = filterTasksForAssignee(await getTasks(), assignee).filter((task) =>
+      isActiveTaskStatus(task.status)
+    );
 
     await ensureOneDriveFolder(session.accessToken, APP_CONFIG.TASKS_FOLDER);
 
@@ -260,7 +293,8 @@ async function syncMeetingsToOneDriveAction(): Promise<SyncResult> {
         meeting_follow_up_activities (activity, owner, deadline_text, deadline_iso),
         meeting_speaker_key_points (speaker, point),
         meeting_risk_analysis (risk, severity, owner, mitigation)
-      `);
+      `)
+      .eq("analysis_status", "completed");
 
     if (dbError) {
       logErrorTrace("syncMeetingsToOneDriveAction: DB error", dbError);

@@ -1,5 +1,5 @@
-import { getNotebookPageData } from "@/features/onenote";
-import { NotebookWorkspaceView } from "@/features/onenote/index.client";
+import { NotebookWorkspaceView } from "@/features/onenote/components/NotebookWorkspaceView";
+import { getNotebookPageData } from "@/features/onenote/server/onenote-page";
 import { createPageMetadata } from "@/shared/metadata/create-page-metadata";
 
 export const metadata = createPageMetadata({

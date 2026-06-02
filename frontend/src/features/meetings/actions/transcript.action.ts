@@ -1,7 +1,7 @@
 "use server";
 import "server-only";
 
-import { requireDashboardSession } from "@/features/auth";
+import { requireDashboardSession } from "@/features/auth/server/session";
 import {
   TranscriptInsightSchema,
   TranscriptInputSchema,
@@ -23,13 +23,15 @@ import {
   getOneDriveFileContent,
   uploadOneDriveFile,
   ensureOneDriveFolder,
-} from "@/features/onedrive";
+} from "@/features/onedrive/server/onedrive-service";
 import {
   buildInsightMarkdown,
   buildRawTranscriptMarkdown,
 } from "@/shared/utils/transcript-markdown";
 import {
   getStoredTranscriptInsight,
+  markTranscriptInsightFailed,
+  markTranscriptInsightProcessing,
   storeTranscriptInsight,
 } from "@/features/meetings/server/transcript-insight-store";
 import { toFilenames } from "@/features/meetings/lib/transcript-filenames";
@@ -53,6 +55,11 @@ type ActionResult =
 
 const CHAR_LIMIT = 30_000;
 const MAX_TRANSCRIPT_MATCH_WINDOW_MS = 12 * 60 * 60 * 1000;
+
+const ANALYSIS_METADATA = {
+  modelName: llmEnv.LLM_MODEL_NAME,
+  promptVersion: TRANSCRIPT_SUMMARY_VERSION,
+} as const;
 
 function buildTranscriptInsightPrompt(
   subject: string,
@@ -577,15 +584,6 @@ export async function generateTranscriptAction(
 
   try {
     const session = await requireDashboardSession();
-    const transcriptResult = await fetchMeetingTranscript(session.accessToken, joinUrl, endTime);
-
-    if (!transcriptResult) {
-      return {
-        success: false,
-        error:
-          "No transcript found for this meeting. Was it recorded and transcribed in Microsoft Teams?",
-      };
-    }
 
     const cachedInsight = await getStoredTranscriptInsight(
       joinUrl,
@@ -599,6 +597,7 @@ export async function generateTranscriptAction(
 
       const summaryFilename = `${safeSubject}_${dateSlug}_Summary.md`;
       const transcriptFilename = `${safeSubject}_${dateSlug}_Transcript.md`;
+      const transcriptResult = await fetchMeetingTranscript(session.accessToken, joinUrl, endTime);
 
       const cachedInsightWithTranscript: MeetingTranscriptInsight = {
         speaker_key_points: cachedInsight.speaker_key_points,
@@ -607,11 +606,13 @@ export async function generateTranscriptAction(
         follow_up_activities: cachedInsight.follow_up_activities,
         risk_analysis: cachedInsight.risk_analysis,
         raw_summary: cachedInsight.raw_summary,
-        raw_transcript: transcriptResult.fullTranscriptContent,
+        raw_transcript: transcriptResult?.fullTranscriptContent ?? "",
       };
 
       const summaryMarkdown = buildInsightMarkdown(subject, startTime, cachedInsightWithTranscript);
-      const rawTranscriptMarkdown = buildRawTranscriptMarkdown(subject, startTime, transcriptResult.fullTranscriptContent);
+      const rawTranscriptMarkdown = transcriptResult
+        ? buildRawTranscriptMarkdown(subject, startTime, transcriptResult.fullTranscriptContent)
+        : null;
 
       await Promise.allSettled([
         ensureOneDriveFolder(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER),
@@ -620,7 +621,9 @@ export async function generateTranscriptAction(
 
       await Promise.allSettled([
         uploadOneDriveFile(session.accessToken, APP_CONFIG.ONEDRIVE_FOLDER, summaryFilename, summaryMarkdown),
-        uploadOneDriveFile(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER, transcriptFilename, rawTranscriptMarkdown),
+        rawTranscriptMarkdown
+          ? uploadOneDriveFile(session.accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER, transcriptFilename, rawTranscriptMarkdown)
+          : Promise.resolve(),
       ]);
 
       return {
@@ -628,6 +631,33 @@ export async function generateTranscriptAction(
         insight: {
           ...cachedInsightWithTranscript,
         },
+      };
+    }
+
+    await markTranscriptInsightProcessing({
+      joinUrl,
+      subject,
+      startTime,
+      endTime,
+      ...ANALYSIS_METADATA,
+    });
+
+    const transcriptResult = await fetchMeetingTranscript(session.accessToken, joinUrl, endTime);
+
+    if (!transcriptResult) {
+      const message =
+        "No transcript found for this meeting. Was it recorded and transcribed in Microsoft Teams?";
+      await markTranscriptInsightFailed({
+        joinUrl,
+        subject,
+        startTime,
+        endTime,
+        error: message,
+        ...ANALYSIS_METADATA,
+      });
+      return {
+        success: false,
+        error: message,
       };
     }
 
@@ -681,7 +711,8 @@ export async function generateTranscriptAction(
         risk_analysis: normalizedInsight.risk_analysis,
         raw_summary: normalizedInsight.raw_summary,
       },
-      TRANSCRIPT_SUMMARY_VERSION
+      TRANSCRIPT_SUMMARY_VERSION,
+      ANALYSIS_METADATA
     );
 
     const safeSubject = subject.replace(/[^a-zA-Z0-9 ]/g, "").trim().replace(/ +/g, "_");
@@ -715,6 +746,14 @@ export async function generateTranscriptAction(
   } catch (error: unknown) {
     logErrorTrace("generateTranscriptAction failed", error);
     const message = error instanceof Error ? error.message : "An unexpected error occurred.";
+    await markTranscriptInsightFailed({
+      joinUrl,
+      subject,
+      startTime,
+      endTime,
+      error: message,
+      ...ANALYSIS_METADATA,
+    });
     return { success: false, error: message };
   }
 }

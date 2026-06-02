@@ -19,6 +19,23 @@ export type SyncResult = {
   deleted: number;
   failed: number;
   error?: string;
+  runId?: number;
+};
+
+export type OneDriveSyncStatus = "running" | "completed" | "failed";
+
+export type OneDriveSyncRun = {
+  id: number;
+  status: OneDriveSyncStatus;
+  uploaded: number;
+  skipped: number;
+  deleted: number;
+  failed: number;
+  error: string | null;
+  triggeredByEmail: string | null;
+  triggeredByName: string | null;
+  startedAt: string;
+  finishedAt: string | null;
 };
 
 export interface DbMeetingRow {

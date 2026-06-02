@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ExternalLink, CheckCircle2 } from "lucide-react";
+import { forwardRef, useState } from "react";
+import { AlertCircle, CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import type { MeetingTranscriptInsight, OutlookEvent } from "@/features/meetings/types";
 import {
@@ -19,18 +19,26 @@ interface MeetingCardClientProps {
 export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
   const [insight, setInsight] = useState<MeetingTranscriptInsight | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [analysisStatus, setAnalysisStatus] = useState(meeting.analysisStatus);
+  const [error, setError] = useState<string | null>(meeting.analysisError ?? null);
 
   const { startDate, endDate, isToday, hasStarted, isPastDay } = getMeetingTimeState(meeting);
   const joinUrl = meeting.onlineMeeting?.joinUrl;
 
   const fetchTranscript = async () => {
-    if (insight || isLoading || !joinUrl || !hasStarted) {
+    if (insight || isLoading || !hasStarted) {
+      return;
+    }
+
+    if (!joinUrl) {
+      setError("This meeting does not have a Teams join link.");
+      setAnalysisStatus("failed");
       return;
     }
 
     setIsLoading(true);
     setError(null);
+    setAnalysisStatus("processing");
 
     try {
       const result = await generateTranscriptAction(
@@ -42,17 +50,23 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
 
       if (result.success) {
         setInsight(result.insight);
+        setAnalysisStatus("completed");
         return;
       }
 
       setError(result.error);
+      setAnalysisStatus("failed");
     } catch (error: unknown) {
       console.error("[FetchTranscript Error]", error);
       setError(error instanceof Error ? error.message : "Failed to fetch transcript");
+      setAnalysisStatus("failed");
     } finally {
       setIsLoading(false);
     }
   };
+
+  const isCompleted = analysisStatus === "completed" || Boolean(meeting.isAnalyzed);
+  const triggerLabel = insight || isCompleted ? "View insights" : error ? "Retry analysis" : "Analyze";
 
   return (
     <Card className="flex flex-col overflow-hidden border-muted bg-white text-slate-900 transition-all duration-300 hover:shadow-lg">
@@ -62,10 +76,22 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
             {meeting.subject || "Untitled Meeting"}
           </CardTitle>
           <div className="flex shrink-0 gap-2">
-            {meeting.isAnalyzed && (
+            {isCompleted && (
               <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 border-emerald-200 font-bold px-2 py-0.5 flex items-center gap-1 shadow-sm">
                 <CheckCircle2 className="h-3 w-3" />
                 Analyzed
+              </Badge>
+            )}
+            {analysisStatus === "processing" && (
+              <Badge variant="secondary" className="border-blue-200 bg-blue-50 px-2 py-0.5 font-bold text-blue-700 shadow-sm">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                Processing
+              </Badge>
+            )}
+            {analysisStatus === "failed" && (
+              <Badge variant="secondary" className="border-red-200 bg-red-50 px-2 py-0.5 font-bold text-red-700 shadow-sm">
+                <AlertCircle className="h-3 w-3" />
+                Failed
               </Badge>
             )}
             {isToday && (
@@ -96,6 +122,7 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
                 error={error}
                 insight={insight}
                 onOpen={fetchTranscript}
+                trigger={<AnalysisButton label={triggerLabel} />}
               />
             </div>
           ) : isToday && !hasStarted ? (
@@ -137,6 +164,7 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
                 error={error}
                 insight={insight}
                 onOpen={fetchTranscript}
+                trigger={<AnalysisButton label={triggerLabel} />}
               />
             </div>
           ) : null}
@@ -145,4 +173,21 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
     </Card>
   );
 }
+
+const AnalysisButton = forwardRef<
+  HTMLButtonElement,
+  React.ComponentProps<typeof Button> & { label: string }
+>(function AnalysisButton({ label, ...props }, ref) {
+  return (
+    <Button
+      ref={ref}
+      variant="outline"
+      size="sm"
+      className="border-slate-200 font-semibold hover:bg-slate-50"
+      {...props}
+    >
+      {label}
+    </Button>
+  );
+});
 

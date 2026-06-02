@@ -6,7 +6,9 @@ import {
 } from "@/features/tasks/lib/task-assignee";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
-import type { Task, RawTaskRow } from "@/features/tasks/types";
+import type { Task, RawTaskRow, TaskStatus } from "@/features/tasks/types";
+
+const ACTIVE_TASK_STATUSES: TaskStatus[] = ["open", "in_progress"];
 
 const TASK_SELECT = `
   id,
@@ -15,6 +17,10 @@ const TASK_SELECT = `
   deadline_text,
   deadline_iso,
   notes,
+  status,
+  updated_at,
+  completed_at,
+  dismissed_at,
   insight:meeting_transcript_insights (
     subject,
     start_time
@@ -29,9 +35,17 @@ function mapTaskRows(data: RawTaskRow[]): Task[] {
     deadlineText: row.deadline_text,
     deadlineIso: row.deadline_iso,
     notes: row.notes,
+    status: row.status ?? "open",
+    updatedAt: row.updated_at,
+    completedAt: row.completed_at,
+    dismissedAt: row.dismissed_at,
     meetingSubject: row.insight?.subject ?? "Unknown Meeting",
     meetingDate: row.insight?.start_time ?? "",
   }));
+}
+
+export function isActiveTaskStatus(status: TaskStatus): boolean {
+  return ACTIVE_TASK_STATUSES.includes(status);
 }
 
 /**
@@ -99,6 +113,13 @@ export async function getTasksForOwner(
   }
 }
 
+export async function getActiveTasksForOwner(
+  user: Session["user"] | null | undefined
+): Promise<Task[]> {
+  const tasks = await getTasksForOwner(user);
+  return tasks.filter((task) => isActiveTaskStatus(task.status));
+}
+
 export async function getTaskById(taskId: number): Promise<Task | null> {
   const supabase = getSupabaseAdmin();
 
@@ -118,4 +139,48 @@ export async function getTaskById(taskId: number): Promise<Task | null> {
   }
 
   return mapTaskRows([data as unknown as RawTaskRow])[0] ?? null;
+}
+
+export async function updateTask(
+  taskId: number,
+  input: {
+    task?: string;
+    owner?: string | null;
+    deadlineText?: string | null;
+    deadlineIso?: string | null;
+    notes?: string | null;
+    status?: TaskStatus;
+  }
+): Promise<Task | null> {
+  const supabase = getSupabaseAdmin();
+  const statusPatch =
+    input.status === "done"
+      ? { completed_at: new Date().toISOString(), dismissed_at: null }
+      : input.status === "dismissed"
+        ? { dismissed_at: new Date().toISOString(), completed_at: null }
+        : input.status
+          ? { completed_at: null, dismissed_at: null }
+          : {};
+
+  const { data, error } = await supabase
+    .from("meeting_action_items")
+    .update({
+      ...(input.task !== undefined ? { task: input.task } : {}),
+      ...(input.owner !== undefined ? { owner: input.owner } : {}),
+      ...(input.deadlineText !== undefined ? { deadline_text: input.deadlineText } : {}),
+      ...(input.deadlineIso !== undefined ? { deadline_iso: input.deadlineIso } : {}),
+      ...(input.notes !== undefined ? { notes: input.notes } : {}),
+      ...(input.status !== undefined ? { status: input.status } : {}),
+      ...statusPatch,
+    })
+    .eq("id", taskId)
+    .select(TASK_SELECT)
+    .maybeSingle();
+
+  if (error) {
+    logErrorTrace("Failed to update task", error, { taskId });
+    throw error;
+  }
+
+  return data ? mapTaskRows([data as unknown as RawTaskRow])[0] ?? null : null;
 }

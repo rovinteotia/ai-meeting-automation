@@ -27,6 +27,6 @@ export const updateOneNoteNotebookSchema = z.object({
 
 export const deleteOneNoteNotebookSchema = z.object({
   notebookId: z.string().trim().min(1, "Notebook ID is required."),
+  /** Display name required to locate the notebook as a OneDrive DriveItem. */
+  displayName: z.string().trim().min(1, "Notebook display name is required."),
 });
-
-export type CreateOneNoteNotebookSchema = z.infer<typeof createOneNoteNotebookSchema>;

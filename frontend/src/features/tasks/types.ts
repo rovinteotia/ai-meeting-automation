@@ -1,6 +1,8 @@
 /**
  * Represents a task (action item) extracted from a meeting.
  */
+export type TaskStatus = "open" | "in_progress" | "done" | "dismissed";
+
 export type Task = {
   id: number;
   task: string;
@@ -8,6 +10,10 @@ export type Task = {
   deadlineText: string | null;
   deadlineIso: string | null;
   notes: string | null;
+  status: TaskStatus;
+  updatedAt: string | null;
+  completedAt: string | null;
+  dismissedAt: string | null;
   meetingSubject: string;
   meetingDate: string;
 };
@@ -22,6 +28,10 @@ export interface RawTaskRow {
   deadline_text: string | null;
   deadline_iso: string | null;
   notes: string | null;
+  status: TaskStatus | null;
+  updated_at: string | null;
+  completed_at: string | null;
+  dismissed_at: string | null;
   insight: {
     subject: string;
     start_time: string;

@@ -14,6 +14,15 @@ export type TranscriptInsightRecord = TranscriptInsight & {
   transcriptCreatedAt: string | null;
 };
 
+export type TranscriptInsightStatusInput = {
+  joinUrl: string;
+  subject: string;
+  startTime: string;
+  endTime: string;
+  modelName?: string | null;
+  promptVersion?: number | null;
+};
+
 type TranscriptInsightRow = {
   id: number;
   meeting_id: string | null;
@@ -187,7 +196,11 @@ export async function getStoredTranscriptInsight(
 
 export async function storeTranscriptInsight(
   input: TranscriptInsightRecord,
-  summaryVersion: number
+  summaryVersion: number,
+  metadata?: {
+    modelName?: string | null;
+    promptVersion?: number | null;
+  }
 ): Promise<void> {
   const supabase = getSupabaseAdmin();
   
@@ -205,6 +218,11 @@ export async function storeTranscriptInsight(
         transcript_created_at: input.transcriptCreatedAt,
         raw_summary: input.raw_summary,
         summary_version: summaryVersion,
+        analysis_status: "completed",
+        analysis_error: null,
+        model_name: metadata?.modelName ?? null,
+        prompt_version: metadata?.promptVersion ?? summaryVersion,
+        processed_at: new Date().toISOString(),
       },
       { onConflict: "join_url,start_time,end_time" }
     )
@@ -276,5 +294,57 @@ export async function storeTranscriptInsight(
       logErrorTrace("Failed to insert child records", error);
       throw error;
     }
+  }
+}
+
+export async function markTranscriptInsightProcessing(
+  input: TranscriptInsightStatusInput
+): Promise<void> {
+  const supabase = getSupabaseAdmin();
+  const { error } = await supabase
+    .from("meeting_transcript_insights")
+    .upsert(
+      {
+        join_url: input.joinUrl,
+        subject: input.subject,
+        start_time: input.startTime,
+        end_time: input.endTime,
+        analysis_status: "processing",
+        analysis_error: null,
+        model_name: input.modelName ?? null,
+        prompt_version: input.promptVersion ?? null,
+        processing_started_at: new Date().toISOString(),
+      },
+      { onConflict: "join_url,start_time,end_time" }
+    );
+
+  if (error) {
+    logErrorTrace("Failed to mark transcript insight as processing", error);
+  }
+}
+
+export async function markTranscriptInsightFailed(
+  input: TranscriptInsightStatusInput & { error: string }
+): Promise<void> {
+  const supabase = getSupabaseAdmin();
+  const { error } = await supabase
+    .from("meeting_transcript_insights")
+    .upsert(
+      {
+        join_url: input.joinUrl,
+        subject: input.subject,
+        start_time: input.startTime,
+        end_time: input.endTime,
+        analysis_status: "failed",
+        analysis_error: input.error,
+        model_name: input.modelName ?? null,
+        prompt_version: input.promptVersion ?? null,
+        processed_at: new Date().toISOString(),
+      },
+      { onConflict: "join_url,start_time,end_time" }
+    );
+
+  if (error) {
+    logErrorTrace("Failed to mark transcript insight as failed", error);
   }
 }

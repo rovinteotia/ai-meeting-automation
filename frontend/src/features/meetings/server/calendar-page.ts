@@ -1,6 +1,6 @@
 import "server-only";
 
-import { withDashboardSession } from "@/features/auth";
+import { withDashboardSession } from "@/features/auth/server/session";
 import { getFilterParams } from "@/features/meetings/lib/date-filters";
 import {
   getMeetings,
@@ -18,7 +18,7 @@ export async function getCalendarPageData(searchParams: Promise<CalendarSearchPa
   return withDashboardSession(async (session) => {
     let dbQuery = getSupabaseAdmin()
       .from("meeting_transcript_insights")
-      .select("join_url, start_time");
+      .select("join_url, start_time, analysis_status, analysis_error");
 
     if (startFilter) {
       dbQuery = dbQuery.gte("start_time", startFilter);
@@ -33,13 +33,24 @@ export async function getCalendarPageData(searchParams: Promise<CalendarSearchPa
     ]);
 
     // Use a composite key (URL + StartTime) to distinguish instances of recurring meetings.
-    const analyzedKeys = new Set(
+    const analysisByKey = new Map(
       (analyzedData ?? []).map(
-        (row: { join_url: string; start_time: string }) => `${row.join_url}_${new Date(row.start_time).toISOString()}`
+        (row: {
+          join_url: string;
+          start_time: string;
+          analysis_status: "processing" | "completed" | "failed";
+          analysis_error: string | null;
+        }) => [
+          `${row.join_url}_${new Date(row.start_time).toISOString()}`,
+          {
+            status: row.analysis_status,
+            error: row.analysis_error,
+          },
+        ]
       )
     );
 
-    const enrichedMeetings = enrichMeetingsWithAnalyzedStatus(meetings, analyzedKeys);
+    const enrichedMeetings = enrichMeetingsWithAnalyzedStatus(meetings, analysisByKey);
 
     return {
       meetings: enrichedMeetings,

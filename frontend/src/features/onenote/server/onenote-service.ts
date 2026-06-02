@@ -5,6 +5,7 @@ import {
   assertGraphAuth,
   fetchGraphWithRetry,
   logGraphApiFailure,
+  throwGraphApiFailure,
 } from "@/server/clients/graph-client";
 import {
   cacheOneNoteValue,
@@ -66,6 +67,8 @@ function mapOneNoteSection(section: OneNoteSection): OneNoteSectionSummary {
   return {
     id: section.id,
     displayName: section.displayName?.trim() || "Untitled section",
+    webUrl: section.links?.oneNoteWebUrl?.href ?? null,
+    clientUrl: section.links?.oneNoteClientUrl?.href ?? null,
     createdDateTime: section.createdDateTime ?? null,
     lastModifiedDateTime: section.lastModifiedDateTime ?? null,
   };
@@ -235,8 +238,7 @@ export async function listOneNoteNotebooks(
     throwIfOneNoteForbidden(res);
 
     if (!res.ok) {
-      await logGraphApiFailure("listing OneNote notebooks", res);
-      throw new Error(`Failed to list OneNote notebooks: HTTP ${res.status}`);
+      await throwGraphApiFailure("listing OneNote notebooks", res, "list the OneNote notebooks");
     }
 
     const data = (await res.json()) as { value?: OneNoteNotebook[] };
@@ -270,8 +272,11 @@ export async function createOneNoteNotebook(
   throwIfOneNoteForbidden(res);
 
   if (!res.ok) {
-    await logGraphApiFailure(`creating OneNote notebook (${input.displayName})`, res);
-    throw new Error(`Failed to create OneNote notebook: HTTP ${res.status}`);
+    await throwGraphApiFailure(
+      `creating OneNote notebook (${input.displayName})`,
+      res,
+      "create the OneNote notebook"
+    );
   }
 
   const notebook = (await res.json()) as OneNoteNotebook;
@@ -312,8 +317,11 @@ export async function getOneNoteNotebook(
     }
 
     if (!res.ok) {
-      await logGraphApiFailure(`loading OneNote notebook (${notebookId})`, res);
-      throw new Error(`Failed to load OneNote notebook: HTTP ${res.status}`);
+      await throwGraphApiFailure(
+        `loading OneNote notebook (${notebookId})`,
+        res,
+        "load the OneNote notebook"
+      );
     }
 
     const notebook = (await res.json()) as OneNoteNotebook;
@@ -345,8 +353,11 @@ export async function updateOneNoteNotebook(
   throwIfOneNoteForbidden(res);
 
   if (!res.ok) {
-    await logGraphApiFailure(`updating OneNote notebook (${input.notebookId})`, res);
-    throw new Error(`Failed to update OneNote notebook: HTTP ${res.status}`);
+    await throwGraphApiFailure(
+      `updating OneNote notebook (${input.notebookId})`,
+      res,
+      "update the OneNote notebook"
+    );
   }
 
   const notebook = (await res.json()) as OneNoteNotebook;
@@ -365,7 +376,7 @@ export async function listOneNoteSections(
   }
 
   const params = new URLSearchParams({
-    "$select": "id,displayName,createdDateTime,lastModifiedDateTime",
+    "$select": "id,displayName,createdDateTime,lastModifiedDateTime,links",
   });
   const url = `${API.GRAPH_BASE_URL}/me/onenote/notebooks/${encodeURIComponent(notebookId)}/sections?${params.toString()}`;
 
@@ -382,8 +393,11 @@ export async function listOneNoteSections(
     throwIfOneNoteForbidden(res);
 
     if (!res.ok) {
-      await logGraphApiFailure(`listing OneNote sections (${notebookId})`, res);
-      throw new Error(`Failed to list OneNote sections: HTTP ${res.status}`);
+      await throwGraphApiFailure(
+        `listing OneNote sections (${notebookId})`,
+        res,
+        "list the OneNote sections"
+      );
     }
 
     const data = (await res.json()) as { value?: OneNoteSection[] };
@@ -426,8 +440,11 @@ export async function listOneNotePagesForSection(
     throwIfOneNoteForbidden(res);
 
     if (!res.ok) {
-      await logGraphApiFailure(`listing OneNote pages (${sectionId})`, res);
-      throw new Error(`Failed to list OneNote pages: HTTP ${res.status}`);
+      await throwGraphApiFailure(
+        `listing OneNote pages (${sectionId})`,
+        res,
+        "list the OneNote pages"
+      );
     }
 
     const data = (await res.json()) as { value?: OneNotePage[] };
@@ -477,13 +494,19 @@ export async function getOneNotePageContent(
   }
 
   if (!metadataRes.ok) {
-    await logGraphApiFailure(`loading OneNote page metadata (${pageId})`, metadataRes);
-    throw new Error(`Failed to load OneNote page metadata: HTTP ${metadataRes.status}`);
+    await throwGraphApiFailure(
+      `loading OneNote page metadata (${pageId})`,
+      metadataRes,
+      "load the OneNote page metadata"
+    );
   }
 
   if (!contentRes.ok) {
-    await logGraphApiFailure(`loading OneNote page content (${pageId})`, contentRes);
-    throw new Error(`Failed to load OneNote page content: HTTP ${contentRes.status}`);
+    await throwGraphApiFailure(
+      `loading OneNote page content (${pageId})`,
+      contentRes,
+      "load the OneNote page content"
+    );
   }
 
   const [page, html] = await Promise.all([
@@ -522,34 +545,40 @@ export async function createOneNoteSection(
   throwIfOneNoteForbidden(res);
 
   if (!res.ok) {
-    await logGraphApiFailure(`creating OneNote section (${input.displayName})`, res);
-    throw new Error(`Failed to create OneNote section: HTTP ${res.status}`);
+    await throwGraphApiFailure(
+      `creating OneNote section (${input.displayName})`,
+      res,
+      "create the OneNote section"
+    );
   }
 
   const section = (await res.json()) as OneNoteSection;
   return mapOneNoteSection(section);
 }
 
+/**
+ * Clears all pages inside a OneNote section.
+ *
+ * NOTE: The Microsoft Graph API does NOT support deleting sections
+ * (DELETE /me/onenote/sections/{id} returns 405). Only the individual
+ * pages inside can be deleted programmatically. The section tab itself
+ * must be removed manually inside OneNote.
+ */
 export async function deleteOneNoteSection(
   accessToken: string,
   input: DeleteOneNoteSectionInput
-): Promise<void> {
-  const url = `${API.GRAPH_BASE_URL}/me/onenote/sections/${encodeURIComponent(input.sectionId)}`;
+): Promise<number> {
+  const pages = await listOneNotePagesForSection(accessToken, input.sectionId);
 
-  const res = await fetchGraphWithRetry(url, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
+  await Promise.all(
+    pages.map((page) =>
+      deleteOneNotePage(accessToken, {
+        pageId: page.id,
+      })
+    )
+  );
 
-  await assertGraphAuth(res);
-  throwIfOneNoteForbidden(res);
-
-  if (!res.ok) {
-    await logGraphApiFailure(`deleting OneNote section (${input.sectionId})`, res);
-    throw new Error(`Failed to delete OneNote section: HTTP ${res.status}`);
-  }
+  return pages.length;
 }
 
 export async function createOneNotePage(
@@ -572,8 +601,11 @@ export async function createOneNotePage(
   throwIfOneNoteForbidden(res);
 
   if (!res.ok) {
-    await logGraphApiFailure(`creating OneNote page (${input.title})`, res);
-    throw new Error(`Failed to create OneNote page: HTTP ${res.status}`);
+    await throwGraphApiFailure(
+      `creating OneNote page (${input.title})`,
+      res,
+      "create the OneNote page"
+    );
   }
 
   const page = (await res.json()) as OneNotePage;
@@ -597,8 +629,11 @@ export async function deleteOneNotePage(
   throwIfOneNoteForbidden(res);
 
   if (!res.ok) {
-    await logGraphApiFailure(`deleting OneNote page (${input.pageId})`, res);
-    throw new Error(`Failed to delete OneNote page: HTTP ${res.status}`);
+    await throwGraphApiFailure(
+      `deleting OneNote page (${input.pageId})`,
+      res,
+      "delete the OneNote page"
+    );
   }
 }
 
@@ -618,27 +653,168 @@ export async function ensureWorkspaceOneNoteNotebook(
   });
 }
 
+/**
+ * Deletes a OneNote notebook by deleting its underlying OneDrive DriveItem.
+ *
+ * The Microsoft Graph API does NOT expose a DELETE endpoint for OneNote
+ * notebooks (DELETE /me/onenote/notebooks/{id} → 405 Method Not Allowed).
+ * OneNote notebooks are stored as folders in OneDrive, so we:
+ *   1. Search the user's Drive for an item matching the notebook display name.
+ *   2. Delete the DriveItem via the Drive API (moves to Recycle Bin).
+ *
+ * Required permission: Files.ReadWrite (delegated) in addition to Notes.ReadWrite.
+ */
 export async function deleteOneNoteNotebook(
   accessToken: string,
   input: DeleteOneNoteNotebookInput
 ): Promise<void> {
-  const url = `${API.GRAPH_BASE_URL}/me/onenote/notebooks/${encodeURIComponent(input.notebookId)}`;
+  // Step 1 – Resolve the notebook's OneDrive DriveItem ID by its display name.
+  const driveItemId = await resolveNotebookDriveItemId(
+    accessToken,
+    input.notebookId,
+    input.displayName
+  );
 
-  const res = await fetchGraphWithRetry(url, {
+  if (!driveItemId) {
+    throw new OneNoteNotebookNotFoundInDriveError(
+      `Could not find the notebook "${input.displayName}" in OneDrive. ` +
+        "Please open OneDrive and delete it from there."
+    );
+  }
+
+  // Step 2 – Delete the DriveItem (moves to Recycle Bin).
+  const deleteUrl = `${API.GRAPH_BASE_URL}/me/drive/items/${encodeURIComponent(driveItemId)}`;
+
+  const deleteRes = await fetchGraphWithRetry(deleteUrl, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
   });
 
-  await assertGraphAuth(res);
-  throwIfOneNoteForbidden(res);
+  await assertGraphAuth(deleteRes);
+  throwIfOneNoteForbidden(deleteRes);
 
-  if (!res.ok) {
-    await logGraphApiFailure(`deleting OneNote notebook (${input.notebookId})`, res);
-    throw new Error(`Failed to delete OneNote notebook: HTTP ${res.status}`);
+  // 204 No Content is the expected success response for DriveItem DELETE.
+  if (!deleteRes.ok && deleteRes.status !== 204) {
+    await throwGraphApiFailure(
+      `deleting OneNote notebook DriveItem (${driveItemId})`,
+      deleteRes,
+      "delete the OneNote notebook"
+    );
   }
 }
+
+/**
+ * Error thrown when the notebook cannot be located as a OneDrive DriveItem.
+ * Callers should surface this to the user with instructions to delete manually.
+ */
+export class OneNoteNotebookNotFoundInDriveError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "OneNoteNotebookNotFoundInDriveError";
+  }
+}
+
+/**
+ * Attempts to resolve a notebook's OneDrive DriveItem ID.
+ *
+ * OneNote notebooks are stored as folders inside OneDrive. We use direct
+ * path-based lookups (Graph API best practice) rather than search, because:
+ *   - Path lookups are O(1) and always up-to-date (no indexing delay).
+ *   - Search can miss items that haven't been indexed yet.
+ *
+ * Paths tried in order of likelihood (covers personal, work/school, and legacy setups):
+ *   1. /me/drive/root:/Notebooks/{name}            → default for most accounts
+ *   2. /me/drive/root:/Documents/OneNote Notebooks/{name} → legacy location
+ *   3. /me/drive/root/search(q='{name}')           → last-resort broad search
+ *
+ * Returns the driveItem `id` string, or `null` if not found.
+ */
+async function resolveNotebookDriveItemId(
+  accessToken: string,
+  notebookId: string,
+  displayName: string
+): Promise<string | null> {
+  const selectParams = new URLSearchParams({ "$select": "id,name,folder" });
+  const encodedName = encodeURIComponent(displayName);
+
+  // Well-known paths where OneNote stores notebooks in OneDrive.
+  const candidatePaths = [
+    `${API.GRAPH_BASE_URL}/me/drive/root:/Notebooks/${encodedName}:?${selectParams.toString()}`,
+    `${API.GRAPH_BASE_URL}/me/drive/root:/Documents/OneNote%20Notebooks/${encodedName}:?${selectParams.toString()}`,
+  ];
+
+  for (const pathUrl of candidatePaths) {
+    const res = await fetchGraphWithRetry(pathUrl, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    });
+
+    await assertGraphAuth(res);
+    throwIfOneNoteForbidden(res);
+
+    if (res.status === 404) {
+      // Not in this path — try the next candidate.
+      continue;
+    }
+
+    if (!res.ok) {
+      // Unexpected error — log but keep trying other paths.
+      await logGraphApiFailure(
+        `looking up OneDrive path for notebook "${displayName}" (${notebookId})`,
+        res
+      );
+      continue;
+    }
+
+    const item = (await res.json()) as { id?: string; folder?: object };
+
+    // Confirm it is a folder (notebooks are stored as folder DriveItems).
+    if (item.id && item.folder !== undefined) {
+      return item.id;
+    }
+  }
+
+  // Last resort: broad drive search (may be delayed due to indexing).
+  const searchParams = new URLSearchParams({ "$select": "id,name,folder", "$top": "25" });
+  const searchUrl = `${API.GRAPH_BASE_URL}/me/drive/root/search(q='${encodedName}')?${searchParams.toString()}`;
+
+  const searchRes = await fetchGraphWithRetry(searchUrl, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      Accept: "application/json",
+    },
+    cache: "no-store",
+  });
+
+  await assertGraphAuth(searchRes);
+  throwIfOneNoteForbidden(searchRes);
+
+  if (!searchRes.ok) {
+    await logGraphApiFailure(
+      `fallback search on OneDrive for notebook "${displayName}" (${notebookId})`,
+      searchRes
+    );
+    return null;
+  }
+
+  const searchData = (await searchRes.json()) as {
+    value?: Array<{ id: string; name: string; folder?: object }>;
+  };
+
+  const match = (searchData.value ?? []).find(
+    (item) =>
+      item.folder !== undefined &&
+      item.name.trim().toLowerCase() === displayName.trim().toLowerCase()
+  );
+
+  return match?.id ?? null;
+}
+
 
 export async function updateOneNotePageTitle(
   accessToken: string,
@@ -665,8 +841,11 @@ export async function updateOneNotePageTitle(
   throwIfOneNoteForbidden(res);
 
   if (!res.ok) {
-    await logGraphApiFailure(`updating OneNote page title (${input.pageId})`, res);
-    throw new Error(`Failed to update OneNote page title: HTTP ${res.status}`);
+    await throwGraphApiFailure(
+      `updating OneNote page title (${input.pageId})`,
+      res,
+      "update the OneNote page title"
+    );
   }
 }
 
@@ -695,7 +874,10 @@ export async function updateOneNotePageContent(
   throwIfOneNoteForbidden(res);
 
   if (!res.ok) {
-    await logGraphApiFailure(`updating OneNote page content (${input.pageId})`, res);
-    throw new Error(`Failed to update OneNote page content: HTTP ${res.status}`);
+    await throwGraphApiFailure(
+      `updating OneNote page content (${input.pageId})`,
+      res,
+      "update the OneNote page content"
+    );
   }
 }

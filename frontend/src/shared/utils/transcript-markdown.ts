@@ -2,7 +2,7 @@
  * Shared utilities for building Markdown strings from meeting transcripts and insights.
  */
 
-import { MeetingTranscriptInsight } from "@/features/meetings";
+import type { MeetingTranscriptInsight } from "@/features/meetings/types";
 
 /**
  * Builds a structured Markdown summary of meeting insights.
@@ -121,6 +121,7 @@ export function buildTaskMarkdown(task: {
   meetingSubject: string;
   meetingDate: string;
   notes: string | null;
+  status?: string;
 }): string {
   const date = task.meetingDate ? new Date(task.meetingDate).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" }) : "N/A";
 
@@ -128,6 +129,7 @@ export function buildTaskMarkdown(task: {
   md += `**Meeting:** ${task.meetingSubject}  \n`;
   md += `**Meeting Date:** ${date}  \n`;
   md += `**Owner:** ${task.owner ?? "Unassigned"}  \n`;
+  md += `**Status:** ${formatTaskStatus(task.status)}  \n`;
   md += `**Deadline:** ${task.deadlineText ?? "None"}\n\n`;
   md += `---\n\n`;
 
@@ -138,3 +140,13 @@ export function buildTaskMarkdown(task: {
   return md;
 }
 
+function formatTaskStatus(status: string | undefined): string {
+  if (!status) {
+    return "Open";
+  }
+
+  return status
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}

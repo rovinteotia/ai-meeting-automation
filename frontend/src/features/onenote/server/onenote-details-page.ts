@@ -3,7 +3,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { unstable_noStore as noStore } from "next/cache";
 
-import { withDashboardSession } from "@/features/auth";
+import { withDashboardSession } from "@/features/auth/server/session";
 import { OneNotePermissionError } from "@/features/onenote/server/onenote-errors";
 import {
   getOneNoteNotebook,

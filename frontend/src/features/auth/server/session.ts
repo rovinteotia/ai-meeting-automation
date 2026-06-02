@@ -41,7 +41,7 @@ export function redirectAuthenticatedUser(
   }
 }
 
-export function redirectOnGraphAuthError(error: unknown): void {
+function redirectOnGraphAuthError(error: unknown): void {
   if (error instanceof GraphAuthError) {
     redirect(ROUTES.LOGIN);
   }

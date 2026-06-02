@@ -22,7 +22,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-export function normalizeText(value: string): string {
+function normalizeText(value: string): string {
   return value
     .replace(/\s+/g, " ")
     .replace(/[â€œâ€]/g, '"')
@@ -30,7 +30,7 @@ export function normalizeText(value: string): string {
     .trim();
 }
 
-export function normalizeForComparison(value: string): string {
+function normalizeForComparison(value: string): string {
   return normalizeText(value)
     .toLocaleLowerCase()
     .replace(/[^a-z0-9\s]/g, " ")

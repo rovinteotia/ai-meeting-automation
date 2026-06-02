@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { BookOpen, FolderPlus, LayoutPanelLeft, Trash2 } from "lucide-react";
+import { BookOpen, ExternalLink, FolderPlus, LayoutPanelLeft, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -23,8 +23,6 @@ import {
 } from "@/components/ui";
 import { createOneNoteSectionAction, deleteOneNoteSectionAction } from "@/features/onenote/actions/onenote.action";
 import { formatRelativeTime } from "@/features/onenote/components/notebook-details.utils";
-import { useNotebookSelection } from "@/features/onenote/hooks/useNotebookSelection";
-import { buildNotebookDetailHref } from "@/features/onenote/lib/notebook-routes";
 import type { OneNoteSectionSummary } from "@/features/onenote/types";
 
 interface SectionsPanelProps {
@@ -33,6 +31,10 @@ interface SectionsPanelProps {
   sections: OneNoteSectionSummary[];
   selectedSection: OneNoteSectionSummary | null;
   selectedPageId: string | null;
+  /** Called immediately after a section is created (optimistic). */
+  onSectionCreated?: (section: OneNoteSectionSummary) => void;
+  onSectionSelect?: (sectionId: string) => void;
+  onSectionCleared?: (sectionId: string) => void;
 }
 
 export function SectionsPanel({
@@ -41,9 +43,10 @@ export function SectionsPanel({
   sections,
   selectedSection,
   selectedPageId,
+  onSectionCreated,
+  onSectionSelect,
+  onSectionCleared,
 }: SectionsPanelProps) {
-  const router = useRouter();
-  const { isPending, selectSection } = useNotebookSelection(notebookId);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false);
   const [sectionName, setSectionName] = React.useState("");
   const [pendingDeleteSection, setPendingDeleteSection] =
@@ -71,27 +74,17 @@ export function SectionsPanel({
       setSectionName("");
       setIsCreateDialogOpen(false);
 
-      router.push(
-        buildNotebookDetailHref(notebookId, result.section?.id),
-        { scroll: false }
-      );
-      router.refresh();
+      // Optimistic update and selection: add and select the new section immediately.
+      if (result.section) {
+        onSectionCreated?.(result.section);
+      }
     });
   };
 
-  const handleDeleteSection = () => {
+  const handleClearSection = () => {
     if (!pendingDeleteSection || isDeletingSection) {
       return;
     }
-
-    const remainingSections = sections.filter(
-      (section) => section.id !== pendingDeleteSection.id
-    );
-    const deletingActiveSection = pendingDeleteSection.id === selectedSection?.id;
-    const nextSectionId = deletingActiveSection
-      ? (remainingSections[0]?.id ?? null)
-      : (selectedSection?.id ?? null);
-    const nextPageId = deletingActiveSection ? null : selectedPageId;
 
     startDeletingSection(async () => {
       const result = await deleteOneNoteSectionAction({
@@ -99,17 +92,22 @@ export function SectionsPanel({
       });
 
       if (!result.success) {
-        toast.error(result.error ?? "Failed to delete section.");
+        toast.error(result.error ?? "Failed to clear section pages.");
         return;
       }
 
-      toast.success(`Section "${pendingDeleteSection.displayName}" deleted.`);
-      setPendingDeleteSection(null);
-      router.push(
-        buildNotebookDetailHref(notebookId, nextSectionId ?? undefined, nextPageId ?? undefined),
-        { scroll: false }
+      const deletedPageCount = result.deletedPageCount ?? 0;
+      toast.success(
+        deletedPageCount > 0
+          ? `Cleared ${deletedPageCount} page${deletedPageCount === 1 ? "" : "s"} from "${pendingDeleteSection.displayName}".`
+          : `"${pendingDeleteSection.displayName}" is already empty.`
       );
-      router.refresh();
+      
+      const clearedSectionId = pendingDeleteSection.id;
+      setPendingDeleteSection(null);
+
+      // Notify parent to clear pages cache for this section
+      onSectionCleared?.(clearedSectionId);
     });
   };
 
@@ -125,7 +123,7 @@ export function SectionsPanel({
               {notebookName}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {sections.length} sections
+              {sections.length} section{sections.length === 1 ? "" : "s"}
             </p>
           </div>
         </div>
@@ -147,11 +145,10 @@ export function SectionsPanel({
                 <button
                   key={section.id}
                   type="button"
-                  onClick={() => selectSection(section.id)}
+                  onClick={() => onSectionSelect?.(section.id)}
                   className={`block h-auto w-full rounded-2xl px-4 py-3 text-left ${
                     isActive ? "bg-secondary" : "hover:bg-muted/40"
                   }`}
-                  disabled={isPending}
                 >
                   <div className="group/section flex w-full items-start gap-3">
                     <LayoutPanelLeft className="mt-0.5 h-4 w-4 shrink-0" />
@@ -177,7 +174,7 @@ export function SectionsPanel({
                         }
                       }}
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground opacity-0 transition hover:bg-background group-hover/section:opacity-100"
-                      aria-label={`Delete ${section.displayName}`}
+                      aria-label={`Clear ${section.displayName}`}
                     >
                       <Trash2 className="h-4 w-4" />
                     </span>
@@ -244,13 +241,25 @@ export function SectionsPanel({
       >
         <AlertDialogContent className="max-w-md">
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete section</AlertDialogTitle>
+            <AlertDialogTitle>Clear section pages</AlertDialogTitle>
             <AlertDialogDescription>
-              Delete &quot;{pendingDeleteSection?.displayName ?? "this section"}&quot; and its pages?
-              This action cannot be undone.
+              Delete all pages inside &quot;{pendingDeleteSection?.displayName ?? "this section"}&quot;?
+              Microsoft Graph supports deleting pages, but the section tab itself must be removed in OneNote.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
+            {pendingDeleteSection?.webUrl ? (
+              <Button asChild variant="outline" disabled={isDeletingSection}>
+                <a
+                  href={pendingDeleteSection.webUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  Open in OneNote
+                </a>
+              </Button>
+            ) : null}
             <Button
               variant="outline"
               onClick={() => setPendingDeleteSection(null)}
@@ -260,10 +269,10 @@ export function SectionsPanel({
             </Button>
             <Button
               variant="destructive"
-              onClick={handleDeleteSection}
+              onClick={handleClearSection}
               disabled={!pendingDeleteSection || isDeletingSection}
             >
-              {isDeletingSection ? "Deleting..." : "Delete Section"}
+              {isDeletingSection ? "Clearing..." : "Clear Pages"}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

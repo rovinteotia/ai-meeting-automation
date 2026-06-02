@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import type { Session } from "next-auth"
 import {
   LogOut,
@@ -25,42 +25,24 @@ interface SidebarProps {
 
 export function Sidebar({ user }: SidebarProps) {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const [isCollapsed, setIsCollapsed] = React.useState(false)
-  const [manuallyOpenItems, setManuallyOpenItems] = React.useState<string[]>([])
 
   const userName = user?.name ?? "User"
   const userEmail = user?.email ?? ""
-
-  const routeDrivenOpenItems = React.useMemo(
-    () =>
-      sidebarItems
-        .filter((item) => item.items?.some((subItem) => pathname === subItem.href))
-        .map((item) => item.title),
-    [pathname]
-  )
-
-  const openItems = React.useMemo(
-    () => Array.from(new Set([...manuallyOpenItems, ...routeDrivenOpenItems])),
-    [manuallyOpenItems, routeDrivenOpenItems]
-  )
-
-  const toggleItem = (title: string) => {
-    if (isCollapsed) {
-      setIsCollapsed(false)
-      setManuallyOpenItems([title])
-      return
-    }
-
-    setManuallyOpenItems((prev) =>
-      prev.includes(title) ? prev.filter((item) => item !== title) : [...prev, title]
-    )
-  }
+  const currentHref = React.useMemo(() => {
+    const queryString = searchParams.toString()
+    return queryString ? `${pathname}?${queryString}` : pathname
+  }, [pathname, searchParams])
 
   const isItemActive = (item: NavItem) => {
-    if (matchesRoute(pathname, item.href)) return true
-    if (item.items?.some((subItem) => matchesRoute(pathname, subItem.href))) return true
+    if (matchesRoute(pathname, item.href, currentHref)) return true
+    if (item.items?.some((subItem) => matchesRoute(pathname, subItem.href, currentHref))) return true
     return false
   }
+
+  const isItemOpenByRoute = (item: NavItem) =>
+    Boolean(item.items?.some((subItem) => matchesRoute(pathname, subItem.href, currentHref)))
 
   return (
     <div
@@ -80,10 +62,11 @@ export function Sidebar({ user }: SidebarProps) {
               key={item.title}
               item={item}
               pathname={pathname}
+              currentHref={currentHref}
               isCollapsed={isCollapsed}
-              isOpen={openItems.includes(item.title)}
               isActive={isItemActive(item)}
-              onToggle={() => toggleItem(item.title)}
+              defaultOpen={isItemOpenByRoute(item)}
+              onCollapsedOpen={() => setIsCollapsed(false)}
             />
           ))}
         </nav>
@@ -106,14 +89,24 @@ export function Sidebar({ user }: SidebarProps) {
   )
 }
 
-function matchesRoute(pathname: string, href: string) {
-  if (pathname === href) return true
+function getHrefPath(href: string) {
+  return href.split("?")[0] || href
+}
 
-  if (href === "/") {
+function matchesRoute(pathname: string, href: string, currentHref = pathname) {
+  if (href.includes("?")) {
+    return currentHref === href
+  }
+
+  const hrefPath = getHrefPath(href)
+
+  if (pathname === hrefPath) return true
+
+  if (hrefPath === "/") {
     return false
   }
 
-  return pathname.startsWith(`${href}/`)
+  return pathname.startsWith(`${hrefPath}/`)
 }
 
 function SidebarHeader({ isCollapsed }: { isCollapsed: boolean }) {
@@ -139,44 +132,99 @@ function SidebarHeader({ isCollapsed }: { isCollapsed: boolean }) {
 function SidebarNavItem({
   item,
   pathname,
+  currentHref,
   isCollapsed,
-  isOpen,
   isActive,
-  onToggle,
+  defaultOpen,
+  onCollapsedOpen,
 }: {
   item: NavItem
   pathname: string
+  currentHref: string
   isCollapsed: boolean
-  isOpen: boolean
   isActive: boolean
-  onToggle: () => void
+  defaultOpen: boolean
+  onCollapsedOpen: () => void
 }) {
   const hasChildren = Boolean(item.items?.length)
   const showArrow = item.showArrow !== false
+  const submenuId = React.useId()
+  const detailsRef = React.useRef<HTMLDetailsElement>(null)
+
+  React.useEffect(() => {
+    if (!detailsRef.current) {
+      return
+    }
+
+    if (isCollapsed) {
+      detailsRef.current.open = false
+      return
+    }
+
+    if (defaultOpen) {
+      detailsRef.current.open = true
+    }
+  }, [defaultOpen, isCollapsed])
 
   return (
     <div className="flex flex-col gap-1">
       {hasChildren ? (
-        <Button
-          variant={isActive ? "secondary" : "ghost"}
-          className={cn(
-            "w-full justify-start gap-3 transition-all duration-200",
-            isActive && !isOpen && "bg-secondary font-semibold text-secondary-foreground shadow-sm",
-            isCollapsed && "justify-center px-0"
-          )}
-          onClick={onToggle}
-          title={isCollapsed ? item.title : undefined}
-        >
-          <item.icon className={cn("h-5 w-5", isActive ? "text-primary" : "text-muted-foreground")} />
+        <details ref={detailsRef} className="group/nav-item">
+          <summary
+            aria-controls={submenuId}
+            className={cn(
+              "flex h-8 w-full cursor-pointer list-none items-center justify-start gap-3 rounded-lg px-2.5 text-sm font-medium outline-none transition-all duration-200 hover:bg-muted hover:text-foreground focus-visible:border focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden",
+              isActive && "bg-secondary font-semibold text-secondary-foreground shadow-sm",
+              isCollapsed && "justify-center px-0"
+            )}
+            onClick={(event) => {
+              if (!isCollapsed) {
+                return
+              }
+
+              event.preventDefault()
+              onCollapsedOpen()
+            }}
+            title={isCollapsed ? item.title : undefined}
+          >
+            <item.icon className={cn("h-5 w-5", isActive ? "text-primary" : "text-muted-foreground")} />
+            {!isCollapsed && (
+              <>
+                <span className="flex-1 text-left">{item.title}</span>
+                {showArrow && (
+                  <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open/nav-item:rotate-180" />
+                )}
+              </>
+            )}
+          </summary>
+
           {!isCollapsed && (
-            <>
-              <span className="flex-1 text-left">{item.title}</span>
-              {showArrow && (
-                <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", isOpen && "rotate-180")} />
-              )}
-            </>
+            <div
+              id={submenuId}
+              className="mt-1 ml-9 flex flex-col gap-1 border-l pl-2"
+            >
+              {item.items?.map((subItem) => {
+                const isSubItemActive = matchesRoute(pathname, subItem.href, currentHref)
+
+                return (
+                  <Link key={subItem.href} href={subItem.href}>
+                    <Button
+                      variant={isSubItemActive ? "secondary" : "ghost"}
+                      size="sm"
+                      className={cn(
+                        "h-8 w-full justify-start gap-3 text-sm",
+                        isSubItemActive && "bg-secondary font-medium text-secondary-foreground"
+                      )}
+                    >
+                      <subItem.icon className={cn("h-4 w-4", isSubItemActive ? "text-primary" : "text-muted-foreground")} />
+                      <span>{subItem.title}</span>
+                    </Button>
+                  </Link>
+                )
+              })}
+            </div>
           )}
-        </Button>
+        </details>
       ) : (
         <Link href={item.href}>
           <Button
@@ -194,25 +242,6 @@ function SidebarNavItem({
         </Link>
       )}
 
-      {hasChildren && isOpen && !isCollapsed && (
-        <div className="ml-9 flex flex-col gap-1 border-l pl-2 animate-in slide-in-from-left-1 duration-200">
-          {item.items?.map((subItem) => (
-            <Link key={subItem.href} href={subItem.href}>
-              <Button
-                variant={pathname === subItem.href ? "secondary" : "ghost"}
-                size="sm"
-                className={cn(
-                  "h-8 w-full justify-start gap-3 text-sm",
-                  pathname === subItem.href && "bg-secondary font-medium text-secondary-foreground"
-                )}
-              >
-                <subItem.icon className={cn("h-4 w-4", pathname === subItem.href ? "text-primary" : "text-muted-foreground")} />
-                <span>{subItem.title}</span>
-              </Button>
-            </Link>
-          ))}
-        </div>
-      )}
     </div>
   )
 }

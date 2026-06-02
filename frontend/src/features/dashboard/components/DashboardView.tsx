@@ -8,12 +8,14 @@ import { KpiCard } from "@/features/dashboard/components/KpiCard";
 import { RiskList } from "@/features/dashboard/components/RiskList";
 import { UpcomingMeetings } from "@/features/dashboard/components/UpcomingMeetings";
 import { AnalysedMeetings } from "@/features/dashboard/components/AnalysedMeetings";
+import { FailedAnalyses } from "@/features/dashboard/components/FailedAnalyses";
 import type {
   UpcomingMeeting,
   AnalysedMeeting,
   DashboardTab,
   KpiData,
   DetailedRisk,
+  FailedAnalysis,
   RiskSummary,
   ActionItemsSummary,
 } from "@/features/dashboard/types";
@@ -22,6 +24,7 @@ interface DashboardViewProps {
   upcomingMeetings: UpcomingMeeting[];
   analysedMeetings: AnalysedMeeting[];
   detailedRisks: DetailedRisk[];
+  failedAnalyses: FailedAnalysis[];
   risks: RiskSummary;
   actionItems: ActionItemsSummary;
   kpis: {
@@ -36,6 +39,7 @@ export function DashboardView({
   upcomingMeetings,
   analysedMeetings,
   detailedRisks,
+  failedAnalyses,
   risks,
   actionItems,
   kpis,
@@ -46,7 +50,9 @@ export function DashboardView({
     <div className="space-y-10 pb-10">
       <AlertBanner 
         highRiskCount={risks.counts.high} 
+        failedAnalysisCount={failedAnalyses.length}
         onReview={() => setActiveTab("risks")}
+        onReviewFailures={() => setActiveTab("failures")}
       />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -110,6 +116,12 @@ export function DashboardView({
         {activeTab === "actions" && (
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
             <ActionItemsPreview items={actionItems.items} />
+          </div>
+        )}
+
+        {activeTab === "failures" && (
+          <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <FailedAnalyses failures={failedAnalyses} />
           </div>
         )}
       </div>

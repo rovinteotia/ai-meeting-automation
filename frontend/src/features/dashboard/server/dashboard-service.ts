@@ -3,6 +3,7 @@ import "server-only";
 import type {
   UpcomingMeeting,
   DetailedRisk,
+  FailedAnalysis,
   RiskSummary,
   ActionItemsSummary,
   AnalysedMeetingsSummary,
@@ -16,8 +17,8 @@ import {
   getActionItemStatus,
 } from "@/features/dashboard/lib/dashboard-utils";
 import type { Session } from "next-auth";
-import { getMeetings } from "@/features/meetings";
-import { getTasksForOwner } from "@/features/tasks";
+import { getMeetings } from "@/features/meetings/server/meetings-service";
+import { getActiveTasksForOwner } from "@/features/tasks/server/tasks-service";
 import { API } from "@/shared/config/constants";
 import {
   assertGraphAuth,
@@ -40,6 +41,17 @@ interface RawAnalysedMeetingRow {
   subject: string;
   start_time: string;
   created_at: string;
+}
+
+interface RawFailedAnalysisRow {
+  id: number;
+  subject: string;
+  join_url: string;
+  start_time: string;
+  end_time: string;
+  analysis_error: string | null;
+  processed_at: string | null;
+  updated_at: string;
 }
 
 
@@ -133,10 +145,12 @@ export async function fetchAnalysedMeetings(): Promise<AnalysedMeetingsSummary> 
     supabase
       .from("meeting_transcript_insights")
       .select("id, subject, start_time, created_at", { count: "exact" })
+      .eq("analysis_status", "completed")
       .order("start_time", { ascending: false }),
     supabase
       .from("meeting_transcript_insights")
       .select("*", { count: "exact", head: true })
+      .eq("analysis_status", "completed")
       .gte("created_at", previousWeekStart.toISOString())
       .lt("created_at", now.toISOString()),
   ]);
@@ -245,6 +259,32 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
   );
 }
 
+export async function fetchFailedAnalyses(): Promise<FailedAnalysis[]> {
+  const supabase = getSupabaseAdmin();
+
+  const { data, error } = await supabase
+    .from("meeting_transcript_insights")
+    .select("id,subject,join_url,start_time,end_time,analysis_error,processed_at,updated_at")
+    .eq("analysis_status", "failed")
+    .order("updated_at", { ascending: false })
+    .limit(DASHBOARD_LIST_LIMIT);
+
+  if (error) {
+    logErrorTrace("Failed to fetch failed analyses", error);
+    return [];
+  }
+
+  return ((data as RawFailedAnalysisRow[] | null) ?? []).map((row) => ({
+    id: String(row.id),
+    subject: row.subject,
+    joinUrl: row.join_url,
+    meetingStartTime: row.start_time,
+    meetingEndTime: row.end_time,
+    error: row.analysis_error ?? "Analysis failed without a recorded error.",
+    failedAt: row.processed_at ?? row.updated_at,
+  }));
+}
+
 /**
  * Fetches pending action items for the dashboard preview.
  *
@@ -254,7 +294,7 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
 export async function fetchPendingActionItems(
   user: Session["user"] | null | undefined
 ): Promise<ActionItemsSummary> {
-  const tasks = await getTasksForOwner(user);
+  const tasks = await getActiveTasksForOwner(user);
   const items = tasks.map((task) => ({
     id: String(task.id),
     title: task.task,

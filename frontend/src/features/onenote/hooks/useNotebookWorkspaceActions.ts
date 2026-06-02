@@ -11,7 +11,17 @@ import {
 } from "@/features/onenote/actions/onenote.action";
 import type { OneNoteNotebookSummary } from "@/features/onenote/types";
 
-export function useNotebookWorkspaceActions() {
+interface UseNotebookWorkspaceActionsOptions {
+  /** Called immediately after a notebook is successfully created (optimistic). */
+  onNotebookCreated?: (notebook: OneNoteNotebookSummary) => void;
+  /** Called immediately after a notebook is successfully renamed (optimistic). */
+  onNotebookRenamed?: (notebook: OneNoteNotebookSummary) => void;
+  /** Called immediately after a notebook is successfully deleted (optimistic). */
+  onNotebookDeleted?: (notebookId: string) => void;
+}
+
+export function useNotebookWorkspaceActions(options: UseNotebookWorkspaceActionsOptions = {}) {
+  const { onNotebookCreated, onNotebookRenamed, onNotebookDeleted } = options;
   const router = useRouter();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false);
   const [notebookName, setNotebookName] = React.useState("");
@@ -54,9 +64,16 @@ export function useNotebookWorkspaceActions() {
       );
       setNotebookName("");
       setIsCreateDialogOpen(false);
+
+      // Optimistic: add the new notebook to the list immediately.
+      if (result.notebook) {
+        onNotebookCreated?.(result.notebook);
+      }
+
+      // Background sync — Graph API will confirm the new state.
       router.refresh();
     });
-  }, [isCreating, notebookName, router]);
+  }, [isCreating, notebookName, onNotebookCreated, router]);
 
   const handleRenameNotebook = React.useCallback(() => {
     if (!renameNotebook || !renameValue.trim() || isRenaming) {
@@ -78,9 +95,16 @@ export function useNotebookWorkspaceActions() {
         `Notebook renamed to "${result.notebook?.displayName ?? renameValue.trim()}".`
       );
       closeRenameDialog();
+
+      // Optimistic: apply the rename to the list immediately.
+      if (result.notebook) {
+        onNotebookRenamed?.(result.notebook);
+      }
+
+      // Background sync.
       router.refresh();
     });
-  }, [closeRenameDialog, isRenaming, renameNotebook, renameValue, router]);
+  }, [closeRenameDialog, isRenaming, onNotebookRenamed, renameNotebook, renameValue, router]);
 
   const handleDeleteNotebook = React.useCallback(() => {
     if (!deleteNotebook || isDeleting) {
@@ -90,18 +114,38 @@ export function useNotebookWorkspaceActions() {
     startDeleting(async () => {
       const result = await deleteOneNoteNotebookAction({
         notebookId: deleteNotebook.id,
+        displayName: deleteNotebook.displayName,
       });
 
       if (!result.success) {
-        toast.error(result.error ?? "Failed to delete notebook.");
+        if (result.errorCode === "not_found_in_drive") {
+          // The notebook could not be located in OneDrive.
+          // Show a specific message guiding the user to delete manually.
+          toast.error(
+            result.error ??
+              `“${deleteNotebook.displayName}” could not be found in OneDrive. Please open OneDrive and delete it from there.`,
+            { duration: 8000 }
+          );
+        } else {
+          toast.error(result.error ?? "Failed to delete the OneNote notebook.");
+        }
         return;
       }
 
-      toast.success(`Notebook "${deleteNotebook.displayName}" deleted.`);
+      toast.success(`Notebook “${deleteNotebook.displayName}” moved to OneDrive Recycle Bin.`);
+
+      // Optimistic removal — this IS the final state for this session.
+      // We intentionally do NOT call router.refresh() here because:
+      //   1. The deletion succeeded — no server confirmation is needed.
+      //   2. The OneNote Graph API caches notebooks and still returns the deleted
+      //      one for several minutes. refresh() would bring stale data back,
+      //      causing the notebook to reappear in the list.
+      // The notebook will stop appearing on the next natural page load once
+      // the Graph API cache has expired.
+      onNotebookDeleted?.(deleteNotebook.id);
       setDeleteNotebook(null);
-      router.refresh();
     });
-  }, [deleteNotebook, isDeleting, router]);
+  }, [deleteNotebook, isDeleting, onNotebookDeleted]);
 
   return {
     create: {

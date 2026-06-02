@@ -16,17 +16,13 @@ export type OutlookEvent = {
   onlineMeeting?: { joinUrl: string };
   bodyPreview?: string;
   isAnalyzed?: boolean;
+  analysisStatus?: MeetingAnalysisStatus;
+  analysisError?: string | null;
 };
+
+export type MeetingAnalysisStatus = "processing" | "completed" | "failed";
 
 // Re-exported from the canonical Zod schema — single source of truth.
-export type {
-  TranscriptActionItem,
-  TranscriptDecision,
-  TranscriptSpeakerKeyPoint,
-  TranscriptFollowUp,
-  TranscriptRisk,
-};
-
 export type MeetingTranscriptInsight = {
   speaker_key_points: TranscriptSpeakerKeyPoint[];
   action_items: TranscriptActionItem[];

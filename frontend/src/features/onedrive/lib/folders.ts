@@ -1,7 +1,7 @@
 import { APP_CONFIG, ROUTES } from "@/shared/config/constants";
 import type { OneDriveDriveItem } from "@/features/onedrive/types";
 
-export const SUPPORTED_ONEDRIVE_FOLDERS = [
+const SUPPORTED_ONEDRIVE_FOLDERS = [
   APP_CONFIG.ONEDRIVE_FOLDER,
   APP_CONFIG.TRANSCRIPTS_FOLDER,
   APP_CONFIG.TASKS_FOLDER,

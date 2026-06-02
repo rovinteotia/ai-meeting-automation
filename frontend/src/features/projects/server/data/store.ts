@@ -45,23 +45,6 @@ export async function getBatchStoredProjectInsights(
   );
 }
 
-export async function getAllStoredProjectInsights(): Promise<Project[]> {
-  const supabase = getSupabaseAdmin();
-  const { data, error } = await supabase
-    .from("project_insights")
-    .select("project_json")
-    .order("analyzed_at", { ascending: false });
-
-  if (error) {
-    logErrorTrace("Failed to load stored project insights from Supabase", error);
-    return [];
-  }
-
-  return ((data ?? []) as Array<{ project_json: Project }>).map((row) =>
-    normalizeStoredProject(row.project_json)
-  );
-}
-
 export async function getStoredProjectInsight(
   chatId: string
 ): Promise<ProjectRow | null> {

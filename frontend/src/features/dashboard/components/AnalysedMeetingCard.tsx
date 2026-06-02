@@ -5,7 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 import type { AnalysedMeeting } from "@/features/dashboard/types";
 import { formatMeetingDate } from "@/features/meetings/lib/meeting-time";
 import { fetchInsightByInsightIdAction } from "@/features/meetings/actions/transcript.action";
-import { TranscriptDialog } from "@/features/meetings/index.client";
+import { TranscriptDialog } from "@/features/meetings/components/TranscriptDialog";
 import type { MeetingTranscriptInsight } from "@/features/meetings/types";
 
 interface AnalysedMeetingCardProps {

@@ -1,4 +1,4 @@
-export interface OneNoteExternalLink {
+interface OneNoteExternalLink {
   href: string;
 }
 
@@ -8,6 +8,10 @@ export interface OneNoteSection {
   createdDateTime?: string;
   lastModifiedDateTime?: string;
   pagesUrl?: string;
+  links?: {
+    oneNoteWebUrl?: OneNoteExternalLink;
+    oneNoteClientUrl?: OneNoteExternalLink;
+  };
   parentNotebook?: {
     id?: string;
     displayName?: string;
@@ -43,6 +47,8 @@ export interface OneNoteNotebookSummary {
 export interface OneNoteSectionSummary {
   id: string;
   displayName: string;
+  webUrl: string | null;
+  clientUrl: string | null;
   createdDateTime: string | null;
   lastModifiedDateTime: string | null;
 }
@@ -100,6 +106,8 @@ export interface UpdateOneNoteNotebookInput {
 
 export interface DeleteOneNoteNotebookInput {
   notebookId: string;
+  /** Display name of the notebook — required to locate it as a OneDrive DriveItem. */
+  displayName: string;
 }
 
 export interface CreateOneNoteSectionInput {
@@ -124,46 +132,47 @@ export interface CreateOneNoteNotebookResult {
   success: boolean;
   notebook?: OneNoteNotebookSummary;
   error?: string;
-  errorCode?: "forbidden" | "validation" | "unknown";
+  errorCode?: "forbidden" | "validation" | "service_unavailable" | "not_found_in_drive" | "unknown";
 }
 
 export interface UpdateOneNoteNotebookResult {
   success: boolean;
   notebook?: OneNoteNotebookSummary;
   error?: string;
-  errorCode?: "forbidden" | "validation" | "unknown";
+  errorCode?: "forbidden" | "validation" | "service_unavailable" | "not_found_in_drive" | "unknown";
 }
 
 export interface DeleteOneNoteNotebookResult {
   success: boolean;
   error?: string;
-  errorCode?: "forbidden" | "validation" | "unknown";
+  errorCode?: "forbidden" | "validation" | "service_unavailable" | "not_found_in_drive" | "unknown";
 }
 
 export interface CreateOneNoteSectionResult {
   success: boolean;
   section?: OneNoteSectionSummary;
   error?: string;
-  errorCode?: "forbidden" | "validation" | "unknown";
+  errorCode?: "forbidden" | "validation" | "service_unavailable" | "not_found_in_drive" | "unknown";
 }
 
 export interface DeleteOneNoteSectionResult {
   success: boolean;
+  deletedPageCount?: number;
   error?: string;
-  errorCode?: "forbidden" | "validation" | "unknown";
+  errorCode?: "forbidden" | "validation" | "service_unavailable" | "not_found_in_drive" | "unknown";
 }
 
 export interface CreateOneNotePageResult {
   success: boolean;
   page?: OneNotePageSummary;
   error?: string;
-  errorCode?: "forbidden" | "validation" | "unknown";
+  errorCode?: "forbidden" | "validation" | "service_unavailable" | "not_found_in_drive" | "unknown";
 }
 
 export interface DeleteOneNotePageResult {
   success: boolean;
   error?: string;
-  errorCode?: "forbidden" | "validation" | "unknown";
+  errorCode?: "forbidden" | "validation" | "service_unavailable" | "not_found_in_drive" | "unknown";
 }
 
 export interface UpdateOneNotePageTitleInput {
@@ -174,7 +183,7 @@ export interface UpdateOneNotePageTitleInput {
 export interface UpdateOneNotePageTitleResult {
   success: boolean;
   error?: string;
-  errorCode?: "forbidden" | "validation" | "unknown";
+  errorCode?: "forbidden" | "validation" | "service_unavailable" | "not_found_in_drive" | "unknown";
 }
 
 export interface UpdateOneNotePageContentInput {
@@ -185,5 +194,5 @@ export interface UpdateOneNotePageContentInput {
 export interface UpdateOneNotePageContentResult {
   success: boolean;
   error?: string;
-  errorCode?: "forbidden" | "validation" | "unknown";
+  errorCode?: "forbidden" | "validation" | "service_unavailable" | "not_found_in_drive" | "unknown";
 }

@@ -1,9 +1,10 @@
 import "server-only";
 
-import { withDashboardSession } from "@/features/auth";
+import { withDashboardSession } from "@/features/auth/server/session";
 import {
   fetchAnalysedMeetings,
   fetchDetailedRisks,
+  fetchFailedAnalyses,
   fetchPendingActionItems,
   fetchRiskCounts,
   fetchUpcomingMeetingDelta,
@@ -30,6 +31,7 @@ export async function getDashboardPageData() {
       risks,
       actionItems,
       detailedRisks,
+      failedAnalyses,
     ] = await Promise.all([
       fetchUpcomingMeetings(session.accessToken),
       fetchUpcomingMeetingDelta(session.accessToken),
@@ -37,6 +39,7 @@ export async function getDashboardPageData() {
       fetchRiskCounts(),
       fetchPendingActionItems(session.user),
       fetchDetailedRisks(),
+      fetchFailedAnalyses(),
     ]);
 
     const {
@@ -65,6 +68,7 @@ export async function getDashboardPageData() {
       upcomingMeetings,
       analysedMeetings,
       detailedRisks,
+      failedAnalyses,
       risks,
       actionItems,
       kpis: {

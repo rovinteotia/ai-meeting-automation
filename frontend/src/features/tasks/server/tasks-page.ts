@@ -1,6 +1,6 @@
 import "server-only";
 
-import { withDashboardSession } from "@/features/auth";
+import { withDashboardSession } from "@/features/auth/server/session";
 import { getTasksForOwner } from "@/features/tasks/server/tasks-service";
 
 export async function getTasksPageData() {
