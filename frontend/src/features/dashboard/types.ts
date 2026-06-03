@@ -9,12 +9,16 @@ export interface KpiData {
 
 export type RiskCounts = Record<RiskSeverityKey, number>;
 
+import type { TaskStatus } from "@/features/tasks/types";
+
 export interface PendingActionItem {
   id: string;
   title: string;
   dueDate: string | null;
-  status: "overdue" | "today" | "upcoming";
+  deadlineStatus: "overdue" | "today" | "upcoming";
+  status: TaskStatus;
   meetingSubject: string;
+  owner: string | null;
 }
 
 export interface UpcomingMeeting {

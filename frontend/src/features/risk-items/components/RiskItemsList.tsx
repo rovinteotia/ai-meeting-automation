@@ -59,9 +59,10 @@ export function RiskItemsList({ initialRiskItems }: RiskItemsListProps) {
           ))}
         </div>
         <div className="overflow-hidden rounded-lg border border-border bg-background">
-          <div className="hidden grid-cols-[minmax(280px,1fr)_180px_150px_150px_150px_56px] gap-4 border-b border-border bg-muted/30 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground md:grid">
+          <div className="hidden grid-cols-[minmax(250px,1fr)_160px_140px_140px_130px_130px_56px] gap-4 border-b border-border bg-muted/30 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground md:grid">
             <span>Risk Item</span>
             <span>Meeting</span>
+            <span>Owner</span>
             <span>Status</span>
             <span>Meeting date</span>
             <span>Deadline</span>
@@ -96,7 +97,7 @@ function RiskRow({
   const hasDeadline = Boolean(risk.deadlineText || risk.deadlineIso);
 
   return (
-    <article className="grid gap-4 px-5 py-4 transition-colors hover:bg-muted/20 md:grid-cols-[minmax(280px,1fr)_180px_150px_150px_150px_56px] md:items-center">
+    <article className="grid gap-4 px-5 py-4 transition-colors hover:bg-muted/20 md:grid-cols-[minmax(250px,1fr)_160px_140px_140px_130px_130px_56px] md:items-center">
       <div className="min-w-0 space-y-1.5">
         <h2 className="text-sm font-semibold leading-6 text-foreground md:text-base">
           {risk.risk}
@@ -128,6 +129,12 @@ function RiskRow({
           <span className="truncate">{risk.meetingSubject}</span>
         </Badge>
       </div>
+
+      <MetaCell label="Owner">
+        <span className="truncate block max-w-full" title={risk.owner ?? "Unassigned"}>
+          {risk.owner ?? "Unassigned"}
+        </span>
+      </MetaCell>
 
       <MetaCell label="Status">
         <RiskStatusSelect risk={risk} onRiskChange={onRiskChange} />

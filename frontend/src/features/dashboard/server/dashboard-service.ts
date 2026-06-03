@@ -18,7 +18,7 @@ import {
 } from "@/features/dashboard/lib/dashboard-utils";
 import type { Session } from "next-auth";
 import { getMeetings } from "@/features/meetings/server/meetings-service";
-import { getActiveTasksForOwner } from "@/features/tasks/server/tasks-service";
+import { getActiveTasks } from "@/features/tasks/server/tasks-service";
 import { API } from "@/shared/config/constants";
 import {
   assertGraphAuth,
@@ -294,18 +294,20 @@ export async function fetchFailedAnalyses(): Promise<FailedAnalysis[]> {
 export async function fetchPendingActionItems(
   user: Session["user"] | null | undefined
 ): Promise<ActionItemsSummary> {
-  const tasks = await getActiveTasksForOwner(user);
+  const tasks = await getActiveTasks();
   const items = tasks.map((task) => ({
     id: String(task.id),
     title: task.task,
     dueDate: task.deadlineIso,
-    status: getActionItemStatus(task.deadlineIso),
+    deadlineStatus: getActionItemStatus(task.deadlineIso),
+    status: task.status,
     meetingSubject: task.meetingSubject,
+    owner: task.owner,
   }));
 
   const sortedItems = [...items].sort((a, b) => {
     const statusOrder = { overdue: 0, today: 1, upcoming: 2 };
-    const statusDiff = statusOrder[a.status] - statusOrder[b.status];
+    const statusDiff = statusOrder[a.deadlineStatus] - statusOrder[b.deadlineStatus];
     if (statusDiff !== 0) {
       return statusDiff;
     }
@@ -318,6 +320,6 @@ export async function fetchPendingActionItems(
   return {
     items: sortedItems,
     totalCount: items.length,
-    overdueCount: items.filter((item) => item.status === "overdue").length,
+    overdueCount: items.filter((item) => item.deadlineStatus === "overdue").length,
   };
 }

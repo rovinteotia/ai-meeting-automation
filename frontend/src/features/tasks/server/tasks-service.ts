@@ -1,9 +1,6 @@
 import "server-only";
-import type { Session } from "next-auth";
+
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
-import {
-  buildTaskAssigneeIdentity,
-} from "@/features/tasks/lib/task-assignee";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
 import type { Task, RawTaskRow, TaskStatus } from "@/features/tasks/types";
@@ -71,52 +68,8 @@ export async function getTasks(): Promise<Task[]> {
   return mapTaskRows(data as unknown as RawTaskRow[]);
 }
 
-/**
- * Fetches action items assigned to the current user by matching stable aliases
- * derived from their account identity (email + display-name variants).
- */
-export async function getTasksForOwner(
-  user: Session["user"] | null | undefined
-): Promise<Task[]> {
-  const assignee = buildTaskAssigneeIdentity(user);
-
-  if (assignee.aliases.length === 0) {
-    return [];
-  }
-
-  try {
-    const supabase = getSupabaseAdmin();
-    const orCondition = assignee.aliases
-      .map((alias) => `owner.ilike."${alias}"`)
-      .join(",");
-
-    const { data, error } = await supabase
-      .from("meeting_action_items")
-      .select(TASK_SELECT)
-      .or(orCondition)
-      .order("id", { ascending: false });
-
-    if (error) {
-      logErrorTrace("Failed to fetch tasks for assignee from database", error);
-      return [];
-    }
-
-    if (!data) return [];
-
-    return mapTaskRows(data as unknown as RawTaskRow[]);
-  } catch (error) {
-    logErrorTrace("Failed to fetch tasks for assignee", error, {
-      displayName: assignee.displayName,
-      email: assignee.email,
-    });
-    return [];
-  }
-}
-
-export async function getActiveTasksForOwner(
-  user: Session["user"] | null | undefined
-): Promise<Task[]> {
-  const tasks = await getTasksForOwner(user);
+export async function getActiveTasks(): Promise<Task[]> {
+  const tasks = await getTasks();
   return tasks.filter((task) => isActiveTaskStatus(task.status));
 }
 

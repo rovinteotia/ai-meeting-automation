@@ -68,7 +68,7 @@ export function FileContentSheet({ itemId, fileName, trigger }: FileContentSheet
     setError(null)
 
     try {
-      const result = await updateOneDriveFileContentAction(itemId, editedContent)
+      const result = await updateOneDriveFileContentAction(itemId, editedContent, fileName)
       if (result.success) {
         setContent(editedContent)
         setActiveTab("preview")

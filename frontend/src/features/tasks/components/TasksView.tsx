@@ -16,11 +16,11 @@ export function TasksView({ userTasks }: TasksViewProps) {
             <ListTodo className="h-6 w-6 text-primary" />
           </div>
           <h1 className="text-4xl font-bold tracking-tight text-foreground">
-            My Tasks
+            All Tasks
           </h1>
         </div>
         <p className="ml-11 max-w-2xl text-lg text-muted-foreground">
-          Action items assigned to you from recent meetings.
+          Action items across all meetings.
         </p>
       </div>
 
@@ -43,10 +43,10 @@ function InitialEmptyState() {
           <ListTodo className="h-12 w-12 text-muted-foreground/30" />
         </div>
         <h3 className="text-2xl font-semibold text-foreground">
-          No tasks assigned to you
+          No tasks found
         </h3>
         <p className="mt-2 max-w-sm text-muted-foreground">
-          Great job! You do not have any pending action items assigned to your name at the moment.
+          There are no pending action items at the moment.
         </p>
       </div>
     </div>

@@ -20,7 +20,7 @@ export function RiskItemsView({ userRiskItems }: RiskItemsViewProps) {
           </h1>
         </div>
         <p className="ml-11 max-w-2xl text-lg text-muted-foreground">
-          Risk items assigned to you from recent meetings.
+          Risk items across all meetings.
         </p>
       </div>
 
@@ -43,10 +43,10 @@ function InitialEmptyState() {
           <AlertTriangle className="h-12 w-12 text-muted-foreground/30" />
         </div>
         <h3 className="text-2xl font-semibold text-foreground">
-          No risk items assigned to you
+          No risk items found
         </h3>
         <p className="mt-2 max-w-sm text-muted-foreground">
-          Great job! You do not have any pending risk items assigned to your name at the moment.
+          There are no pending risk items at the moment.
         </p>
       </div>
     </div>

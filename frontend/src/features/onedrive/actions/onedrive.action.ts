@@ -1,5 +1,6 @@
 "use server";
 import "server-only";
+import { revalidatePath } from "next/cache";
 
 import type { Session } from "next-auth";
 import { requireDashboardSession } from "@/features/auth/server/session";
@@ -26,6 +27,9 @@ import {
 } from "@/features/onedrive/server/onedrive-sync-store";
 import { runWithConcurrency } from "@/shared/utils/run-with-concurrency";
 import {
+  updateTask,
+} from "@/features/tasks/server/tasks-service";
+import {
   getOnlineMeetingByUrl,
   getTranscripts,
   getTranscriptContent,
@@ -42,10 +46,7 @@ import {
   getTasks,
   isActiveTaskStatus,
 } from "@/features/tasks/server/tasks-service";
-import {
-  buildTaskAssigneeIdentity,
-  filterTasksForAssignee,
-} from "@/features/tasks/lib/task-assignee";
+
 import type { MeetingTranscriptInsight } from "@/features/meetings/types";
 import type { TranscriptRisk } from "@/features/meetings/lib/transcript-insight-schema";
 
@@ -72,9 +73,7 @@ function buildTaskFileName(task: { id: number; meetingSubject: string }) {
   return `Task_${task.id}_${safeSubject}.md`;
 }
 
-function getTaskSyncAssignee(user: Session["user"] | null | undefined) {
-  return buildTaskAssigneeIdentity(user);
-}
+
 
 export async function getOneDriveFileContentAction(itemId: string, fileName?: string) {
   const session = await requireDashboardSession();
@@ -111,10 +110,55 @@ export async function renameOneDriveItemAction(itemId: string, newName: string) 
   }
 }
 
-export async function updateOneDriveFileContentAction(itemId: string, content: string) {
+export async function updateOneDriveFileContentAction(itemId: string, content: string, fileName?: string) {
   const session = await requireDashboardSession();
   try {
     await updateOneDriveFileContent(session.accessToken, itemId, content);
+
+    if (fileName && fileName.startsWith("Task_")) {
+      const taskIdMatch = fileName.match(/^Task_(\d+)_/i);
+      const taskId = taskIdMatch ? Number(taskIdMatch[1]) : Number.NaN;
+
+      if (Number.isFinite(taskId)) {
+        const taskMatch = content.match(/^#\s+Task:\s+(.+)$/m);
+        const ownerMatch = content.match(/^\*\*Owner:\*\*\s+(.+)\s*$/m);
+        const statusMatch = content.match(/^\*\*Status:\*\*\s+(.+)\s*$/m);
+        const deadlineMatch = content.match(/^\*\*Deadline:\*\*\s+(.+)\s*$/m);
+        const notesMatch = content.match(/##\s+Notes\n([\s\S]*)$/);
+
+        const taskUpdate: Parameters<typeof updateTask>[1] = {};
+        
+        if (taskMatch) taskUpdate.task = taskMatch[1].trim();
+        
+        if (ownerMatch) {
+          const owner = ownerMatch[1].trim();
+          taskUpdate.owner = owner === "Unassigned" ? null : owner;
+        }
+        
+        if (statusMatch) {
+          const statusStr = statusMatch[1].trim().toLowerCase();
+          if (statusStr === "open") taskUpdate.status = "open";
+          else if (statusStr === "in progress") taskUpdate.status = "in_progress";
+          else if (statusStr === "done") taskUpdate.status = "done";
+          else if (statusStr === "dismissed") taskUpdate.status = "dismissed";
+        }
+        
+        if (deadlineMatch) {
+          const deadline = deadlineMatch[1].trim();
+          taskUpdate.deadlineText = deadline === "None" ? null : deadline;
+        }
+        
+        if (notesMatch) {
+          taskUpdate.notes = notesMatch[1].trim();
+        }
+
+        if (Object.keys(taskUpdate).length > 0) {
+          await updateTask(taskId, taskUpdate);
+          revalidatePath("/", "layout");
+        }
+      }
+    }
+
     return { success: true };
   } catch (error) {
     logErrorTrace("Error updating OneDrive file content", error, { itemId });
@@ -187,8 +231,7 @@ export async function syncAllToOneDriveAction(): Promise<SyncResult> {
 async function syncTasksToOneDriveAction(): Promise<SyncResult> {
   try {
     const session = await requireDashboardSession();
-    const assignee = getTaskSyncAssignee(session.user);
-    const tasks = filterTasksForAssignee(await getTasks(), assignee).filter((task) =>
+    const tasks = (await getTasks()).filter((task) =>
       isActiveTaskStatus(task.status)
     );
 

@@ -1,9 +1,5 @@
 import "server-only";
-import type { Session } from "next-auth";
 import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
-import {
-  buildRiskAssigneeIdentity,
-} from "@/features/risk-items/lib/risk-assignee";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
 import type { RiskItem, RawRiskItemRow, RiskItemStatus } from "@/features/risk-items/types";
@@ -70,50 +66,7 @@ export async function getRiskItems(): Promise<RiskItem[]> {
   return mapRiskRows(data as unknown as RawRiskItemRow[]);
 }
 
-export async function getRiskItemsForOwner(
-  user: Session["user"] | null | undefined
-): Promise<RiskItem[]> {
-  const assignee = buildRiskAssigneeIdentity(user);
 
-  if (assignee.aliases.length === 0) {
-    return [];
-  }
-
-  try {
-    const supabase = getSupabaseAdmin();
-    const orCondition = assignee.aliases
-      .map((alias) => `owner.ilike."${alias}"`)
-      .join(",");
-
-    const { data, error } = await supabase
-      .from("meeting_risk_analysis")
-      .select(RISK_SELECT)
-      .or(orCondition)
-      .order("id", { ascending: false });
-
-    if (error) {
-      logErrorTrace("Failed to fetch risk items for assignee from database", error);
-      return [];
-    }
-
-    if (!data) return [];
-
-    return mapRiskRows(data as unknown as RawRiskItemRow[]);
-  } catch (error) {
-    logErrorTrace("Failed to fetch risk items for assignee", error, {
-      displayName: assignee.displayName,
-      email: assignee.email,
-    });
-    return [];
-  }
-}
-
-export async function getActiveRiskItemsForOwner(
-  user: Session["user"] | null | undefined
-): Promise<RiskItem[]> {
-  const risks = await getRiskItemsForOwner(user);
-  return risks.filter((risk) => isActiveRiskStatus(risk.status));
-}
 
 export async function getRiskItemById(riskId: number): Promise<RiskItem | null> {
   const supabase = getSupabaseAdmin();
