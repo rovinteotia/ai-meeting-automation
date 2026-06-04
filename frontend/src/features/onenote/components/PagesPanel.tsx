@@ -41,15 +41,9 @@ export function PagesPanel({
   const [pendingDeletePage, setPendingDeletePage] = React.useState<OneNotePageSummary | null>(null);
   const [isCreatingPage, startCreatingPage] = React.useTransition();
   const [isDeletingPage, startDeletingPage] = React.useTransition();
-
-  // Optimistic local list — seeded from pages prop
-  const [localPages, setLocalPages] = React.useState<OneNotePageSummary[]>(pages);
-  const deletedPageIdsRef = React.useRef<Set<string>>(new Set());
-
-  // Sync with pages prop when it changes
-  React.useEffect(() => {
-    setLocalPages(pages.filter((p) => !deletedPageIdsRef.current.has(p.id)));
-  }, [pages]);
+  // Pages state is owned by the parent (NotebookDetailsView) via pagesCache.
+  // This component renders the pages prop directly and propagates mutations
+  // up through onPageCreated / onPageDeleted callbacks.
 
   const handleCreatePage = (title: string) => {
     if (!selectedSection || !title.trim() || isCreatingPage) {
@@ -70,13 +64,8 @@ export function PagesPanel({
       toast.success(`Page "${result.page?.title ?? title.trim()}" created.`);
       setIsCreateDialogOpen(false);
 
-      // Optimistic update: show the new page immediately.
+      // Notify the parent to add the new page to its pagesCache (single source of truth).
       if (result.page) {
-        setLocalPages((prev) =>
-          prev.some((p) => p.id === result.page!.id)
-            ? prev
-            : [...prev, result.page!]
-        );
         onPageCreated?.(result.page);
       }
     });
@@ -87,7 +76,7 @@ export function PagesPanel({
       return;
     }
 
-    const remainingPages = localPages.filter((page) => page.id !== pendingDeletePage.id);
+    const remainingPages = pages.filter((page) => page.id !== pendingDeletePage.id);
     const nextPageId =
       pendingDeletePage.id === selectedPage?.id
         ? (remainingPages[0]?.id ?? null)
@@ -106,10 +95,7 @@ export function PagesPanel({
       toast.success(`Page "${pendingDeletePage.title}" deleted.`);
       setPendingDeletePage(null);
 
-      // Optimistic removal: remove the deleted page immediately.
-      deletedPageIdsRef.current.add(pendingDeletePage.id);
-      setLocalPages((prev) => prev.filter((p) => p.id !== pendingDeletePage.id));
-      
+      // Notify the parent to remove the page from its pagesCache (single source of truth).
       onPageDeleted?.(pendingDeletePage.id);
 
       if (nextPageId) {
@@ -127,7 +113,7 @@ export function PagesPanel({
           <div>
             <h2 className="font-semibold">{selectedSection?.displayName ?? "Pages"}</h2>
             <p className="text-sm text-muted-foreground">
-              {selectedSection ? `${localPages.length} page${localPages.length === 1 ? "" : "s"}` : "Select a section first"}
+              {selectedSection ? `${pages.length} page${pages.length === 1 ? "" : "s"}` : "Select a section first"}
             </p>
           </div>
           <Button
@@ -156,8 +142,8 @@ export function PagesPanel({
                 title="Pages could not load"
                 description={pagesError}
               />
-            ) : localPages.length > 0 ? (
-              localPages.map((page) => {
+            ) : pages.length > 0 ? (
+              pages.map((page) => {
                 const isActive = page.id === selectedPage?.id;
 
                 return (

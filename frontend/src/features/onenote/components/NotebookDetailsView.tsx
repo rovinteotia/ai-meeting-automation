@@ -58,6 +58,14 @@ export function NotebookDetailsView({
     return {};
   });
 
+  // Stable refs for cache reads inside callbacks — avoids recreating stable
+  // callbacks every time a cache entry is added, which would otherwise cascade
+  // into popstate listener teardown/re-registration and unnecessary child re-renders.
+  const pagesCacheRef = React.useRef(pagesCache);
+  pagesCacheRef.current = pagesCache;
+  const pageContentCacheRef = React.useRef(pageContentCache);
+  pageContentCacheRef.current = pageContentCache;
+
   // Client-side errors state
   const [pagesErrors, setPagesErrors] = React.useState<Record<string, string | null>>(() => {
     if (selectedSection?.id && pagesError) {
@@ -161,7 +169,7 @@ export function NotebookDetailsView({
         if (targetPageId) {
           setActivePageId(targetPageId);
           updateUrl(sectionId, targetPageId);
-          if (!pageContentCache[targetPageId]) {
+          if (!pageContentCacheRef.current[targetPageId]) {
             fetchPageContent(targetPageId);
           }
         } else {
@@ -177,7 +185,8 @@ export function NotebookDetailsView({
         setIsLoadingPages(false);
       }
     },
-    [pageContentCache, fetchPageContent, updateUrl]
+    // pageContentCache intentionally omitted — read via ref to keep this callback stable.
+    [fetchPageContent, updateUrl]
   );
 
   // Selection actions
@@ -187,13 +196,14 @@ export function NotebookDetailsView({
       setActivePageId(null);
       updateUrl(sectionId, null);
 
-      const cached = pagesCache[sectionId];
+      // Read from refs so this callback stays stable across cache updates.
+      const cached = pagesCacheRef.current[sectionId];
       if (cached) {
         const firstPage = cached[0]?.id ?? null;
         if (firstPage) {
           setActivePageId(firstPage);
           updateUrl(sectionId, firstPage);
-          if (!pageContentCache[firstPage]) {
+          if (!pageContentCacheRef.current[firstPage]) {
             fetchPageContent(firstPage);
           }
         }
@@ -201,7 +211,8 @@ export function NotebookDetailsView({
         fetchPages(sectionId);
       }
     },
-    [pagesCache, pageContentCache, fetchPages, fetchPageContent, updateUrl]
+    // pagesCache / pageContentCache intentionally omitted — read via refs.
+    [fetchPages, fetchPageContent, updateUrl]
   );
 
   const selectPage = React.useCallback(
@@ -210,14 +221,18 @@ export function NotebookDetailsView({
       setActivePageId(pageId);
       updateUrl(sectionId, pageId);
 
-      if (!pageContentCache[pageId]) {
+      // Read from ref so this callback stays stable across cache updates.
+      if (!pageContentCacheRef.current[pageId]) {
         fetchPageContent(pageId);
       }
     },
-    [pageContentCache, fetchPageContent, updateUrl]
+    // pageContentCache intentionally omitted — read via ref.
+    [fetchPageContent, updateUrl]
   );
 
-  // Listen to browser Back/Forward navigation
+  // Listen to browser Back/Forward navigation.
+  // Reads caches from refs so the listener is never torn down and re-created
+  // on cache updates — only when the stable callbacks themselves change.
   React.useEffect(() => {
     const handlePopState = () => {
       const searchParams = new URLSearchParams(window.location.search);
@@ -226,10 +241,10 @@ export function NotebookDetailsView({
 
       if (section) {
         setActiveSectionId(section);
-        const cached = pagesCache[section];
+        const cached = pagesCacheRef.current[section];
         if (cached) {
           setActivePageId(page);
-          if (page && !pageContentCache[page]) {
+          if (page && !pageContentCacheRef.current[page]) {
             fetchPageContent(page);
           }
         } else {
@@ -240,21 +255,28 @@ export function NotebookDetailsView({
 
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, [pagesCache, pageContentCache, fetchPages, fetchPageContent]);
+  // pagesCache / pageContentCache intentionally omitted — read via refs.
+  }, [fetchPages, fetchPageContent]);
 
-  // Fetch pages automatically if not already cached and activeSectionId is set
+  // Fetch pages automatically if not already cached and activeSectionId is set.
+  // Reads from the ref so this effect does not re-run when the cache is populated
+  // (we only care about changes to activeSectionId, isLoadingPages, or activePageId).
   React.useEffect(() => {
-    if (activeSectionId && !pagesCache[activeSectionId] && !isLoadingPages) {
+    if (activeSectionId && !pagesCacheRef.current[activeSectionId] && !isLoadingPages) {
       fetchPages(activeSectionId, activePageId);
     }
-  }, [activeSectionId, pagesCache, isLoadingPages, fetchPages, activePageId]);
+  // pagesCache intentionally omitted — read via ref to avoid re-running on every page load.
+  }, [activeSectionId, isLoadingPages, fetchPages, activePageId]);
 
-  // Fetch page content automatically if not already cached and activePageId is set
+  // Fetch page content automatically if not already cached and activePageId is set.
+  // Reads from the ref so this effect does not re-run on every cache update —
+  // only when activePageId or isLoadingPageContent changes.
   React.useEffect(() => {
-    if (activePageId && !pageContentCache[activePageId] && !isLoadingPageContent) {
+    if (activePageId && !pageContentCacheRef.current[activePageId] && !isLoadingPageContent) {
       fetchPageContent(activePageId);
     }
-  }, [activePageId, pageContentCache, isLoadingPageContent, fetchPageContent]);
+  // pageContentCache intentionally omitted — read via ref to avoid re-running on every content load.
+  }, [activePageId, isLoadingPageContent, fetchPageContent]);
 
   // Optimistic handler callbacks
   const handleSectionCreated = React.useCallback(

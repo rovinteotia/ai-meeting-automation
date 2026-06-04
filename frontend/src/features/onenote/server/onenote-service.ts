@@ -12,6 +12,12 @@ import {
   getCachedOneNoteValue,
 } from "@/features/onenote/server/onenote-runtime-cache";
 import { OneNotePermissionError } from "@/features/onenote/server/onenote-errors";
+import {
+  trimDuplicatedTitleFromContent,
+  extractPlainTextFromOneNoteHtml,
+  buildSimpleOneNotePageHtml,
+  buildOneNoteBodyHtmlFromPlainText,
+} from "@/features/onenote/lib/onenote-parser";
 import type {
   CreateOneNoteNotebookInput,
   DeleteOneNoteNotebookInput,
@@ -84,13 +90,6 @@ function mapOneNotePage(page: OneNotePage): OneNotePageSummary {
     lastModifiedDateTime: page.lastModifiedDateTime ?? null,
   };
 }
-
-import {
-  trimDuplicatedTitleFromContent,
-  extractPlainTextFromOneNoteHtml,
-  buildSimpleOneNotePageHtml,
-  buildOneNoteBodyHtmlFromPlainText,
-} from "@/features/onenote/lib/onenote-parser";
 
 function getOneNoteCacheKey(
   scope: "notebooks" | "notebook" | "sections" | "pages" | "page-content",

@@ -121,8 +121,9 @@ export function NotebookWorkspaceView({
         ? prev
         : [...prev, notebook].sort((a, b) => a.displayName.localeCompare(b.displayName))
     );
-    fetchNotebooks(false);
-  }, [fetchNotebooks]);
+    // router.refresh() in the action hook re-hydrates the server prop;
+    // no additional client-side fetch is needed.
+  }, []);
 
   const handleNotebookRenamed = React.useCallback((updated: OneNoteNotebookSummary) => {
     setLocalNotebooks((prev) =>
@@ -130,14 +131,17 @@ export function NotebookWorkspaceView({
         .map((nb) => (nb.id === updated.id ? updated : nb))
         .sort((a, b) => a.displayName.localeCompare(b.displayName))
     );
-    fetchNotebooks(false);
-  }, [fetchNotebooks]);
+    // router.refresh() in the action hook re-hydrates the server prop;
+    // no additional client-side fetch is needed.
+  }, []);
 
   const handleNotebookDeleted = React.useCallback((notebookId: string) => {
     deletedIdsRef.current.add(notebookId);
     setLocalNotebooks((prev) => prev.filter((nb) => nb.id !== notebookId));
-    fetchNotebooks(false);
-  }, [fetchNotebooks]);
+    // Deletion uses only optimistic removal — no router.refresh() or extra
+    // fetch, because the Graph API cache still returns the deleted notebook
+    // for several minutes and would cause it to briefly reappear.
+  }, []);
 
   const notebookActions = useNotebookWorkspaceActions({
     onNotebookCreated: handleNotebookCreated,

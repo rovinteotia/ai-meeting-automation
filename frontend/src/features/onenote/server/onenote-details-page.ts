@@ -1,7 +1,6 @@
 import "server-only";
 
 import { notFound } from "next/navigation";
-import { unstable_noStore as noStore } from "next/cache";
 
 import { withDashboardSession } from "@/features/auth/server/session";
 import { OneNotePermissionError } from "@/features/onenote/server/onenote-errors";
@@ -38,8 +37,6 @@ export async function getNotebookDetailsPageData(
   sectionParam?: string,
   pageParam?: string
 ): Promise<NotebookDetailsPageData> {
-  noStore();
-
   return withDashboardSession(async (session) => {
     try {
       const [notebook, sections] = await Promise.all([
