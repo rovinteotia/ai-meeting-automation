@@ -8,6 +8,12 @@ import {
   ClipboardList,
   Loader2,
   UserRound,
+  AlignLeft,
+  Lightbulb,
+  ListTodo,
+  Scale,
+  ShieldAlert,
+  ArrowRightCircle,
 } from "lucide-react";
 import {
   Button,
@@ -81,13 +87,8 @@ export function TranscriptDialog({
               <p className="text-sm font-medium text-slate-600">Analyzing transcript with AI...</p>
             </div>
           ) : error ? (
-            <div className="rounded-xl border border-red-100 bg-red-50 p-6 text-sm text-red-700">
-              <p className="mb-1 font-bold">Could not process transcript</p>
-              <p>{error}</p>
-              <p className="mt-4 text-xs italic text-red-500">
-                Note: Transcripts are only available for meetings that were recorded and transcribed
-                in Microsoft Teams.
-              </p>
+            <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-12 text-center text-slate-500">
+              <p className="font-medium">Meeting has been cancelled or Transcript feature is not enabled</p>
             </div>
           ) : insight ? (
             <Tabs defaultValue={defaultTab} className="space-y-5">
@@ -119,7 +120,7 @@ export function TranscriptDialog({
 
               <TabsContent value="summary">
                 <div className="space-y-6">
-                  <InsightSection title="Summary">
+                  <InsightSection title="Summary" icon={AlignLeft}>
                     {rawSummary ? (
                       <p className="text-sm leading-7 text-slate-700">{rawSummary}</p>
                     ) : (
@@ -127,7 +128,7 @@ export function TranscriptDialog({
                     )}
                   </InsightSection>
 
-                  <InsightSection title="Key Points">
+                  <InsightSection title="Key Points" icon={Lightbulb}>
                     {speakerKeyPoints.length > 0 ? (
                       <ul className="space-y-3">
                         {speakerKeyPoints.map((item, index) => (
@@ -145,7 +146,7 @@ export function TranscriptDialog({
                     )}
                   </InsightSection>
 
-                  <InsightSection title="Decision Items">
+                  <InsightSection title="Decision Items" icon={Scale}>
                     {keyDecisions.length > 0 ? (
                       <ul className="space-y-3">
                         {keyDecisions.map((item, index) => (
@@ -163,7 +164,7 @@ export function TranscriptDialog({
                     )}
                   </InsightSection>
 
-                  <InsightSection title="Action Items">
+                  <InsightSection title="Action Items" icon={ListTodo}>
                     {actionItems.length > 0 ? (
                       <ul className="space-y-3">
                         {actionItems.map((item, index) => (
@@ -199,7 +200,7 @@ export function TranscriptDialog({
                     )}
                   </InsightSection>
 
-                  <InsightSection title="Risk Items">
+                  <InsightSection title="Risk Items" icon={ShieldAlert}>
                     {riskAnalysis.length > 0 ? (
                       <ul className="space-y-3">
                         {riskAnalysis.map((item, index) => (
@@ -231,7 +232,7 @@ export function TranscriptDialog({
                     )}
                   </InsightSection>
 
-                  <InsightSection title="Follow-Up Activities">
+                  <InsightSection title="Follow-Up Activities" icon={ArrowRightCircle}>
                     {followUpActivities.length > 0 ? (
                       <ul className="space-y-3">
                         {followUpActivities.map((item, index) => (
@@ -279,17 +280,21 @@ export function TranscriptDialog({
 
 function InsightSection({
   title,
+  icon: Icon = ClipboardList,
   children,
 }: {
   title: string;
+  icon?: React.ElementType;
   children: React.ReactNode;
 }) {
   return (
-    <section className="space-y-3">
-      <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-        <ClipboardList className="h-4 w-4 text-blue-600" />
+    <section className="space-y-4">
+      <h3 className="flex items-center gap-2.5 border-b border-slate-100 pb-2 text-lg font-bold tracking-tight text-slate-900">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50/80 text-blue-600 ring-1 ring-blue-100/50">
+          <Icon className="h-4 w-4" />
+        </div>
         {title}
-      </div>
+      </h3>
       {children}
     </section>
   );

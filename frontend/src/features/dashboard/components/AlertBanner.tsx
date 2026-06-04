@@ -6,19 +6,19 @@ import { Button } from "@/components/ui";
 
 interface AlertBannerProps {
   highRiskCount: number;
-  failedAnalysisCount: number;
+  unprocessedCount: number;
   onReview: () => void;
-  onReviewFailures: () => void;
+  onReviewUnprocessed: () => void;
 }
 
 export function AlertBanner({
   highRiskCount,
-  failedAnalysisCount,
+  unprocessedCount,
   onReview,
-  onReviewFailures,
+  onReviewUnprocessed,
 }: AlertBannerProps) {
   const [dismissed, setDismissed] = useState(false);
-  const hasAlerts = highRiskCount > 0 || failedAnalysisCount > 0;
+  const hasAlerts = highRiskCount > 0 || unprocessedCount > 0;
 
   if (!hasAlerts || dismissed) {
     return null;
@@ -32,8 +32,8 @@ export function AlertBanner({
           {highRiskCount > 0 ? (
             <p>{highRiskCount} high-severity risk(s) from recent meetings need attention</p>
           ) : null}
-          {failedAnalysisCount > 0 ? (
-            <p>{failedAnalysisCount} meeting analysis attempt(s) failed and can be retried</p>
+          {unprocessedCount > 0 ? (
+            <p>{unprocessedCount} meeting(s) remain unprocessed and can be retried</p>
           ) : null}
         </div>
       </div>
@@ -48,14 +48,14 @@ export function AlertBanner({
             Review risks &rarr;
           </Button>
         ) : null}
-        {failedAnalysisCount > 0 ? (
+        {unprocessedCount > 0 ? (
           <Button
             type="button"
             variant="ghost"
             className="h-8 rounded-md px-2 text-warning-foreground hover:bg-warning/20 hover:text-warning-foreground"
-            onClick={onReviewFailures}
+            onClick={onReviewUnprocessed}
           >
-            Review failures &rarr;
+            Review unprocessed &rarr;
           </Button>
         ) : null}
         <Button

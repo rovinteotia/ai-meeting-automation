@@ -1,5 +1,4 @@
 "use server";
-import "server-only";
 
 import { requireDashboardSession } from "@/features/auth/server/session";
 import {

@@ -55,60 +55,31 @@ export async function getNotebookDetailsPageData(
         ? sections.find((section) => section.id === sectionParam) ?? null
         : null;
       const selectedSection = preferredSection ?? sections[0] ?? null;
-      let pages: OneNotePageSummary[] = [];
-      let pagesError: string | null = null;
-      let selectedPage: OneNotePageSummary | null = null;
-      let selectedPageContent: OneNotePageContent | null = null;
-      let pageError: string | null = null;
 
-      if (selectedSection) {
-        try {
-          pages = await listOneNotePagesForSection(session.accessToken, selectedSection.id);
-
-          const preferredPage = pageParam
-            ? pages.find((page) => page.id === pageParam) ?? null
-            : null;
-          selectedPage = preferredPage ?? pages[0] ?? null;
-        } catch (error) {
-          pagesError = "We could not load pages for this section right now.";
-          logErrorTrace("getNotebookDetailsPageData pages failed", error, {
-            notebookId,
-            sectionId: selectedSection.id,
-            pageParam,
-          });
-        }
-      }
-
-      if (selectedPage) {
-        try {
-          selectedPageContent = await getOneNotePageContent(
-            session.accessToken,
-            selectedPage.id
-          );
-
-          if (!selectedPageContent) {
-            pageError = "The selected page could not be found.";
+      // We defer pages list and page content loading to the client to optimize performance,
+      // preventing sequential blocking Graph API requests (especially on transient timeouts)
+      // from blocking the initial page render.
+      const selectedPage: OneNotePageSummary | null = pageParam
+        ? {
+            id: pageParam,
+            title: "Loading...",
+            webUrl: null,
+            clientUrl: null,
+            createdDateTime: null,
+            lastModifiedDateTime: null,
           }
-        } catch (error) {
-          pageError = "We could not load this page right now.";
-          logErrorTrace("getNotebookDetailsPageData page failed", error, {
-            notebookId,
-            sectionId: selectedSection?.id ?? null,
-            pageId: selectedPage.id,
-          });
-        }
-      }
+        : null;
 
       return {
         notebook,
         sections,
-        pages,
+        pages: [],
         selectedSection,
         selectedPage,
-        selectedPageContent,
+        selectedPageContent: null,
         loadError: null,
-        pagesError,
-        pageError,
+        pagesError: null,
+        pageError: null,
       };
     } catch (error) {
       if (error instanceof OneNotePermissionError) {

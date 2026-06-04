@@ -16,7 +16,15 @@ export interface NotebookPageData {
   loadError: string | null;
 }
 
-export async function getNotebookPageData(): Promise<NotebookPageData> {
+export async function getNotebookPageData(defer = false): Promise<NotebookPageData> {
+  if (defer) {
+    return {
+      notebooks: [],
+      workspaceNotebookName: APP_CONFIG.ONENOTE_NOTEBOOK,
+      loadError: null,
+    };
+  }
+
   return withDashboardSession(async (session) => {
     try {
       const notebooks = await listOneNoteNotebooks(session.accessToken);

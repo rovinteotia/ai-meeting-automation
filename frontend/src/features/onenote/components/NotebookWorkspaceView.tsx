@@ -36,6 +36,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   Input,
+  Skeleton,
 } from "@/components/ui";
 import { buildNotebookDetailHref } from "@/features/onenote/lib/notebook-routes";
 import { formatRelativeTime } from "@/features/onenote/components/notebook-details.utils";
@@ -60,13 +61,59 @@ export function NotebookWorkspaceView({
   // them out when the server prop re-hydrates after router.refresh().
   const deletedIdsRef = React.useRef<Set<string>>(new Set());
 
-  // When the server prop updates (after router.refresh()), sync local state
-  // but keep filtering out any IDs we already deleted optimistically.
+  // Client-side loading and error states
+  const [isLoading, setIsLoading] = React.useState(() => notebooks.length === 0 && !loadError);
+  const [error, setError] = React.useState<string | null>(loadError);
+
+  // Sync server prop changes
   React.useEffect(() => {
-    setLocalNotebooks(
-      notebooks.filter((nb) => !deletedIdsRef.current.has(nb.id))
-    );
+    setError(loadError);
+  }, [loadError]);
+
+  // Sync local notebooks with server prop if they are loaded from server
+  React.useEffect(() => {
+    if (notebooks && notebooks.length > 0) {
+      setLocalNotebooks(
+        notebooks.filter((nb) => !deletedIdsRef.current.has(nb.id))
+      );
+    }
   }, [notebooks]);
+
+  // Fetch notebooks list client-side
+  const fetchNotebooks = React.useCallback((showSkeleton = false) => {
+    if (showSkeleton) {
+      setIsLoading(true);
+    }
+    fetch("/api/onenote/notebooks")
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Failed to load notebooks list.");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (data.loadError) {
+          setError(data.loadError);
+        } else {
+          setLocalNotebooks(
+            (data.notebooks || []).filter((nb: OneNoteNotebookSummary) => !deletedIdsRef.current.has(nb.id))
+          );
+        }
+      })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "Failed to load notebooks.");
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  }, []);
+
+  // Fetch notebooks on mount/initial load if notebooks list is empty
+  React.useEffect(() => {
+    if (notebooks.length === 0 && !loadError) {
+      fetchNotebooks(localNotebooks.length === 0);
+    }
+  }, [notebooks.length, loadError, fetchNotebooks]);
 
   const handleNotebookCreated = React.useCallback((notebook: OneNoteNotebookSummary) => {
     setLocalNotebooks((prev) =>
@@ -74,7 +121,8 @@ export function NotebookWorkspaceView({
         ? prev
         : [...prev, notebook].sort((a, b) => a.displayName.localeCompare(b.displayName))
     );
-  }, []);
+    fetchNotebooks(false);
+  }, [fetchNotebooks]);
 
   const handleNotebookRenamed = React.useCallback((updated: OneNoteNotebookSummary) => {
     setLocalNotebooks((prev) =>
@@ -82,12 +130,14 @@ export function NotebookWorkspaceView({
         .map((nb) => (nb.id === updated.id ? updated : nb))
         .sort((a, b) => a.displayName.localeCompare(b.displayName))
     );
-  }, []);
+    fetchNotebooks(false);
+  }, [fetchNotebooks]);
 
   const handleNotebookDeleted = React.useCallback((notebookId: string) => {
     deletedIdsRef.current.add(notebookId);
     setLocalNotebooks((prev) => prev.filter((nb) => nb.id !== notebookId));
-  }, []);
+    fetchNotebooks(false);
+  }, [fetchNotebooks]);
 
   const notebookActions = useNotebookWorkspaceActions({
     onNotebookCreated: handleNotebookCreated,
@@ -121,19 +171,28 @@ export function NotebookWorkspaceView({
         </Button>
       </div>
 
-      {loadError ? (
+      {error ? (
         <Card className="border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 shadow-sm">
-          {loadError}
+          {error}
         </Card>
       ) : null}
 
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-semibold tracking-tight">My Notebooks</h2>
-          <Badge variant="outline">{localNotebooks.length} total</Badge>
+          <Badge variant="outline">
+            {isLoading ? "..." : `${localNotebooks.length} total`}
+          </Badge>
         </div>
 
-        {localNotebooks.length > 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Skeleton className="h-[200px] w-full rounded-2xl" />
+            <Skeleton className="h-[200px] w-full rounded-2xl" />
+            <Skeleton className="h-[200px] w-full rounded-2xl" />
+            <Skeleton className="h-[200px] w-full rounded-2xl" />
+          </div>
+        ) : localNotebooks.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {localNotebooks.map((notebook) => (
               <NotebookCard

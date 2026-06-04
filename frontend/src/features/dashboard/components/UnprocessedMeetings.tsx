@@ -8,11 +8,11 @@ import { Button } from "@/components/ui";
 import { generateTranscriptAction } from "@/features/meetings/actions/transcript.action";
 import type { FailedAnalysis } from "@/features/dashboard/types";
 
-interface FailedAnalysesProps {
+interface UnprocessedMeetingsProps {
   failures: FailedAnalysis[];
 }
 
-export function FailedAnalyses({ failures }: FailedAnalysesProps) {
+export function UnprocessedMeetings({ failures }: UnprocessedMeetingsProps) {
   const router = useRouter();
   const [items, setItems] = useState(failures);
   const [retryingId, setRetryingId] = useState<string | null>(null);
@@ -46,12 +46,12 @@ export function FailedAnalyses({ failures }: FailedAnalysesProps) {
     <div className="rounded-2xl border bg-card/40 p-6 shadow-sm">
       <div className="mb-6 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">Failed Analyses</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">Unprocessed Meetings</h2>
           <p className="text-sm font-medium text-muted-foreground">
-            Meetings whose transcript analysis needs another attempt
+            Meetings that could not be analyzed automatically
           </p>
         </div>
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600 shadow-sm">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground shadow-sm">
           <AlertCircle className="h-6 w-6" />
         </div>
       </div>
@@ -59,7 +59,7 @@ export function FailedAnalyses({ failures }: FailedAnalysesProps) {
       {items.length === 0 ? (
         <div className="flex min-h-64 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed bg-muted/20 text-center text-muted-foreground">
           <ShieldCheck className="h-10 w-10 opacity-20" />
-          <p className="max-w-xs text-sm font-semibold">No failed meeting analyses need attention.</p>
+          <p className="max-w-xs text-sm font-semibold">No unprocessed meetings need attention.</p>
         </div>
       ) : (
         <div className="grid gap-4">
@@ -81,11 +81,10 @@ export function FailedAnalyses({ failures }: FailedAnalysesProps) {
                         <Calendar className="h-3 w-3" />
                         {formatDateTime(item.meetingStartTime)}
                       </span>
-                      <span>Failed {formatDateTime(item.failedAt)}</span>
                     </div>
                   </div>
-                  <p className="rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm leading-6 text-red-700">
-                    {item.error}
+                  <p className="rounded-lg border bg-muted/50 px-3 py-2 text-sm leading-6 text-muted-foreground">
+                    Meeting has been cancelled or Transcript feature is not enabled
                   </p>
                 </div>
 

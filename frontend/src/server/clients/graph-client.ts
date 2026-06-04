@@ -85,14 +85,47 @@ function getRetryDelayMs(res: Response | null, backoff: number): number {
   return baseDelay + Math.random() * 1000;
 }
 
+/** Maximum ms to wait for a single Graph API attempt before aborting. */
+const GRAPH_REQUEST_TIMEOUT_MS = 15_000;
+
+/**
+ * Merges a per-attempt timeout signal with any signal already present in
+ * `options`, so both the caller's cancellation and the timeout are respected.
+ */
+function buildSignalWithTimeout(
+  options: RequestInit,
+  timeoutMs: number
+): { signal: AbortSignal; cleanup: () => void } {
+  const controller = new AbortController();
+  const timerId = setTimeout(() => controller.abort(new DOMException("Graph API request timed out", "TimeoutError")), timeoutMs);
+  const cleanup = () => clearTimeout(timerId);
+
+  const callerSignal = options.signal instanceof AbortSignal ? options.signal : null;
+
+  // AbortSignal.any() merges multiple signals (Node 18.17+ / modern browsers).
+  if (callerSignal && typeof AbortSignal.any === "function") {
+    return { signal: AbortSignal.any([controller.signal, callerSignal]), cleanup };
+  }
+
+  // Fallback: propagate caller abort into our controller.
+  if (callerSignal) {
+    callerSignal.addEventListener("abort", () => controller.abort(callerSignal.reason), { once: true });
+  }
+
+  return { signal: controller.signal, cleanup };
+}
+
 export async function fetchGraphWithRetry(
   url: string,
   options: RequestInit,
   retries = 3,
   backoff = 2000
 ): Promise<Response> {
+  const { signal, cleanup } = buildSignalWithTimeout(options, GRAPH_REQUEST_TIMEOUT_MS);
+
   try {
-    const res = await fetch(url, options);
+    const res = await fetch(url, { ...options, signal });
+    cleanup();
 
     if (isGraphTransientStatus(res.status) && retries > 0) {
       const delay = getRetryDelayMs(res, backoff);
@@ -106,14 +139,30 @@ export async function fetchGraphWithRetry(
 
     return res;
   } catch (error) {
-    if (retries <= 0 || !isRetriableFetchError(error)) {
+    cleanup();
+
+    const isTimeout =
+      error instanceof DOMException &&
+      (error.name === "TimeoutError" || error.name === "AbortError") &&
+      error.message.includes("timed out");
+
+    if (isTimeout) {
+      console.warn(
+        `${APP_LOG_PREFIX} Graph API request timed out after ${GRAPH_REQUEST_TIMEOUT_MS}ms. Retrying... (${retries} retries left)`
+      );
+    }
+
+    // Propagate immediately if no retries left OR error is not retriable (and not our own timeout).
+    if (retries <= 0 || (!isTimeout && !isRetriableFetchError(error))) {
       throw error;
     }
 
     const delay = getRetryDelayMs(null, backoff);
-    console.warn(
-      `${APP_LOG_PREFIX} Graph fetch failed transiently. Retrying in ${Math.round(delay)}ms... (${retries} retries left)`
-    );
+    if (!isTimeout) {
+      console.warn(
+        `${APP_LOG_PREFIX} Graph fetch failed transiently. Retrying in ${Math.round(delay)}ms... (${retries} retries left)`
+      );
+    }
     await new Promise((resolve) => setTimeout(resolve, delay));
     return fetchGraphWithRetry(url, options, retries - 1, backoff * 1.5);
   }

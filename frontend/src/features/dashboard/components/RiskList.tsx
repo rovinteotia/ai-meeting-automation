@@ -1,9 +1,10 @@
-﻿"use client";
+"use client";
 
 import type { LucideIcon } from "lucide-react";
-import { AlertTriangle, AlertCircle, Info, ShieldCheck, Calendar } from "lucide-react";
+import { AlertTriangle, AlertCircle, Info, ShieldCheck, Calendar, Circle, PauseCircle, CheckCircle2, XCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { DetailedRisk, RiskCounts, RiskSeverityKey } from "@/features/dashboard/types";
+import type { RiskItemStatus } from "@/features/risk-items/types";
 import { cn } from "@/shared/utils/cn";
 
 interface RiskListProps {
@@ -120,28 +121,34 @@ export function RiskList({ risks, counts }: RiskListProps) {
                   tabRisks.map((risk) => (
                     <div
                       key={risk.id}
-                      className="group space-y-3 rounded-xl border bg-background p-5 transition-all hover:shadow-md"
+                      className="group flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-xl border bg-background p-5 transition-all hover:shadow-md"
                     >
-                      <div className="flex flex-col gap-2">
-                        <h3 className="text-base font-bold leading-tight text-foreground group-hover:text-primary transition-colors">
-                          {risk.risk}
-                        </h3>
-                        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-muted-foreground/70">
-                          <span className="flex items-center gap-1.5 rounded-lg bg-muted px-2 py-1 text-foreground">
-                            {risk.meetingSubject}
-                          </span>
-                          <span className="text-[10px] uppercase tracking-widest">
-                            Owner: {risk.owner || "Unassigned"}
-                          </span>
-                          <span className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
-                            <Calendar className="h-3 w-3 shrink-0" />
-                            {formatFetchedAt(risk.fetchedAt)}
-                          </span>
+                      <div className="flex flex-col gap-3 flex-1 min-w-0">
+                        <div className="flex flex-col gap-2">
+                          <h3 className="text-base font-bold leading-tight text-foreground group-hover:text-primary transition-colors">
+                            {risk.risk}
+                          </h3>
+                          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-muted-foreground/70">
+                            <span className="flex items-center gap-1.5 rounded-lg bg-muted px-2 py-1 text-foreground">
+                              {risk.meetingSubject}
+                            </span>
+                          </div>
                         </div>
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                          {risk.mitigation}
+                        </p>
                       </div>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
-                        {risk.mitigation}
-                      </p>
+
+                      <div className="flex flex-col md:items-end gap-2 shrink-0">
+                        <span className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground/80">
+                          Owner: {risk.owner || "Unassigned"}
+                        </span>
+                        <RiskStatusBadge status={risk.status} />
+                        <span className="flex items-center gap-1 text-[10px] uppercase tracking-widest font-bold text-muted-foreground/60">
+                          <Calendar className="h-3 w-3 shrink-0" />
+                          {formatFetchedAt(risk.fetchedAt)}
+                        </span>
+                      </div>
                     </div>
                   ))
                 )}
@@ -152,4 +159,39 @@ export function RiskList({ risks, counts }: RiskListProps) {
       </Tabs>
     </div>
   );
+}
+
+function RiskStatusBadge({ status }: { status: RiskItemStatus }) {
+  switch (status) {
+    case "open":
+      return (
+        <span className="flex items-center gap-1 rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-blue-700">
+          <Circle className="h-3 w-3" />
+          Open
+        </span>
+      );
+    case "in_progress":
+      return (
+        <span className="flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-amber-700">
+          <PauseCircle className="h-3 w-3" />
+          In Progress
+        </span>
+      );
+    case "done":
+      return (
+        <span className="flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-emerald-700">
+          <CheckCircle2 className="h-3 w-3" />
+          Done
+        </span>
+      );
+    case "dismissed":
+      return (
+        <span className="flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-slate-700">
+          <XCircle className="h-3 w-3" />
+          Dismissed
+        </span>
+      );
+    default:
+      return null;
+  }
 }

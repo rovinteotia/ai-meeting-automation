@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useState } from "react";
-import { AlertCircle, CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
+import { CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import type { MeetingTranscriptInsight, OutlookEvent } from "@/features/meetings/types";
 import {
@@ -88,12 +88,7 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
                 Processing
               </Badge>
             )}
-            {analysisStatus === "failed" && (
-              <Badge variant="secondary" className="border-red-200 bg-red-50 px-2 py-0.5 font-bold text-red-700 shadow-sm">
-                <AlertCircle className="h-3 w-3" />
-                Failed
-              </Badge>
-            )}
+
             {isToday && (
               <Badge variant="default" className="bg-blue-600 text-white shadow-sm font-bold">
                 Today

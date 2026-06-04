@@ -5,7 +5,7 @@ type RuntimeCacheEntry<T> = {
   promise: Promise<T>;
 };
 
-const ONENOTE_RUNTIME_CACHE_TTL_MS = 30 * 1000;
+const ONENOTE_RUNTIME_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 const oneNoteRuntimeCache = new Map<string, RuntimeCacheEntry<unknown>>();
 

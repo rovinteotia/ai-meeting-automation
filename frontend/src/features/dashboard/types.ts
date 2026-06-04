@@ -10,6 +10,7 @@ export interface KpiData {
 export type RiskCounts = Record<RiskSeverityKey, number>;
 
 import type { TaskStatus } from "@/features/tasks/types";
+import type { RiskItemStatus } from "@/features/risk-items/types";
 
 export interface PendingActionItem {
   id: string;
@@ -56,11 +57,12 @@ export interface DetailedRisk {
   mitigation: string;
   meetingSubject: string;
   owner: string | null;
+  status: RiskItemStatus;
   /** ISO-8601 timestamp when this risk was identified (DB created_at). */
   fetchedAt: string;
 }
 
-export type DashboardTab = "upcoming" | "analysed" | "risks" | "actions" | "failures";
+export type DashboardTab = "upcoming" | "analysed" | "risks" | "actions" | "unprocessed";
 
 export interface RiskSummary {
   counts: RiskCounts;

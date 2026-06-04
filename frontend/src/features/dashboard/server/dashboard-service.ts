@@ -234,6 +234,7 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
       severity,
       mitigation,
       owner,
+      status,
       created_at,
       insight:meeting_transcript_insights (
         subject
@@ -291,9 +292,7 @@ export async function fetchFailedAnalyses(): Promise<FailedAnalysis[]> {
  * @returns {Promise<{ items: PendingActionItem[]; totalCount: number; overdueCount: number }>}
  * Top three action items, total pending count, and overdue count.
  */
-export async function fetchPendingActionItems(
-  user: Session["user"] | null | undefined
-): Promise<ActionItemsSummary> {
+export async function fetchPendingActionItems(): Promise<ActionItemsSummary> {
   const tasks = await getActiveTasks();
   const items = tasks.map((task) => ({
     id: String(task.id),

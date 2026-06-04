@@ -9,6 +9,6 @@ export const metadata = createPageMetadata({
 });
 
 export default async function NotebookPage() {
-  const pageData = await getNotebookPageData();
+  const pageData = await getNotebookPageData(true);
   return <NotebookWorkspaceView {...pageData} />;
 }

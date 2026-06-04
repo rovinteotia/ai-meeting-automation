@@ -45,7 +45,7 @@ export function NotebookDetailsView({
 
   // In-memory client caches for pages list and page contents
   const [pagesCache, setPagesCache] = React.useState<Record<string, OneNotePageSummary[]>>(() => {
-    if (selectedSection?.id) {
+    if (selectedSection?.id && pages && pages.length > 0) {
       return { [selectedSection.id]: pages };
     }
     return {};
@@ -79,7 +79,7 @@ export function NotebookDetailsView({
 
   // Sync caches when server props change (e.g. on hard reload / first render)
   React.useEffect(() => {
-    if (selectedSection?.id) {
+    if (selectedSection?.id && pages && pages.length > 0) {
       setPagesCache((prev) => ({ ...prev, [selectedSection.id]: pages }));
       if (pagesError) {
         setPagesErrors((prev) => ({ ...prev, [selectedSection.id]: pagesError }));
@@ -242,6 +242,20 @@ export function NotebookDetailsView({
     return () => window.removeEventListener("popstate", handlePopState);
   }, [pagesCache, pageContentCache, fetchPages, fetchPageContent]);
 
+  // Fetch pages automatically if not already cached and activeSectionId is set
+  React.useEffect(() => {
+    if (activeSectionId && !pagesCache[activeSectionId] && !isLoadingPages) {
+      fetchPages(activeSectionId, activePageId);
+    }
+  }, [activeSectionId, pagesCache, isLoadingPages, fetchPages, activePageId]);
+
+  // Fetch page content automatically if not already cached and activePageId is set
+  React.useEffect(() => {
+    if (activePageId && !pageContentCache[activePageId] && !isLoadingPageContent) {
+      fetchPageContent(activePageId);
+    }
+  }, [activePageId, pageContentCache, isLoadingPageContent, fetchPageContent]);
+
   // Optimistic handler callbacks
   const handleSectionCreated = React.useCallback(
     (section: OneNoteSectionSummary) => {
@@ -369,7 +383,7 @@ export function NotebookDetailsView({
                 {loadError}
               </Card>
             ) : activeSection ? (
-              isLoadingPageContent ? (
+              isLoadingPages || isLoadingPageContent ? (
                 <div className="space-y-4">
                   <Skeleton className="h-8 w-1/3" />
                   <Skeleton className="h-4 w-full" />

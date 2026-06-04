@@ -37,7 +37,7 @@ export async function getDashboardPageData() {
       fetchUpcomingMeetingDelta(session.accessToken),
       fetchAnalysedMeetings(),
       fetchRiskCounts(),
-      fetchPendingActionItems(session.user),
+      fetchPendingActionItems(),
       fetchDetailedRisks(),
       fetchFailedAnalyses(),
     ]);

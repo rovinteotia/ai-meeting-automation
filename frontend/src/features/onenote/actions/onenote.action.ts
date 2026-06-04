@@ -1,5 +1,4 @@
 "use server";
-import "server-only";
 
 import { withDashboardSession } from "@/features/auth/server/session";
 import {

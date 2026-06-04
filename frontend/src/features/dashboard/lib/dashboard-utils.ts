@@ -6,6 +6,7 @@ import type {
   UpcomingMeeting,
 } from "@/features/dashboard/types";
 import type { OutlookEvent } from "@/features/meetings/types";
+import type { RiskItemStatus } from "@/features/risk-items/types";
 
 export interface DeltaResult {
   delta: string;
@@ -19,6 +20,7 @@ export interface RawDetailedRiskRow {
   mitigation: string;
   owner: string;
   created_at: string;
+  status: RiskItemStatus | null;
   insight: {
     subject: string;
   } | null;
@@ -59,7 +61,7 @@ function formatDelta(current: number, previous: number, noun = "from last week")
   };
 }
 
-export function getActionItemStatus(dueDate: string | null): PendingActionItem["status"] {
+export function getActionItemStatus(dueDate: string | null): PendingActionItem["deadlineStatus"] {
   if (!dueDate) {
     return "upcoming";
   }
@@ -119,6 +121,7 @@ export function mapDetailedRiskRow(row: RawDetailedRiskRow): DetailedRisk {
     meetingSubject: row.insight?.subject ?? "Unknown meeting",
     owner: row.owner,
     fetchedAt: row.created_at,
+    status: row.status ?? "open",
   };
 }
 

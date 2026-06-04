@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { AlertTriangle, CalendarDays, CheckCircle2, Sparkles } from "lucide-react";
@@ -8,7 +8,7 @@ import { KpiCard } from "@/features/dashboard/components/KpiCard";
 import { RiskList } from "@/features/dashboard/components/RiskList";
 import { UpcomingMeetings } from "@/features/dashboard/components/UpcomingMeetings";
 import { AnalysedMeetings } from "@/features/dashboard/components/AnalysedMeetings";
-import { FailedAnalyses } from "@/features/dashboard/components/FailedAnalyses";
+import { UnprocessedMeetings } from "@/features/dashboard/components/UnprocessedMeetings";
 import type {
   UpcomingMeeting,
   AnalysedMeeting,
@@ -50,9 +50,9 @@ export function DashboardView({
     <div className="space-y-10 pb-10">
       <AlertBanner 
         highRiskCount={risks.counts.high} 
-        failedAnalysisCount={failedAnalyses.length}
+        unprocessedCount={failedAnalyses.length}
         onReview={() => setActiveTab("risks")}
-        onReviewFailures={() => setActiveTab("failures")}
+        onReviewUnprocessed={() => setActiveTab("unprocessed")}
       />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -119,9 +119,9 @@ export function DashboardView({
           </div>
         )}
 
-        {activeTab === "failures" && (
+        {activeTab === "unprocessed" && (
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <FailedAnalyses failures={failedAnalyses} />
+            <UnprocessedMeetings failures={failedAnalyses} />
           </div>
         )}
       </div>
