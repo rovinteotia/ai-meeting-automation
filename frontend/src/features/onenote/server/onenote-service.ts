@@ -93,7 +93,7 @@ import {
 } from "@/features/onenote/lib/onenote-parser";
 
 function getOneNoteCacheKey(
-  scope: "notebooks" | "notebook" | "sections" | "pages",
+  scope: "notebooks" | "notebook" | "sections" | "pages" | "page-content",
   accessToken: string,
   entityId?: string
 ): string {
@@ -352,67 +352,78 @@ export async function getOneNotePageContent(
   accessToken: string,
   pageId: string
 ): Promise<OneNotePageContent | null> {
+  const cacheKey = getOneNoteCacheKey("page-content", accessToken, pageId);
+  const cachedValue = getCachedOneNoteValue<OneNotePageContent | null>(cacheKey);
+
+  if (cachedValue) {
+    return cachedValue;
+  }
+
   const metadataParams = new URLSearchParams({
     "$select": "id,title,createdDateTime,lastModifiedDateTime,links",
   });
   const metadataUrl = `${API.GRAPH_BASE_URL}/me/onenote/pages/${encodeURIComponent(pageId)}?${metadataParams.toString()}`;
   const contentUrl = `${API.GRAPH_BASE_URL}/me/onenote/pages/${encodeURIComponent(pageId)}/content`;
 
-  const [metadataRes, contentRes] = await Promise.all([
-    fetchGraphWithRetry(metadataUrl, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Accept: "application/json",
-      },
-      cache: "no-store",
-    }),
-    fetchGraphWithRetry(contentUrl, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Accept: "text/html, application/xhtml+xml",
-      },
-      cache: "no-store",
-    }),
-  ]);
+  const promise = (async () => {
+    const [metadataRes, contentRes] = await Promise.all([
+      fetchGraphWithRetry(metadataUrl, {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: "application/json",
+        },
+        cache: "no-store",
+      }),
+      fetchGraphWithRetry(contentUrl, {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: "text/html, application/xhtml+xml",
+        },
+        cache: "no-store",
+      }),
+    ]);
 
-  await assertGraphAuth(metadataRes);
-  await assertGraphAuth(contentRes);
-  throwIfOneNoteForbidden(metadataRes);
-  throwIfOneNoteForbidden(contentRes);
+    await assertGraphAuth(metadataRes);
+    await assertGraphAuth(contentRes);
+    throwIfOneNoteForbidden(metadataRes);
+    throwIfOneNoteForbidden(contentRes);
 
-  if (metadataRes.status === 404 || contentRes.status === 404) {
-    return null;
-  }
+    if (metadataRes.status === 404 || contentRes.status === 404) {
+      return null;
+    }
 
-  if (!metadataRes.ok) {
-    await throwGraphApiFailure(
-      `loading OneNote page metadata (${pageId})`,
-      metadataRes,
-      "load the OneNote page metadata"
-    );
-  }
+    if (!metadataRes.ok) {
+      await throwGraphApiFailure(
+        `loading OneNote page metadata (${pageId})`,
+        metadataRes,
+        "load the OneNote page metadata"
+      );
+    }
 
-  if (!contentRes.ok) {
-    await throwGraphApiFailure(
-      `loading OneNote page content (${pageId})`,
-      contentRes,
-      "load the OneNote page content"
-    );
-  }
+    if (!contentRes.ok) {
+      await throwGraphApiFailure(
+        `loading OneNote page content (${pageId})`,
+        contentRes,
+        "load the OneNote page content"
+      );
+    }
 
-  const [page, html] = await Promise.all([
-    metadataRes.json() as Promise<OneNotePage>,
-    contentRes.text(),
-  ]);
-  const summary = mapOneNotePage(page);
+    const [page, html] = await Promise.all([
+      metadataRes.json() as Promise<OneNotePage>,
+      contentRes.text(),
+    ]);
+    const summary = mapOneNotePage(page);
 
-  return {
-    ...summary,
-    contentText: trimDuplicatedTitleFromContent(
-      extractPlainTextFromOneNoteHtml(html),
-      summary.title
-    ),
-  };
+    return {
+      ...summary,
+      contentText: trimDuplicatedTitleFromContent(
+        extractPlainTextFromOneNoteHtml(html),
+        summary.title
+      ),
+    };
+  })();
+
+  return cacheOneNoteValue(cacheKey, promise);
 }
 
 export async function createOneNoteSection(
