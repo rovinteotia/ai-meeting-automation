@@ -239,16 +239,16 @@ This helps users stay organized and informed from a single workspace.
 
 # 6. Technology Stack
 
-| Layer          | Technology                    |
-| -------------- | ----------------------------- |
-| Frontend       | Next.js App Router            |
-| Authentication | Microsoft Authentication      |
-| Meeting Data   | Microsoft Graph API           |
-| AI Processing  | Cerebras API + Llama Model    |
-| Database       | Supabase                      |
-| File Storage   | Microsoft OneDrive            |
-| UI Framework   | React + Tailwind CSS          |
-| Backend APIs   | Next.js Server Actions / APIs |
+| Layer          | Technology                              |
+| -------------- | --------------------------------------- |
+| Frontend       | Next.js 16.2.4 (App Router)             |
+| UI Framework   | React 19 + Tailwind CSS 4               |
+| Authentication | Microsoft Authentication (NextAuth)     |
+| Meeting Data   | Microsoft Graph API                     |
+| AI Processing  | Cerebras API + Llama Model              |
+| Database       | Supabase                                |
+| File Storage   | Microsoft OneDrive                      |
+| Backend APIs   | Next.js Server Actions / APIs           |
 
 ---
 
@@ -301,7 +301,7 @@ Users can explore all meeting insights from the Workspace.AI dashboard.
 
 ### Meeting Conversation
 
-> “Rahul will prepare the client proposal by Friday and Priya will review the budget risks.”
+> "Rahul will prepare the client proposal by Friday and Priya will review the budget risks."
 
 ### Workspace.AI Automatically:
 
@@ -365,6 +365,7 @@ The current MVP includes:
 * action item extraction
 * meeting summary generation
 * project insights
+* Microsoft OneNote notebook integration
 * OneDrive Markdown integration
 * dashboard visualization
 * Supabase data storage
@@ -382,7 +383,7 @@ Potential future improvements include:
 * advanced project tracking
 * Slack / Jira integrations
 * multi-platform meeting support
-* real-time meeting analysis
+* real-time meeting analysis (live transcription and insight extraction during an active meeting, as opposed to post-meeting processing)
 
 ---
 
@@ -442,14 +443,13 @@ Show the architecture diagram and explain:
 Demonstrate:
 
 1. Login with Microsoft
-2. Dashboard overview
-3. Upcoming meetings
-4. Meeting analysis
-5. Generated summaries
-6. Action items
-7. Project section
-8. OneDrive files
-9. Markdown documentation
+2. Centralized Dashboard (Interactive tabs for upcoming, analyzed, risks, and tasks)
+3. Calendar View (Meeting schedules)
+4. Projects section (Project context and discussions)
+5. Dedicated Tasks page (Tracking action items, assignees, deadlines)
+6. Dedicated Risk Items page (Managing risks and severity levels)
+7. Microsoft OneNote Notebook Workspace (Browsing, creating, and editing notebooks, sections, and pages)
+8. OneDrive Integration (Managing Markdown transcripts, summaries, and documentation)
 
 ---
 
@@ -477,4 +477,3 @@ By combining Microsoft integrations, AI-powered transcript analysis, centralized
 * manage projects more intelligently
 
 Workspace.AI acts as a centralized meeting intelligence system designed for modern AI-driven productivity workflows.
- 

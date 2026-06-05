@@ -65,6 +65,7 @@ src/app/
 |   |-- notebook/
 |   |-- onedrive/
 |   |-- projects/
+|   |-- risk-items/
 |   |-- tasks/
 |   |-- error.tsx
 |   |-- layout.tsx
@@ -94,6 +95,7 @@ src/app/
 - `/onedrive/folder`
 - `/projects`
 - `/projects/[projectId]`
+- `/risk-items`
 - `/tasks`
 
 ### Current API Surface
@@ -124,6 +126,7 @@ src/features/
 |-- onedrive/
 |-- onenote/
 |-- projects/
+|-- risk-items/
 `-- tasks/
 ```
 
@@ -215,6 +218,81 @@ Current public action exports from the OneDrive barrel:
 - `updateOneDriveFileContentAction`
 - `deleteOneDriveItemAction`
 - `syncAllToOneDriveAction`
+
+### Meetings Feature
+
+The current Meetings module includes:
+
+```text
+src/features/meetings/
+|-- actions/transcript.action.ts
+|-- components/
+|   |-- CalendarLoadingView.tsx
+|   |-- CalendarView.tsx
+|   |-- DateFilterClient.tsx
+|   |-- MeetingCardClient.tsx
+|   |-- MeetingList.tsx
+|   `-- TranscriptDialog.tsx
+|-- lib/
+|   |-- date-filters.ts
+|   |-- meeting-time.ts
+|   |-- raw-transcript.ts
+|   |-- transcript-fallback.ts
+|   |-- transcript-filenames.ts
+|   |-- transcript-insight-normalization.test.ts
+|   |-- transcript-insight-normalization.ts
+|   `-- transcript-insight-schema.ts
+|-- server/
+|   |-- calendar-page.ts
+|   |-- meetings-service.ts
+|   |-- transcript-ai-provider.ts
+|   |-- transcript-insight-store.ts
+|   `-- transcript-service.ts
+`-- types.ts
+```
+
+This feature powers Microsoft Teams transcript integration, meeting date filtering, AI meeting transcript analysis (powered by OpenAI / Cerebras API and Llama model), transcript insight extraction, and calendar-page visualization.
+
+### Tasks Feature
+
+The current Tasks module includes:
+
+```text
+src/features/tasks/
+|-- actions/tasks.action.ts
+|-- components/
+|   |-- TaskList.tsx
+|   `-- TasksView.tsx
+|-- lib/
+|   |-- task-assignee.test.ts
+|   `-- task-assignee.ts
+|-- server/
+|   |-- tasks-page.ts
+|   `-- tasks-service.ts
+`-- types.ts
+```
+
+This feature handles tracking, displaying, and updating the status of AI-extracted meeting action items and assignees.
+
+### Risk Items Feature
+
+The current Risk Items module includes:
+
+```text
+src/features/risk-items/
+|-- actions/risk-items.action.ts
+|-- components/
+|   |-- RiskItemsList.tsx
+|   `-- RiskItemsView.tsx
+|-- lib/
+|   `-- risk-assignee.ts
+|-- server/
+|   |-- risk-items-page.ts
+|   `-- risk-items-service.ts
+`-- types.ts
+```
+
+This feature enables tracking and mitigating risks and blockers identified during AI meeting transcript analysis.
 
 ## Server Infrastructure
 
@@ -312,4 +390,4 @@ The migration history shows the current backend emphasis on transcript schema ev
 - OneDrive and OneNote both expose server-side services plus UI views, keeping Graph-facing code out of route files.
 - Shared infrastructure is intentionally small: most domain behavior lives under `src/features`.
 
-*Updated: 2026-05-20*
+*Updated: 2026-06-05*

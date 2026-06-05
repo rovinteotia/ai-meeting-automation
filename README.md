@@ -5,9 +5,11 @@ AI Meeting Automation is a Microsoft 365-focused workspace built with Next.js. I
 ## Current Status
 
 - Frontend runs from `frontend/` as a Next.js 16 App Router application.
-- Protected product areas currently available are `calendar`, `dashboard`, `notebook`, `onedrive`, `projects`, and `tasks`.
+- Protected product areas currently available are `calendar`, `dashboard`, `notebook`, `onedrive`, `projects`, `risk-items`, and `tasks`.
 - OneNote support includes notebook listing, notebook detail pages, section/page browsing, page creation/deletion, and in-app page editing.
 - OneDrive support includes folder views, file content preview/editing, rename/delete actions, and the public `syncAllToOneDriveAction` workflow for meetings and tasks.
+- Action Item tracking allows viewing and status updates for meeting follow-up tasks.
+- Risk Items tracking allows tracking project risks, blocker severity, and status.
 - Supabase is configured locally through the `supabase/` folder and SQL migrations.
 
 ## Tech Stack
@@ -32,7 +34,7 @@ AI Meeting Automation/
 |   |-- src/
 |   |   |-- app/              # App Router pages, layouts, route groups, API routes
 |   |   |-- components/       # Shared UI primitives and app shell pieces
-|   |   |-- features/         # Feature modules: auth, dashboard, meetings, onedrive, onenote, projects, tasks
+|   |   |-- features/         # Feature modules: auth, dashboard, meetings, onedrive, onenote, projects, risk-items, tasks
 |   |   |-- server/           # Shared server clients for Graph, OpenAI, Supabase
 |   |   |-- shared/           # Cross-cutting config, metadata, observability, utilities
 |   |   `-- types/            # Global type augmentations
@@ -118,6 +120,7 @@ From `frontend/`:
 - `/onedrive` and `/onedrive/folder` for synced file management
 - `/projects` and `/projects/[projectId]` for project discovery
 - `/tasks` for extracted action-item tracking
+- `/risk-items` for tracking project risks and blockers
 - `/api/auth/[...nextauth]` for authentication
 - `/api/onenote/...` for OneNote page and section operations
 
