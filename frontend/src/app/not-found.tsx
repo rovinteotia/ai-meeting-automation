@@ -1,5 +1,5 @@
-﻿import Link from "next/link";
-import { FullscreenMessage } from "@/components/feedback/FullscreenMessage";
+import Link from "next/link";
+import { FullscreenMessage } from "@/components/feedback";
 import { Button } from "@/components/ui";
 import { ROUTES } from "@/shared/config/constants";
 

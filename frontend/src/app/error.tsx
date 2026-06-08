@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { FullscreenMessage } from "@/components/feedback/FullscreenMessage";
+import { FullscreenMessage } from "@/components/feedback";
 import { Button } from "@/components/ui";
 
 export default function GlobalError({

@@ -12,7 +12,7 @@ import {
   GraphChatSchema,
   GraphCollectionResponseSchema,
 } from "@/features/projects/lib/project.schemas";
-import type { ChatMessageSnippet } from "@/features/projects/server/ai/service";
+import type { ChatMessageSnippet } from "@/features/projects/server/ai/classifier.service";
 import { mapMessageToSnippet } from "@/features/projects/server/graph/sanitizer";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import {

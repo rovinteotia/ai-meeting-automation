@@ -18,6 +18,7 @@ export const ROUTES = {
   TASKS: "/tasks",
   RISK_ITEMS: "/risk-items",
   NOTEBOOK: "/notebook",
+  /** @deprecated Use NOTEBOOK. Kept for backward compat with onenote notebook routes. */
   NOTEBOOK_DETAIL: "/notebook",
   ONEDRIVE: "/onedrive",
   ONEDRIVE_FOLDER: "/onedrive/folder",

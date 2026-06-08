@@ -13,6 +13,12 @@ import {
   sanitizeInsight,
 } from "@/features/meetings/lib/transcript-insight-normalization";
 
+/**
+ * Primary system prompt for transcript insight extraction (first pass).
+ *
+ * Prompt source of truth: prompts/meetings/transcript-insight-system.yaml
+ * — Edit the YAML file, then copy the `content:` block back here.
+ */
 const TRANSCRIPT_INSIGHT_SYSTEM_PROMPT = `You are an expert meeting intelligence assistant specializing in noisy, multilingual Microsoft Teams transcripts.
 
 The transcript you will receive is raw ASR (Automatic Speech Recognition) output. It may contain:
@@ -98,6 +104,13 @@ Action items must focus on assigned or committed tasks.
 Key decisions should include only finalized decisions.
 Risk Items should capture concrete concerns, blockers, dependencies, or quality risks discussed in the meeting.`;
 
+/**
+ * Fallback system prompt for transcript insight recovery (second pass).
+ * Used when the primary pass fails validation or produces no usable content.
+ *
+ * Prompt source of truth: prompts/meetings/transcript-insight-recovery.yaml
+ * — Edit the YAML file, then copy the `content:` block back here.
+ */
 const TRANSCRIPT_INSIGHT_RECOVERY_PROMPT = `You are a senior transcript recovery analyst. The transcript has already been cleaned once, but it may still contain ASR noise, partial sentences, speaker fragmentation, and multilingual wording.
 
 Your job is to salvage the useful business meaning from imperfect transcript text.
@@ -117,6 +130,10 @@ Important:
 - Never hallucinate owners, deadlines, or decisions
 - Return only valid JSON in the required schema`;
 
+/**
+ * Builds the user-turn message for transcript insight requests.
+ * Dynamic template source of truth: prompts/meetings/transcript-insight-user.yaml
+ */
 function buildTranscriptInsightPrompt(
   subject: string,
   startTime: string,

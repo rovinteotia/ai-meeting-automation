@@ -1,4 +1,4 @@
-import { ProtectedAppShell } from "@/components/layout/ProtectedAppShell";
+import { ProtectedAppShell } from "@/components/layout";
 
 export default function ProtectedLayout({
   children,

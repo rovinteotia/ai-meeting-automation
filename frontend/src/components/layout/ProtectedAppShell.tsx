@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { CenteredLoadingState } from "@/components/feedback/CenteredLoadingState";
+import { CenteredLoadingState } from "@/components/feedback";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { requireDashboardSession } from "@/features/auth/server/session";
 

@@ -1,5 +1,5 @@
 import "server-only";
-import type { ChatMessageSnippet, ProjectAnalysisInput } from "@/features/projects/server/ai/service";
+import type { ChatMessageSnippet, ProjectAnalysisInput } from "@/features/projects/server/ai/classifier.service";
 import type { ProjectKnowledgeContext } from "@/features/projects/server/analysis/knowledge.service";
 
 // ---------------------------------------------------------------------------
@@ -8,6 +8,12 @@ import type { ProjectKnowledgeContext } from "@/features/projects/server/analysi
 
 export const RECENT_ACTIVITY_WINDOW_DAYS = 14;
 
+/**
+ * System prompt for the project-classifier LLM call.
+ *
+ * Prompt source of truth: prompts/projects/project-classifier-system.yaml
+ * — Edit the YAML file, then copy the `content:` block back here.
+ */
 export const LLM_SYSTEM_PROMPT = `You classify Microsoft Teams group chats for a project dashboard.
 
 Privacy rule: never quote or reproduce raw chat messages. Return only derived project metadata.
@@ -122,9 +128,10 @@ export const BLOCKER_SUMMARY_RULES = [
 
 // ---------------------------------------------------------------------------
 // Prompt builder
+// User-turn template source of truth: prompts/projects/project-classifier-user.yaml
 // ---------------------------------------------------------------------------
 
-const EMPTY_KNOWLEDGE_CONTEXT: ProjectKnowledgeContext = {
+export const EMPTY_KNOWLEDGE_CONTEXT: ProjectKnowledgeContext = {
   sources: [],
   excerpts: [],
 };

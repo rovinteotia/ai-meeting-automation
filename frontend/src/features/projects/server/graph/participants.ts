@@ -1,6 +1,6 @@
 import "server-only";
 import type { GraphChatMember } from "@/features/projects/types";
-import type { ChatMessageSnippet } from "@/features/projects/server/ai/service";
+import type { ChatMessageSnippet } from "@/features/projects/server/ai/classifier.service";
 
 // ---------------------------------------------------------------------------
 // Participant helpers

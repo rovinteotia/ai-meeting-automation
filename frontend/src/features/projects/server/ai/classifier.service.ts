@@ -12,6 +12,7 @@ import {
   buildPrompt,
   getRecentActivityCutoff,
   LLM_SYSTEM_PROMPT,
+  EMPTY_KNOWLEDGE_CONTEXT,
 } from "@/features/projects/server/ai/prompt";
 import { buildFallbackProject } from "@/features/projects/server/analysis/heuristic.service";
 import { openai } from "@/server/clients/openai-client";
@@ -204,14 +205,6 @@ function buildProjectFromAnalysis(
   });
 }
 
-// ---------------------------------------------------------------------------
-// Public API
-// ---------------------------------------------------------------------------
-
-const EMPTY_KNOWLEDGE_CONTEXT: ProjectKnowledgeContext = {
-  sources: [],
-  excerpts: [],
-};
 
 export async function analyzeChatAsProject(
   input: ProjectAnalysisInput,
@@ -253,4 +246,3 @@ export async function analyzeChatAsProject(
 
   return buildFallbackProject(input, recentMessages, safeKnowledgeContext);
 }
-

@@ -1,4 +1,4 @@
-﻿import { ZodError } from "zod";
+import { ZodError } from "zod";
 import { reportObservabilityEvent } from "@/shared/observability/observability-reporting";
 
 type ErrorMetadata = Record<string, string | number | boolean | null | undefined>;

@@ -9,7 +9,7 @@ import { normalizeStoredProject } from "@/features/projects/lib/project-normaliz
 import { PROJECT_ANALYSIS_VERSION } from "@/shared/config/schema-versions";
 import {
   analyzeChatAsProject,
-} from "@/features/projects/server/ai/service";
+} from "@/features/projects/server/ai/classifier.service";
 import {
   cacheProjectAnalysis,
   getCachedProjectAnalysis,

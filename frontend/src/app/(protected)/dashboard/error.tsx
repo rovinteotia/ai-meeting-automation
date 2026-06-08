@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { AlertCircle, RefreshCcw } from "lucide-react";
-import { InlineErrorState } from "@/components/feedback/InlineErrorState";
+import { InlineErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui";
 
 export default function Error({
