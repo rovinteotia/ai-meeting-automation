@@ -33,7 +33,7 @@ AI Meeting Automation/
 |-- frontend/                 # Next.js application
 |   |-- src/
 |   |   |-- app/              # App Router pages, layouts, route groups, API routes
-|   |   |-- components/       # Shared UI primitives and app shell pieces
+|   |   |-- components/       # Shared UI primitives, app shell pieces, and barrel exports
 |   |   |-- features/         # Feature modules: auth, dashboard, meetings, onedrive, onenote, projects, risk-items, tasks
 |   |   |-- server/           # Shared server clients for Graph, OpenAI, Supabase
 |   |   |-- shared/           # Cross-cutting config, metadata, observability, utilities

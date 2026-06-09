@@ -109,9 +109,9 @@ src/app/
 
 ```text
 src/components/
-|-- feedback/                    # Loading, empty, inline error, and full-screen status states
-|-- layout/                      # Sidebar and protected shell components
-`-- ui/                          # Reusable UI primitives
+|-- feedback/                    # Loading, empty, inline error, full-screen status states, and barrel export
+|-- layout/                      # Sidebar, protected shell components, and barrel export
+`-- ui/                          # Reusable UI primitives and barrel export
 ```
 
 ## Feature Modules
@@ -253,6 +253,46 @@ src/features/meetings/
 
 This feature powers Microsoft Teams transcript integration, meeting date filtering, AI meeting transcript analysis (powered by OpenAI / Cerebras API and Llama model), transcript insight extraction, and calendar-page visualization.
 
+### Projects Feature
+
+The current Projects module includes:
+
+```text
+src/features/projects/
+|-- components/
+|   |-- ProjectDetailsView.tsx
+|   |-- ProjectsGallery.tsx
+|   |-- ProjectsLoadingView.tsx
+|   `-- ProjectsView.tsx
+|-- lib/
+|   |-- project-aggregator.ts
+|   |-- project-normalizer.ts
+|   |-- project-routes.ts
+|   |-- project-view.ts
+|   `-- project.schemas.ts
+|-- server/
+|   |-- ai/
+|   |   |-- classifier.service.ts
+|   |   |-- prompt.ts
+|   |   `-- schema.ts
+|   |-- analysis/
+|   |   |-- heuristic.service.ts
+|   |   `-- knowledge.service.ts
+|   |-- data/
+|   |   |-- cache.ts
+|   |   `-- store.ts
+|   |-- graph/
+|   |   |-- participants.ts
+|   |   |-- sanitizer.ts
+|   |   `-- service.ts
+|   |-- project-details-page.ts
+|   |-- projects-page.ts
+|   `-- projects-service.ts
+`-- types.ts
+```
+
+This feature powers project discovery, categorization via AI classification heuristics, Microsoft Graph integration for chat mapping, and detailed project views.
+
 ### Tasks Feature
 
 The current Tasks module includes:
@@ -390,4 +430,4 @@ The migration history shows the current backend emphasis on transcript schema ev
 - OneDrive and OneNote both expose server-side services plus UI views, keeping Graph-facing code out of route files.
 - Shared infrastructure is intentionally small: most domain behavior lives under `src/features`.
 
-*Updated: 2026-06-05*
+*Updated: 2026-06-08*
