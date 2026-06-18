@@ -182,7 +182,7 @@ Each task may include:
 * status
 * meeting reference
 
-This improves accountability and execution tracking across teams.
+This improves accountability and execution tracking across teams. Users can view and update the status of meeting follow-up tasks directly within the platform.
 
 ---
 
@@ -197,7 +197,7 @@ Users can:
 * review latest project context
 * understand ongoing discussions
 
-This creates a centralized project knowledge system.
+The system powers project discovery and categorization via AI classification heuristics, alongside Microsoft Graph integration for chat mapping. This creates a centralized project knowledge system.
 
 ---
 
@@ -219,11 +219,41 @@ Benefits of Markdown storage:
 * lightweight
 * version-friendly
 
-Users can directly manage files from the OneDrive integration screen.
+Users can directly manage files from the OneDrive integration screen, which includes folder views, file content preview and editing, rename/delete actions, and synchronized workflows for meetings and tasks.
 
 ---
 
-## 5.7 Productivity Dashboard
+## 5.7 Microsoft OneNote Integration
+
+Workspace.AI provides dedicated workspace management for Microsoft OneNote.
+
+Users can:
+
+* browse available notebooks and view details
+* navigate through sections and pages
+* create and delete notebook pages
+* edit OneNote pages directly in-app
+
+This tightly integrates meeting insights directly into established enterprise knowledge bases.
+
+---
+
+## 5.8 Risk Items Tracking
+
+The platform identifies potential project risks and blockers discussed during meetings.
+
+Users can track and mitigate these issues with details including:
+
+* risk description
+* severity levels
+* current status
+* meeting context
+
+This proactive tracking ensures potential blockers are managed before they impact project delivery.
+
+---
+
+## 5.9 Productivity Dashboard
 
 The dashboard provides a centralized overview of:
 
@@ -242,12 +272,12 @@ This helps users stay organized and informed from a single workspace.
 | Layer          | Technology                              |
 | -------------- | --------------------------------------- |
 | Frontend       | Next.js 16.2.4 (App Router)             |
-| UI Framework   | React 19 + Tailwind CSS 4               |
+| UI Framework   | React 19.2.4 + Tailwind CSS 4           |
 | Authentication | Microsoft Authentication (NextAuth)     |
 | Meeting Data   | Microsoft Graph API                     |
-| AI Processing  | Cerebras API + Llama Model              |
+| AI Processing  | Cerebras API + Llama Model / OpenAI SDK |
 | Database       | Supabase                                |
-| File Storage   | Microsoft OneDrive                      |
+| File Storage   | Microsoft OneDrive & Microsoft OneNote  |
 | Backend APIs   | Next.js Server Actions / APIs           |
 
 ---
@@ -362,11 +392,12 @@ The current MVP includes:
 * Microsoft login
 * Teams transcript fetching
 * AI meeting analysis
-* action item extraction
+* action item tracking and status updates
 * meeting summary generation
-* project insights
-* Microsoft OneNote notebook integration
-* OneDrive Markdown integration
+* project discovery and AI categorization
+* risk items and severity tracking
+* Microsoft OneNote workspace integration (browsing, creating, editing)
+* OneDrive file management and Markdown sync
 * dashboard visualization
 * Supabase data storage
 

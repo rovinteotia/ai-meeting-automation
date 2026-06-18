@@ -46,3 +46,7 @@ next-env.d.ts
 # *.sqlite3
 data/*.sqlite-shm
 data/*.sqlite-wal
+
+# AI Rules
+.cursorrules
+

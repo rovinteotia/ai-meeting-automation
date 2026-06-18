@@ -10,6 +10,7 @@ import {
   getMeetingTimeState,
 } from "@/features/meetings/lib/meeting-time";
 import { generateTranscriptAction } from "@/features/meetings/actions/transcript.action";
+import { logErrorTrace } from "@/shared/observability/error-trace";
 import { TranscriptDialog } from "./TranscriptDialog";
 
 interface MeetingCardClientProps {
@@ -57,7 +58,7 @@ export function MeetingCardClient({ meeting }: MeetingCardClientProps) {
       setError(result.error);
       setAnalysisStatus("failed");
     } catch (error: unknown) {
-      console.error("[FetchTranscript Error]", error);
+      logErrorTrace("FetchTranscript Error", error);
       setError(error instanceof Error ? error.message : "Failed to fetch transcript");
       setAnalysisStatus("failed");
     } finally {
