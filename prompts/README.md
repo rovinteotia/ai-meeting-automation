@@ -1,6 +1,6 @@
 # Prompts
 
-This directory contains all LLM prompt definitions used across the **AI Meeting Automation** project, stored as structured YAML files.
+This directory contains all LLM prompt definitions used across the **Workspace.AI** project, stored as structured YAML files.
 
 Each YAML file is the **single source of truth** for its prompt — the actual text embedded in TypeScript source files is derived directly from these definitions.
 

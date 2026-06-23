@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { CenteredLoadingState } from "@/components/feedback";
-import { Sidebar } from "@/components/layout/Sidebar";
+import { ClientAppShell } from "@/components/layout/ClientAppShell";
 import { requireDashboardSession } from "@/features/auth/server/session";
 
 interface ProtectedAppShellProps {
@@ -11,14 +11,9 @@ async function ProtectedShellContent({ children }: { children: React.ReactNode }
   const session = await requireDashboardSession();
 
   return (
-    <>
-      <Sidebar user={session.user} />
-      <main className="flex-1 overflow-y-auto">
-        <div className="container mx-auto max-w-[1400px] px-4 py-6 md:px-8">
-          {children}
-        </div>
-      </main>
-    </>
+    <ClientAppShell user={session.user}>
+      {children}
+    </ClientAppShell>
   );
 }
 

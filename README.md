@@ -1,6 +1,6 @@
-# AI Meeting Automation
+# Workspace.AI
 
-AI Meeting Automation is a Microsoft 365-focused workspace built with Next.js. It brings meeting analysis, task tracking, OneDrive sync, and OneNote workspace management into a single app backed by Supabase and Microsoft Graph.
+Workspace.AI is a Microsoft 365-focused workspace built with Next.js. It brings meeting analysis, task tracking, OneDrive sync, and OneNote workspace management into a single app backed by Supabase and Microsoft Graph.
 
 ## Current Status
 
@@ -28,12 +28,12 @@ AI Meeting Automation is a Microsoft 365-focused workspace built with Next.js. I
 ## Repository Layout
 
 ```text
-AI Meeting Automation/
+Workspace.AI/
 |-- documentation/            # Product and architecture documentation
 |-- frontend/                 # Next.js application
 |   |-- src/
 |   |   |-- app/              # App Router pages, layouts, route groups, API routes
-|   |   |-- components/       # Shared UI primitives, app shell pieces, and barrel exports
+|   |   |-- components/       # Shared UI primitives, Header, Sidebar, ClientAppShell, and barrel exports
 |   |   |-- features/         # Feature modules: auth, dashboard, meetings, onedrive, onenote, projects, risk-items, tasks
 |   |   |-- server/           # Shared server clients for Graph, OpenAI, Supabase
 |   |   |-- shared/           # Cross-cutting config, metadata, observability, utilities

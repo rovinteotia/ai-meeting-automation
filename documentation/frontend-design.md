@@ -1,5 +1,5 @@
 ---
-name: AI Meeting Automation
+name: Workspace.AI
 colors:
   background: "oklch(1 0 0)"
   foreground: "oklch(0.145 0 0)"
@@ -83,7 +83,7 @@ components:
 ---
 
 ## Brand & Style
-The design system for AI Meeting Automation is a clean, hyper-minimalist, monochrome aesthetic. It focuses heavily on structured data presentation and high contrast readability without the distraction of vivid colors. The brand feels professional, rigorous, and technical—much like an advanced internal tool or a premium developer dashboard.
+The design system for Workspace.AI is a clean, hyper-minimalist, monochrome aesthetic. It focuses heavily on structured data presentation and high contrast readability without the distraction of vivid colors. The brand feels professional, rigorous, and technical—much like an advanced internal tool or a premium developer dashboard.
 
 ## Colors
 The color palette is entirely based on a grayscale OKLCH scale. It relies on subtle contrast shifts rather than hue variations to convey hierarchy.

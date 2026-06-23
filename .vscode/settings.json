@@ -2,11 +2,7 @@
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
-    "package.json": "package-lock.json, yarn.lock, pnpm-lock.yaml, .npmrc",
-    "tsconfig.json": "tsconfig.*.json, env.d.ts, next-env.d.ts",
-    "*.env": "*.env, .env.*, .envrc, env.d.ts",
-    "next.config.ts": "postcss.config.*, tailwind.config.*, components.json, eslint.config.*, .eslintrc.*",
-    "next.config.js": "postcss.config.*, tailwind.config.*, components.json, eslint.config.*, .eslintrc.*",
+    "package.json": "package-lock.json, yarn.lock, pnpm-lock.yaml, .npmrc, tsconfig.*, next.config.*, postcss.config.*, tailwind.config.*, components.json, eslint.config.*, .eslintrc.*, vitest.config.*, knip.json, .cursorrules, .env*, .gitignore, .gitattributes, next-env.d.ts",
     "*.ts": "${capture}.js, ${capture}.d.ts, ${capture}.test.ts, ${capture}.spec.ts",
     "*.tsx": "${capture}.ts, ${capture}.js, ${capture}.css, ${capture}.module.css, ${capture}.test.tsx, ${capture}.spec.tsx",
     "*.js": "${capture}.js.map, ${capture}.min.js, ${capture}.d.ts",

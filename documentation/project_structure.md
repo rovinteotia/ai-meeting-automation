@@ -1,11 +1,11 @@
-# AI Meeting Automation - Project Structure
+# Workspace.AI - Project Structure
 
 This document reflects the current repository layout and the active frontend architecture in the workspace today.
 
 ## Repository Overview
 
 ```text
-AI Meeting Automation/
+Workspace.AI/
 |-- documentation/               # Product notes, architecture docs, screenshots, and videos
 |   |-- Application Photos/
 |   |-- Application Videos/
@@ -110,7 +110,7 @@ src/app/
 ```text
 src/components/
 |-- feedback/                    # Loading, empty, inline error, full-screen status states, and barrel export
-|-- layout/                      # Sidebar, protected shell components, and barrel export
+|-- layout/                      # Sidebar, Header, ClientAppShell, protected shell components, and barrel export
 `-- ui/                          # Reusable UI primitives and barrel export
 ```
 
@@ -430,4 +430,4 @@ The migration history shows the current backend emphasis on transcript schema ev
 - OneDrive and OneNote both expose server-side services plus UI views, keeping Graph-facing code out of route files.
 - Shared infrastructure is intentionally small: most domain behavior lives under `src/features`.
 
-*Updated: 2026-06-08*
+*Updated: 2026-06-23*

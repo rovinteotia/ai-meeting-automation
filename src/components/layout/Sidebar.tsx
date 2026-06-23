@@ -21,12 +21,13 @@ import { sidebarItems, type NavItem } from "@/components/layout/sidebar-config"
 
 interface SidebarProps {
   user?: Session["user"]
+  isCollapsed: boolean
+  onToggle: () => void
 }
 
-export function Sidebar({ user }: SidebarProps) {
+export function Sidebar({ user, isCollapsed, onToggle }: SidebarProps) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const [isCollapsed, setIsCollapsed] = React.useState(false)
 
   const userName = user?.name ?? "User"
   const userEmail = user?.email ?? ""
@@ -79,11 +80,6 @@ export function Sidebar({ user }: SidebarProps) {
         isCollapsed={isCollapsed}
         userName={userName}
         userEmail={userEmail}
-      />
-
-      <CollapseToggle
-        isCollapsed={isCollapsed}
-        onToggle={() => setIsCollapsed(!isCollapsed)}
       />
     </div>
   )
@@ -308,18 +304,5 @@ function SidebarFooter({
       )}
       {isCollapsed && user && <div className="mt-2 flex justify-center">{signOutButton}</div>}
     </div>
-  )
-}
-
-function CollapseToggle({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () => void }) {
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="absolute -right-3 top-20 z-10 h-6 w-6 rounded-full border bg-background shadow-md hover:bg-muted"
-      onClick={onToggle}
-    >
-      {isCollapsed ? <ChevronRight className="h-3 w-3" /> : <ChevronLeft className="h-3 w-3" />}
-    </Button>
   )
 }
