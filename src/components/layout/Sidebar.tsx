@@ -67,7 +67,7 @@ export function Sidebar({ user, isCollapsed, onToggle }: SidebarProps) {
               isCollapsed={isCollapsed}
               isActive={isItemActive(item)}
               defaultOpen={isItemOpenByRoute(item)}
-              onCollapsedOpen={() => setIsCollapsed(false)}
+              onCollapsedOpen={onToggle}
             />
           ))}
         </nav>
