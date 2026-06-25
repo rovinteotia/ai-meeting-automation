@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireDashboardSession } from "@/features/auth/server/session";
-import { buildTaskAssigneeIdentity, taskMatchesAssignee } from "@/features/tasks/lib/task-assignee";
+
 import { getTaskById, updateTask } from "@/features/tasks/server/tasks-service";
 import type { Task, TaskStatus } from "@/features/tasks/types";
 import { ROUTES } from "@/shared/config/constants";
@@ -45,10 +45,7 @@ async function assertEditableTask(
     return { error: "Task not found." as const };
   }
 
-  const assignee = buildTaskAssigneeIdentity(session.user);
-  if (!taskMatchesAssignee(existingTask.owner, assignee)) {
-    return { error: "You can only update tasks assigned to you." as const };
-  }
+
 
   return { existingTask };
 }

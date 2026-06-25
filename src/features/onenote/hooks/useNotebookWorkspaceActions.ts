@@ -20,6 +20,8 @@ interface UseNotebookWorkspaceActionsOptions {
   onNotebookDeleted?: (notebookId: string) => void;
 }
 
+export type UseNotebookWorkspaceActionsReturn = ReturnType<typeof useNotebookWorkspaceActions>;
+
 export function useNotebookWorkspaceActions(options: UseNotebookWorkspaceActionsOptions = {}) {
   const { onNotebookCreated, onNotebookRenamed, onNotebookDeleted } = options;
   const router = useRouter();

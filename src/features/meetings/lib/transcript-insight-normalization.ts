@@ -1,42 +1,18 @@
 import type { TranscriptInsight } from "@/features/meetings/lib/transcript-insight-schema";
+import {
+  coerceString,
+  tryParseJson,
+  isRecord,
+  normalizeText,
+  normalizeForComparison,
+  dedupeByText,
+} from "./transcript-insight-string-utils";
 
 const MAX_SPEAKER_KEY_POINTS = 8;
 const MAX_ACTION_ITEMS = 6;
 const MAX_DECISIONS = 5;
 const MAX_FOLLOW_UPS = 5;
 const MAX_RISKS = 5;
-
-function coerceString(value: unknown): string | undefined {
-  return typeof value === "string" ? value.trim() : undefined;
-}
-
-function tryParseJson(value: string): unknown {
-  try {
-    return JSON.parse(value);
-  } catch {
-    return value;
-  }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
-}
-
-function normalizeText(value: string): string {
-  return value
-    .replace(/\s+/g, " ")
-    .replace(/[â€œâ€]/g, '"')
-    .replace(/[â€˜â€™]/g, "'")
-    .trim();
-}
-
-function normalizeForComparison(value: string): string {
-  return normalizeText(value)
-    .toLocaleLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 function looksLikeStructuredPayloadText(value: string): boolean {
   const trimmed = value.trim();
@@ -46,6 +22,30 @@ function looksLikeStructuredPayloadText(value: string): boolean {
     normalizeForComparison(trimmed).includes("speaker key points") ||
     normalizeForComparison(trimmed).includes("action items")
   );
+}
+
+function looksLikeMeaningfulSummary(value: string): boolean {
+  const text = normalizeForComparison(value);
+  if (!text) {
+    return false;
+  }
+
+  const words = text.split(" ").filter(Boolean);
+  if (words.length < 12) {
+    return false;
+  }
+
+  if (looksLowSignal(value)) {
+    return false;
+  }
+
+  const repeatedPhrases = [
+    "vendor not identified",
+    "test it out on local",
+    "create an api for stored procedures",
+  ];
+  const repeatedMatches = repeatedPhrases.filter((phrase) => text.includes(phrase)).length;
+  return repeatedMatches < 3;
 }
 
 function looksLikeReadableSummary(value: string): boolean {
@@ -131,30 +131,6 @@ function looksLowSignal(value: string): boolean {
   return bannedFragments.some((fragment) => text.includes(fragment));
 }
 
-function looksLikeMeaningfulSummary(value: string): boolean {
-  const text = normalizeForComparison(value);
-  if (!text) {
-    return false;
-  }
-
-  const words = text.split(" ").filter(Boolean);
-  if (words.length < 12) {
-    return false;
-  }
-
-  if (looksLowSignal(value)) {
-    return false;
-  }
-
-  const repeatedPhrases = [
-    "vendor not identified",
-    "test it out on local",
-    "create an api for stored procedures",
-  ];
-  const repeatedMatches = repeatedPhrases.filter((phrase) => text.includes(phrase)).length;
-  return repeatedMatches < 3;
-}
-
 function cleanOwner(value: unknown): string | null {
   if (typeof value !== "string") {
     return null;
@@ -184,26 +160,6 @@ function cleanOptionalText(value: unknown): string | null {
 
   const cleaned = normalizeText(value);
   return cleaned && !looksLowSignal(cleaned) ? cleaned : null;
-}
-
-function dedupeByText<T>(items: T[], getText: (item: T) => string, limit: number): T[] {
-  const seen = new Set<string>();
-  const result: T[] = [];
-
-  for (const item of items) {
-    const key = normalizeForComparison(getText(item));
-    if (!key || seen.has(key)) {
-      continue;
-    }
-
-    seen.add(key);
-    result.push(item);
-    if (result.length >= limit) {
-      break;
-    }
-  }
-
-  return result;
 }
 
 function buildStructuredSummary(payload: {

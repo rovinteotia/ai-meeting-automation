@@ -5,16 +5,7 @@ import { useRouter } from "next/navigation"
 import { AlertCircle, CheckCircle2, RefreshCw } from "lucide-react"
 import { toast } from "sonner"
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import {
   deleteOneDriveItemAction,
   renameOneDriveItemAction,
@@ -30,15 +21,13 @@ import { APP_CONFIG } from "@/shared/config/constants"
 import { SyncRunSummary } from "./SyncRunSummary"
 import { FolderCard } from "./FolderCard"
 import { SelectedOneDriveFolderView } from "./SelectedOneDriveFolderView"
-
-interface FolderMeta {
-  id: string
-  name: string
-  lastModifiedDateTime: string
-  folder?: {
-    childCount?: number
-  }
-}
+import { RenameFolderDialog, DeleteFolderDialog } from "./OneDriveFolderDialogs"
+import {
+  formatRelativeTime,
+  getLatestFileDate,
+  getItemCount,
+  type FolderMeta,
+} from "./onedrive-folder-utils"
 
 interface OneDriveFolderViewProps {
   selectedFolder: SupportedOneDriveFolder | null
@@ -51,34 +40,6 @@ interface OneDriveFolderViewProps {
     tasks: FolderMeta | null
   }
   latestSyncRun: OneDriveSyncRun | null
-}
-
-function formatRelativeTime(dateString?: string): string {
-  if (!dateString) return "Not synced"
-
-  const date = new Date(dateString)
-  const now = new Date()
-  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000)
-
-  if (diffInSeconds < 60) return "Just now"
-  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`
-  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`
-  if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`
-
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" })
-}
-
-function getLatestFileDate(files: OneDriveItem[]): string | undefined {
-  if (files.length === 0) return undefined
-
-  const dates = files
-    .map((file) => file.lastModifiedDateTime)
-    .filter(Boolean)
-    .map((date) => new Date(date).getTime())
-
-  if (dates.length === 0) return undefined
-
-  return new Date(Math.max(...dates)).toISOString()
 }
 
 export function OneDriveFolderView({
@@ -132,7 +93,6 @@ export function OneDriveFolderView({
           const parts = []
           if (uploaded > 0) parts.push(`${uploaded} uploaded`)
           if (deleted > 0) parts.push(`${deleted} cleaned up`)
-
           toast.success(`Sync complete: ${parts.join(" & ") || "No changes needed"}`, {
             icon: <CheckCircle2 className="h-4 w-4" />,
           })
@@ -189,11 +149,6 @@ export function OneDriveFolderView({
     }
   }
 
-  const getItemCount = (files: OneDriveItem[], meta: FolderMeta | null) =>
-    files.length > 0
-      ? files.filter((file) => file.name.endsWith(".md")).length
-      : meta?.folder?.childCount ?? 0
-
   if (selectedFolder) {
     return (
       <SelectedOneDriveFolderView
@@ -238,10 +193,7 @@ export function OneDriveFolderView({
               getLatestFileDate(summaryFiles) || folderMetadata.summaries?.lastModifiedDateTime
             )}
             onClick={() => setSelectedFolder(APP_CONFIG.ONEDRIVE_FOLDER)}
-            onRename={(id, name) => {
-              setRenameItem({ id, name })
-              setNewName(name)
-            }}
+            onRename={(id, name) => { setRenameItem({ id, name }); setNewName(name) }}
             onDelete={(id) => setDeleteItemId(id)}
           />
           <FolderCard
@@ -252,10 +204,7 @@ export function OneDriveFolderView({
               getLatestFileDate(transcriptFiles) || folderMetadata.transcripts?.lastModifiedDateTime
             )}
             onClick={() => setSelectedFolder(APP_CONFIG.TRANSCRIPTS_FOLDER)}
-            onRename={(id, name) => {
-              setRenameItem({ id, name })
-              setNewName(name)
-            }}
+            onRename={(id, name) => { setRenameItem({ id, name }); setNewName(name) }}
             onDelete={(id) => setDeleteItemId(id)}
           />
           <FolderCard
@@ -266,63 +215,27 @@ export function OneDriveFolderView({
               getLatestFileDate(taskFiles) || folderMetadata.tasks?.lastModifiedDateTime
             )}
             onClick={() => setSelectedFolder(APP_CONFIG.TASKS_FOLDER)}
-            onRename={(id, name) => {
-              setRenameItem({ id, name })
-              setNewName(name)
-            }}
+            onRename={(id, name) => { setRenameItem({ id, name }); setNewName(name) }}
             onDelete={(id) => setDeleteItemId(id)}
           />
         </div>
       </section>
 
-      <Dialog open={!!renameItem} onOpenChange={(open) => !open && setRenameItem(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Rename Folder</DialogTitle>
-            <DialogDescription>
-              Enter a new name for the folder. This will also update the folder name in OneDrive.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-4">
-            <Input
-              value={newName}
-              onChange={(event) => setNewName(event.target.value)}
-              placeholder="New folder name"
-              autoFocus
-            />
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setRenameItem(null)}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleRename}
-              disabled={isProcessing || !newName.trim() || newName === renameItem?.name}
-            >
-              {isProcessing ? "Renaming..." : "Rename"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <RenameFolderDialog
+        renameItem={renameItem}
+        newName={newName}
+        isProcessing={isProcessing}
+        onNewNameChange={setNewName}
+        onClose={() => setRenameItem(null)}
+        onConfirm={handleRename}
+      />
 
-      <Dialog open={!!deleteItemId} onOpenChange={(open) => !open && setDeleteItemId(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Delete Folder</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete this folder? This action will remove the folder and all its contents from OneDrive and cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteItemId(null)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={isProcessing}>
-              {isProcessing ? "Deleting..." : "Delete Permanently"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <DeleteFolderDialog
+        deleteItemId={deleteItemId}
+        isProcessing={isProcessing}
+        onClose={() => setDeleteItemId(null)}
+        onConfirm={handleDelete}
+      />
     </div>
   )
 }
