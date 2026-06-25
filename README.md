@@ -126,9 +126,7 @@ From `frontend/`:
 
 ## Feature Entry Points
 
-- `frontend/src/features/onenote/index.ts` exposes only server-safe notebook loaders, OneNote actions, and types.
-- `frontend/src/features/onenote/index.client.ts` exposes the current OneNote client components plus `useNotebookSelection`.
-- `frontend/src/features/onedrive/index.ts` exposes the current OneDrive page loader, file actions, `syncAllToOneDriveAction`, service helpers, and types.
+Features are modularized into internal sub-directories (`actions/`, `components/`, `lib/`, `server/`). They expose their functionality directly rather than through barrel exports to ensure strict client/server separation.
 
 ## Documentation
 

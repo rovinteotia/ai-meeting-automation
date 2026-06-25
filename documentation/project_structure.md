@@ -141,9 +141,7 @@ features/<feature>/
 |-- hooks/                       # Client hooks when needed
 |-- lib/                         # Feature-specific helpers and schemas
 |-- server/                      # Feature data loaders and service integrations
-|-- index.ts                     # Server-safe barrel
-|-- index.client.ts              # Client-safe barrel when needed
-`-- types.ts
+`-- types.ts                     # Feature types
 ```
 
 ### OneNote Feature
@@ -152,44 +150,47 @@ The current OneNote module includes:
 
 ```text
 src/features/onenote/
-|-- actions/onenote.action.ts
+|-- actions/
+|   |-- onenote-action-errors.ts
+|   |-- onenote-notebook.action.ts
+|   |-- onenote-page.action.ts
+|   `-- onenote.action.ts
 |-- components/
 |   |-- CreatePageDialog.tsx
 |   |-- DeletePageDialog.tsx
+|   |-- EmptyNotebookState.tsx
+|   |-- NotebookCard.tsx
 |   |-- NotebookDetailsView.tsx
+|   |-- NotebookDialogs.tsx
 |   |-- NotebookWorkspaceView.tsx
 |   |-- PageEditor.tsx
 |   |-- PagesPanel.tsx
 |   |-- SectionsPanel.tsx
 |   `-- notebook-details.utils.ts
-|-- hooks/useNotebookSelection.ts
+|-- hooks/
+|   |-- useNotebookDetailsState.ts
+|   `-- useNotebookWorkspaceActions.ts
 |-- lib/
+|   |-- notebook-routes.test.ts
 |   |-- notebook-routes.ts
 |   |-- onenote-detail-schema.ts
-|   `-- onenote-notebook-schema.ts
+|   |-- onenote-notebook-schema.test.ts
+|   |-- onenote-notebook-schema.ts
+|   `-- onenote-parser.ts
 |-- server/
 |   |-- onenote-details-page.ts
 |   |-- onenote-errors.ts
+|   |-- onenote-mappers.ts
+|   |-- onenote-notebook-service.ts
+|   |-- onenote-page-service.ts
 |   |-- onenote-page.ts
 |   |-- onenote-runtime-cache.ts
+|   |-- onenote-section-service.ts
 |   `-- onenote-service.ts
-|-- index.client.ts
-|-- index.ts
 `-- types.ts
 ```
 
 This feature currently powers notebook listing, notebook detail pages, section/page navigation, page editing, and page creation/deletion flows.
-
-Current client barrel exports:
-
-- `CreatePageDialog`
-- `DeletePageDialog`
-- `NotebookDetailsView`
-- `NotebookWorkspaceView`
-- `PageEditor`
-- `PagesPanel`
-- `SectionsPanel`
-- `useNotebookSelection`
 
 ### OneDrive Feature
 
@@ -197,27 +198,58 @@ The current OneDrive module includes:
 
 ```text
 src/features/onedrive/
-|-- actions/onedrive.action.ts
+|-- actions/
+|   |-- onedrive-meeting-sync.action.ts
+|   |-- onedrive-task-sync.action.ts
+|   `-- onedrive.action.ts
 |-- components/
 |   |-- FileContentSheet.tsx
-|   `-- OneDriveFolderView.tsx
-|-- lib/folders.ts
+|   |-- FolderCard.tsx
+|   |-- OneDriveFolderDialogs.tsx
+|   |-- OneDriveFolderView.tsx
+|   |-- SelectedOneDriveFolderView.tsx
+|   |-- SyncRunSummary.tsx
+|   `-- onedrive-folder-utils.ts
+|-- lib/
+|   |-- folders.test.ts
+|   `-- folders.ts
 |-- server/
 |   |-- onedrive-page.ts
-|   `-- onedrive-service.ts
-|-- index.ts
+|   |-- onedrive-service.ts
+|   `-- onedrive-sync-store.ts
 `-- types.ts
 ```
 
 This feature currently handles folder views, file reading/updating, rename/delete actions, and sync operations for meetings and tasks.
 
-Current public action exports from the OneDrive barrel:
+### Dashboard Feature
 
-- `getOneDriveFileContentAction`
-- `renameOneDriveItemAction`
-- `updateOneDriveFileContentAction`
-- `deleteOneDriveItemAction`
-- `syncAllToOneDriveAction`
+The current Dashboard module includes:
+
+```text
+src/features/dashboard/
+|-- components/
+|   |-- ActionItemsPreview.tsx
+|   |-- AlertBanner.tsx
+|   |-- AnalysedMeetingCard.tsx
+|   |-- AnalysedMeetings.tsx
+|   |-- DashboardView.tsx
+|   |-- KpiCard.tsx
+|   |-- RiskList.tsx
+|   |-- UnprocessedMeetings.tsx
+|   `-- UpcomingMeetings.tsx
+|-- lib/
+|   `-- dashboard-utils.ts
+|-- server/
+|   |-- dashboard-db-service.ts
+|   |-- dashboard-graph-service.ts
+|   |-- dashboard-page.ts
+|   |-- dashboard-service.ts
+|   `-- dashboard-tasks-service.ts
+`-- types.ts
+```
+
+This feature provides an overview of action items, risks, and meeting analyses.
 
 ### Meetings Feature
 
@@ -225,14 +257,17 @@ The current Meetings module includes:
 
 ```text
 src/features/meetings/
-|-- actions/transcript.action.ts
+|-- actions/
+|   `-- transcript.action.ts
 |-- components/
 |   |-- CalendarLoadingView.tsx
 |   |-- CalendarView.tsx
 |   |-- DateFilterClient.tsx
 |   |-- MeetingCardClient.tsx
 |   |-- MeetingList.tsx
-|   `-- TranscriptDialog.tsx
+|   |-- TranscriptDialog.tsx
+|   |-- TranscriptDialogHelpers.tsx
+|   `-- TranscriptSummaryTab.tsx
 |-- lib/
 |   |-- date-filters.ts
 |   |-- meeting-time.ts
@@ -241,11 +276,17 @@ src/features/meetings/
 |   |-- transcript-filenames.ts
 |   |-- transcript-insight-normalization.test.ts
 |   |-- transcript-insight-normalization.ts
-|   `-- transcript-insight-schema.ts
+|   |-- transcript-insight-schema.ts
+|   `-- transcript-insight-string-utils.ts
 |-- server/
 |   |-- calendar-page.ts
 |   |-- meetings-service.ts
+|   |-- transcript-ai-parser.ts
+|   |-- transcript-ai-prompts.ts
 |   |-- transcript-ai-provider.ts
+|   |-- transcript-db.ts
+|   |-- transcript-fetcher.ts
+|   |-- transcript-insight-mappers.ts
 |   |-- transcript-insight-store.ts
 |   `-- transcript-service.ts
 `-- types.ts
@@ -265,8 +306,11 @@ src/features/projects/
 |   |-- ProjectsLoadingView.tsx
 |   `-- ProjectsView.tsx
 |-- lib/
+|   |-- project-aggregator-utils.ts
+|   |-- project-aggregator.test.ts
 |   |-- project-aggregator.ts
 |   |-- project-normalizer.ts
+|   |-- project-routes.test.ts
 |   |-- project-routes.ts
 |   |-- project-view.ts
 |   `-- project.schemas.ts
@@ -286,6 +330,8 @@ src/features/projects/
 |   |   |-- sanitizer.ts
 |   |   `-- service.ts
 |   |-- project-details-page.ts
+|   |-- projects-analyzer.ts
+|   |-- projects-cache-resolver.ts
 |   |-- projects-page.ts
 |   `-- projects-service.ts
 `-- types.ts
@@ -299,13 +345,16 @@ The current Tasks module includes:
 
 ```text
 src/features/tasks/
-|-- actions/tasks.action.ts
+|-- actions/
+|   `-- tasks.action.ts
 |-- components/
+|   |-- TaskEditDialog.tsx
 |   |-- TaskList.tsx
 |   `-- TasksView.tsx
 |-- lib/
 |   |-- task-assignee.test.ts
-|   `-- task-assignee.ts
+|   |-- task-assignee.ts
+|   `-- task-list-utils.tsx
 |-- server/
 |   |-- tasks-page.ts
 |   `-- tasks-service.ts
@@ -320,12 +369,15 @@ The current Risk Items module includes:
 
 ```text
 src/features/risk-items/
-|-- actions/risk-items.action.ts
+|-- actions/
+|   `-- risk-items.action.ts
 |-- components/
+|   |-- RiskEditDialog.tsx
 |   |-- RiskItemsList.tsx
 |   `-- RiskItemsView.tsx
 |-- lib/
-|   `-- risk-assignee.ts
+|   |-- risk-assignee.ts
+|   `-- risk-items-utils.tsx
 |-- server/
 |   |-- risk-items-page.ts
 |   `-- risk-items-service.ts
@@ -425,7 +477,7 @@ The migration history shows the current backend emphasis on transcript schema ev
 ## Notes on the Current Architecture
 
 - The repo is feature-first rather than layer-first.
-- App Router pages are thin entrypoints that delegate to feature barrels and feature server loaders.
+- App Router pages are thin entrypoints that delegate to feature components, actions, and server loaders directly.
 - OneNote currently has the most explicit internal modularization, including client hooks, detail schemas, and runtime caching.
 - OneDrive and OneNote both expose server-side services plus UI views, keeping Graph-facing code out of route files.
 - Shared infrastructure is intentionally small: most domain behavior lives under `src/features`.
