@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 const NullableTrimmedString = z.string().trim().max(120).nullable().optional().default(null);
-const NullableIsoDateTime = z.string().trim().datetime().nullable().optional().default(null);
+const NullableIsoDateTime = z.string().trim().datetime().nullable().optional().catch(null);
 
 const TranscriptActionItemSchema = z.object({
-  task: z.string().trim().min(1).max(300),
+  task: z.string().trim().min(1).max(300).catch("Unspecified task"),
   owner: NullableTrimmedString,
   deadline_text: z.string().trim().max(120).nullable().optional().default(null),
   deadline_iso: NullableIsoDateTime,

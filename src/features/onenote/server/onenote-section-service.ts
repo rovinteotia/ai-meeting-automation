@@ -89,6 +89,14 @@ export async function createOneNoteSection(
   await assertGraphAuth(res);
   throwIfOneNoteForbidden(res);
 
+  if (res.status === 409) {
+    const existingSections = await listOneNoteSections(accessToken, input.notebookId);
+    const existingSection = existingSections.find((s) => s.displayName === input.displayName);
+    if (existingSection) {
+      return existingSection;
+    }
+  }
+
   if (!res.ok) {
     await throwGraphApiFailure(
       `creating OneNote section (${input.displayName})`,

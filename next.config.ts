@@ -1,6 +1,5 @@
 import path from "node:path";
 import type { NextConfig } from "next";
-
 const SECURITY_HEADERS = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
   { key: "X-Frame-Options", value: "DENY" },

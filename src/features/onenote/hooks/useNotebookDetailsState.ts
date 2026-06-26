@@ -90,6 +90,11 @@ export function useNotebookDetailsState(
     return {};
   });
 
+  const pagesErrorsRef = React.useRef(pagesErrors);
+  pagesErrorsRef.current = pagesErrors;
+  const pageErrorsRef = React.useRef(pageErrors);
+  pageErrorsRef.current = pageErrors;
+
   const [isLoadingPages, setIsLoadingPages] = React.useState(false);
   const [isLoadingPageContent, setIsLoadingPageContent] = React.useState(false);
 
@@ -227,13 +232,23 @@ export function useNotebookDetailsState(
   }, [fetchPages, fetchPageContent]);
 
   React.useEffect(() => {
-    if (activeSectionId && !pagesCacheRef.current[activeSectionId] && !isLoadingPages) {
+    if (
+      activeSectionId &&
+      !pagesCacheRef.current[activeSectionId] &&
+      !pagesErrorsRef.current[activeSectionId] &&
+      !isLoadingPages
+    ) {
       fetchPages(activeSectionId, activePageId);
     }
   }, [activeSectionId, isLoadingPages, fetchPages, activePageId]);
 
   React.useEffect(() => {
-    if (activePageId && !pageContentCacheRef.current[activePageId] && !isLoadingPageContent) {
+    if (
+      activePageId &&
+      !pageContentCacheRef.current[activePageId] &&
+      !pageErrorsRef.current[activePageId] &&
+      !isLoadingPageContent
+    ) {
       fetchPageContent(activePageId);
     }
   }, [activePageId, isLoadingPageContent, fetchPageContent]);
