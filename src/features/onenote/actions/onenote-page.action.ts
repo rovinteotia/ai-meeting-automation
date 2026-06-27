@@ -1,5 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { ROUTES } from "@/shared/config/constants";
+
 import { withDashboardSession } from "@/features/auth/server/session";
 import {
   createOneNotePageSchema,
@@ -53,6 +56,7 @@ export async function createOneNoteSectionAction(
       createOneNoteSection(session.accessToken, parsed.data)
     );
     clearOneNoteRuntimeCache();
+    revalidatePath(ROUTES.NOTEBOOK);
 
     return {
       success: true,
@@ -85,6 +89,7 @@ export async function deleteOneNoteSectionAction(
       deleteOneNoteSection(session.accessToken, parsed.data)
     );
     clearOneNoteRuntimeCache();
+    revalidatePath(ROUTES.NOTEBOOK);
 
     return {
       success: true,
@@ -117,6 +122,7 @@ export async function createOneNotePageAction(
       createOneNotePage(session.accessToken, parsed.data)
     );
     clearOneNoteRuntimeCache();
+    revalidatePath(ROUTES.NOTEBOOK);
 
     return {
       success: true,
@@ -149,6 +155,7 @@ export async function deleteOneNotePageAction(
       deleteOneNotePage(session.accessToken, parsed.data)
     );
     clearOneNoteRuntimeCache();
+    revalidatePath(ROUTES.NOTEBOOK);
 
     return {
       success: true,
@@ -180,6 +187,7 @@ export async function updateOneNotePageTitleAction(
       updateOneNotePageTitle(session.accessToken, parsed.data)
     );
     clearOneNoteRuntimeCache();
+    revalidatePath(ROUTES.NOTEBOOK);
 
     return {
       success: true,
@@ -211,6 +219,7 @@ export async function updateOneNotePageContentAction(
       updateOneNotePageContent(session.accessToken, parsed.data)
     );
     clearOneNoteRuntimeCache();
+    revalidatePath(ROUTES.NOTEBOOK);
 
     return {
       success: true,

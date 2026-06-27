@@ -1,14 +1,15 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeft, Info } from "lucide-react";
-import { Button, Card, Skeleton } from "@/components/ui";
+import { Info } from "lucide-react";
+import { Card, Skeleton } from "@/components/ui";
 import { PageEditor } from "@/features/onenote/components/PageEditor";
 import { PagesPanel } from "@/features/onenote/components/PagesPanel";
 import { SectionsPanel } from "@/features/onenote/components/SectionsPanel";
 import { useNotebookDetailsState } from "@/features/onenote/hooks/useNotebookDetailsState";
 import type { NotebookDetailsPageData } from "@/features/onenote/types";
 import { ROUTES } from "@/shared/config/constants";
+import { useBreadcrumbStore } from "@/shared/store/breadcrumb-store";
+import { useEffect } from "react";
 
 export function NotebookDetailsView(data: NotebookDetailsPageData) {
   const { notebook, loadError } = data;
@@ -28,20 +29,21 @@ export function NotebookDetailsView(data: NotebookDetailsPageData) {
     selectPage,
     handleSectionCreated,
     handlePageCreated,
+    handlePageUpdated,
     handlePageDeleted,
     handleSectionCleared,
   } = useNotebookDetailsState(data);
+  const setOverride = useBreadcrumbStore((state) => state.setOverride);
+  const removeOverride = useBreadcrumbStore((state) => state.removeOverride);
+
+  useEffect(() => {
+    const notebookPath = `${ROUTES.NOTEBOOK}/${notebook.id}`;
+    setOverride(notebookPath, notebook.displayName);
+    return () => removeOverride(notebookPath);
+  }, [notebook.id, notebook.displayName, setOverride, removeOverride]);
 
   return (
     <div className="space-y-8 pb-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button asChild variant="ghost" className="w-fit rounded-full px-3">
-          <Link href={ROUTES.NOTEBOOK}>
-            <ArrowLeft className="h-4 w-4" />
-            Back to notebooks
-          </Link>
-        </Button>
-      </div>
 
       <Card className="rounded-[28px] border border-border/70 shadow-none">
         <div className="grid min-h-[680px] lg:grid-cols-[280px_280px_minmax(0,1fr)]">
@@ -90,6 +92,9 @@ export function NotebookDetailsView(data: NotebookDetailsPageData) {
                   page={activePage}
                   pageContent={activePageContent}
                   pageError={activePageError}
+                  onPageUpdated={(pageId, updates) => {
+                    if (activeSectionId) handlePageUpdated(activeSectionId, pageId, updates);
+                  }}
                 />
               ) : (
                 <NotebookEmptyCanvas

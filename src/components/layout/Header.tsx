@@ -3,8 +3,10 @@
 import React from "react"
 import { usePathname } from "next/navigation"
 import { PanelLeft, Bell, ChevronRight } from "lucide-react"
+import Link from "next/link"
 import { Button } from "@/components/ui"
 import { sidebarItems } from "./sidebar-config"
+import { useBreadcrumbStore } from "@/shared/store/breadcrumb-store"
 
 interface HeaderProps {
   isCollapsed: boolean
@@ -13,6 +15,7 @@ interface HeaderProps {
 
 export function Header({ isCollapsed, onToggleSidebar }: HeaderProps) {
   const pathname = usePathname()
+  const overrides = useBreadcrumbStore((state) => state.overrides)
   
   // Dynamic breadcrumb generation
   const getBreadcrumbs = () => {
@@ -35,13 +38,20 @@ export function Header({ isCollapsed, onToggleSidebar }: HeaderProps) {
     }
     
     // Fallback: capitalize segments and replace dashes
-    return paths.map(p => p.charAt(0).toUpperCase() + p.slice(1).replace(/-/g, ' '))
+    return paths.map((p, index) => {
+      const currentPath = "/" + paths.slice(0, index + 1).join("/")
+      const title = p.charAt(0).toUpperCase() + p.slice(1).replace(/-/g, ' ')
+      return {
+        title: overrides[currentPath] || title,
+        href: currentPath
+      }
+    })
   }
 
   const breadcrumbs = getBreadcrumbs()
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 shadow-sm transition-all duration-300">
+    <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 transition-all duration-300">
       <div className="flex items-center gap-4">
         <Button
           variant="ghost"
@@ -56,16 +66,28 @@ export function Header({ isCollapsed, onToggleSidebar }: HeaderProps) {
         <nav className="flex items-center space-x-1.5 text-sm font-medium">
           {breadcrumbs.map((crumb, index) => {
             const isLast = index === breadcrumbs.length - 1
+            const crumbTitle = typeof crumb === 'string' ? crumb : crumb.title
+            const href = typeof crumb === 'string' ? null : crumb.href
+
             return (
-              <React.Fragment key={crumb}>
+              <React.Fragment key={crumbTitle + index}>
                 {index > 0 && <ChevronRight className="h-4 w-4 text-muted-foreground/60" />}
-                <span 
-                  className={isLast 
-                    ? "text-primary font-semibold tracking-tight" 
-                    : "text-muted-foreground hover:text-foreground transition-colors cursor-pointer"}
-                >
-                  {crumb}
-                </span>
+                {isLast || !href ? (
+                  <span 
+                    className={isLast 
+                      ? "text-primary font-semibold tracking-tight" 
+                      : "text-muted-foreground"}
+                  >
+                    {crumbTitle}
+                  </span>
+                ) : (
+                  <Link 
+                    href={href}
+                    className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  >
+                    {crumbTitle}
+                  </Link>
+                )}
               </React.Fragment>
             )
           })}

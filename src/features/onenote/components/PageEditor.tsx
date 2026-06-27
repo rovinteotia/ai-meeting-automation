@@ -21,6 +21,7 @@ interface PageEditorProps {
   page: OneNotePageSummary;
   pageContent: OneNotePageContent | null;
   pageError: string | null;
+  onPageUpdated?: (pageId: string, updates: Partial<OneNotePageContent>) => void;
 }
 
 export function PageEditor({
@@ -28,6 +29,7 @@ export function PageEditor({
   page,
   pageContent,
   pageError,
+  onPageUpdated,
 }: PageEditorProps) {
   const router = useRouter();
   const [isEditingTitle, setIsEditingTitle] = React.useState(false);
@@ -63,7 +65,9 @@ export function PageEditor({
         return;
       }
 
-      setOptimisticUpdatedAt(new Date().toISOString());
+      const nowIso = new Date().toISOString();
+      setOptimisticUpdatedAt(nowIso);
+      onPageUpdated?.(page.id, { title: trimmedTitle, lastModifiedDateTime: nowIso });
       setIsEditingTitle(false);
       toast.success("Page title updated.");
       router.refresh();
@@ -87,7 +91,9 @@ export function PageEditor({
         return;
       }
 
-      setOptimisticUpdatedAt(new Date().toISOString());
+      const nowIso = new Date().toISOString();
+      setOptimisticUpdatedAt(nowIso);
+      onPageUpdated?.(page.id, { lastModifiedDateTime: nowIso, contentText: draftContent });
       setIsEditingContent(false);
       toast.success("Page content updated.");
       router.refresh();

@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireDashboardSession } from "@/features/auth/server/session";
-import { buildRiskAssigneeIdentity, riskMatchesAssignee } from "@/features/risk-items/lib/risk-assignee";
 import { getRiskItemById, updateRiskItem } from "@/features/risk-items/server/risk-items-service";
 import type { RiskItem, RiskItemStatus } from "@/features/risk-items/types";
 import { ROUTES } from "@/shared/config/constants";
@@ -40,16 +39,11 @@ function emptyToNull(value: string | null): string | null {
 async function assertEditableRiskItem(
   riskId: number
 ): Promise<{ existingRiskItem: RiskItem } | { error: string }> {
-  const session = await requireDashboardSession();
+  await requireDashboardSession();
   const existingRiskItem = await getRiskItemById(riskId);
 
   if (!existingRiskItem) {
     return { error: "Risk item not found." as const };
-  }
-
-  const assignee = buildRiskAssigneeIdentity(session.user);
-  if (!riskMatchesAssignee(existingRiskItem.owner, assignee)) {
-    return { error: "You can only update risk items assigned to you." as const };
   }
 
   return { existingRiskItem };
