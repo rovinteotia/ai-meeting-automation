@@ -1,5 +1,6 @@
 import "server-only";
 
+import { unstable_noStore as noStore } from "next/cache";
 import { after } from "next/server";
 import { withDashboardSession } from "@/features/auth/server/session";
 import {
@@ -20,6 +21,8 @@ import {
  * This eliminates LLM latency from the critical path entirely.
  */
 export async function getProjectsPageData() {
+  noStore();
+
   return withDashboardSession(async (session) => {
     const { projects, staleChats } = await getProjectsSnapshot(session.accessToken);
 
