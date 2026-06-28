@@ -25,6 +25,8 @@ out/
 
 #documentation
 documentation/flutter-mobile-roadmap.md
+documentation/password.txt
 
 # AI Rules
 .cursorrules
+.vercel
