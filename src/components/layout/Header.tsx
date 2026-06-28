@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { PanelLeft, Bell, ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui"
@@ -17,6 +17,8 @@ export function Header({ isCollapsed, onToggleSidebar }: HeaderProps) {
   const pathname = usePathname()
   const overrides = useBreadcrumbStore((state) => state.overrides)
   
+  const searchParams = useSearchParams()
+
   // Dynamic breadcrumb generation
   const getBreadcrumbs = () => {
     if (pathname === "/" || pathname === "/dashboard") return ["Home"]
@@ -25,13 +27,38 @@ export function Header({ isCollapsed, onToggleSidebar }: HeaderProps) {
     
     // Check if path matches a sidebar item
     for (const item of sidebarItems) {
-      if (item.href === pathname) {
-        return [item.title]
+      if (item.href.split('?')[0] === pathname) {
+        // If we are in OneDrive and a specific folder is selected via search params, append it
+        if (pathname === "/onedrive/folder" && searchParams.get("folder")) {
+          const folderOverride = overrides["/onedrive/folder"]
+          if (folderOverride) {
+            return [
+              { title: item.title, href: item.href },
+              { title: folderOverride, href: pathname + "?" + searchParams.toString() }
+            ]
+          }
+        }
+        
+        return [{ title: item.title, href: item.href }]
       }
       if (item.items) {
         for (const subItem of item.items) {
-          if (subItem.href === pathname) {
-            return [item.title, subItem.title]
+          if (subItem.href.split('?')[0] === pathname) {
+            if (pathname === "/onedrive/folder" && searchParams.get("folder")) {
+               const folderOverride = overrides["/onedrive/folder"]
+               if (folderOverride) {
+                 return [
+                   { title: item.title, href: item.href },
+                   { title: subItem.title, href: subItem.href },
+                   { title: folderOverride, href: pathname + "?" + searchParams.toString() }
+                 ]
+               }
+            }
+            
+            return [
+              { title: item.title, href: item.href },
+              { title: subItem.title, href: subItem.href }
+            ]
           }
         }
       }

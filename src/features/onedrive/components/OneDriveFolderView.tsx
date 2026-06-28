@@ -155,7 +155,6 @@ export function OneDriveFolderView({
         folder={selectedFolder}
         files={mdFiles}
         searchQuery={searchQuery}
-        onBack={() => setSelectedFolder(null)}
         onSearchQueryChange={setSearchQuery}
       />
     )

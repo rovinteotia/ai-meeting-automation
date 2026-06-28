@@ -1,9 +1,10 @@
 import * as React from "react"
-import { ArrowLeft, Download, FileText, Search } from "lucide-react"
+import { Download, FileText, Search } from "lucide-react"
 
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { useBreadcrumbStore } from "@/shared/store/breadcrumb-store"
 import { FileContentSheet } from "@/features/onedrive/components/FileContentSheet"
 import { ONEDRIVE_FOLDER_COPY, type SupportedOneDriveFolder } from "@/features/onedrive/lib/folders"
 import type { OneDriveDriveItem as OneDriveItem } from "@/features/onedrive/types"
@@ -13,7 +14,6 @@ interface SelectedOneDriveFolderViewProps {
   folder: SupportedOneDriveFolder
   files: OneDriveItem[]
   searchQuery: string
-  onBack: () => void
   onSearchQueryChange: (value: string) => void
 }
 
@@ -21,7 +21,6 @@ export function SelectedOneDriveFolderView({
   folder,
   files,
   searchQuery,
-  onBack,
   onSearchQueryChange,
 }: SelectedOneDriveFolderViewProps) {
   const copy = ONEDRIVE_FOLDER_COPY[folder]
@@ -30,17 +29,17 @@ export function SelectedOneDriveFolderView({
       ? `${files.length} files stored in OneDrive`
       : copy.description
 
+  const setOverride = useBreadcrumbStore((state) => state.setOverride)
+  const removeOverride = useBreadcrumbStore((state) => state.removeOverride)
+
+  React.useEffect(() => {
+    setOverride("/onedrive/folder", copy.title)
+    return () => removeOverride("/onedrive/folder")
+  }, [copy.title, setOverride, removeOverride])
+
   return (
     <div className="flex flex-col gap-8 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col gap-4">
-        <button
-          className="flex w-fit items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
-          onClick={onBack}
-          type="button"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Back to Drive</span>
-        </button>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">{copy.title}</h1>
