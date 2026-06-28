@@ -45,18 +45,14 @@ export async function getProjectDetailsPageData(projectId: string) {
 
     if (aggregateSnapshot.project) {
       if (aggregateSnapshot.staleChats.length > 0) {
-        after(() => {
-          void revalidateStaleProjects(session.accessToken, aggregateSnapshot.staleChats);
-        });
+        after(() => revalidateStaleProjects(session.accessToken, aggregateSnapshot.staleChats));
       }
 
       return aggregateSnapshot.project;
     }
 
     if (aggregateSnapshot.staleChats.length > 0) {
-      after(() => {
-        void revalidateStaleProjects(session.accessToken, aggregateSnapshot.staleChats);
-      });
+      after(() => revalidateStaleProjects(session.accessToken, aggregateSnapshot.staleChats));
     }
 
     const storedMap = await getBatchStoredProjectInsights(candidateIds);
@@ -71,9 +67,7 @@ export async function getProjectDetailsPageData(projectId: string) {
     }
 
     if (storedProjectMatch) {
-      after(() => {
-        void revalidateProjectDetails(session.accessToken, storedProjectMatch!.id, storedProjectMatch);
-      });
+      after(() => revalidateProjectDetails(session.accessToken, storedProjectMatch!.id, storedProjectMatch));
 
       return storedProjectMatch;
     }
@@ -82,9 +76,7 @@ export async function getProjectDetailsPageData(projectId: string) {
       const cachedProject = await getCachedProjectDetails(candidateId);
 
       if (cachedProject) {
-        after(() => {
-          void revalidateProjectDetails(session.accessToken, candidateId, cachedProject);
-        });
+        after(() => revalidateProjectDetails(session.accessToken, candidateId, cachedProject));
 
         return cachedProject;
       }

@@ -26,9 +26,7 @@ export async function getProjectsPageData() {
     if (staleChats.length > 0) {
       // `after()` schedules work to run after the response is sent.
       // LLM analysis never blocks the user — it runs in the background.
-      after(() => {
-        void revalidateStaleProjects(session.accessToken, staleChats);
-      });
+      after(() => revalidateStaleProjects(session.accessToken, staleChats));
     }
 
     return projects;
