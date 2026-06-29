@@ -1,0 +1,61 @@
+﻿{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.17",
+  "version": "1.0.0",
+  "id": "a3f2e1d0-7b4c-4f8e-9a2b-1c3d5e6f7890",
+  "developer": {
+    "name": "Qtsolv",
+    "websiteUrl": "https://workspace-ai-nine.vercel.app",
+    "privacyUrl": "https://workspace-ai-nine.vercel.app/privacy",
+    "termsOfUseUrl": "https://workspace-ai-nine.vercel.app/terms"
+  },
+  "name": {
+    "short": "AI Workspace",
+    "full": "AI Meeting Automation — Workspace"
+  },
+  "description": {
+    "short": "Your AI-powered project & meeting hub",
+    "full": "Manage projects, tasks, meetings, calendar and notebooks — all AI-powered, right inside Microsoft Teams."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#6366F1",
+  "staticTabs": [
+    {
+      "entityId": "dashboard",
+      "name": "Dashboard",
+      "contentUrl": "https://workspace-ai-nine.vercel.app/dashboard",
+      "websiteUrl": "https://workspace-ai-nine.vercel.app/dashboard",
+      "scopes": ["personal"]
+    },
+    {
+      "entityId": "projects",
+      "name": "Projects",
+      "contentUrl": "https://workspace-ai-nine.vercel.app/projects",
+      "websiteUrl": "https://workspace-ai-nine.vercel.app/projects",
+      "scopes": ["personal"]
+    },
+    {
+      "entityId": "tasks",
+      "name": "Tasks",
+      "contentUrl": "https://workspace-ai-nine.vercel.app/tasks",
+      "websiteUrl": "https://workspace-ai-nine.vercel.app/tasks",
+      "scopes": ["personal"]
+    },
+    {
+      "entityId": "calendar",
+      "name": "Calendar",
+      "contentUrl": "https://workspace-ai-nine.vercel.app/calendar",
+      "websiteUrl": "https://workspace-ai-nine.vercel.app/calendar",
+      "scopes": ["personal"]
+    }
+  ],
+  "permissions": ["identity", "messageTeamMembers"],
+  "validDomains": ["workspace-ai-nine.vercel.app"],
+  "webApplicationInfo": {
+    "id": "b5531365-fd68-40af-9a39-a3508c39a410",
+    "resource": "api://workspace-ai-nine.vercel.app/b5531365-fd68-40af-9a39-a3508c39a410"
+  }
+}

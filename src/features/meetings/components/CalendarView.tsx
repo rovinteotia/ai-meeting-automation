@@ -1,5 +1,5 @@
 import { DateFilterClient } from "./DateFilterClient";
-import { MeetingList } from "./MeetingList";
+import { MeetingListWithSearch } from "./MeetingListWithSearch";
 import type { getCalendarPageData } from "@/features/meetings/server/calendar-page";
 
 type CalendarViewProps = Awaited<ReturnType<typeof getCalendarPageData>>;
@@ -32,7 +32,7 @@ export function CalendarView({
       </header>
 
       <section className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <MeetingList meetings={meetings} />
+        <MeetingListWithSearch meetings={meetings} />
       </section>
     </div>
   );
