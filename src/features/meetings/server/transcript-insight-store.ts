@@ -12,6 +12,7 @@ import {
 export type { TranscriptInsightRecord } from "./transcript-insight-mappers";
 
 export type TranscriptInsightStatusInput = {
+  userEmail: string;
   joinUrl: string;
   subject: string;
   startTime: string;
@@ -21,6 +22,7 @@ export type TranscriptInsightStatusInput = {
 };
 
 export async function getStoredTranscriptInsight(
+  userEmail: string,
   joinUrl: string,
   startTime: string,
   endTime: string,
@@ -39,6 +41,7 @@ export async function getStoredTranscriptInsight(
       meeting_risk_analysis (risk, severity, owner, mitigation)
       `
     )
+    .eq("user_email", userEmail)
     .eq("join_url", joinUrl)
     .eq("start_time", startTime)
     .eq("end_time", endTime)
@@ -62,6 +65,7 @@ export async function getStoredTranscriptInsight(
 }
 
 export async function storeTranscriptInsight(
+  userEmail: string,
   input: TranscriptInsightRecord,
   summaryVersion: number,
   metadata?: {
@@ -76,6 +80,7 @@ export async function storeTranscriptInsight(
     .from("meeting_transcript_insights")
     .upsert(
       {
+        user_email: userEmail,
         meeting_id: input.meetingId,
         transcript_id: input.transcriptId,
         join_url: input.joinUrl,
@@ -91,7 +96,7 @@ export async function storeTranscriptInsight(
         prompt_version: metadata?.promptVersion ?? summaryVersion,
         processed_at: new Date().toISOString(),
       },
-      { onConflict: "join_url,start_time,end_time" }
+      { onConflict: "user_email,join_url,start_time,end_time" }
     )
     .select("id")
     .single();
@@ -172,6 +177,7 @@ export async function markTranscriptInsightProcessing(
     .from("meeting_transcript_insights")
     .upsert(
       {
+        user_email: input.userEmail,
         join_url: input.joinUrl,
         subject: input.subject,
         start_time: input.startTime,
@@ -182,7 +188,7 @@ export async function markTranscriptInsightProcessing(
         prompt_version: input.promptVersion ?? null,
         processing_started_at: new Date().toISOString(),
       },
-      { onConflict: "join_url,start_time,end_time" }
+      { onConflict: "user_email,join_url,start_time,end_time" }
     );
 
   if (error) {
@@ -198,6 +204,7 @@ export async function markTranscriptInsightFailed(
     .from("meeting_transcript_insights")
     .upsert(
       {
+        user_email: input.userEmail,
         join_url: input.joinUrl,
         subject: input.subject,
         start_time: input.startTime,
@@ -208,7 +215,7 @@ export async function markTranscriptInsightFailed(
         prompt_version: input.promptVersion ?? null,
         processed_at: new Date().toISOString(),
       },
-      { onConflict: "join_url,start_time,end_time" }
+      { onConflict: "user_email,join_url,start_time,end_time" }
     );
 
   if (error) {

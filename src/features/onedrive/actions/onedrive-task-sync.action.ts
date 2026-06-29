@@ -37,7 +37,13 @@ function buildTaskFileName(task: { id: number; meetingSubject: string }): string
 export async function syncTasksToOneDrive(): Promise<SyncResult> {
   try {
     const session = await requireDashboardSession();
-    const tasks = (await getTasks()).filter((task) => isActiveTaskStatus(task.status));
+    const userEmail = session.user?.email;
+
+    if (!userEmail) {
+      return createEmptySyncResult("User email is required for task sync");
+    }
+
+    const tasks = (await getTasks(userEmail)).filter((task) => isActiveTaskStatus(task.status));
 
     await ensureOneDriveFolder(session.accessToken, APP_CONFIG.TASKS_FOLDER);
 

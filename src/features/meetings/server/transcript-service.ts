@@ -39,12 +39,14 @@ const ANALYSIS_METADATA = {
 
 export async function processTranscriptInsight(
   accessToken: string,
+  userEmail: string,
   joinUrl: string,
   subject: string,
   startTime: string,
   endTime: string
 ): Promise<MeetingTranscriptInsight> {
   const cachedInsight = await getStoredTranscriptInsight(
+    userEmail,
     joinUrl,
     startTime,
     endTime,
@@ -90,6 +92,7 @@ export async function processTranscriptInsight(
   }
 
   await markTranscriptInsightProcessing({
+    userEmail,
     joinUrl,
     subject,
     startTime,
@@ -103,6 +106,7 @@ export async function processTranscriptInsight(
     const message =
       "No transcript found for this meeting. Was it recorded and transcribed in Microsoft Teams?";
     await markTranscriptInsightFailed({
+      userEmail,
       joinUrl,
       subject,
       startTime,
@@ -148,6 +152,7 @@ export async function processTranscriptInsight(
   }
 
   await storeTranscriptInsight(
+    userEmail,
     {
       meetingId: transcriptResult.meetingId,
       transcriptId: transcriptResult.transcriptId,

@@ -24,6 +24,8 @@ function createKpiData(value: number, previous: number, noun?: string): KpiData 
 
 export async function getDashboardPageData() {
   return withDashboardSession(async (session) => {
+    const userEmail = session.user?.email ?? "";
+
     const [
       upcomingMeetings,
       upcomingDelta,
@@ -35,11 +37,11 @@ export async function getDashboardPageData() {
     ] = await Promise.all([
       fetchUpcomingMeetings(session.accessToken),
       fetchUpcomingMeetingDelta(session.accessToken),
-      fetchAnalysedMeetings(),
-      fetchRiskCounts(),
-      fetchPendingActionItems(),
-      fetchDetailedRisks(),
-      fetchFailedAnalyses(),
+      fetchAnalysedMeetings(userEmail),
+      fetchRiskCounts(userEmail),
+      fetchPendingActionItems(userEmail),
+      fetchDetailedRisks(userEmail),
+      fetchFailedAnalyses(userEmail),
     ]);
 
     const {

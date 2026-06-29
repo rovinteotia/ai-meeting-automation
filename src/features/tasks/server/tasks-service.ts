@@ -18,9 +18,10 @@ const TASK_SELECT = `
   updated_at,
   completed_at,
   dismissed_at,
-  insight:meeting_transcript_insights (
+  insight:meeting_transcript_insights!inner (
     subject,
-    start_time
+    start_time,
+    user_email
   )
 `;
 
@@ -50,12 +51,13 @@ export function isActiveTaskStatus(status: TaskStatus): boolean {
  *
  * @returns {Promise<Task[]>} A list of tasks sorted by ID descending.
  */
-export async function getTasks(): Promise<Task[]> {
+export async function getTasks(userEmail: string): Promise<Task[]> {
   const supabase = getSupabaseAdmin();
 
   const { data, error } = await supabase
     .from("meeting_action_items")
     .select(TASK_SELECT)
+    .eq("insight.user_email", userEmail)
     .order("id", { ascending: false });
 
   if (error) {
@@ -68,19 +70,24 @@ export async function getTasks(): Promise<Task[]> {
   return mapTaskRows(data as unknown as RawTaskRow[]);
 }
 
-export async function getActiveTasks(): Promise<Task[]> {
-  const tasks = await getTasks();
+export async function getActiveTasks(userEmail: string): Promise<Task[]> {
+  const tasks = await getTasks(userEmail);
   return tasks.filter((task) => isActiveTaskStatus(task.status));
 }
 
-export async function getTaskById(taskId: number): Promise<Task | null> {
+export async function getTaskById(taskId: number, userEmail?: string): Promise<Task | null> {
   const supabase = getSupabaseAdmin();
 
-  const { data, error } = await supabase
+  let query = supabase
     .from("meeting_action_items")
     .select(TASK_SELECT)
-    .eq("id", taskId)
-    .maybeSingle();
+    .eq("id", taskId);
+
+  if (userEmail) {
+    query = query.eq("insight.user_email", userEmail);
+  }
+
+  const { data, error } = await query.maybeSingle();
 
   if (error) {
     logErrorTrace("Failed to fetch task by id", error, { taskId });

@@ -124,7 +124,7 @@ export async function syncMeetingsToOneDrive(): Promise<SyncResult> {
     const session = await requireDashboardSession();
     const supabase = getSupabaseAdmin();
 
-    const { data, error: dbError } = await supabase
+    let query = supabase
       .from("meeting_transcript_insights")
       .select(`
         join_url, subject, start_time, end_time, raw_summary,
@@ -135,6 +135,12 @@ export async function syncMeetingsToOneDrive(): Promise<SyncResult> {
         meeting_risk_analysis (risk, severity, owner, mitigation)
       `)
       .eq("analysis_status", "completed");
+
+    if (session.user?.email) {
+      query = query.eq("user_email", session.user.email);
+    }
+
+    const { data, error: dbError } = await query;
 
     if (dbError) {
       logErrorTrace("syncMeetingsToOneDrive: DB error", dbError);

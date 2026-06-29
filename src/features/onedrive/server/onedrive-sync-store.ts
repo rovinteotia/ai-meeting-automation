@@ -102,13 +102,14 @@ export async function finishOneDriveSyncRun(
   }
 }
 
-export async function getLatestOneDriveSyncRun(): Promise<OneDriveSyncRun | null> {
+export async function getLatestOneDriveSyncRun(userEmail: string): Promise<OneDriveSyncRun | null> {
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
     .from("onedrive_sync_runs")
     .select(
       "id,status,uploaded_count,skipped_count,deleted_count,failed_count,error_message,triggered_by_email,triggered_by_name,started_at,finished_at"
     )
+    .eq("triggered_by_email", userEmail)
     .order("started_at", { ascending: false })
     .limit(1)
     .maybeSingle();

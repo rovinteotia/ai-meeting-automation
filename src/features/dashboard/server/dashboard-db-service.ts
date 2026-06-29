@@ -36,7 +36,7 @@ interface RawFailedAnalysisRow {
   updated_at: string;
 }
 
-export async function fetchAnalysedMeetings(): Promise<AnalysedMeetingsSummary> {
+export async function fetchAnalysedMeetings(userEmail: string): Promise<AnalysedMeetingsSummary> {
   const supabase = getSupabaseAdmin();
   const now = new Date();
   const previousWeekStart = new Date(now.getTime() - ONE_WEEK_IN_MS);
@@ -45,11 +45,13 @@ export async function fetchAnalysedMeetings(): Promise<AnalysedMeetingsSummary> 
     supabase
       .from("meeting_transcript_insights")
       .select("id, subject, start_time, created_at", { count: "exact" })
+      .eq("user_email", userEmail)
       .eq("analysis_status", "completed")
       .order("start_time", { ascending: false }),
     supabase
       .from("meeting_transcript_insights")
       .select("*", { count: "exact", head: true })
+      .eq("user_email", userEmail)
       .eq("analysis_status", "completed")
       .gte("created_at", previousWeekStart.toISOString())
       .lt("created_at", now.toISOString()),
@@ -74,7 +76,7 @@ export async function fetchAnalysedMeetings(): Promise<AnalysedMeetingsSummary> 
   };
 }
 
-export async function fetchRiskCounts(): Promise<RiskSummary> {
+export async function fetchRiskCounts(userEmail: string): Promise<RiskSummary> {
   const supabase = getSupabaseAdmin();
   const now = new Date();
   const previousWeekEnd = new Date(now.getTime() - ONE_WEEK_IN_MS);
@@ -83,10 +85,12 @@ export async function fetchRiskCounts(): Promise<RiskSummary> {
   const [allRisksResult, previousWeekResult] = await Promise.all([
     supabase
       .from("meeting_risk_analysis")
-      .select("severity"),
+      .select("severity, insight:meeting_transcript_insights!inner(user_email)")
+      .eq("insight.user_email", userEmail),
     supabase
       .from("meeting_risk_analysis")
-      .select("*", { count: "exact", head: true })
+      .select("id, insight:meeting_transcript_insights!inner(user_email)", { count: "exact", head: true })
+      .eq("insight.user_email", userEmail)
       .gte("created_at", previousWeekStart.toISOString())
       .lt("created_at", previousWeekEnd.toISOString()),
   ]);
@@ -111,7 +115,7 @@ export async function fetchRiskCounts(): Promise<RiskSummary> {
   };
 }
 
-export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
+export async function fetchDetailedRisks(userEmail: string): Promise<DetailedRisk[]> {
   const supabase = getSupabaseAdmin();
 
   const { data, error } = await supabase
@@ -125,11 +129,13 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
       owner,
       status,
       created_at,
-      insight:meeting_transcript_insights (
-        subject
+      insight:meeting_transcript_insights!inner (
+        subject,
+        user_email
       )
     `
     )
+    .eq("insight.user_email", userEmail)
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -149,12 +155,13 @@ export async function fetchDetailedRisks(): Promise<DetailedRisk[]> {
   );
 }
 
-export async function fetchFailedAnalyses(): Promise<FailedAnalysis[]> {
+export async function fetchFailedAnalyses(userEmail: string): Promise<FailedAnalysis[]> {
   const supabase = getSupabaseAdmin();
 
   const { data, error } = await supabase
     .from("meeting_transcript_insights")
     .select("id,subject,join_url,start_time,end_time,analysis_error,processed_at,updated_at")
+    .eq("user_email", userEmail)
     .eq("analysis_status", "failed")
     .order("updated_at", { ascending: false })
     .limit(DASHBOARD_LIST_LIMIT);

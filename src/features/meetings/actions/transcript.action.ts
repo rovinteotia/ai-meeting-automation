@@ -28,8 +28,15 @@ export async function generateTranscriptAction(
 
   try {
     const session = await requireDashboardSession();
+    const userEmail = session.user?.email;
+    
+    if (!userEmail) {
+      return { success: false, error: "User email is required for analysis." };
+    }
+
     const insight = await processTranscriptInsight(
       session.accessToken,
+      userEmail,
       joinUrl,
       subject,
       startTime,

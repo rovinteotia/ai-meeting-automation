@@ -21,7 +21,7 @@ export async function getOneDriveFolderPageData(folderParam?: string | string[])
       selectedFolder
         ? listOneDriveFiles(session.accessToken, selectedFolder)
         : Promise.resolve([]),
-      getLatestOneDriveSyncRun(),
+      getLatestOneDriveSyncRun(session.user?.email ?? ""),
     ]);
 
     const folderByName = new Map(rootFolders.map((item) => [item.name, item]));

@@ -4,8 +4,8 @@ import type { ActionItemsSummary } from "@/features/dashboard/types";
 import { getActionItemStatus } from "@/features/dashboard/lib/dashboard-utils";
 import { getActiveTasks } from "@/features/tasks/server/tasks-service";
 
-export async function fetchPendingActionItems(): Promise<ActionItemsSummary> {
-  const tasks = await getActiveTasks();
+export async function fetchPendingActionItems(userEmail: string): Promise<ActionItemsSummary> {
+  const tasks = await getActiveTasks(userEmail);
   const items = tasks.map((task) => ({
     id: String(task.id),
     title: task.task,
