@@ -79,6 +79,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
 
   function handleMicrosoftSignIn(e: React.FormEvent) {
     e.preventDefault();
+    if (!teamsState.ready) return;
     setIsLoading(true);
 
     if (teamsState.inTeams) {
@@ -144,7 +145,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
     }
   }, [teamsState.inTeams]);
 
-  const isButtonDisabled = isLoading || isPreparingAuth || !csrfToken;
+  const isButtonDisabled = isLoading || isPreparingAuth || !csrfToken || !teamsState.ready;
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top,hsl(var(--primary)/0.18),transparent_45%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--muted)/0.45))] px-4 py-10">
