@@ -98,6 +98,8 @@ export function useTeamsLogin(callbackUrl: string) {
 
   // Auto trigger login when ready
   useEffect(() => {
+    const isAuthenticationFrame = teamsState.context?.page?.frameContext === "authentication";
+
     if (
       teamsState.ready &&
       teamsState.inTeams &&
@@ -108,7 +110,19 @@ export function useTeamsLogin(callbackUrl: string) {
     ) {
       hasAutoLogged.current = true;
       setIsLoading(true);
-      openTeamsPopupAuth();
+      
+      if (isAuthenticationFrame) {
+        // We are inside the popup! Auto-submit the NextAuth form to initiate Azure AD login.
+        const form = document.getElementById("login-form") as HTMLFormElement | null;
+        if (form) {
+          form.submit();
+        } else {
+          setIsLoading(false);
+        }
+      } else {
+        // We are in the main tab. Open the auth popup.
+        openTeamsPopupAuth();
+      }
     }
   }, [teamsState.ready, teamsState.inTeams, isLoading, isPreparingAuth, csrfToken]);
 
