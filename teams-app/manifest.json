@@ -1,4 +1,4 @@
-﻿{
+{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
   "manifestVersion": "1.17",
   "version": "1.0.0",
@@ -10,7 +10,7 @@
     "termsOfUseUrl": "https://workspace-ai-nine.vercel.app/terms"
   },
   "name": {
-    "short": "AI Workspace",
+    "short": "Workspace.AI",
     "full": "AI Meeting Automation — Workspace"
   },
   "description": {
@@ -22,36 +22,6 @@
     "outline": "outline.png"
   },
   "accentColor": "#6366F1",
-  "staticTabs": [
-    {
-      "entityId": "dashboard",
-      "name": "Dashboard",
-      "contentUrl": "https://workspace-ai-nine.vercel.app/dashboard",
-      "websiteUrl": "https://workspace-ai-nine.vercel.app/dashboard",
-      "scopes": ["personal"]
-    },
-    {
-      "entityId": "projects",
-      "name": "Projects",
-      "contentUrl": "https://workspace-ai-nine.vercel.app/projects",
-      "websiteUrl": "https://workspace-ai-nine.vercel.app/projects",
-      "scopes": ["personal"]
-    },
-    {
-      "entityId": "tasks",
-      "name": "Tasks",
-      "contentUrl": "https://workspace-ai-nine.vercel.app/tasks",
-      "websiteUrl": "https://workspace-ai-nine.vercel.app/tasks",
-      "scopes": ["personal"]
-    },
-    {
-      "entityId": "calendar",
-      "name": "Calendar",
-      "contentUrl": "https://workspace-ai-nine.vercel.app/calendar",
-      "websiteUrl": "https://workspace-ai-nine.vercel.app/calendar",
-      "scopes": ["personal"]
-    }
-  ],
   "permissions": ["identity", "messageTeamMembers"],
   "validDomains": ["workspace-ai-nine.vercel.app"],
   "webApplicationInfo": {
