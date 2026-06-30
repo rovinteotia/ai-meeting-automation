@@ -15,8 +15,9 @@ export {
   updateOneNoteNotebook,
   ensureWorkspaceOneNoteNotebook,
   deleteOneNoteNotebook,
-  OneNoteNotebookNotFoundInDriveError,
 } from "@/features/onenote/server/onenote-notebook-service";
+
+export { OneNoteNotebookNotFoundInDriveError } from "@/features/onenote/server/onenote-errors";
 
 export {
   listOneNoteSections,

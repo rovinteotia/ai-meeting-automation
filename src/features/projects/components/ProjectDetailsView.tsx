@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -15,22 +14,20 @@ import {
 import {
   getParticipantDisplayValues,
   isFallbackProjectSummary,
+  getProjectDetailSections,
+  getProjectMetadataSections,
+  getRecentTeamsSignals,
 } from "@/features/projects/lib/project-view";
 import type { Project } from "@/features/projects/types";
+import {
+  ProjectListSection,
+  PillList,
+  InfoBlock,
+} from "./ProjectDetailComponents";
 
 interface ProjectDetailsViewProps {
   project: Project;
 }
-
-type ProjectDetailSection = {
-  title: string;
-  values: string[];
-};
-
-type ProjectMetadataSection = {
-  label: string;
-  values: string[];
-};
 
 export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
   const showSummary = project.summary.trim().length > 0 && !isFallbackProjectSummary(project.summary);
@@ -135,93 +132,6 @@ export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-
-function ProjectListSection({
-  title,
-  values,
-}: {
-  title: string;
-  values: string[];
-}) {
-  return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <ul className="space-y-2">
-        {values.map((value) => (
-          <li
-            key={value}
-            className="rounded-[16px] border border-border/70 bg-background px-4 py-3 text-sm leading-6 text-muted-foreground"
-          >
-            {value}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function PillList({ values }: { values: string[] }) {
-  return (
-    <ul className="flex flex-wrap gap-2">
-      {values.map((item) => (
-        <li
-          key={item}
-          className="rounded-full border border-border/70 bg-background px-3 py-1 text-xs leading-5 text-muted-foreground"
-        >
-          {item}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function getProjectDetailSections(project: Project): ProjectDetailSection[] {
-  return [
-    { title: "Current work", values: project.currentWork },
-    { title: "Next steps", values: project.nextSteps },
-    { title: "Blockers", values: project.blockers },
-    { title: "Recent highlights", values: project.recentHighlights },
-    { title: "Objectives", values: project.objectives },
-    { title: "Business outcomes", values: project.businessOutcomes },
-  ].filter((section) => section.values.length > 0);
-}
-
-function getProjectMetadataSections(project: Project): ProjectMetadataSection[] {
-  return [
-    { label: "Key capabilities", values: project.keyCapabilities },
-    { label: "Tech stack", values: project.techStack },
-    { label: "Stakeholders", values: project.stakeholders },
-  ].filter((section) => section.values.length > 0);
-}
-
-function getRecentTeamsSignals(project: Project): string[] {
-  const signalValues = project.signals.map((signal) =>
-    signal.detail ? `${signal.label}: ${signal.detail}` : signal.label
-  );
-
-  if (signalValues.length > 0) {
-    return signalValues;
-  }
-
-  const chatCount = project.sourceChatIds.length || project.sourceChatTitles.length || 1;
-  return [`This project is linked to ${chatCount} Teams chat${chatCount === 1 ? "" : "s"}.`];
-}
-
-function InfoBlock({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="space-y-2">
-      <div className="font-medium">{label}</div>
-      <div className="text-muted-foreground">{children}</div>
-    </section>
   );
 }
 

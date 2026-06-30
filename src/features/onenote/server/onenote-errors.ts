@@ -4,3 +4,10 @@ export class OneNotePermissionError extends Error {
     this.name = "OneNotePermissionError";
   }
 }
+
+export class OneNoteNotebookNotFoundInDriveError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "OneNoteNotebookNotFoundInDriveError";
+  }
+}

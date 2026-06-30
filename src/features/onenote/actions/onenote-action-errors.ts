@@ -1,6 +1,5 @@
-import { OneNotePermissionError } from "@/features/onenote/server/onenote-errors";
+import { OneNotePermissionError, OneNoteNotebookNotFoundInDriveError } from "@/features/onenote/server/onenote-errors";
 import { GraphApiError } from "@/server/clients/graph-client";
-import { OneNoteNotebookNotFoundInDriveError } from "@/features/onenote/server/onenote-notebook-service";
 
 export type ActionErrorResult = {
   error: string;

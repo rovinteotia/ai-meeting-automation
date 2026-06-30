@@ -1,39 +1,21 @@
-import React from "react";
-import { Circle, PauseCircle, CheckCircle2, XCircle } from "lucide-react";
-import { format } from "date-fns";
 import type { RiskItem, RiskItemStatus } from "@/features/risk-items/types";
+import { STATUS_OPTIONS, formatDate } from "@/shared/utils/status-utils";
 
-export const RISK_STATUS_OPTIONS: Array<{
+export const RISK_STATUS_OPTIONS = STATUS_OPTIONS as Array<{
   value: RiskItemStatus;
   label: string;
   icon: React.ReactNode;
-}> = [
-  { value: "open", label: "Open", icon: <Circle className="h-3.5 w-3.5 text-blue-600" /> },
-  {
-    value: "in_progress",
-    label: "In progress",
-    icon: <PauseCircle className="h-3.5 w-3.5 text-amber-600" />,
-  },
-  { value: "done", label: "Done", icon: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> },
-  { value: "dismissed", label: "Dismissed", icon: <XCircle className="h-3.5 w-3.5 text-slate-500" /> },
-];
+}>;
 
 export function getStatusCounts(risks: RiskItem[]): Record<RiskItemStatus, number> {
-  return risks.reduce<Record<RiskItemStatus, number>>(
-    (counts, risk) => {
-      counts[risk.status] += 1;
-      return counts;
-    },
-    { open: 0, in_progress: 0, done: 0, dismissed: 0 }
-  );
+  const counts = { open: 0, in_progress: 0, done: 0, dismissed: 0 };
+  for (const risk of risks) {
+    counts[risk.status] += 1;
+  }
+  return counts;
 }
 
-export function formatDate(value: string | null | undefined, pattern: string): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return format(date, pattern);
-}
+export { formatDate };
 
 export function getDeadlineLabel(risk: RiskItem): string {
   if (risk.deadlineText) return risk.deadlineText;

@@ -12,45 +12,21 @@ import {
   WORK_KEYWORDS,
 } from "@/features/projects/server/ai/prompt";
 
-// ---------------------------------------------------------------------------
-// Heuristic helpers
-// ---------------------------------------------------------------------------
-
 function countKeywordHits(text: string, keywords: string[]): number {
   const normalizedText = text.toLocaleLowerCase();
-  return keywords.reduce(
-    (score, keyword) => score + (normalizedText.includes(keyword) ? 1 : 0),
-    0
-  );
+  return keywords.reduce((score, keyword) => score + (normalizedText.includes(keyword) ? 1 : 0), 0);
 }
 
-function takeRelevantMessageLines(
-  messages: ChatMessageSnippet[],
-  keywords: string[],
-  limit: number
-): string[] {
+function takeRelevantMessageLines(messages: ChatMessageSnippet[], keywords: string[], limit: number): string[] {
   const items: string[] = [];
-
   for (const message of messages) {
-    if (items.length >= limit) {
-      break;
-    }
-
+    if (items.length >= limit) break;
     const content = message.content.trim();
-    if (!content) {
-      continue;
-    }
-
-    if (countKeywordHits(content, keywords) === 0) {
-      continue;
-    }
-
+    if (!content) continue;
+    if (countKeywordHits(content, keywords) === 0) continue;
     const normalized = content.replace(/\s+/g, " ").slice(0, 180);
-    if (!items.includes(normalized)) {
-      items.push(normalized);
-    }
+    if (!items.includes(normalized)) items.push(normalized);
   }
-
   return items;
 }
 
@@ -60,52 +36,23 @@ function buildSummarizedItems(
   fallback: string,
   limit: number
 ): string[] {
-  const combinedText = messages.map((message) => message.content).join("\n").toLocaleLowerCase();
+  const combinedText = messages.map((m) => m.content).join("\n").toLocaleLowerCase();
   const items: string[] = [];
-
   for (const rule of rules) {
-    if (items.length >= limit) {
-      break;
-    }
-
-    if (combinedText.includes(rule.keyword) && !items.includes(rule.summary)) {
-      items.push(rule.summary);
-    }
+    if (items.length >= limit) break;
+    if (combinedText.includes(rule.keyword) && !items.includes(rule.summary)) items.push(rule.summary);
   }
-
-  if (items.length === 0 && messages.length > 0) {
-    items.push(fallback);
-  }
-
+  if (items.length === 0 && messages.length > 0) items.push(fallback);
   return items.slice(0, limit);
 }
 
-function buildHeuristicSignals(
-  recentMessages: ChatMessageSnippet[],
-  participantNames: string[]
-): ProjectSignal[] {
+function buildHeuristicSignals(recentMessages: ChatMessageSnippet[], participantNames: string[]): ProjectSignal[] {
   const signals: ProjectSignal[] = [
-    {
-      label: "Recent activity",
-      detail: `${recentMessages.length} recent messages in the last ${RECENT_ACTIVITY_WINDOW_DAYS} days`,
-    },
+    { label: "Recent activity", detail: `${recentMessages.length} recent messages in the last ${RECENT_ACTIVITY_WINDOW_DAYS} days` },
   ];
-
-  if (participantNames.length > 0) {
-    signals.push({
-      label: "Active participants",
-      detail: `${participantNames.length} people in this chat`,
-    });
-  }
-
+  if (participantNames.length > 0) signals.push({ label: "Active participants", detail: `${participantNames.length} people in this chat` });
   const blockerMessages = takeRelevantMessageLines(recentMessages, BLOCKER_KEYWORDS, 1);
-  if (blockerMessages.length > 0) {
-    signals.push({
-      label: "Delivery risk",
-      detail: "Recent messages mention blockers or issues",
-    });
-  }
-
+  if (blockerMessages.length > 0) signals.push({ label: "Delivery risk", detail: "Recent messages mention blockers or issues" });
   return signals.slice(0, 4);
 }
 
@@ -117,7 +64,6 @@ function getMessageWindow(messages: ChatMessageSnippet[]) {
   const ordered = [...messages].sort((a, b) =>
     (a.createdDateTime ?? "").localeCompare(b.createdDateTime ?? "")
   );
-
   return {
     messageCount: messages.length,
     firstMessageAt: ordered[0]?.createdDateTime ?? null,
@@ -126,113 +72,53 @@ function getMessageWindow(messages: ChatMessageSnippet[]) {
 }
 
 function inferHealthFromMessages(recentMessages: ChatMessageSnippet[]): Project["health"] {
-  const combinedText = recentMessages.map((message) => message.content).join("\n").toLocaleLowerCase();
-
+  const combinedText = recentMessages.map((m) => m.content).join("\n").toLocaleLowerCase();
   if (BLOCKER_KEYWORDS.some((keyword) => combinedText.includes(keyword))) {
-    if (combinedText.includes("blocked") || combinedText.includes("stuck")) {
-      return "blocked";
-    }
-
+    if (combinedText.includes("blocked") || combinedText.includes("stuck")) return "blocked";
     return "at-risk";
   }
-
-  if (recentMessages.length <= 2) {
-    return "needs-review";
-  }
-
+  if (recentMessages.length <= 2) return "needs-review";
   return "on-track";
 }
-
-// ---------------------------------------------------------------------------
-// Public: Heuristic fallback builder
-// ---------------------------------------------------------------------------
 
 export function buildFallbackProject(
   input: ProjectAnalysisInput,
   recentMessages: ChatMessageSnippet[],
   knowledgeContext: ProjectKnowledgeContext
 ): Project | null {
-  const combinedText = `${input.chatTopic}\n${recentMessages.map((message) => message.content).join("\n")}`;
-  
+  const combinedText = `${input.chatTopic}\n${recentMessages.map((m) => m.content).join("\n")}`;
+
   let workScore = countKeywordHits(combinedText, WORK_KEYWORDS);
   const nonProjectScore = countKeywordHits(combinedText, NON_PROJECT_KEYWORDS);
-  const uniqueAuthors = new Set(recentMessages.map((message) => message.author.trim()).filter(Boolean)).size;
+  const uniqueAuthors = new Set(recentMessages.map((m) => m.author.trim()).filter(Boolean)).size;
 
-  // Dynamically boost the project score if we found matching enterprise documentation.
-  // This ensures we don't rely solely on hardcoded keywords if the system has real knowledge context.
   const hasKnowledgeMatch = knowledgeContext && knowledgeContext.sources.length > 0;
-  if (hasKnowledgeMatch) {
-    workScore += 3;
-  }
+  if (hasKnowledgeMatch) workScore += 3;
 
-  if (workScore < 2 || (workScore <= nonProjectScore && !hasKnowledgeMatch)) {
-    return null;
-  }
+  if (workScore < 2 || (workScore <= nonProjectScore && !hasKnowledgeMatch)) return null;
 
-  const currentWork = buildSummarizedItems(
-    recentMessages,
-    SUMMARY_TOPIC_RULES,
-    "Recent project-related delivery work is active in this group chat.",
-    5
-  );
+  const currentWork = buildSummarizedItems(recentMessages, SUMMARY_TOPIC_RULES, "Recent project-related delivery work is active in this group chat.", 5);
   const rawBlockers = takeRelevantMessageLines(recentMessages, BLOCKER_KEYWORDS, 4);
-  const blockers =
-    rawBlockers.length > 0
-      ? buildSummarizedItems(
-          recentMessages,
-          BLOCKER_SUMMARY_RULES,
-          "Recent discussion indicates blockers affecting project progress.",
-          4
-        )
-      : [];
-  const objectives = buildSummarizedItems(
-    recentMessages,
-    SUMMARY_TOPIC_RULES,
-    `The team is coordinating delivery activity for ${input.chatTopic}.`,
-    3
-  );
-  const recentHighlights =
-    currentWork.length > 0
-      ? currentWork.slice(0, 3)
-      : ["Recent project discussion indicates delivery activity is ongoing."];
-  const nextSteps =
-    blockers.length > 0
-      ? [
-          "Resolve the active blocker threads and confirm ownership for follow-up.",
-          "Share the next status update once dependencies are cleared.",
-        ]
-      : [
-          "Continue progressing the active delivery items discussed in the chat.",
-          "Post the next concrete milestone update in the project thread.",
-        ];
+  const blockers = rawBlockers.length > 0
+    ? buildSummarizedItems(recentMessages, BLOCKER_SUMMARY_RULES, "Recent discussion indicates blockers affecting project progress.", 4)
+    : [];
+  const objectives = buildSummarizedItems(recentMessages, SUMMARY_TOPIC_RULES, `The team is coordinating delivery activity for ${input.chatTopic}.`, 3);
+  const recentHighlights = currentWork.length > 0 ? currentWork.slice(0, 3) : ["Recent project discussion indicates delivery activity is ongoing."];
+  const nextSteps = blockers.length > 0
+    ? ["Resolve the active blocker threads and confirm ownership for follow-up.", "Share the next status update once dependencies are cleared."]
+    : ["Continue progressing the active delivery items discussed in the chat.", "Post the next concrete milestone update in the project thread."];
   const participants = normalizeParticipantNames(input.participantNames);
 
   return normalizeStoredProject({
-    id: input.chatId,
-    name: input.chatTopic,
-    source: "teams-chat",
+    id: input.chatId, name: input.chatTopic, source: "teams-chat",
     classification: workScore >= 4 ? "project" : "workstream",
     confidence: Math.min(78, 58 + workScore * 4 + Math.min(uniqueAuthors, 3)),
     health: inferHealthFromMessages(recentMessages),
     summary: `Recent chat activity suggests active delivery work around ${input.chatTopic}. This project was identified using deterministic activity signals because the AI output was unavailable or low-confidence.`,
-    contextSummary: "",
-    keyCapabilities: [],
-    techStack: [],
-    stakeholders: [],
-    businessOutcomes: [],
-    knowledgeSources: [],
-    objectives,
-    currentWork,
-    recentHighlights,
-    nextSteps,
-    blockers,
-    participants,
-    signals: buildHeuristicSignals(recentMessages, participants),
-    projectOwner: null,
+    contextSummary: "", keyCapabilities: [], techStack: [], stakeholders: [], businessOutcomes: [], knowledgeSources: [],
+    objectives, currentWork, recentHighlights, nextSteps, blockers, participants,
+    signals: buildHeuristicSignals(recentMessages, participants), projectOwner: null,
     messageWindow: getMessageWindow(recentMessages),
-    createdDateTime: input.createdDateTime,
-    lastUpdatedDateTime: input.lastUpdatedDateTime,
-    webUrl: input.webUrl,
+    createdDateTime: input.createdDateTime, lastUpdatedDateTime: input.lastUpdatedDateTime, webUrl: input.webUrl,
   });
 }
-

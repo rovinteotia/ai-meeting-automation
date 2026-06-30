@@ -46,4 +46,36 @@ export function getParticipantDisplayValues(project: Project): string[] {
   return participants;
 }
 
+export function getProjectDetailSections(project: Project): { title: string; values: string[] }[] {
+  return [
+    { title: "Current work", values: project.currentWork },
+    { title: "Next steps", values: project.nextSteps },
+    { title: "Blockers", values: project.blockers },
+    { title: "Recent highlights", values: project.recentHighlights },
+    { title: "Objectives", values: project.objectives },
+    { title: "Business outcomes", values: project.businessOutcomes },
+  ].filter((section) => section.values.length > 0);
+}
+
+export function getProjectMetadataSections(project: Project): { label: string; values: string[] }[] {
+  return [
+    { label: "Key capabilities", values: project.keyCapabilities },
+    { label: "Tech stack", values: project.techStack },
+    { label: "Stakeholders", values: project.stakeholders },
+  ].filter((section) => section.values.length > 0);
+}
+
+export function getRecentTeamsSignals(project: Project): string[] {
+  const signalValues = project.signals.map((signal) =>
+    signal.detail ? `${signal.label}: ${signal.detail}` : signal.label
+  );
+
+  if (signalValues.length > 0) {
+    return signalValues;
+  }
+
+  const chatCount = project.sourceChatIds.length || project.sourceChatTitles.length || 1;
+  return [`This project is linked to ${chatCount} Teams chat${chatCount === 1 ? "" : "s"}.`];
+}
+
 

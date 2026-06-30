@@ -1,12 +1,7 @@
 import type { TranscriptInsight } from "@/features/meetings/lib/transcript-insight-schema";
-import {
-  coerceString,
-  tryParseJson,
-  isRecord,
-  normalizeText,
-  normalizeForComparison,
-  dedupeByText,
-} from "./transcript-insight-string-utils";
+import { normalizeText, normalizeForComparison, dedupeByText } from "./transcript-insight-string-utils";
+import { looksLikeReadableSummary, looksLowSignal } from "./transcript-insight-signal";
+import { extractSummaryText, cleanOwner, cleanOptionalText, buildStructuredSummary } from "./transcript-insight-cleaners";
 
 const MAX_SPEAKER_KEY_POINTS = 8;
 const MAX_ACTION_ITEMS = 6;
@@ -14,53 +9,10 @@ const MAX_DECISIONS = 5;
 const MAX_FOLLOW_UPS = 5;
 const MAX_RISKS = 5;
 
-function looksLikeStructuredPayloadText(value: string): boolean {
-  const trimmed = value.trim();
-  return (
-    trimmed.startsWith("{") ||
-    trimmed.startsWith("[") ||
-    normalizeForComparison(trimmed).includes("speaker key points") ||
-    normalizeForComparison(trimmed).includes("action items")
-  );
-}
-
-function looksLikeMeaningfulSummary(value: string): boolean {
-  const text = normalizeForComparison(value);
-  if (!text) {
-    return false;
-  }
-
-  const words = text.split(" ").filter(Boolean);
-  if (words.length < 12) {
-    return false;
-  }
-
-  if (looksLowSignal(value)) {
-    return false;
-  }
-
-  const repeatedPhrases = [
-    "vendor not identified",
-    "test it out on local",
-    "create an api for stored procedures",
-  ];
-  const repeatedMatches = repeatedPhrases.filter((phrase) => text.includes(phrase)).length;
-  return repeatedMatches < 3;
-}
-
-function looksLikeReadableSummary(value: string): boolean {
-  return !looksLikeStructuredPayloadText(value) && looksLikeMeaningfulSummary(value);
-}
-
 export function hasInsightContent(
   insight: Pick<
     TranscriptInsight,
-    | "speaker_key_points"
-    | "action_items"
-    | "key_decisions"
-    | "follow_up_activities"
-    | "risk_analysis"
-    | "raw_summary"
+    "speaker_key_points" | "action_items" | "key_decisions" | "follow_up_activities" | "risk_analysis" | "raw_summary"
   >
 ): boolean {
   return (
@@ -73,139 +25,15 @@ export function hasInsightContent(
   );
 }
 
-function extractSummaryText(value: unknown): string {
-  if (typeof value !== "string") {
-    return "";
-  }
-
-  const trimmed = value.trim();
-  if (!trimmed) {
-    return "";
-  }
-
-  const parsed = tryParseJson(trimmed);
-  if (isRecord(parsed)) {
-    const nestedSummary =
-      coerceString(parsed.raw_summary) ??
-      coerceString(parsed.summary) ??
-      coerceString(parsed.overview) ??
-      coerceString(parsed.description) ??
-      "";
-    if (nestedSummary) {
-      return nestedSummary;
-    }
-
-    return "";
-  }
-
-  return trimmed.replace(/\s+/g, " ").trim();
-}
-
-function looksLowSignal(value: string): boolean {
-  const text = normalizeForComparison(value);
-  if (!text) {
-    return true;
-  }
-
-  const words = text.split(" ").filter(Boolean);
-  if (words.length < 4) {
-    return true;
-  }
-
-  if (value.includes("?") && words.length < 8) {
-    return true;
-  }
-
-  const bannedFragments = [
-    "any concern here",
-    "someone will pick it up",
-    "it make it",
-    "for yourself dto",
-    "revert to correct",
-    "required process ko to bypass",
-    "vendor not added to the meeting",
-    "actually vendor not identified",
-    "test only",
-  ];
-
-  return bannedFragments.some((fragment) => text.includes(fragment));
-}
-
-function cleanOwner(value: unknown): string | null {
-  if (typeof value !== "string") {
-    return null;
-  }
-
-  const cleaned = normalizeText(value);
-  if (!cleaned) {
-    return null;
-  }
-
-  if (cleaned.includes(",") || /\band\b/i.test(cleaned)) {
-    return null;
-  }
-
-  const words = cleaned.split(" ").filter(Boolean);
-  if (words.length === 0 || words.length > 3) {
-    return null;
-  }
-
-  return cleaned;
-}
-
-function cleanOptionalText(value: unknown): string | null {
-  if (typeof value !== "string") {
-    return null;
-  }
-
-  const cleaned = normalizeText(value);
-  return cleaned && !looksLowSignal(cleaned) ? cleaned : null;
-}
-
-function buildStructuredSummary(payload: {
-  speaker_key_points: TranscriptInsight["speaker_key_points"];
-  action_items: TranscriptInsight["action_items"];
-  key_decisions: TranscriptInsight["key_decisions"];
-  risk_analysis: TranscriptInsight["risk_analysis"];
-}): string {
-  const parts: string[] = [];
-
-  const topPoint = payload.speaker_key_points[0]?.point;
-  if (topPoint) {
-    parts.push(topPoint);
-  }
-
-  const topDecision = payload.key_decisions[0]?.decision;
-  if (topDecision) {
-    parts.push(`The team aligned on ${topDecision.charAt(0).toLowerCase()}${topDecision.slice(1)}`);
-  }
-
-  const topAction = payload.action_items[0]?.task;
-  if (topAction) {
-    parts.push(`Next, ${topAction.charAt(0).toLowerCase()}${topAction.slice(1)}`);
-  }
-
-  const topRisk = payload.risk_analysis[0]?.risk;
-  if (topRisk) {
-    parts.push(`A key risk remains around ${topRisk.charAt(0).toLowerCase()}${topRisk.slice(1)}`);
-  }
-
-  return dedupeByText(parts, (item) => item, 3).join(". ").trim() + (parts.length ? "." : "");
-}
-
 export function sanitizeInsight(payload: TranscriptInsight): TranscriptInsight {
   const speakerMap = new Map<string, TranscriptInsight["speaker_key_points"][number]>();
   for (const item of payload.speaker_key_points) {
     const speaker = normalizeText(item.speaker);
     const point = normalizeText(item.point);
-    if (!speaker || !point || looksLowSignal(point)) {
-      continue;
-    }
+    if (!speaker || !point || looksLowSignal(point)) continue;
 
     const key = normalizeForComparison(speaker);
-    if (!speakerMap.has(key)) {
-      speakerMap.set(key, { speaker, point });
-    }
+    if (!speakerMap.has(key)) speakerMap.set(key, { speaker, point });
   }
 
   const speaker_key_points = Array.from(speakerMap.values()).slice(0, MAX_SPEAKER_KEY_POINTS);
@@ -255,10 +83,7 @@ export function sanitizeInsight(payload: TranscriptInsight): TranscriptInsight {
       }))
       .filter(
         (item) =>
-          item.risk &&
-          item.mitigation &&
-          !looksLowSignal(item.risk) &&
-          !looksLowSignal(item.mitigation)
+          item.risk && item.mitigation && !looksLowSignal(item.risk) && !looksLowSignal(item.mitigation)
       ),
     (item) => item.risk,
     MAX_RISKS
@@ -267,21 +92,9 @@ export function sanitizeInsight(payload: TranscriptInsight): TranscriptInsight {
   const candidateSummary = normalizeText(payload.raw_summary);
   const raw_summary = looksLikeReadableSummary(candidateSummary)
     ? candidateSummary
-    : buildStructuredSummary({
-        speaker_key_points,
-        action_items,
-        key_decisions,
-        risk_analysis,
-      });
+    : buildStructuredSummary({ speaker_key_points, action_items, key_decisions, risk_analysis });
 
-  return {
-    speaker_key_points,
-    action_items,
-    key_decisions,
-    follow_up_activities,
-    risk_analysis,
-    raw_summary,
-  };
+  return { speaker_key_points, action_items, key_decisions, follow_up_activities, risk_analysis, raw_summary };
 }
 
 export function buildFallbackRawSummary(payload: {
@@ -294,27 +107,15 @@ export function buildFallbackRawSummary(payload: {
 }): string {
   const summaryParts: string[] = [];
 
-  if (payload.speaker_key_points.length > 0) {
-    summaryParts.push(`${payload.speaker_key_points.length} speaker update(s) were captured.`);
-  }
-
-  if (payload.action_items.length > 0) {
-    summaryParts.push(`${payload.action_items.length} action item(s) were identified.`);
-  }
-
-  if (payload.key_decisions.length > 0) {
-    summaryParts.push(`${payload.key_decisions.length} key decision(s) were captured.`);
-  }
-
+  if (payload.speaker_key_points.length > 0) summaryParts.push(`${payload.speaker_key_points.length} speaker update(s) were captured.`);
+  if (payload.action_items.length > 0) summaryParts.push(`${payload.action_items.length} action item(s) were identified.`);
+  if (payload.key_decisions.length > 0) summaryParts.push(`${payload.key_decisions.length} key decision(s) were captured.`);
   if (payload.follow_up_activities.length > 0) {
     summaryParts.push(
       `${payload.follow_up_activities.length} follow-up activit${payload.follow_up_activities.length === 1 ? "y was" : "ies were"} noted.`
     );
   }
-
-  if (payload.risk_analysis.length > 0) {
-    summaryParts.push(`${payload.risk_analysis.length} risk item(s) were highlighted.`);
-  }
+  if (payload.risk_analysis.length > 0) summaryParts.push(`${payload.risk_analysis.length} risk item(s) were highlighted.`);
 
   const structuredSummary = buildStructuredSummary({
     speaker_key_points: payload.speaker_key_points,
@@ -323,33 +124,29 @@ export function buildFallbackRawSummary(payload: {
     risk_analysis: payload.risk_analysis,
   });
 
-  if (structuredSummary) {
-    return structuredSummary;
-  }
-
-  if (summaryParts.length === 0) {
-    return `Transcript insights were extracted for ${payload.subject}.`;
-  }
+  if (structuredSummary) return structuredSummary;
+  if (summaryParts.length === 0) return `Transcript insights were extracted for ${payload.subject}.`;
 
   return `Meeting insights were extracted for ${payload.subject}. ${summaryParts.join(" ")}`;
 }
 
 export function normalizeInsightPayload(payload: unknown): unknown {
-  if (!payload || typeof payload !== "object") {
-    return payload;
-  }
+  if (!payload || typeof payload !== "object") return payload;
 
   const candidate = payload as Record<string, unknown>;
   const embeddedSummaryPayload = (() => {
-    const rawSummary = coerceString(candidate.raw_summary);
-    if (!rawSummary) {
+    const rawSummary = typeof candidate.raw_summary === "string" ? candidate.raw_summary.trim() : undefined;
+    if (!rawSummary) return null;
+
+    try {
+      const parsed = JSON.parse(rawSummary);
+      return typeof parsed === "object" && !Array.isArray(parsed) && parsed !== null ? parsed : null;
+    } catch {
       return null;
     }
-
-    const parsed = tryParseJson(rawSummary);
-    return isRecord(parsed) ? parsed : null;
   })();
   const source = embeddedSummaryPayload ?? candidate;
+
   const speakerKeyPoints = Array.isArray(candidate.speaker_key_points)
     ? candidate.speaker_key_points.slice(0, 30)
     : Array.isArray(source.speaker_key_points)
