@@ -2,6 +2,7 @@
 import { Toaster } from "@/components/ui";
 import { APP_CONFIG } from "@/shared/config/constants";
 import { createPageMetadata } from "@/shared/metadata/create-page-metadata";
+import { TeamsInitializer } from "@/components/layout/TeamsInitializer";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -27,10 +28,9 @@ export default function RootLayout({
       className={`${dmSans.variable} h-full antialiased font-sans`}
     >
       <body className="min-h-full flex flex-col font-sans">
-        {children}
+        <TeamsInitializer>{children}</TeamsInitializer>
         <Toaster />
       </body>
     </html>
   );
 }
-
