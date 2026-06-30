@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
   "manifestVersion": "1.17",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "id": "a3f2e1d0-7b4c-4f8e-9a2b-1c3d5e6f7890",
   "developer": {
     "name": "Qtsolv",
