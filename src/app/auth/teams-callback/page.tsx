@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { app, authentication } from "@microsoft/teams-js";
 
 export default function TeamsAuthCallbackPage() {
   const sentRef = useRef(false);
@@ -10,9 +11,13 @@ export default function TeamsAuthCallbackPage() {
     if (sentRef.current) return;
     sentRef.current = true;
 
-    if (window.opener && !window.opener.closed) {
-      window.opener.postMessage({ type: "teams-auth-success" }, window.location.origin);
-    }
+    app.initialize().then(() => {
+      authentication.notifySuccess();
+    }).catch(() => {
+      if (window.opener && !window.opener.closed) {
+        window.opener.postMessage({ type: "teams-auth-success" }, window.location.origin);
+      }
+    });
 
     const closeTimer = setTimeout(() => {
       window.close();

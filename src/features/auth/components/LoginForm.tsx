@@ -1,149 +1,23 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
 import { APP_CONFIG, ROUTES } from "@/shared/config/constants";
 import { MicrosoftLogo } from "@/features/auth/components/MicrosoftLogo";
-import { useTeamsFramework } from "@/hooks/useTeamsFramework";
+import { useTeamsLogin } from "@/features/auth/hooks/useTeamsLogin";
 
 interface LoginFormProps {
   callbackUrl: string;
 }
 
-const TEAMS_POPUP_WIDTH = 600;
-const TEAMS_POPUP_HEIGHT = 700;
-
 export function LoginForm({ callbackUrl }: LoginFormProps) {
-  const [isLoading, setIsLoading] = useState(false);
-  const [csrfToken, setCsrfToken] = useState("");
-  const [isPreparingAuth, setIsPreparingAuth] = useState(true);
-  const teamsState = useTeamsFramework();
-  const popupRef = useRef<Window | null>(null);
-  const popupTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function prepareAuthForm() {
-      try {
-        const response = await fetch("/api/auth/csrf", {
-          credentials: "same-origin",
-          cache: "no-store",
-        });
-
-        const data = (await response.json()) as { csrfToken?: string };
-
-        if (isMounted) {
-          setCsrfToken(data.csrfToken ?? "");
-        }
-      } catch {
-        if (isMounted) {
-          setCsrfToken("");
-        }
-      } finally {
-        if (isMounted) {
-          setIsPreparingAuth(false);
-        }
-      }
-    }
-
-    void prepareAuthForm();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (popupTimerRef.current) {
-        clearInterval(popupTimerRef.current);
-      }
-      if (popupRef.current && !popupRef.current.closed) {
-        popupRef.current.close();
-      }
-    };
-  }, []);
-
-  function buildAuthUrl(): string {
-    const rootPath = window.location.origin;
-    const teamsCallback = `${rootPath}/auth/teams-callback`;
-    const signInUrl = `${rootPath}${ROUTES.AUTH_SIGN_IN}/azure-ad`;
-    const params = new URLSearchParams({
-      csrfToken,
-      callbackUrl: teamsCallback,
-    });
-    return `${signInUrl}?${params.toString()}`;
-  }
-
-  function handleMicrosoftSignIn(e: React.FormEvent) {
-    e.preventDefault();
-    if (!teamsState.ready) return;
-    setIsLoading(true);
-
-    if (teamsState.inTeams) {
-      openTeamsPopupAuth();
-    } else {
-      submitForm();
-    }
-  }
-
-  function submitForm() {
-    const form = document.getElementById("login-form") as HTMLFormElement | null;
-    if (form) {
-      form.submit();
-    }
-  }
-
-  function openTeamsPopupAuth() {
-    const authUrl = buildAuthUrl();
-    const left = Math.max(0, (window.screen.width - TEAMS_POPUP_WIDTH) / 2);
-    const top = Math.max(0, (window.screen.height - TEAMS_POPUP_HEIGHT) / 2);
-
-    const popup = window.open(
-      authUrl,
-      "teams-auth-popup",
-      `width=${TEAMS_POPUP_WIDTH},height=${TEAMS_POPUP_HEIGHT},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no`
-    );
-
-    if (!popup) {
-      setIsLoading(false);
-      const authUrlFallback = buildAuthUrl();
-      window.location.assign(authUrlFallback);
-      return;
-    }
-
-    popupRef.current = popup;
-
-    popupTimerRef.current = setInterval(() => {
-      if (popup.closed) {
-        if (popupTimerRef.current) {
-          clearInterval(popupTimerRef.current);
-          popupTimerRef.current = null;
-        }
-        setIsLoading(false);
-        window.location.reload();
-      }
-    }, 500);
-  }
-
-  function handleAuthMessage(event: MessageEvent) {
-    if (event.data?.type === "teams-auth-success") {
-      if (popupTimerRef.current) {
-        clearInterval(popupTimerRef.current);
-        popupTimerRef.current = null;
-      }
-      window.location.reload();
-    }
-  }
-
-  useEffect(() => {
-    if (teamsState.inTeams) {
-      window.addEventListener("message", handleAuthMessage);
-      return () => window.removeEventListener("message", handleAuthMessage);
-    }
-  }, [teamsState.inTeams]);
+  const {
+    isLoading,
+    isPreparingAuth,
+    csrfToken,
+    teamsState,
+    handleMicrosoftSignIn
+  } = useTeamsLogin(callbackUrl);
 
   const isButtonDisabled = isLoading || isPreparingAuth || !csrfToken || !teamsState.ready;
 
