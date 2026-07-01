@@ -5,9 +5,9 @@
   "id": "a3f2e1d0-7b4c-4f8e-9a2b-1c3d5e6f7890",
   "developer": {
     "name": "Qtsolv",
-    "websiteUrl": "https://workspace-ai-nine.vercel.app",
-    "privacyUrl": "https://workspace-ai-nine.vercel.app/privacy",
-    "termsOfUseUrl": "https://workspace-ai-nine.vercel.app/terms"
+    "websiteUrl": "https://workspace-ai-teams.vercel.app",
+    "privacyUrl": "https://workspace-ai-teams.vercel.app/privacy",
+    "termsOfUseUrl": "https://workspace-ai-teams.vercel.app/terms"
   },
   "name": {
     "short": "Workspace.AI",
@@ -26,15 +26,15 @@
     {
       "entityId": "index",
       "name": "Home",
-      "contentUrl": "https://workspace-ai-nine.vercel.app/tasks",
-      "websiteUrl": "https://workspace-ai-nine.vercel.app/tasks",
+      "contentUrl": "https://workspace-ai-teams.vercel.app/tasks",
+      "websiteUrl": "https://workspace-ai-teams.vercel.app/tasks",
       "scopes": ["personal"]
     }
   ],
   "permissions": ["identity", "messageTeamMembers"],
-  "validDomains": ["workspace-ai-nine.vercel.app"],
+  "validDomains": ["workspace-ai-teams.vercel.app"],
   "webApplicationInfo": {
     "id": "b5531365-fd68-40af-9a39-a3508c39a410",
-    "resource": "api://workspace-ai-nine.vercel.app/b5531365-fd68-40af-9a39-a3508c39a410"
+    "resource": "api://workspace-ai-teams.vercel.app/b5531365-fd68-40af-9a39-a3508c39a410"
   }
 }

@@ -11,7 +11,7 @@ export default function NotFound() {
       icon={<h2 className="mb-2 text-6xl font-bold tracking-tighter">404</h2>}
       actions={
         <Button asChild size="lg">
-          <Link href={ROUTES.DASHBOARD}>Return Home</Link>
+          <Link href={ROUTES.TASKS}>Return Home</Link>
         </Button>
       }
     />

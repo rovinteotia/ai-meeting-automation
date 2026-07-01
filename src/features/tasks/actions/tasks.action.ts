@@ -52,7 +52,7 @@ async function assertEditableTask(
 
 function revalidateTaskSurfaces() {
   revalidatePath(ROUTES.TASKS);
-  revalidatePath(ROUTES.DASHBOARD);
+  revalidatePath(ROUTES.TASKS);
   revalidatePath(ROUTES.ONEDRIVE);
 }
 

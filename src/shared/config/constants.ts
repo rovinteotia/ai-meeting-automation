@@ -12,11 +12,8 @@ export const APP_CONFIG = {
 export const APP_LOG_PREFIX = `[${APP_CONFIG.NAME}]` as const;
 
 export const ROUTES = {
-  DASHBOARD: "/dashboard",
-  CALENDAR: "/calendar",
   PROJECTS: "/projects",
   TASKS: "/tasks",
-  RISK_ITEMS: "/risk-items",
   NOTEBOOK: "/notebook",
   /** @deprecated Use NOTEBOOK. Kept for backward compat with onenote notebook routes. */
   NOTEBOOK_DETAIL: "/notebook",

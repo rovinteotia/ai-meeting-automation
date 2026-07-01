@@ -1,4 +1,4 @@
-﻿import { Suspense } from "react";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { ROUTES } from "@/shared/config/constants";
@@ -20,7 +20,7 @@ async function RootRedirect() {
   const session = await getAuthSession();
 
   if (hasValidAccessToken(session)) {
-    redirect(ROUTES.DASHBOARD);
+    redirect(ROUTES.TASKS);
   }
 
   redirect(ROUTES.LOGIN);

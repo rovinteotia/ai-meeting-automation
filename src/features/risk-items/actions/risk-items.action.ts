@@ -50,8 +50,8 @@ async function assertEditableRiskItem(
 }
 
 function revalidateRiskSurfaces() {
-  revalidatePath(ROUTES.RISK_ITEMS);
-  revalidatePath(ROUTES.DASHBOARD);
+  
+  revalidatePath(ROUTES.TASKS);
   revalidatePath(ROUTES.ONEDRIVE);
 }
 

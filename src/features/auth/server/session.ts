@@ -34,7 +34,7 @@ export async function requireDashboardSession(): Promise<DashboardSession> {
 
 export function redirectAuthenticatedUser(
   session: Session | null | undefined,
-  destination = ROUTES.DASHBOARD
+  destination = ROUTES.TASKS
 ): void {
   if (hasValidAccessToken(session)) {
     redirect(destination);

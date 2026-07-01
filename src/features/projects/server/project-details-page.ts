@@ -1,94 +1,53 @@
 import "server-only";
 
 import { unstable_noStore as noStore } from "next/cache";
-import { after } from "next/server";
 import { notFound } from "next/navigation";
 import { withDashboardSession } from "@/features/auth/server/session";
-import { getBatchStoredProjectInsights } from "@/features/projects/server/data/store";
 import type { Project } from "@/features/projects/types";
-import {
-  getProjectAggregateDetailsSnapshot,
-  getCachedProjectDetails,
-  getProjectDetailsSnapshot,
-  revalidateStaleProjects,
-  revalidateProjectDetails,
-} from "./projects-service";
-
-function getCandidateProjectIds(projectId: string): string[] {
-  return [...new Set([projectId, decodeURIComponent(projectId)])];
-}
-
-async function resolveProjectFromCandidates(
-  accessToken: string,
-  candidateIds: string[]
-) {
-  for (const candidateId of candidateIds) {
-    const project = await getProjectDetailsSnapshot(accessToken, candidateId);
-
-    if (project) {
-      return project;
-    }
-  }
-
-  return null;
-}
+import { getChatById } from "@/features/projects/server/graph/service";
 
 export async function getProjectDetailsPageData(projectId: string) {
   noStore();
 
   return withDashboardSession(async (session) => {
-    const candidateIds = getCandidateProjectIds(projectId);
-    const aggregateSnapshot = await getProjectAggregateDetailsSnapshot(
-      session.accessToken,
-      projectId
-    );
-
-    if (aggregateSnapshot.project) {
-      if (aggregateSnapshot.staleChats.length > 0) {
-        after(() => revalidateStaleProjects(session.accessToken, aggregateSnapshot.staleChats));
-      }
-
-      return aggregateSnapshot.project;
-    }
-
-    if (aggregateSnapshot.staleChats.length > 0) {
-      after(() => revalidateStaleProjects(session.accessToken, aggregateSnapshot.staleChats));
-    }
-
-    const storedMap = await getBatchStoredProjectInsights(candidateIds);
-
-    let storedProjectMatch: Project | null = null;
+    // Check possible un-encoded/encoded variants just in case
+    const candidateIds = [...new Set([projectId, decodeURIComponent(projectId)])];
+    
     for (const id of candidateIds) {
-      const match = storedMap.get(id);
-      if (match) {
-        storedProjectMatch = match.project_json;
-        break;
+      const chat = await getChatById(session.accessToken, id);
+      if (chat) {
+        const project: Project = {
+          id: chat.id,
+          name: chat.topic || "Untitled Group Chat",
+          source: "teams-chat",
+          confidence: 100,
+          classification: "workstream",
+          health: "on-track",
+          summary: "Raw Teams Group Chat",
+          contextSummary: "",
+          keyCapabilities: [],
+          techStack: [],
+          stakeholders: [],
+          businessOutcomes: [],
+          knowledgeSources: [],
+          objectives: [],
+          currentWork: [],
+          recentHighlights: [],
+          nextSteps: [],
+          blockers: [],
+          participants: [],
+          signals: [],
+          sourceChatIds: [chat.id],
+          sourceChatTitles: [chat.topic || "Untitled"],
+          messageWindow: {
+            messageCount: 0,
+          },
+          createdDateTime: chat.createdDateTime,
+          lastUpdatedDateTime: chat.lastUpdatedDateTime,
+          webUrl: chat.webUrl,
+        };
+        return project;
       }
-    }
-
-    if (storedProjectMatch) {
-      after(() => revalidateProjectDetails(session.accessToken, storedProjectMatch!.id, storedProjectMatch));
-
-      return storedProjectMatch;
-    }
-
-    for (const candidateId of candidateIds) {
-      const cachedProject = await getCachedProjectDetails(candidateId);
-
-      if (cachedProject) {
-        after(() => revalidateProjectDetails(session.accessToken, candidateId, cachedProject));
-
-        return cachedProject;
-      }
-    }
-
-    const resolvedProject = await resolveProjectFromCandidates(
-      session.accessToken,
-      candidateIds
-    );
-
-    if (resolvedProject) {
-      return resolvedProject;
     }
 
     notFound();
