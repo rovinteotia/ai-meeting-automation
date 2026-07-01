@@ -26,8 +26,8 @@
     {
       "entityId": "index",
       "name": "Home",
-      "contentUrl": "https://workspace-ai-nine.vercel.app/dashboard",
-      "websiteUrl": "https://workspace-ai-nine.vercel.app/dashboard",
+      "contentUrl": "https://workspace-ai-nine.vercel.app/tasks",
+      "websiteUrl": "https://workspace-ai-nine.vercel.app/tasks",
       "scopes": ["personal"]
     }
   ],

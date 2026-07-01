@@ -28,16 +28,6 @@ export interface NavItem {
 
 export const sidebarItems: NavItem[] = [
   {
-    title: "Dashboard",
-    href: ROUTES.DASHBOARD,
-    icon: LayoutDashboard,
-  },
-  {
-    title: "Calendar",
-    href: ROUTES.CALENDAR,
-    icon: Calendar,
-  },
-  {
     title: "Projects",
     href: ROUTES.PROJECTS,
     icon: FolderKanban,
@@ -46,11 +36,6 @@ export const sidebarItems: NavItem[] = [
     title: "Tasks",
     href: ROUTES.TASKS,
     icon: CheckSquare,
-  },
-  {
-    title: "Risk Items",
-    href: ROUTES.RISK_ITEMS,
-    icon: AlertTriangle,
   },
   {
     title: "Notebook",

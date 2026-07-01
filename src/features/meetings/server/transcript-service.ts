@@ -9,6 +9,7 @@ import {
   uploadOneDriveFile,
   ensureOneDriveFolder,
 } from "@/features/onedrive/server/onedrive-service";
+import { publishTranscriptToOneNote } from "@/features/onenote/server/onenote-transcript-service";
 import {
   buildInsightMarkdown,
   buildRawTranscriptMarkdown,
@@ -86,6 +87,7 @@ export async function processTranscriptInsight(
       rawTranscriptMarkdown
         ? uploadOneDriveFile(accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER, transcriptFilename, rawTranscriptMarkdown)
         : Promise.resolve(),
+      publishTranscriptToOneNote(accessToken, "Daily", subject, summaryMarkdown)
     ]);
 
     return cachedInsightWithTranscript;
@@ -194,6 +196,7 @@ export async function processTranscriptInsight(
   await Promise.allSettled([
     uploadOneDriveFile(accessToken, APP_CONFIG.ONEDRIVE_FOLDER, summaryFilename, summaryMarkdown),
     uploadOneDriveFile(accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER, transcriptFilename, rawTranscriptMarkdown),
+    publishTranscriptToOneNote(accessToken, "Daily", subject, summaryMarkdown)
   ]);
 
   return insightWithTranscript;
