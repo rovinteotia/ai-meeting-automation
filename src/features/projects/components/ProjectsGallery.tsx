@@ -5,7 +5,6 @@ import {
   ExternalLink,
   FolderKanban,
   Sparkles,
-  Users,
 } from "lucide-react";
 import {
   Badge,
@@ -16,10 +15,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui";
-import {
-  getParticipantDisplayValues,
-  isFallbackProjectSummary,
-} from "@/features/projects/lib/project-view";
 import { buildProjectDetailHref } from "@/features/projects/lib/project-routes";
 import type { Project } from "@/features/projects/types";
 
@@ -54,7 +49,6 @@ export function ProjectsGallery({ projects }: ProjectsGalleryProps) {
 }
 
 function ProjectCard({ project }: { project: Project }) {
-  const showSummary = project.summary.trim().length > 0 && !isFallbackProjectSummary(project.summary);
 
   return (
     <Card className="h-fit self-start rounded-2xl border-border/70 shadow-sm">
@@ -65,18 +59,6 @@ function ProjectCard({ project }: { project: Project }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
-        {showSummary ? (
-          <p className="text-sm leading-7 text-muted-foreground">{project.summary}</p>
-        ) : null}
-
-        <div className="grid gap-3 text-sm">
-          <InfoRow
-            icon={<Users className="h-4 w-4" />}
-            label="People"
-            values={getParticipantDisplayValues(project)}
-            emptyValue="No participants identified."
-          />
-        </div>
 
         {project.signals.length > 0 ? (
           <div className="space-y-2">
@@ -119,37 +101,3 @@ function ProjectCard({ project }: { project: Project }) {
     </Card>
   );
 }
-
-function InfoRow({
-  icon,
-  label,
-  values,
-  emptyValue,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  values: string[];
-  emptyValue: string;
-}) {
-  const displayValues = values.length > 0 ? values : [emptyValue];
-
-  return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 font-medium">
-        <span className="text-primary">{icon}</span>
-        {label}
-      </div>
-      <ul className="flex flex-wrap gap-2 text-muted-foreground">
-        {displayValues.map((value) => (
-          <li
-            key={value}
-            className="rounded-full border border-border/70 bg-muted/30 px-3 py-1 text-xs leading-5"
-          >
-            {value}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-

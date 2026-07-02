@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 
 import type { CookiesOptions, NextAuthOptions } from "next-auth";
 import type { JWT } from "next-auth/jwt";
@@ -54,12 +54,14 @@ async function refreshAccessToken(token: AppJWT): Promise<JWT> {
 const isSecure = process.env.NODE_ENV === "production" || !!process.env.VERCEL;
 
 function teamsCompatibleCookies(): Partial<CookiesOptions> {
+  const sameSitePolicy = isSecure ? "none" : "lax";
+
   return {
     sessionToken: {
       name: `${isSecure ? "__Secure-" : ""}next-auth.session-token`,
       options: {
         httpOnly: true,
-        sameSite: "none",
+        sameSite: sameSitePolicy,
         secure: isSecure,
         path: "/",
       },
@@ -68,7 +70,7 @@ function teamsCompatibleCookies(): Partial<CookiesOptions> {
       name: `${isSecure ? "__Secure-" : ""}next-auth.callback-url`,
       options: {
         httpOnly: true,
-        sameSite: "none",
+        sameSite: sameSitePolicy,
         secure: isSecure,
         path: "/",
       },
@@ -77,7 +79,7 @@ function teamsCompatibleCookies(): Partial<CookiesOptions> {
       name: `${isSecure ? "__Secure-" : ""}next-auth.csrf-token`,
       options: {
         httpOnly: true,
-        sameSite: "none",
+        sameSite: sameSitePolicy,
         secure: isSecure,
         path: "/",
       },
@@ -86,7 +88,7 @@ function teamsCompatibleCookies(): Partial<CookiesOptions> {
       name: `${isSecure ? "__Secure-" : ""}next-auth.pkce.code_verifier`,
       options: {
         httpOnly: true,
-        sameSite: "none",
+        sameSite: sameSitePolicy,
         secure: isSecure,
         path: "/",
       },
