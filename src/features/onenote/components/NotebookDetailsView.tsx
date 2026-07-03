@@ -11,6 +11,9 @@ import { ROUTES } from "@/shared/config/constants";
 import { useBreadcrumbStore } from "@/shared/store/breadcrumb-store";
 import { useEffect } from "react";
 
+import { triggerMonthlySyncAction } from "@/features/meetings/actions/sync.action";
+import { Button } from "@/components/ui/button";
+
 export function NotebookDetailsView(data: NotebookDetailsPageData) {
   const { notebook, loadError } = data;
 
@@ -44,6 +47,16 @@ export function NotebookDetailsView(data: NotebookDetailsPageData) {
 
   return (
     <div className="space-y-8 pb-10">
+      <div className="flex justify-end">
+        <Button onClick={async () => {
+            alert("Starting Sync... This will take a moment.");
+            await triggerMonthlySyncAction();
+            alert("Sync completed! Refreshing...");
+            window.location.reload();
+        }}>
+          Test Monthly Sync
+        </Button>
+      </div>
 
       <Card className="rounded-[28px] border border-border/70 shadow-none">
         <div className="grid min-h-[680px] lg:grid-cols-[280px_280px_minmax(0,1fr)]">

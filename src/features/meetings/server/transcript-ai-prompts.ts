@@ -117,3 +117,72 @@ ${transcriptQualityNotes ? `Transcript Quality Notes: ${transcriptQualityNotes}\
 Refined Transcript:
 ${transcriptContent}`;
 }
+
+export function getTranscriptAggregationSystemPrompt(weekName: string): string {
+  return `You are a senior executive assistant responsible for synthesizing insights for ${weekName}.
+
+You will receive an aggregation of insights and summaries from several meetings that occurred during this specific week. Your task is to produce a unified, high-level summary that highlights:
+- The major themes and progress made across all meetings for ${weekName}.
+- Aggregated Key Decisions.
+- Consolidated Action Items and Follow-ups, removing duplicates.
+- Escalated or recurring Risk Items.
+
+Rules:
+- Produce a clean, professional summary.
+- The raw_summary must be a 3-5 sentence executive summary of the entire ${weekName} period.
+- Do not repeat the same point multiple times if it was discussed in different meetings.
+- Return only valid JSON in the requested schema.
+
+Return exactly this JSON shape:
+{
+  "speaker_key_points": [
+    {
+      "speaker": "string",
+      "point": "string"
+    }
+  ],
+  "action_items": [
+    {
+      "task": "string",
+      "owner": "string | null",
+      "deadline_text": "string | null",
+      "deadline_iso": "string | null",
+      "notes": "string | null"
+    }
+  ],
+  "key_decisions": [
+    {
+      "decision": "string"
+    }
+  ],
+  "follow_up_activities": [
+    {
+      "activity": "string",
+      "owner": "string | null",
+      "deadline_text": "string | null",
+      "deadline_iso": "string | null"
+    }
+  ],
+  "risk_analysis": [
+    {
+      "risk": "string",
+      "severity": "High | Medium | Low",
+      "owner": "string | null",
+      "mitigation": "string"
+    }
+  ],
+  "raw_summary": "string"
+}
+
+If a section has no aggregated content, return an empty array. raw_summary must not be empty.`;
+}
+
+export function buildMultiTranscriptPrompt(
+  period: string,
+  aggregatedInsightsText: string
+): string {
+  return `Period: ${period}
+
+Aggregated Meeting Summaries & Insights:
+${aggregatedInsightsText}`;
+}

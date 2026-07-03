@@ -119,10 +119,11 @@ export interface DeleteOneNoteSectionInput {
   sectionId: string;
 }
 
-export interface CreateOneNotePageInput {
+export type CreateOneNotePageInput = {
   sectionId: string;
   title: string;
-}
+  htmlContent?: string;
+};
 
 export interface DeleteOneNotePageInput {
   pageId: string;

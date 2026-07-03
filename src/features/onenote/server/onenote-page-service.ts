@@ -88,7 +88,7 @@ export async function createOneNotePage(
       Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/xhtml+xml",
     },
-    body: buildSimpleOneNotePageHtml(input.title),
+    body: input.htmlContent || buildSimpleOneNotePageHtml(input.title),
   });
 
   await assertOneNoteResponse(res, `creating OneNote page (${input.title})`, "create the OneNote page");

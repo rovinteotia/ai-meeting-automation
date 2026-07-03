@@ -52,6 +52,34 @@ export async function getStoredTranscriptInsight(
   return mapRowToRecord(row);
 }
 
+export async function getRecentTranscriptInsights(
+  userEmail: string,
+  sinceDate: Date
+): Promise<TranscriptInsightRecord[]> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("meeting_transcript_insights")
+    .select(`
+      id, meeting_id, transcript_id, join_url, subject, start_time, end_time, transcript_created_at, raw_summary, summary_version,
+      meeting_action_items (task, owner, deadline_text, deadline_iso, notes),
+      meeting_key_decisions (decision),
+      meeting_follow_up_activities (activity, owner, deadline_text, deadline_iso),
+      meeting_speaker_key_points (speaker, point),
+      meeting_risk_analysis (risk, severity, owner, mitigation)
+    `)
+    .eq("user_email", userEmail)
+    .gte("start_time", sinceDate.toISOString())
+    .order("start_time", { ascending: false });
+
+  if (error) {
+    logErrorTrace("Failed to load recent transcript insights", error);
+    return [];
+  }
+  if (!data) return [];
+
+  return (data as TranscriptInsightRow[]).map(mapRowToRecord);
+}
+
 export async function storeTranscriptInsight(
   userEmail: string,
   input: TranscriptInsightRecord,

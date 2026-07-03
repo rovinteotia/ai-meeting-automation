@@ -10,10 +10,7 @@ import {
   ensureOneDriveFolder,
 } from "@/features/onedrive/server/onedrive-service";
 import { publishTranscriptToOneNote } from "@/features/onenote/server/onenote-transcript-service";
-import {
-  buildInsightMarkdown,
-  buildRawTranscriptMarkdown,
-} from "@/shared/utils/transcript-markdown";
+import { buildInsightMarkdown, buildRawTranscriptMarkdown } from "@/shared/utils/transcript-markdown";
 import {
   getStoredTranscriptInsight,
   markTranscriptInsightFailed,
@@ -201,3 +198,5 @@ export async function processTranscriptInsight(
 
   return insightWithTranscript;
 }
+
+

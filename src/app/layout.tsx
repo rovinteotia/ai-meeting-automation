@@ -1,4 +1,4 @@
-﻿import { DM_Sans } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui";
 import { APP_CONFIG } from "@/shared/config/constants";
 import { createPageMetadata } from "@/shared/metadata/create-page-metadata";
@@ -27,6 +27,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${dmSans.variable} h-full antialiased font-sans`}
     >
+      <head />
       <body className="min-h-full flex flex-col font-sans">
         <TeamsInitializer>{children}</TeamsInitializer>
         <Toaster />
