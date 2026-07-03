@@ -1,0 +1,74 @@
+import { NextResponse } from "next/server";
+import { headers } from "next/headers";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/features/auth/server/auth-options";
+import { getCronSyncTargets } from "@/features/auth/server/cron-sync-users";
+import { syncWeeklyTranscriptsToOneNote } from "@/features/meetings/server/weekly-sync-service";
+import { logErrorTrace } from "@/shared/observability/error-trace";
+
+/**
+ * GET /api/cron/weekly
+ *
+ * Production: Vercel calls this every Sunday at 17:30 UTC (11:00 PM IST).
+ *   - Authenticated via CRON_SECRET header set by Vercel automatically.
+ *   - Uses stored refresh tokens from Supabase (getCronSyncTargets).
+ *   - No browser session needed — fully serverless.
+ *
+ * Dev / Manual: Hit this while logged in to trigger a one-off weekly sync
+ *   using the active user's session token.
+ *
+ * Schedule: every Sunday 17:30 UTC = 23:00 IST
+ * Processes: the Mon–Fri work week that just ended.
+ */
+export async function GET() {
+  const headersList = await headers();
+  const authHeader = headersList.get("Authorization");
+  const vercelCronHeader = headersList.get("x-vercel-cron");
+
+  const isCronAuthed =
+    process.env.NODE_ENV !== "production" ||
+    authHeader === `Bearer ${process.env.CRON_SECRET}` ||
+    vercelCronHeader === "1";
+
+  // ── Manual trigger (dev or browser-logged-in user) ──────────────────────
+  const session = await getServerSession(authOptions);
+
+  if (!isCronAuthed && !session?.user?.email) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (session?.user?.email && session.accessToken) {
+    try {
+      const result = await syncWeeklyTranscriptsToOneNote(session.accessToken, session.user.email);
+      return NextResponse.json({ ...result, mode: "manual" });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Unexpected error";
+      logErrorTrace("Manual weekly sync failed", err);
+      return NextResponse.json({ success: false, error: message }, { status: 500 });
+    }
+  }
+
+  // ── Vercel Cron production trigger ───────────────────────────────────────
+  // Uses refresh tokens stored in Supabase — no active browser session needed.
+  const targets = await getCronSyncTargets();
+  const results: Array<{ email: string; success: boolean; weekLabel?: string; error?: string }> = [];
+
+  for (const target of targets) {
+    try {
+      const result = await syncWeeklyTranscriptsToOneNote(target.accessToken, target.email);
+      results.push({ email: target.email, success: true, weekLabel: result.weekLabel });
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Unexpected error";
+      logErrorTrace(`Weekly cron sync failed for ${target.email}`, error);
+      results.push({ email: target.email, success: false, error: message });
+    }
+  }
+
+  return NextResponse.json({
+    success: true,
+    message: "Weekly cron completed",
+    mode: "vercel-cron",
+    processedUsers: results.length,
+    results,
+  });
+}

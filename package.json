@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "cron:weekly": "node scripts/weekly-cron.mjs"
   },
   "dependencies": {
     "@auth/supabase-adapter": "^1.11.2",
@@ -22,6 +23,7 @@
     "@radix-ui/react-separator": "^1.1.8",
     "@radix-ui/react-slot": "^1.2.4",
     "@supabase/supabase-js": "^2.105.3",
+    "@types/node-cron": "^3.0.11",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
@@ -29,6 +31,7 @@
     "marked": "^18.0.5",
     "next": "16.2.4",
     "next-auth": "^4.24.14",
+    "node-cron": "^4.5.0",
     "openai": "^6.35.0",
     "react": "19.2.4",
     "react-day-picker": "^9.14.0",
