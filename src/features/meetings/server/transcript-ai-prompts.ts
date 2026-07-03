@@ -1,3 +1,6 @@
+import fs from "fs";
+import path from "path";
+
 export const TRANSCRIPT_INSIGHT_SYSTEM_PROMPT = `You are an expert meeting intelligence assistant specializing in noisy, multilingual Microsoft Teams transcripts.
 
 The transcript you will receive is raw ASR (Automatic Speech Recognition) output. It may contain:
@@ -119,19 +122,24 @@ ${transcriptContent}`;
 }
 
 export function getTranscriptAggregationSystemPrompt(weekName: string): string {
-  return `You are a senior executive assistant responsible for synthesizing insights for ${weekName}.
+  const fileName = `transcript-${weekName.toLowerCase().replace(" ", "-")}.yaml`;
+  const filePath = path.join(process.cwd(), "prompts", "meetings", fileName);
+  
+  let basePrompt = `You are a senior executive assistant responsible for synthesizing insights for ${weekName}.`;
+  
+  try {
+    if (fs.existsSync(filePath)) {
+      const fileContent = fs.readFileSync(filePath, "utf-8");
+      const contentMatch = fileContent.split("content: |")[1];
+      if (contentMatch) {
+        basePrompt = contentMatch.trim();
+      }
+    }
+  } catch (err) {
+    console.error(`Failed to load yaml prompt for ${weekName}`, err);
+  }
 
-You will receive an aggregation of insights and summaries from several meetings that occurred during this specific week. Your task is to produce a unified, high-level summary that highlights:
-- The major themes and progress made across all meetings for ${weekName}.
-- Aggregated Key Decisions.
-- Consolidated Action Items and Follow-ups, removing duplicates.
-- Escalated or recurring Risk Items.
-
-Rules:
-- Produce a clean, professional summary.
-- The raw_summary must be a 3-5 sentence executive summary of the entire ${weekName} period.
-- Do not repeat the same point multiple times if it was discussed in different meetings.
-- Return only valid JSON in the requested schema.
+  return `${basePrompt}
 
 Return exactly this JSON shape:
 {

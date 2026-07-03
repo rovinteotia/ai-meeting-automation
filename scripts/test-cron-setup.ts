@@ -1,8 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { v4 as uuidv4 } from "uuid";
-import dotenv from "dotenv";
-
-dotenv.config({ path: ".env.local" });
+import { randomUUID } from "crypto";
 
 async function main() {
   const supabase = createClient(
@@ -24,8 +21,8 @@ async function main() {
   // Insert dummy transcript insight for this user so cron has something to process
   const dummyInsight = {
     user_email: userEmail,
-    meeting_id: uuidv4(),
-    transcript_id: uuidv4(),
+    meeting_id: randomUUID(),
+    transcript_id: randomUUID(),
     join_url: `https://teams.microsoft.com/l/meetup-join/dummy-${Date.now()}`,
     subject: "Dummy Project Sync for Cron Test",
     start_time: new Date().toISOString(),

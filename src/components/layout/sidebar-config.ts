@@ -1,4 +1,5 @@
 import {
+  Activity,
   BookOpen,
   Calendar,
   FolderKanban,
@@ -27,6 +28,11 @@ export interface NavItem {
 }
 
 export const sidebarItems: NavItem[] = [
+  {
+    title: "Feeds",
+    href: ROUTES.FEEDS,
+    icon: Activity,
+  },
   {
     title: "Projects",
     href: ROUTES.PROJECTS,

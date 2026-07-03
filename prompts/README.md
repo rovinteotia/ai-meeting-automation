@@ -14,6 +14,10 @@ prompts/
 │   ├── transcript-insight-system.yaml    # Primary system prompt for transcript analysis
 │   ├── transcript-insight-recovery.yaml  # Fallback/recovery system prompt (second pass)
 │   └── transcript-insight-user.yaml      # Dynamic user-turn template (both passes)
+│   ├── transcript-week-1.yaml            # Week 1 aggregation prompt for monthly transcript sync
+│   ├── transcript-week-2.yaml            # Week 2 aggregation prompt for monthly transcript sync
+│   ├── transcript-week-3.yaml            # Week 3 aggregation prompt for monthly transcript sync
+│   └── transcript-week-4.yaml            # Week 4 aggregation prompt for monthly transcript sync
 └── projects/
     ├── project-classifier-system.yaml    # System prompt for Teams chat classification
     └── project-classifier-user.yaml      # Dynamic user-turn template for classification
@@ -30,6 +34,10 @@ prompts/
 | `meetings/transcript-insight-system.yaml` | `transcript-insight-system` | system | Meetings – Transcript Analysis | `features/meetings/server/transcript-ai-provider.ts` → `TRANSCRIPT_INSIGHT_SYSTEM_PROMPT` |
 | `meetings/transcript-insight-recovery.yaml` | `transcript-insight-recovery` | system | Meetings – Transcript Analysis | `features/meetings/server/transcript-ai-provider.ts` → `TRANSCRIPT_INSIGHT_RECOVERY_PROMPT` |
 | `meetings/transcript-insight-user.yaml` | `transcript-insight-user` | user | Meetings – Transcript Analysis | `features/meetings/server/transcript-ai-provider.ts` → `buildTranscriptInsightPrompt()` |
+| `meetings/transcript-week-1.yaml` | `transcript-week-1` | system | Meetings – Weekly Transcript Aggregation | `features/meetings/server/weekly-transcript-prompts.ts` → `getWeeklyTranscriptAggregationSystemPrompt("Week 1")` |
+| `meetings/transcript-week-2.yaml` | `transcript-week-2` | system | Meetings – Weekly Transcript Aggregation | `features/meetings/server/weekly-transcript-prompts.ts` → `getWeeklyTranscriptAggregationSystemPrompt("Week 2")` |
+| `meetings/transcript-week-3.yaml` | `transcript-week-3` | system | Meetings – Weekly Transcript Aggregation | `features/meetings/server/weekly-transcript-prompts.ts` → `getWeeklyTranscriptAggregationSystemPrompt("Week 3")` |
+| `meetings/transcript-week-4.yaml` | `transcript-week-4` | system | Meetings – Weekly Transcript Aggregation | `features/meetings/server/weekly-transcript-prompts.ts` → `getWeeklyTranscriptAggregationSystemPrompt("Week 4")` |
 
 ---
 

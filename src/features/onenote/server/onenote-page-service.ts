@@ -146,3 +146,22 @@ export async function updateOneNotePageContent(
 
   await assertOneNoteResponse(res, `updating OneNote page content (${input.pageId})`, "update the OneNote page content");
 }
+
+export async function updateOneNotePageHtmlContent(
+  accessToken: string,
+  input: UpdateOneNotePageContentInput
+): Promise<void> {
+  const url = `${API.GRAPH_BASE_URL}/me/onenote/pages/${encodeURIComponent(input.pageId)}/content`;
+  const res = await fetchGraphWithRetry(url, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify([
+      { target: "body", action: "replace", content: input.content },
+    ]),
+  });
+
+  await assertOneNoteResponse(res, `updating OneNote HTML page content (${input.pageId})`, "update the OneNote page content");
+}

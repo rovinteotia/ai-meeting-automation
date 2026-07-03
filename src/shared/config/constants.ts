@@ -12,6 +12,7 @@ export const APP_CONFIG = {
 export const APP_LOG_PREFIX = `[${APP_CONFIG.NAME}]` as const;
 
 export const ROUTES = {
+  FEEDS: "/feeds",
   PROJECTS: "/projects",
   TASKS: "/tasks",
   NOTEBOOK: "/notebook",

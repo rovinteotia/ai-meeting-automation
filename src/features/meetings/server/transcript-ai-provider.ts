@@ -16,8 +16,6 @@ import {
   TRANSCRIPT_INSIGHT_SYSTEM_PROMPT,
   TRANSCRIPT_INSIGHT_RECOVERY_PROMPT,
   buildTranscriptInsightPrompt,
-  getTranscriptAggregationSystemPrompt,
-  buildMultiTranscriptPrompt,
 } from "@/features/meetings/server/transcript-ai-prompts";
 import { parseTranscriptInsightResponse } from "@/features/meetings/server/transcript-ai-parser";
 
@@ -153,6 +151,8 @@ export async function generateMultiTranscriptInsight(
   period: string,
   aggregatedInsightsText: string
 ): Promise<TranscriptInsight | null> {
+  const { getTranscriptAggregationSystemPrompt, buildMultiTranscriptPrompt } = await import("./transcript-ai-prompts");
+  
   const messages = [
     { role: "system" as const, content: getTranscriptAggregationSystemPrompt(period) },
     {

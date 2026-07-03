@@ -9,8 +9,22 @@ export type WeekGroupData = {
 export type WeekGroups = Record<string, WeekGroupData>;
 
 export const WEEK_NAMES = ["Week 1", "Week 2", "Week 3", "Week 4"] as const;
+export type WeekName = (typeof WEEK_NAMES)[number];
 
-export function groupMeetingsByWeek(meetings: OutlookEvent[], sinceDate: Date): WeekGroups {
+const REPORTING_TIME_ZONE = "Asia/Kolkata";
+const ROLLING_WINDOW_DAYS = 30;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+export function getRollingThirtyDayRange(referenceDate: Date): {
+  start: Date;
+  end: Date;
+} {
+  const end = new Date(referenceDate.getTime());
+  const start = new Date(referenceDate.getTime() - ROLLING_WINDOW_DAYS * MS_PER_DAY);
+  return { start, end };
+}
+
+export function groupMeetingsByWeek(meetings: OutlookEvent[], referenceDate: Date): WeekGroups {
   const weeks: WeekGroups = {
     "Week 1": { meetings: [], start: "", end: "" },
     "Week 2": { meetings: [], start: "", end: "" },
@@ -18,14 +32,22 @@ export function groupMeetingsByWeek(meetings: OutlookEvent[], sinceDate: Date): 
     "Week 4": { meetings: [], start: "", end: "" },
   };
 
-  // Pre-calculate date ranges for the 4 weeks
-  for (let i = 0; i < 4; i++) {
-    const weekStart = new Date(sinceDate.getTime() + i * 7 * 24 * 60 * 60 * 1000);
-    const weekEnd = new Date(sinceDate.getTime() + (i * 7 + 6) * 24 * 60 * 60 * 1000);
-    const key = `Week ${i + 1}`;
-    weeks[key].start = weekStart.toISOString().slice(0, 10);
-    weeks[key].end = weekEnd.toISOString().slice(0, 10);
-  }
+  const { start, end } = getRollingThirtyDayRange(referenceDate);
+  const weekRanges = Array.from({ length: 4 }, (_, index) => {
+    const weekStart = new Date(start.getTime() + index * 7 * MS_PER_DAY);
+    const weekEndExclusive =
+      index === 3
+        ? new Date(end.getTime() + MS_PER_DAY)
+        : new Date(Math.min(end.getTime() + MS_PER_DAY, start.getTime() + (index + 1) * 7 * MS_PER_DAY));
+
+    return { weekStart, weekEndExclusive };
+  });
+
+  weekRanges.forEach(({ weekStart, weekEndExclusive }, index) => {
+    const key = `Week ${index + 1}`;
+    weeks[key].start = formatDateKey(weekStart);
+    weeks[key].end = formatDateKey(new Date(weekEndExclusive.getTime() - MS_PER_DAY));
+  });
 
   if (meetings.length === 0) return weeks;
 
@@ -33,21 +55,13 @@ export function groupMeetingsByWeek(meetings: OutlookEvent[], sinceDate: Date): 
     (a, b) => new Date(a.start.dateTime).getTime() - new Date(b.start.dateTime).getTime()
   );
 
-  const baseTime = sinceDate.getTime();
-
   for (const meeting of sorted) {
-    const time = new Date(meeting.start.dateTime).getTime();
-    const diffDays = Math.floor((time - baseTime) / (1000 * 60 * 60 * 24));
-
-    if (diffDays < 7) {
-      weeks["Week 1"].meetings.push(meeting);
-    } else if (diffDays < 14) {
-      weeks["Week 2"].meetings.push(meeting);
-    } else if (diffDays < 21) {
-      weeks["Week 3"].meetings.push(meeting);
-    } else {
-      weeks["Week 4"].meetings.push(meeting);
-    }
+    const meetingDate = new Date(meeting.start.dateTime);
+    weekRanges.forEach(({ weekStart, weekEndExclusive }, index) => {
+      if (meetingDate >= weekStart && meetingDate < weekEndExclusive) {
+        weeks[`Week ${index + 1}` as const].meetings.push(meeting);
+      }
+    });
   }
 
   return weeks;
@@ -63,4 +77,18 @@ export function groupMeetingsBySubject(meetings: OutlookEvent[]): Map<string, Ou
     grouped.get(subject)!.push(meeting);
   }
   return grouped;
+}
+
+function formatDateKey(date: Date): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: REPORTING_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+
+  const year = parts.find(part => part.type === "year")?.value ?? "0000";
+  const month = parts.find(part => part.type === "month")?.value ?? "00";
+  const day = parts.find(part => part.type === "day")?.value ?? "00";
+  return `${year}-${month}-${day}`;
 }

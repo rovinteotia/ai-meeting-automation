@@ -2,6 +2,13 @@ import type { TranscriptInsight } from "@/features/meetings/lib/transcript-insig
 import { normalizeText, normalizeForComparison, dedupeByText } from "./transcript-insight-string-utils";
 import { looksLikeReadableSummary, looksLowSignal } from "./transcript-insight-signal";
 import { extractSummaryText, cleanOwner, cleanOptionalText, buildStructuredSummary } from "./transcript-insight-cleaners";
+import {
+  coerceActionItems,
+  coerceDecisions,
+  coerceFollowUps,
+  coerceRisks,
+  coerceSpeakerKeyPoints,
+} from "./transcript-insight-coercion";
 
 const MAX_SPEAKER_KEY_POINTS = 8;
 const MAX_ACTION_ITEMS = 6;
@@ -10,10 +17,7 @@ const MAX_FOLLOW_UPS = 5;
 const MAX_RISKS = 5;
 
 export function hasInsightContent(
-  insight: Pick<
-    TranscriptInsight,
-    "speaker_key_points" | "action_items" | "key_decisions" | "follow_up_activities" | "risk_analysis" | "raw_summary"
-  >
+  insight: Pick<TranscriptInsight, "speaker_key_points" | "action_items" | "key_decisions" | "follow_up_activities" | "risk_analysis" | "raw_summary">
 ): boolean {
   return (
     looksLikeReadableSummary(insight.raw_summary) ||
@@ -31,7 +35,6 @@ export function sanitizeInsight(payload: TranscriptInsight): TranscriptInsight {
     const speaker = normalizeText(item.speaker);
     const point = normalizeText(item.point);
     if (!speaker || !point || looksLowSignal(point)) continue;
-
     const key = normalizeForComparison(speaker);
     if (!speakerMap.has(key)) speakerMap.set(key, { speaker, point });
   }
@@ -81,10 +84,7 @@ export function sanitizeInsight(payload: TranscriptInsight): TranscriptInsight {
         owner: cleanOwner(item.owner),
         mitigation: normalizeText(item.mitigation),
       }))
-      .filter(
-        (item) =>
-          item.risk && item.mitigation && !looksLowSignal(item.risk) && !looksLowSignal(item.mitigation)
-      ),
+      .filter((item) => item.risk && item.mitigation && !looksLowSignal(item.risk) && !looksLowSignal(item.mitigation)),
     (item) => item.risk,
     MAX_RISKS
   );
@@ -106,14 +106,11 @@ export function buildFallbackRawSummary(payload: {
   risk_analysis: TranscriptInsight["risk_analysis"];
 }): string {
   const summaryParts: string[] = [];
-
   if (payload.speaker_key_points.length > 0) summaryParts.push(`${payload.speaker_key_points.length} speaker update(s) were captured.`);
   if (payload.action_items.length > 0) summaryParts.push(`${payload.action_items.length} action item(s) were identified.`);
   if (payload.key_decisions.length > 0) summaryParts.push(`${payload.key_decisions.length} key decision(s) were captured.`);
   if (payload.follow_up_activities.length > 0) {
-    summaryParts.push(
-      `${payload.follow_up_activities.length} follow-up activit${payload.follow_up_activities.length === 1 ? "y was" : "ies were"} noted.`
-    );
+    summaryParts.push(`${payload.follow_up_activities.length} follow-up activit${payload.follow_up_activities.length === 1 ? "y was" : "ies were"} noted.`);
   }
   if (payload.risk_analysis.length > 0) summaryParts.push(`${payload.risk_analysis.length} risk item(s) were highlighted.`);
 
@@ -126,7 +123,6 @@ export function buildFallbackRawSummary(payload: {
 
   if (structuredSummary) return structuredSummary;
   if (summaryParts.length === 0) return `Transcript insights were extracted for ${payload.subject}.`;
-
   return `Meeting insights were extracted for ${payload.subject}. ${summaryParts.join(" ")}`;
 }
 
@@ -137,7 +133,6 @@ export function normalizeInsightPayload(payload: unknown): unknown {
   const embeddedSummaryPayload = (() => {
     const rawSummary = typeof candidate.raw_summary === "string" ? candidate.raw_summary.trim() : undefined;
     if (!rawSummary) return null;
-
     try {
       const parsed = JSON.parse(rawSummary);
       return typeof parsed === "object" && !Array.isArray(parsed) && parsed !== null ? parsed : null;
@@ -147,31 +142,41 @@ export function normalizeInsightPayload(payload: unknown): unknown {
   })();
   const source = embeddedSummaryPayload ?? candidate;
 
-  const speakerKeyPoints = Array.isArray(candidate.speaker_key_points)
-    ? candidate.speaker_key_points.slice(0, 30)
-    : Array.isArray(source.speaker_key_points)
-      ? source.speaker_key_points.slice(0, 30)
-      : [];
-  const actionItems = Array.isArray(candidate.action_items)
-    ? candidate.action_items.slice(0, 20)
-    : Array.isArray(source.action_items)
-      ? source.action_items.slice(0, 20)
-      : [];
-  const keyDecisions = Array.isArray(candidate.key_decisions)
-    ? candidate.key_decisions.slice(0, 20)
-    : Array.isArray(source.key_decisions)
-      ? source.key_decisions.slice(0, 20)
-      : [];
-  const followUpActivities = Array.isArray(candidate.follow_up_activities)
-    ? candidate.follow_up_activities.slice(0, 20)
-    : Array.isArray(source.follow_up_activities)
-      ? source.follow_up_activities.slice(0, 20)
-      : [];
-  const riskAnalysis = Array.isArray(candidate.risk_analysis)
-    ? candidate.risk_analysis.slice(0, 20)
-    : Array.isArray(source.risk_analysis)
-      ? source.risk_analysis.slice(0, 20)
-      : [];
+  const speakerKeyPoints = coerceSpeakerKeyPoints(
+    Array.isArray(candidate.speaker_key_points)
+      ? candidate.speaker_key_points.slice(0, 30)
+      : Array.isArray(source.speaker_key_points)
+        ? source.speaker_key_points.slice(0, 30)
+        : []
+  );
+  const actionItems = coerceActionItems(
+    Array.isArray(candidate.action_items)
+      ? candidate.action_items.slice(0, 20)
+      : Array.isArray(source.action_items)
+        ? source.action_items.slice(0, 20)
+        : []
+  );
+  const keyDecisions = coerceDecisions(
+    Array.isArray(candidate.key_decisions)
+      ? candidate.key_decisions.slice(0, 20)
+      : Array.isArray(source.key_decisions)
+        ? source.key_decisions.slice(0, 20)
+        : []
+  );
+  const followUpActivities = coerceFollowUps(
+    Array.isArray(candidate.follow_up_activities)
+      ? candidate.follow_up_activities.slice(0, 20)
+      : Array.isArray(source.follow_up_activities)
+        ? source.follow_up_activities.slice(0, 20)
+        : []
+  );
+  const riskAnalysis = coerceRisks(
+    Array.isArray(candidate.risk_analysis)
+      ? candidate.risk_analysis.slice(0, 20)
+      : Array.isArray(source.risk_analysis)
+        ? source.risk_analysis.slice(0, 20)
+        : []
+  );
 
   return {
     speaker_key_points: speakerKeyPoints,
