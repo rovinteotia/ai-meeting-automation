@@ -133,7 +133,7 @@ export default function FeedsPage() {
           <div className="space-y-4 mt-6">
             <Card className="rounded-none border-0 shadow-none">
               <div className="flex flex-col md:flex-row gap-6">
-                <div className="w-full md:w-64 h-40 bg-slate-100 flex-shrink-0 flex items-center justify-center text-slate-400 border relative overflow-hidden">
+                <div className="w-full md:w-64 h-40 bg-slate-100 shrink-0 flex items-center justify-center text-slate-400 border relative overflow-hidden">
                    <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600&auto=format&fit=crop')] bg-cover bg-center"></div>
                 </div>
                 <div className="flex-1 flex flex-col">
@@ -165,7 +165,7 @@ export default function FeedsPage() {
                 { category: 'People: UKG Adapt', title: 'DisabilityIN July 2026', date: 'July 1', author: 'Tiffany Johnson', color: 'bg-[#e8f5e9] text-[#2e7d32]' }
               ].map((news, i) => (
                 <div key={i} className="flex gap-4">
-                  <div className="w-32 h-20 bg-slate-100 flex-shrink-0 flex items-center justify-center text-slate-400 border text-xs">Image</div>
+                  <div className="w-32 h-20 bg-slate-100 shrink-0 flex items-center justify-center text-slate-400 border text-xs">Image</div>
                   <div className="flex-1">
                     <div className="flex justify-between items-start">
                       <Badge variant="secondary" className={`${news.color} hover:opacity-80 rounded-sm font-normal text-xs mb-1`}>{news.category}</Badge>
