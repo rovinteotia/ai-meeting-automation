@@ -1,9 +1,9 @@
 "use client";
 
-import { Loader2, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { Loader2 } from "lucide-react";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
 import { APP_CONFIG, ROUTES } from "@/shared/config/constants";
-import { MicrosoftLogo } from "@/features/auth/components/MicrosoftLogo";
 import { useTeamsLogin } from "@/features/auth/hooks/useTeamsLogin";
 
 interface LoginFormProps {
@@ -27,14 +27,14 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
 
       <Card className="relative z-10 w-full max-w-md border-border/60 bg-background/90 shadow-2xl backdrop-blur">
         <CardHeader className="space-y-5 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
-            <Sparkles className="h-7 w-7" />
+          <div className="mx-auto flex h-20 w-20 items-center justify-center">
+            <Image src="/logo.png" alt="Workspace.AI Logo" width={80} height={80} className="object-contain" priority />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <CardTitle className="text-3xl font-bold tracking-tight">{APP_CONFIG.NAME}</CardTitle>
-            <CardDescription className="text-sm leading-6">
-              Sign in with Microsoft to access your meeting insights, transcript summaries, and project signals.
-            </CardDescription>
+            <h2 className="text-lg font-semibold tracking-tight text-foreground/90">
+              Your AI-powered workspace companion
+            </h2>
           </div>
         </CardHeader>
 
@@ -56,7 +56,6 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
                 </>
               ) : (
                 <>
-                  <MicrosoftLogo className="mr-3 h-5 w-5" />
                   Continue with Microsoft
                 </>
               )}
