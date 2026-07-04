@@ -2,7 +2,7 @@
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
-    "package.json": "package-lock.json, yarn.lock, pnpm-lock.yaml, .npmrc, tsconfig.*, next.config.*, postcss.config.*, tailwind.config.*, components.json, eslint.config.*, .eslintrc.*, vitest.config.*, knip.json, .cursorrules, .env*, .gitignore, .gitattributes, next-env.d.ts",
+    "package.json": "package-lock.json, yarn.lock, pnpm-lock.yaml, .npmrc, tsconfig.*, next.config.*, postcss.config.*, tailwind.config.*, components.json, eslint.config.*, .eslintrc.*, vitest.config.*, .cursorrules, .env*, .gitignore, .gitattributes, next-env.d.ts, vercel.json, schema.json",
     "*.ts": "${capture}.js, ${capture}.d.ts, ${capture}.test.ts, ${capture}.spec.ts",
     "*.tsx": "${capture}.ts, ${capture}.js, ${capture}.css, ${capture}.module.css, ${capture}.test.tsx, ${capture}.spec.tsx",
     "*.js": "${capture}.js.map, ${capture}.min.js, ${capture}.d.ts",
