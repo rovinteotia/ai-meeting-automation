@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   Cloud,
   Folder,
+  ClipboardCheck,
 } from "lucide-react"
 import { ROUTES } from "@/shared/config/constants"
 import React from "react"
@@ -47,6 +48,11 @@ export const sidebarItems: NavItem[] = [
     title: "Notebook",
     href: ROUTES.NOTEBOOK,
     icon: BookOpen,
+  },
+  {
+    title: "Self Evaluation",
+    href: ROUTES.EVALUATION,
+    icon: ClipboardCheck,
   },
   {
     title: "OneDrive",

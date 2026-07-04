@@ -20,6 +20,7 @@ export const ROUTES = {
   NOTEBOOK_DETAIL: "/notebook",
   ONEDRIVE: "/onedrive",
   ONEDRIVE_FOLDER: "/onedrive/folder",
+  EVALUATION: "/evaluation",
   LOGIN: "/login",
   AUTH_SIGN_IN: "/api/auth/signin",
 } as const;

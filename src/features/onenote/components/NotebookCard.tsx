@@ -43,12 +43,12 @@ export function NotebookCard({ notebook, onRename, onDelete }: NotebookCardProps
     <Card className="group border-none p-5 shadow-sm ring-1 ring-border/50 transition-all hover:-translate-y-0.5 hover:ring-primary/30 hover:shadow-md">
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 shadow-sm transition-transform group-hover:scale-110">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-sm transition-transform group-hover:scale-110">
             <BookOpen className="h-6 w-6" />
           </div>
           <div className="flex items-center gap-2">
             {notebook.isDefault ? (
-              <Badge className="bg-amber-600 text-white hover:bg-amber-600">
+              <Badge className="bg-primary text-primary-foreground hover:bg-primary/90">
                 Default
               </Badge>
             ) : null}

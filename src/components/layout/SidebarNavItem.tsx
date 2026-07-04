@@ -54,7 +54,7 @@ export function SidebarNavItem({
             aria-controls={submenuId}
             className={cn(
               "flex h-8 w-full cursor-pointer list-none items-center justify-start gap-3 rounded-lg px-2.5 text-sm font-medium outline-none transition-all duration-200 hover:bg-muted hover:text-foreground focus-visible:border focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden",
-              isActive && "bg-secondary font-semibold text-secondary-foreground shadow-sm",
+              isActive && "bg-secondary font-semibold text-white shadow-sm",
               isCollapsed && "justify-center px-0"
             )}
             onClick={(event) => {
@@ -67,7 +67,7 @@ export function SidebarNavItem({
             }}
             title={isCollapsed ? item.title : undefined}
           >
-            <item.icon className={cn("h-5 w-5", isActive ? "text-primary" : "text-muted-foreground")} />
+            <item.icon className={cn("h-5 w-5", isActive ? "text-white" : "text-muted-foreground")} />
             {!isCollapsed && (
               <>
                 <span className="flex-1 text-left">{item.title}</span>
@@ -93,10 +93,10 @@ export function SidebarNavItem({
                       size="sm"
                       className={cn(
                         "h-8 w-full justify-start gap-3 text-sm",
-                        isSubItemActive && "bg-secondary font-medium text-secondary-foreground"
+                        isSubItemActive && "bg-secondary font-medium text-white"
                       )}
                     >
-                      <subItem.icon className={cn("h-4 w-4", isSubItemActive ? "text-primary" : "text-muted-foreground")} />
+                      <subItem.icon className={cn("h-4 w-4", isSubItemActive ? "text-white" : "text-muted-foreground")} />
                       <span>{subItem.title}</span>
                     </Button>
                   </Link>
@@ -111,12 +111,12 @@ export function SidebarNavItem({
             variant={isActive ? "secondary" : "ghost"}
             className={cn(
               "w-full justify-start gap-3 transition-all duration-200",
-              isActive && "bg-secondary font-semibold text-secondary-foreground shadow-sm",
+              isActive && "bg-secondary font-semibold text-white shadow-sm",
               isCollapsed && "justify-center px-0"
             )}
             title={isCollapsed ? item.title : undefined}
           >
-            <item.icon className={cn("h-5 w-5", isActive ? "text-primary" : "text-muted-foreground")} />
+            <item.icon className={cn("h-5 w-5", isActive ? "text-white" : "text-muted-foreground")} />
             {!isCollapsed && <span>{item.title}</span>}
           </Button>
         </Link>

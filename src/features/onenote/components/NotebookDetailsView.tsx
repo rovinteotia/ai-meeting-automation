@@ -87,7 +87,7 @@ export function NotebookDetailsView(data: NotebookDetailsPageData) {
 
           <div className="p-6">
             {loadError ? (
-              <Card className="border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 shadow-none">
+              <Card className="border border-destructive/20 bg-destructive/10 p-5 text-sm text-destructive shadow-none">
                 {loadError}
               </Card>
             ) : activeSection ? (

@@ -74,7 +74,7 @@ export function SectionsPanel({
     <>
       <div className="border-b border-border/60 p-5 lg:border-r lg:border-b-0">
         <div className="mb-5 flex items-start gap-3">
-          <div className="rounded-[18px] bg-amber-100 p-3 text-amber-700">
+          <div className="rounded-[18px] bg-primary/10 p-3 text-primary">
             <BookOpen className="h-6 w-6" />
           </div>
           <div className="min-w-0">

@@ -4,8 +4,9 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import type { Session } from "next-auth"
-import { LogOut, Sparkles } from "lucide-react"
+import { LogOut } from "lucide-react"
 import { signOut } from "next-auth/react"
+import Image from "next/image"
 
 import { Avatar, AvatarFallback, AvatarImage, Button, ScrollArea, Separator } from "@/components/ui"
 import { APP_CONFIG, ROUTES } from "@/shared/config/constants"
@@ -86,15 +87,15 @@ function SidebarHeader({ isCollapsed }: { isCollapsed: boolean }) {
     <div className="flex h-16 items-center justify-between px-4">
       {!isCollapsed && (
         <div className="flex items-center gap-2 text-xl font-bold tracking-tight">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-lg shadow-primary/20">
-            <Sparkles className="h-5 w-5" />
+          <div className="flex h-8 w-8 items-center justify-center overflow-hidden">
+            <Image src="/logo.png" alt="Workspace.AI Logo" width={32} height={32} className="h-full w-full object-contain" />
           </div>
           <span>{APP_CONFIG.NAME}</span>
         </div>
       )}
       {isCollapsed && (
-        <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-lg shadow-primary/20">
-          <Sparkles className="h-5 w-5" />
+        <div className="mx-auto flex h-8 w-8 items-center justify-center overflow-hidden">
+          <Image src="/logo.png" alt="Workspace.AI Logo" width={32} height={32} className="h-full w-full object-contain" />
         </div>
       )}
     </div>

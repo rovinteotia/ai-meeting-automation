@@ -1,0 +1,202 @@
+"use client";
+
+import { useRef, useState, useEffect } from "react";
+import { useChat } from "@ai-sdk/react";
+import { Bot, Send, History } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
+import { getEvaluationPrompts } from "@/app/actions/getPrompts";
+import { ChatMessageList } from "./ChatMessageList";
+import { ChatHistorySidebar } from "./ChatHistorySidebar";
+import type { AnalysisResult, ChatSession } from "@/types/chat";
+
+interface SelfEvaluationChatProps {
+  userEmail: string; // Pass from parent — no auth logic inside this component
+  onAnalysisComplete?: (data: AnalysisResult) => void;
+  onAnalysisStart?: () => void;
+  onAnalysisEnd?: () => void;
+}
+
+export function SelfEvaluationChat({
+  userEmail,
+  onAnalysisComplete,
+  onAnalysisStart,
+  onAnalysisEnd,
+}: SelfEvaluationChatProps) {
+  const sessionIdRef = useRef<string>(`session-${Math.random().toString(36).substring(2, 9)}`);
+  const analysisTriggeredRef = useRef<boolean>(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [historyLogs, setHistoryLogs] = useState<ChatSession[]>([]);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+
+  const { messages, input, handleInputChange, handleSubmit, isLoading, error, setMessages } =
+    useChat({
+      api: "/api/chat",
+      streamProtocol: "text", // CRITICAL — must be "text"
+      body: {
+        sessionId: sessionIdRef.current,
+        userEmail,
+      },
+    });
+
+  // Load welcome message on first mount
+  const loadInitialPrompt = () => {
+    getEvaluationPrompts().then((prompts) => {
+      setMessages([{ id: "welcome-msg", role: "assistant", content: prompts.initial_message }]);
+    });
+  };
+
+  useEffect(() => {
+    if (messages.length === 0) loadInitialPrompt();
+
+    if (userEmail) {
+      fetch(`/api/chat/history?email=${encodeURIComponent(userEmail)}`)
+        .then((res) => res.json())
+        .then((data: { logs: ChatSession[] }) => {
+          if (data.logs) {
+            setHistoryLogs(data.logs);
+            const latestAnalyzed = data.logs.find(
+              (log) => (log.strengths?.length ?? 0) > 0
+            );
+            if (latestAnalyzed) {
+              onAnalysisComplete?.({
+                strengths: latestAnalyzed.strengths!,
+                weaknesses: latestAnalyzed.weaknesses!,
+              });
+            }
+          }
+        })
+        .catch((err) => console.error("Failed to load history:", err));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userEmail]);
+
+  // Auto-scroll on new messages
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  // Detect chat completion and trigger analysis
+  useEffect(() => {
+    if (analysisTriggeredRef.current || isLoading || messages.length === 0) return;
+
+    const lastMessage = messages[messages.length - 1];
+    const lastContent = lastMessage.content.toLowerCase().replace(/-/g, " ");
+    
+    const isComplete =
+      lastMessage.role === "assistant" &&
+      (lastContent.includes("thank you for completing this self evaluation") ||
+       lastContent.includes("thanks for completing this self evaluation") ||
+       lastContent.includes("thank you for completing the self evaluation"));
+
+    if (!isComplete) return;
+
+    analysisTriggeredRef.current = true;
+    onAnalysisStart?.();
+
+    fetch("/api/chat/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId: sessionIdRef.current, messages }),
+    })
+      .then((res) => res.json())
+      .then((data: AnalysisResult) => onAnalysisComplete?.(data))
+      .catch((err) => console.error("Analysis failed:", err))
+      .finally(() => onAnalysisEnd?.());
+  }, [messages, isLoading, onAnalysisComplete, onAnalysisStart, onAnalysisEnd]);
+
+  const fetchHistory = async () => {
+    if (!userEmail) return;
+    setIsLoadingHistory(true);
+    try {
+      const res = await fetch(`/api/chat/history?email=${encodeURIComponent(userEmail)}`);
+      const data = await res.json() as { logs: ChatSession[] };
+      if (data.logs) setHistoryLogs(data.logs);
+    } catch (err) {
+      console.error("Failed to load history:", err);
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  };
+
+  const openHistory = () => {
+    setIsHistoryOpen(true);
+    fetchHistory();
+  };
+
+  const loadSession = (log: ChatSession) => {
+    sessionIdRef.current = log.session_id;
+    setMessages(log.messages.map((m, i) => ({ id: `msg-${i}`, ...m })));
+    setIsHistoryOpen(false);
+    if ((log.strengths?.length ?? 0) > 0) {
+      onAnalysisComplete?.({ strengths: log.strengths!, weaknesses: log.weaknesses! });
+      analysisTriggeredRef.current = true;
+    } else {
+      analysisTriggeredRef.current = false;
+    }
+  };
+
+  const startNewChat = () => {
+    sessionIdRef.current = `session-${Math.random().toString(36).substring(2, 9)}`;
+    analysisTriggeredRef.current = false;
+    loadInitialPrompt();
+    setIsHistoryOpen(false);
+  };
+
+  return (
+    <div className="w-full h-[550px] border rounded-xl flex flex-col overflow-hidden relative">
+      <AnimatePresence>
+        <ChatHistorySidebar
+          isHistoryOpen={isHistoryOpen}
+          setIsHistoryOpen={setIsHistoryOpen}
+          isLoadingHistory={isLoadingHistory}
+          historyLogs={historyLogs}
+          sessionIdRef={sessionIdRef}
+          startNewChat={startNewChat}
+          loadSession={loadSession}
+        />
+      </AnimatePresence>
+
+      {/* Header */}
+      <div className="p-4 border-b flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+            <Bot className="w-5 h-5 text-primary" />
+          </div>
+          <h4 className="font-semibold text-sm">Self Evaluation Chatbot</h4>
+        </div>
+        <button onClick={openHistory} className="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-sm hover:bg-muted transition-colors">
+          <History className="w-4 h-4" /> History
+        </button>
+      </div>
+
+      {/* Messages */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-6">
+        <ChatMessageList messages={messages as any} isLoading={isLoading} error={error} />
+      </div>
+
+      {/* Input */}
+      <div className="p-4 border-t">
+        <form onSubmit={handleSubmit} className="relative flex items-center w-full">
+          <input
+            value={input ?? ""}
+            onChange={handleInputChange}
+            placeholder="Type your response..."
+            className="w-full border rounded-full pl-4 pr-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+            disabled={isLoading}
+          />
+          <button
+            type="submit"
+            disabled={isLoading || !(input ?? "").trim()}
+            className="absolute right-2 p-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
