@@ -54,10 +54,11 @@ export async function GET(request: Request) {
 
           // Extract image from standard rss fields or content
           let imageUrl = null;
-          if (item['media:content'] && item['media:content']['$'] && item['media:content']['$'].url) {
-            imageUrl = item['media:content']['$'].url;
-          } else if (item.content || item['content:encoded']) {
-            const $ = cheerio.load(item['content:encoded'] || item.content || '');
+          const anyItem = item as any;
+          if (anyItem['media:content'] && anyItem['media:content']['$'] && anyItem['media:content']['$'].url) {
+            imageUrl = anyItem['media:content']['$'].url;
+          } else if (item.content || anyItem['content:encoded']) {
+            const $ = cheerio.load(anyItem['content:encoded'] || item.content || '');
             const img = $('img').first().attr('src');
             if (img) imageUrl = img;
           }
