@@ -20,7 +20,7 @@ async function RootRedirect() {
   const session = await getAuthSession();
 
   if (hasValidAccessToken(session)) {
-    redirect(ROUTES.TASKS);
+    redirect(ROUTES.FEEDS);
   }
 
   redirect(ROUTES.LOGIN);

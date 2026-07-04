@@ -18,7 +18,7 @@ interface LoginPageProps {
 
 export default function LoginPage({ searchParams }: LoginPageProps) {
   return (
-    <Suspense fallback={<LoginView callbackUrl={ROUTES.TASKS} />}>
+    <Suspense fallback={<LoginView callbackUrl={ROUTES.FEEDS} />}>
       <LoginPageContent searchParams={searchParams} />
     </Suspense>
   );
@@ -30,5 +30,5 @@ async function LoginPageContent({ searchParams }: LoginPageProps) {
 
   redirectAuthenticatedUser(session);
 
-  return <LoginView callbackUrl={params.callbackUrl ?? ROUTES.TASKS} />;
+  return <LoginView callbackUrl={params.callbackUrl ?? ROUTES.FEEDS} />;
 }
