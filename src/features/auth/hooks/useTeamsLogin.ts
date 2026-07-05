@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useTeamsFramework } from "@/hooks/useTeamsFramework";
 import { authentication } from "@microsoft/teams-js";
 import { ROUTES } from "@/shared/config/constants";
@@ -6,7 +6,7 @@ import { ROUTES } from "@/shared/config/constants";
 const TEAMS_POPUP_WIDTH = 600;
 const TEAMS_POPUP_HEIGHT = 700;
 
-export function useTeamsLogin(callbackUrl: string) {
+export function useTeamsLogin() {
   const [isLoading, setIsLoading] = useState(false);
   const [csrfToken, setCsrfToken] = useState("");
   const [isPreparingAuth, setIsPreparingAuth] = useState(true);
@@ -42,15 +42,15 @@ export function useTeamsLogin(callbackUrl: string) {
     };
   }, []);
 
-  function buildAuthUrl(): string {
+  const buildAuthUrl = useCallback((): string => {
     const rootPath = window.location.origin;
     const teamsCallback = `${rootPath}/auth/teams-callback`;
     const signInUrl = `${rootPath}${ROUTES.AUTH_SIGN_IN}/azure-ad`;
     const params = new URLSearchParams({ csrfToken, callbackUrl: teamsCallback });
     return `${signInUrl}?${params.toString()}`;
-  }
+  }, [csrfToken]);
 
-  function openTeamsPopupAuth() {
+  const openTeamsPopupAuth = useCallback(() => {
     const authUrl = buildAuthUrl();
 
     if (teamsState.inTeams) {
@@ -94,7 +94,7 @@ export function useTeamsLogin(callbackUrl: string) {
         window.location.reload();
       }
     }, 500);
-  }
+  }, [buildAuthUrl, teamsState.inTeams]);
 
   // Auto trigger login when ready
   useEffect(() => {
@@ -117,14 +117,14 @@ export function useTeamsLogin(callbackUrl: string) {
         if (form) {
           form.submit();
         } else {
-          setIsLoading(false);
+          setTimeout(() => setIsLoading(false), 0);
         }
       } else {
         // We are in the main tab. Open the auth popup.
-        openTeamsPopupAuth();
+        setTimeout(() => openTeamsPopupAuth(), 0);
       }
     }
-  }, [teamsState.ready, teamsState.inTeams, isLoading, isPreparingAuth, csrfToken]);
+  }, [teamsState.ready, teamsState.inTeams, teamsState.context?.page?.frameContext, isLoading, isPreparingAuth, csrfToken, openTeamsPopupAuth]);
 
   function handleAuthMessage(event: MessageEvent) {
     if (event.data?.type === "teams-auth-success") {

@@ -3,7 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Badge, Button, Separator } from "@/components/ui";
 import { useRelativeTimeTicker } from "@/hooks/useRelativeTimeTicker";
-import { formatRelativeTime, getEffectiveUpdatedAt } from "@/features/onenote/components/notebook-details.utils";
+import { formatRelativeTime } from "@/features/onenote/components/notebook-details.utils";
 import { PageEditorTitle } from "@/features/onenote/components/PageEditorTitle";
 import { PageEditorContent } from "@/features/onenote/components/PageEditorContent";
 import type { OneNotePageContent, OneNotePageSummary } from "@/features/onenote/types";

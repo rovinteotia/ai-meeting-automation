@@ -9,7 +9,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey, {
   auth: { persistSession: false },
 });
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     // Fetch the latest 50 tech blogs
     const { data, error } = await supabase

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
+import { createClient } from '@supabase/supabase-js';
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/features/auth/server/auth-options";
 import { getCronSyncTargets } from "@/features/auth/server/cron-sync-users";
@@ -57,6 +58,14 @@ export async function GET() {
     try {
       const result = await syncWeeklyTranscriptsToOneNote(target.accessToken, target.email);
       results.push({ email: target.email, success: true, weekLabel: result.weekLabel });
+      
+      const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+        auth: { persistSession: false },
+      });
+      await supabase.from('notifications').insert({
+        title: 'Weekly Transcripts Processed',
+        message: `Your ${result.weekLabel || 'week'} transcripts stored successfully in notebook`
+      });
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Unexpected error";
       logErrorTrace(`Weekly cron sync failed for ${target.email}`, error);

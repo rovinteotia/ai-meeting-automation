@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Loader2 } from "lucide-react";
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
+import { Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import { APP_CONFIG, ROUTES } from "@/shared/config/constants";
 import { useTeamsLogin } from "@/features/auth/hooks/useTeamsLogin";
 
@@ -17,7 +17,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
     csrfToken,
     teamsState,
     handleMicrosoftSignIn
-  } = useTeamsLogin(callbackUrl);
+  } = useTeamsLogin();
 
   const isButtonDisabled = isLoading || isPreparingAuth || !csrfToken || !teamsState.ready;
 

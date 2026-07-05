@@ -38,7 +38,7 @@ function emptyToNull(value: string | null): string | null {
 async function assertEditableTask(
   taskId: number
 ): Promise<{ existingTask: Task } | { error: string }> {
-  const session = await requireDashboardSession();
+  await requireDashboardSession();
   const existingTask = await getTaskById(taskId);
 
   if (!existingTask) {

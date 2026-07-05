@@ -2,7 +2,6 @@ import "server-only";
 
 import {
   assertGraphAuth,
-  fetchGraphWithRetry,
   throwGraphApiFailure,
 } from "@/server/clients/graph-client";
 import { throwIfOneNoteForbidden } from "@/features/onenote/server/onenote-mappers";

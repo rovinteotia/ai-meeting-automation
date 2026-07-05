@@ -1,4 +1,4 @@
-import type { GraphChat, Project, ProjectCacheRow as CacheRow, ProjectCacheResolution as CacheResolution } from "@/features/projects/types";
+import type { GraphChat, ProjectCacheRow as CacheRow, ProjectCacheResolution as CacheResolution } from "@/features/projects/types";
 import { PROJECT_ANALYSIS_VERSION } from "@/shared/config/schema-versions";
 
 const ANALYSIS_VERSION = PROJECT_ANALYSIS_VERSION;

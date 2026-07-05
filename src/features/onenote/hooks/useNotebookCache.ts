@@ -146,7 +146,7 @@ export function useNotebookCache(data: NotebookDetailsPageData, activeSectionId:
     (sectionId: string, pageId: string, updates: Partial<OneNotePageContent>) => {
       setPagesCache((prev) => {
         const sectionPages = prev[sectionId] ?? [];
-        const { contentText, ...summaryUpdates } = updates;
+        const { ...summaryUpdates } = updates;
         return { ...prev, [sectionId]: sectionPages.map((p) => (p.id === pageId ? { ...p, ...summaryUpdates } : p)) };
       });
       setPageContentCache((prev) => {

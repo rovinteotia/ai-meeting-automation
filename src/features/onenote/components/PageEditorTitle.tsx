@@ -5,7 +5,7 @@ import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
-import { Button } from "@/components/ui";
+
 import { updateOneNotePageTitleAction } from "@/features/onenote/actions/onenote.action";
 import type { OneNotePageContent } from "@/features/onenote/types";
 

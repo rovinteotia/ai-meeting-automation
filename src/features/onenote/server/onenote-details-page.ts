@@ -6,14 +6,11 @@ import { withDashboardSession } from "@/features/auth/server/session";
 import { OneNotePermissionError } from "@/features/onenote/server/onenote-errors";
 import {
   getOneNoteNotebook,
-  getOneNotePageContent,
   listOneNoteSections,
-  listOneNotePagesForSection,
 } from "@/features/onenote/server/onenote-service";
 import type {
   NotebookDetailsPageData,
   OneNoteNotebookSummary,
-  OneNotePageContent,
   OneNotePageSummary,
 } from "@/features/onenote/types";
 import { logErrorTrace } from "@/shared/observability/error-trace";

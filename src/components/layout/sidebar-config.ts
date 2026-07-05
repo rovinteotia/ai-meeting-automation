@@ -1,11 +1,8 @@
 import {
   Activity,
   BookOpen,
-  Calendar,
   FolderKanban,
-  LayoutDashboard,
   CheckSquare,
-  AlertTriangle,
   Cloud,
   Folder,
   ClipboardCheck,

@@ -29,7 +29,8 @@ export function NotebookWorkspaceView({
   const [error, setError] = React.useState<string | null>(loadError);
 
   React.useEffect(() => {
-    setError(loadError);
+    const timeoutId = setTimeout(() => setError(loadError), 0);
+    return () => clearTimeout(timeoutId);
   }, [loadError]);
 
   React.useEffect(() => {
@@ -70,9 +71,11 @@ export function NotebookWorkspaceView({
 
   React.useEffect(() => {
     if (notebooks.length === 0 && !loadError) {
-      fetchNotebooks(localNotebooks.length === 0);
+      const showSkeleton = localNotebooks.length === 0;
+      const timeoutId = setTimeout(() => fetchNotebooks(showSkeleton), 0);
+      return () => clearTimeout(timeoutId);
     }
-  }, [notebooks.length, loadError, fetchNotebooks]);
+  }, [notebooks.length, loadError, fetchNotebooks, localNotebooks.length]);
 
   const handleNotebookCreated = React.useCallback((notebook: OneNoteNotebookSummary) => {
     setLocalNotebooks((prev) =>

@@ -20,6 +20,7 @@ export function AdaptiveFeedCard({ blog }: AdaptiveFeedCardProps) {
           src={imageUrl} 
           alt={blog.title}
           fill
+          priority
           sizes="(max-width: 768px) 100vw, 50vw"
           unoptimized={imageUrl.toLowerCase().includes('.gif')}
           className="object-cover"
@@ -27,10 +28,7 @@ export function AdaptiveFeedCard({ blog }: AdaptiveFeedCardProps) {
       </div>
       
       <CardContent className="p-5 space-y-4 flex-1 flex flex-col">
-        {/* Category / Type */}
-        <div className="text-[11px] font-bold tracking-wider text-brand-green uppercase">
-          TECH ENGINEERING INSIGHT
-        </div>
+
         
         {/* Title */}
         <h3 className="font-semibold text-lg leading-tight">
@@ -61,13 +59,13 @@ export function AdaptiveFeedCard({ blog }: AdaptiveFeedCardProps) {
         {/* Summary */}
         <div className="space-y-1 mt-auto pt-4">
           <h4 className="text-xs font-bold uppercase tracking-wide">SUMMARY</h4>
-          <p className="text-sm text-muted-foreground line-clamp-3">
+          <p className="text-sm text-muted-foreground">
             {blog.summary}
           </p>
         </div>
       </CardContent>
       
-      <CardFooter className="p-5 pt-0">
+      <CardFooter className="p-5">
         <Button 
           variant="secondary" 
           className="group w-full flex items-center justify-center gap-2 hover:bg-brand-green text-white transition-all font-medium"

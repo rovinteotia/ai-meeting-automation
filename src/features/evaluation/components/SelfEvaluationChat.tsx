@@ -7,7 +7,7 @@ import { AnimatePresence } from "framer-motion";
 import { getEvaluationPrompts } from "@/app/actions/getPrompts";
 import { ChatMessageList } from "./ChatMessageList";
 import { ChatHistorySidebar } from "./ChatHistorySidebar";
-import type { AnalysisResult, ChatSession } from "@/types/chat";
+import type { AnalysisResult, ChatSession, ChatMessage } from "@/types/chat";
 
 interface SelfEvaluationChatProps {
   userEmail: string; // Pass from parent — no auth logic inside this component
@@ -22,7 +22,7 @@ export function SelfEvaluationChat({
   onAnalysisStart,
   onAnalysisEnd,
 }: SelfEvaluationChatProps) {
-  const sessionIdRef = useRef<string>(`session-${Math.random().toString(36).substring(2, 9)}`);
+  const [sessionId, setSessionId] = useState<string>(() => `session-${Math.random().toString(36).substring(2, 9)}`);
   const analysisTriggeredRef = useRef<boolean>(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -35,7 +35,7 @@ export function SelfEvaluationChat({
       api: "/api/chat",
       streamProtocol: "text", // CRITICAL — must be "text"
       body: {
-        sessionId: sessionIdRef.current,
+        sessionId,
         userEmail,
       },
     });
@@ -100,13 +100,13 @@ export function SelfEvaluationChat({
     fetch("/api/chat/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sessionId: sessionIdRef.current, messages }),
+      body: JSON.stringify({ sessionId, messages }),
     })
       .then((res) => res.json())
       .then((data: AnalysisResult) => onAnalysisComplete?.(data))
       .catch((err) => console.error("Analysis failed:", err))
       .finally(() => onAnalysisEnd?.());
-  }, [messages, isLoading, onAnalysisComplete, onAnalysisStart, onAnalysisEnd]);
+  }, [messages, isLoading, onAnalysisComplete, onAnalysisStart, onAnalysisEnd, sessionId]);
 
   const fetchHistory = async () => {
     if (!userEmail) return;
@@ -128,7 +128,7 @@ export function SelfEvaluationChat({
   };
 
   const loadSession = (log: ChatSession) => {
-    sessionIdRef.current = log.session_id;
+    setSessionId(log.session_id);
     setMessages(log.messages.map((m, i) => ({ id: `msg-${i}`, ...m })));
     setIsHistoryOpen(false);
     if ((log.strengths?.length ?? 0) > 0) {
@@ -140,7 +140,7 @@ export function SelfEvaluationChat({
   };
 
   const startNewChat = () => {
-    sessionIdRef.current = `session-${Math.random().toString(36).substring(2, 9)}`;
+    setSessionId(`session-${Math.random().toString(36).substring(2, 9)}`);
     analysisTriggeredRef.current = false;
     loadInitialPrompt();
     setIsHistoryOpen(false);
@@ -154,7 +154,7 @@ export function SelfEvaluationChat({
           setIsHistoryOpen={setIsHistoryOpen}
           isLoadingHistory={isLoadingHistory}
           historyLogs={historyLogs}
-          sessionIdRef={sessionIdRef}
+          activeSessionId={sessionId}
           startNewChat={startNewChat}
           loadSession={loadSession}
         />
@@ -175,7 +175,7 @@ export function SelfEvaluationChat({
 
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-6">
-        <ChatMessageList messages={messages as any} isLoading={isLoading} error={error} />
+        <ChatMessageList messages={messages as (ChatMessage & { id: string })[]} isLoading={isLoading} error={error} />
       </div>
 
       {/* Input */}

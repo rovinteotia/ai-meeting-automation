@@ -6,7 +6,6 @@ import {
   groupMeetingsByCalendarWeeks,
   groupMeetingsBySubject,
   getPreviousCalendarMonth,
-  getCalendarMonthWorkWeeks,
 } from "@/features/meetings/lib/week-grouping";
 import { clearOneNoteRuntimeCache } from "@/features/onenote/server/onenote-runtime-cache";
 import { getRecentTranscriptInsights } from "@/features/meetings/server/transcript-insight-store";
@@ -27,13 +26,12 @@ export async function syncMonthlyTranscriptsToOneNote(
 
   // Determine the previous full calendar month
   const { year, month } = getPreviousCalendarMonth(new Date());
-  const weekSpans = getCalendarMonthWorkWeeks(year, month);
 
   // Build date window: first day of previous month → last day of previous month
   const windowStart = new Date(year, month, 1);
   const windowEnd = new Date(year, month + 1, 0, 23, 59, 59);
 
-  console.log(`[monthly-sync] Processing ${weekSpans[0]?.weekLabel?.split(" - ")[0]} ${year} (${weekSpans.length} weeks)`);
+
 
   // Fetch all stored insights for the window
   const recentInsights = await getRecentTranscriptInsights(userEmail, windowStart);
@@ -67,7 +65,7 @@ export async function syncMonthlyTranscriptsToOneNote(
       }
 
       if (i < weekEntries.length - 1) {
-        console.log(`[monthly-sync] ⏳ ${INTER_WEEK_DELAY_MS / 1000}s pause before next week...`);
+
         await sleep(INTER_WEEK_DELAY_MS);
       }
     }

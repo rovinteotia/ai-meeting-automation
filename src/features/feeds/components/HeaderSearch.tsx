@@ -15,7 +15,8 @@ export function HeaderSearch({ userName }: HeaderSearchProps) {
     if (hour >= 5 && hour < 12) timeGreeting = "Good morning";
     else if (hour >= 12 && hour < 17) timeGreeting = "Good afternoon";
     
-    setGreeting(`${timeGreeting}!`);
+    const timer = setTimeout(() => setGreeting(`${timeGreeting}!`), 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Use the first name from the session prop, fallback to "Achman" if not available

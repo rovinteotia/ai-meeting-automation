@@ -1,0 +1,43 @@
+"use server"
+
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
+
+// We use service role to bypass RLS for global notifications
+const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+  auth: { persistSession: false },
+})
+
+export async function getNotifications() {
+  try {
+    const { data, error } = await supabase
+      .from('notifications')
+      .select('*')
+      .eq('is_read', false)
+      .order('created_at', { ascending: false })
+      .limit(10)
+
+    if (error) throw error
+    return data || []
+  } catch (error) {
+    console.error('Failed to get notifications:', error)
+    throw error
+  }
+}
+
+export async function markNotificationAsRead(id: string) {
+  try {
+    const { error } = await supabase
+      .from('notifications')
+      .update({ is_read: true })
+      .eq('id', id)
+
+    if (error) throw error
+    return { success: true }
+  } catch (error) {
+    console.error('Failed to mark notification as read:', error)
+    return { success: false }
+  }
+}

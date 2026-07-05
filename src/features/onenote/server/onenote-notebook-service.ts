@@ -11,7 +11,6 @@ import {
   getCachedOneNoteValue,
 } from "@/features/onenote/server/onenote-runtime-cache";
 import {
-  OneNotePermissionError,
   OneNoteNotebookNotFoundInDriveError,
 } from "@/features/onenote/server/onenote-errors";
 import {

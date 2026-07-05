@@ -9,7 +9,7 @@ interface ChatHistorySidebarProps {
   setIsHistoryOpen: (open: boolean) => void;
   isLoadingHistory: boolean;
   historyLogs: ChatSession[];
-  sessionIdRef: React.MutableRefObject<string>;
+  activeSessionId: string;
   startNewChat: () => void;
   loadSession: (log: ChatSession) => void;
 }
@@ -19,7 +19,7 @@ export function ChatHistorySidebar({
   setIsHistoryOpen,
   isLoadingHistory,
   historyLogs,
-  sessionIdRef,
+  activeSessionId,
   startNewChat,
   loadSession,
 }: ChatHistorySidebarProps) {
@@ -80,7 +80,7 @@ export function ChatHistorySidebar({
             </div>
           ) : (
             historyLogs.map((log) => {
-              const isActive = log.session_id === sessionIdRef.current;
+              const isActive = log.session_id === activeSessionId;
               const firstUserMsg = log.messages.find((m) => m.role === "user");
               const preview = firstUserMsg?.content ?? "Evaluation session";
               const msgCount = log.messages.length;

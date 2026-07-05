@@ -55,7 +55,8 @@ async function requestTranscriptInsightFromModel(
     }
 
     return rawContent;
-  } catch (error: any) {
+  } catch (err: unknown) {
+    const error = err as { status?: number; message?: string };
     if (error?.status === 429 || error?.message?.includes("429")) {
       logErrorTrace("Rate limit hit (429). Waiting 30 seconds before retrying...", error);
       await new Promise(resolve => setTimeout(resolve, 30000));
@@ -174,7 +175,8 @@ export async function generateMultiTranscriptInsight(
     if (!rawContent) {
       throw new Error("Summary generation returned an empty response.");
     }
-  } catch (error: any) {
+  } catch (err: unknown) {
+    const error = err as { status?: number; message?: string };
     if (error?.status === 429 || error?.message?.includes("429")) {
       logErrorTrace("Rate limit hit (429). Waiting 30 seconds before retrying...", error);
       await new Promise(resolve => setTimeout(resolve, 30000));

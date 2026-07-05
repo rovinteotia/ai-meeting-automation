@@ -6,7 +6,6 @@ import {
   groupMeetingsBySubject,
   groupMeetingsByCalendarWeeks,
   getCurrentOrJustCompletedWorkWeek,
-  formatDateKey,
 } from "@/features/meetings/lib/week-grouping";
 import { clearOneNoteRuntimeCache } from "@/features/onenote/server/onenote-runtime-cache";
 import { getRecentTranscriptInsights } from "@/features/meetings/server/transcript-insight-store";
@@ -31,7 +30,7 @@ export async function syncWeeklyTranscriptsToOneNote(
   const year = weekStart.getFullYear();
   const month = weekStart.getMonth();
 
-  console.log(`[weekly-sync] Processing "${weekLabel}": ${formatDateKey(weekStart)} → ${formatDateKey(weekEnd)}`);
+
 
   // Fetch stored insights within this week's date range
   const recentInsights = await getRecentTranscriptInsights(userEmail, weekStart);
@@ -55,7 +54,7 @@ export async function syncWeeklyTranscriptsToOneNote(
     const weekData = weekGroups[weekLabel];
 
     if (!weekData || weekData.meetings.length === 0) {
-      console.log(`[weekly-sync] No meetings found for "${weekLabel}" under "${subject}" — skipping`);
+
       continue;
     }
 

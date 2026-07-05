@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { FilePlus2, FileText, Info, Trash2 } from "lucide-react";
+import { FilePlus2, FileText, Info } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button, Skeleton } from "@/components/ui";

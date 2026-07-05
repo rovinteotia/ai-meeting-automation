@@ -8,10 +8,10 @@ import { buildOneNoteHtmlPage, buildWeekSummaryPageHtml } from "@/features/oneno
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import { getWeeklyInsightKey, toMeetingTranscriptInsight } from "@/features/meetings/server/weekly-transcript-aggregation";
 import { getWeeklyTranscriptAggregationSystemPrompt } from "@/features/meetings/server/weekly-transcript-prompts";
-import { getRecentTranscriptInsights } from "@/features/meetings/server/transcript-insight-store";
+
 import type { TranscriptInsightRecord } from "@/features/meetings/server/transcript-insight-store";
 import type { MeetingTranscriptInsight } from "@/features/meetings/types";
-import type { OutlookEvent } from "@/features/meetings/types";
+
 import type { WeekGroupData } from "@/features/meetings/lib/week-grouping";
 
 const INTER_MEETING_DELAY_MS = 3_000;
@@ -39,7 +39,7 @@ export async function processAndPublishWeek(input: WeekPipelineInput): Promise<v
   const { accessToken, subject, weekLabel, weekData, insightByKey } = input;
   const { meetings: weekMeetings, start, end } = weekData;
 
-  console.log(`[week-pipeline] Processing "${weekLabel}" (${weekMeetings.length} meetings) for "${subject}"`);
+
 
   // ── STAGE 1: Per-meeting LLM batch ────────────────────────────────────────
   const sources: Array<{
@@ -69,7 +69,7 @@ export async function processAndPublishWeek(input: WeekPipelineInput): Promise<v
         endTime: meeting.end.dateTime,
         insight: toMeetingTranscriptInsight(storedInsight),
       });
-      console.log(`[week-pipeline]   ✓ Cache: ${meeting.subject}`);
+
       continue;
     }
 
@@ -81,7 +81,7 @@ export async function processAndPublishWeek(input: WeekPipelineInput): Promise<v
       );
 
       if (!transcriptResult) {
-        console.log(`[week-pipeline]   ⚠ No transcript: ${meeting.subject}`);
+
         continue;
       }
 
@@ -106,7 +106,7 @@ export async function processAndPublishWeek(input: WeekPipelineInput): Promise<v
           endTime: meeting.end.dateTime,
           insight: { ...perMeetingInsight, raw_transcript: transcriptResult.fullTranscriptContent },
         });
-        console.log(`[week-pipeline]   ✓ LLM: ${meeting.subject}`);
+
       }
 
       if (i < weekMeetings.length - 1) await sleep(INTER_MEETING_DELAY_MS);
@@ -121,7 +121,8 @@ export async function processAndPublishWeek(input: WeekPipelineInput): Promise<v
   if (sources.length > 0) {
     const aggregatedText = sources
       .map((s) => {
-        const { raw_transcript, ...cleanInsight } = s.insight;
+        const cleanInsight = { ...s.insight } as Partial<MeetingTranscriptInsight>;
+        delete cleanInsight.raw_transcript;
         return `Meeting: ${s.subject} (${s.startTime})\nInsight:\n${JSON.stringify(cleanInsight, null, 2)}`;
       })
       .join("\n---\n");
@@ -135,7 +136,7 @@ export async function processAndPublishWeek(input: WeekPipelineInput): Promise<v
           ...multiInsight,
           raw_transcript: `Aggregated from ${sources.length} meeting(s) in ${weekLabel}.`,
         };
-        console.log(`[week-pipeline]   ✓ Aggregated: ${weekLabel}`);
+
       }
     } catch (err) {
       logErrorTrace(`[week-pipeline] Stage 2 aggregation failed for ${weekLabel}`, err);
@@ -148,7 +149,7 @@ export async function processAndPublishWeek(input: WeekPipelineInput): Promise<v
 
   try {
     await publishWeeklyTranscriptToOneNote(accessToken, subject, weekLabel, fullHtml);
-    console.log(`[week-pipeline] ✅ Published "${weekLabel}" to OneNote`);
+
   } catch (publishErr) {
     logErrorTrace(`[week-pipeline] Failed to publish ${weekLabel}`, publishErr);
   }

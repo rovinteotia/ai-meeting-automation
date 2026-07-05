@@ -8,16 +8,53 @@ import { Button } from "@/components/ui"
 import { sidebarItems } from "./sidebar-config"
 import { useBreadcrumbStore } from "@/shared/store/breadcrumb-store"
 
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
+import { Check } from "lucide-react"
+import { getNotifications, markNotificationAsRead } from "@/app/actions/notifications"
+
+interface WorkspaceNotification {
+  id: string;
+  title: string;
+  message: string;
+  created_at: string;
+  is_read: boolean;
+}
+
 interface HeaderProps {
-  isCollapsed: boolean
   onToggleSidebar: () => void
 }
 
-export function Header({ isCollapsed, onToggleSidebar }: HeaderProps) {
+export function Header({ onToggleSidebar }: HeaderProps) {
   const pathname = usePathname()
   const overrides = useBreadcrumbStore((state) => state.overrides)
-  
   const searchParams = useSearchParams()
+  
+  const [notifications, setNotifications] = React.useState<WorkspaceNotification[]>([])
+
+  React.useEffect(() => {
+    // Initial fetch
+    getNotifications()
+      .then(setNotifications)
+      .catch((err) => {
+        console.error("Failed to fetch notifications on load:", err)
+        setNotifications([])
+      })
+    
+    // Poll every 5 minutes just in case
+    const interval = setInterval(() => {
+      getNotifications()
+        .then(setNotifications)
+        .catch((err) => console.error("Failed to fetch notifications on interval:", err))
+    }, 5 * 60 * 1000)
+    
+    return () => clearInterval(interval)
+  }, [])
+
+  const handleMarkAsRead = async (id: string) => {
+    // Optimistic update
+    setNotifications(prev => prev.filter(n => n.id !== id))
+    await markNotificationAsRead(id)
+  }
 
   // Dynamic breadcrumb generation
   const getBreadcrumbs = () => {
@@ -122,14 +159,58 @@ export function Header({ isCollapsed, onToggleSidebar }: HeaderProps) {
       </div>
       
       <div className="flex items-center gap-3">
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          className="h-9 w-9 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full transition-colors relative"
-        >
-          <Bell className="h-5 w-5" />
-          <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-destructive border-2 border-card"></span>
-        </Button>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="h-9 w-9 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full transition-colors relative"
+            >
+              <Bell className="h-5 w-5" />
+              {notifications.length > 0 && (
+                <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-destructive border-2 border-card"></span>
+              )}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-80 p-0 mr-4 mt-2">
+            <div className="flex items-center justify-between px-4 py-2 border-b">
+              <h4 className="font-semibold text-sm">Notifications</h4>
+              <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">
+                {notifications.length} new
+              </span>
+            </div>
+            <div className="max-h-[300px] overflow-y-auto">
+              {notifications.length === 0 ? (
+                <div className="p-4 text-center text-sm text-muted-foreground">
+                  No new notifications
+                </div>
+              ) : (
+                notifications.map((notif) => (
+                  <div key={notif.id} className="p-4 border-b last:border-b-0 hover:bg-muted/50 transition-colors">
+                    <div className="flex justify-between items-start gap-2">
+                      <div>
+                        <h5 className="font-medium text-sm leading-tight">{notif.title}</h5>
+                        <p className="text-xs text-muted-foreground mt-1">{notif.message}</p>
+                        <p className="text-[10px] text-muted-foreground/70 mt-2">
+                          {new Date(notif.created_at).toLocaleString()}
+                        </p>
+                      </div>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-6 w-6 text-muted-foreground hover:text-primary shrink-0"
+                        onClick={() => handleMarkAsRead(notif.id)}
+                        title="Mark as read"
+                      >
+                        <Check className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
     </header>
   )

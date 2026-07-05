@@ -3,6 +3,7 @@ import Parser from 'rss-parser';
 import * as cheerio from 'cheerio';
 import OpenAI from 'openai';
 import { createClient } from '@supabase/supabase-js';
+import { getFeedAnalysisPrompt } from '@/lib/prompts/feedsPrompt';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -24,7 +25,7 @@ const RSS_FEEDS = [
   { url: 'https://redis.io/blog/feed/', company: 'Redis' },
 ];
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const parser = new Parser({
       customFields: {
@@ -54,29 +55,22 @@ export async function GET(request: Request) {
 
           // Extract image from standard rss fields or content
           let imageUrl = null;
-          const anyItem = item as any;
-          if (anyItem['media:content'] && anyItem['media:content']['$'] && anyItem['media:content']['$'].url) {
-            imageUrl = anyItem['media:content']['$'].url;
-          } else if (item.content || anyItem['content:encoded']) {
-            const $ = cheerio.load(anyItem['content:encoded'] || item.content || '');
+          const itemData = item as {
+            'media:content'?: { $: { url?: string } };
+            'content:encoded'?: string;
+          };
+          if (itemData['media:content']?.['$']?.url) {
+            imageUrl = itemData['media:content']['$'].url;
+          } else if (item.content || itemData['content:encoded']) {
+            const $ = cheerio.load(itemData['content:encoded'] || item.content || '');
             const img = $('img').first().attr('src');
             if (img) imageUrl = img;
           }
 
           // Use AI to generate summary, skills, and reviewer
-          const prompt = `Analyze this technical blog post:
-Title: ${item.title}
-Content snippet: ${(item.contentSnippet || item.content || '').substring(0, 1500)}
+          const prompt = getFeedAnalysisPrompt(item.title, item.contentSnippet || item.content || '');
 
-Please provide a JSON response with the following fields:
-- "summary": A concise, engaging 2-3 sentence summary of the article.
-- "skills": An array of up to 3 technical skills/tags relevant to this article (e.g., ["AI-assisted dev", "Security", "DevOps"]). Keep tags very short.
-- "reviewer": Who this article is useful for (e.g., "Software Engineers", "Platform Teams", "Security Analysts").
-- "ai_score": A score from 0-100 evaluating the technical depth and relevance.
-
-Respond ONLY with valid JSON. Do not include markdown formatting or backticks.`;
-
-          let aiData = {
+          const aiData = {
             summary: item.contentSnippet?.substring(0, 200) + '...',
             skills: ['Engineering'],
             reviewer: 'Engineers',
@@ -124,6 +118,13 @@ Respond ONLY with valid JSON. Do not include markdown formatting or backticks.`;
       } catch (feedError) {
         console.error(`Failed to parse feed ${feed.url}:`, feedError);
       }
+    }
+
+    if (results.length > 0) {
+      await supabase.from('notifications').insert({
+        title: 'New feeds updated successfully',
+        message: `Processed ${results.length} new articles.`
+      });
     }
 
     return NextResponse.json({ success: true, processed: results.length, results });

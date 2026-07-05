@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   }
 
   // Handle actual notification
-  const body = await req.json();
+  await req.json();
   
   // TODO: Verify client state, parse notification, fetch transcript, summarize, and push to OneNote "Daily" section
   

@@ -7,7 +7,7 @@ import {
   updateOneNoteNotebookSchema,
 } from "@/features/onenote/lib/onenote-notebook-schema";
 import { OneNotePermissionError } from "@/features/onenote/server/onenote-errors";
-import { GraphApiError } from "@/server/clients/graph-client";
+
 import {
   createOneNoteNotebook,
   deleteOneNoteNotebook,

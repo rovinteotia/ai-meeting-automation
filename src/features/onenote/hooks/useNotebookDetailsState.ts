@@ -31,7 +31,10 @@ export function useNotebookDetailsState(data: NotebookDetailsPageData): Notebook
   const { sections, selectedSection, selectedPage } = data;
 
   const [localSections, setLocalSections] = React.useState<OneNoteSectionSummary[]>(sections);
-  React.useEffect(() => { setLocalSections(sections); }, [sections]);
+  React.useEffect(() => {
+    const timer = setTimeout(() => setLocalSections(sections), 0);
+    return () => clearTimeout(timer);
+  }, [sections]);
 
   const [activeSectionId, setActiveSectionId] = React.useState<string | null>(selectedSection?.id ?? sections[0]?.id ?? null);
   const [activePageId, setActivePageId] = React.useState<string | null>(selectedPage?.id ?? null);
@@ -58,7 +61,7 @@ export function useNotebookDetailsState(data: NotebookDetailsPageData): Notebook
       setActivePageId(null);
       updateUrl(sectionId, null);
     }
-  }, [cache.fetchPages, cache.fetchPageContent, cache.pageContentCacheRef, updateUrl]);
+  }, [cache, updateUrl]);
 
   const selectSection = React.useCallback((sectionId: string) => {
     setActiveSectionId(sectionId);
@@ -75,14 +78,14 @@ export function useNotebookDetailsState(data: NotebookDetailsPageData): Notebook
     } else {
       handleFetchPages(sectionId);
     }
-  }, [handleFetchPages, cache.fetchPageContent, cache.pagesCacheRef, cache.pageContentCacheRef, updateUrl]);
+  }, [handleFetchPages, cache, updateUrl]);
 
   const selectPage = React.useCallback((sectionId: string, pageId: string) => {
     setActiveSectionId(sectionId);
     setActivePageId(pageId);
     updateUrl(sectionId, pageId);
     if (!cache.pageContentCacheRef.current[pageId]) cache.fetchPageContent(pageId, sectionId);
-  }, [cache.fetchPageContent, cache.pageContentCacheRef, updateUrl]);
+  }, [cache, updateUrl]);
 
   React.useEffect(() => {
     const handlePopState = () => {
@@ -101,19 +104,20 @@ export function useNotebookDetailsState(data: NotebookDetailsPageData): Notebook
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, [handleFetchPages, cache.fetchPageContent, cache.pagesCacheRef, cache.pageContentCacheRef]);
+  }, [handleFetchPages, cache]);
 
   React.useEffect(() => {
     if (activeSectionId && !cache.pagesCacheRef.current[activeSectionId] && !cache.pagesErrorsRef.current[activeSectionId] && !cache.isLoadingPages) {
-      handleFetchPages(activeSectionId, activePageId);
+      const timer = setTimeout(() => handleFetchPages(activeSectionId, activePageId), 0);
+      return () => clearTimeout(timer);
     }
-  }, [activeSectionId, cache.isLoadingPages, cache.pagesCacheRef, cache.pagesErrorsRef, handleFetchPages, activePageId]);
+  }, [activeSectionId, cache, handleFetchPages, activePageId]);
 
   React.useEffect(() => {
     if (activePageId && !cache.pageContentCacheRef.current[activePageId] && !cache.pageErrorsRef.current[activePageId] && !cache.isLoadingPageContent) {
       cache.fetchPageContent(activePageId, activeSectionId);
     }
-  }, [activePageId, cache.isLoadingPageContent, cache.pageContentCacheRef, cache.pageErrorsRef, cache.fetchPageContent, activeSectionId]);
+  }, [activePageId, cache, activeSectionId]);
 
   const handleSectionCreated = React.useCallback((section: OneNoteSectionSummary) => {
     setLocalSections((prev) => prev.some((s) => s.id === section.id) ? prev : [...prev, section]);
@@ -123,15 +127,15 @@ export function useNotebookDetailsState(data: NotebookDetailsPageData): Notebook
   const handlePageCreated = React.useCallback((sectionId: string, page: OneNotePageSummary) => {
     cache.addPageToCache(sectionId, page);
     selectPage(sectionId, page.id);
-  }, [cache.addPageToCache, selectPage]);
+  }, [cache, selectPage]);
 
   const handlePageUpdated = React.useCallback((sectionId: string, pageId: string, updates: Partial<OneNotePageContent>) => {
     cache.updatePageInCaches(sectionId, pageId, updates);
-  }, [cache.updatePageInCaches]);
+  }, [cache]);
 
   const handlePageDeleted = React.useCallback((sectionId: string, pageId: string) => {
     cache.removePageFromCaches(sectionId, pageId);
-  }, [cache.removePageFromCaches]);
+  }, [cache]);
 
   const handleSectionCleared = React.useCallback((sectionId: string) => {
     cache.clearSectionPages(sectionId);
@@ -139,7 +143,7 @@ export function useNotebookDetailsState(data: NotebookDetailsPageData): Notebook
       setActivePageId(null);
       updateUrl(sectionId, null);
     }
-  }, [cache.clearSectionPages, activeSectionId, updateUrl]);
+  }, [cache, activeSectionId, updateUrl]);
 
   return {
     localSections, activeSectionId, activePageId,

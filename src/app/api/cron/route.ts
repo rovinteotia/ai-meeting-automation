@@ -6,7 +6,7 @@ import { getCronSyncTargets } from "@/features/auth/server/cron-sync-users";
 import { syncMonthlyTranscriptsToOneNote } from "@/features/meetings/server/monthly-sync-service";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
-export async function GET(req: Request) {
+export async function GET() {
   const headersList = await headers();
   const authHeader = headersList.get("Authorization");
   const vercelCronHeader = headersList.get("x-vercel-cron");
@@ -26,8 +26,9 @@ export async function GET(req: Request) {
     try {
       await syncMonthlyTranscriptsToOneNote(session.accessToken, session.user.email);
       return NextResponse.json({ success: true, message: "Manual sync triggered successfully" });
-    } catch (err: any) {
-      return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      return NextResponse.json({ success: false, error: errorMessage }, { status: 500 });
     }
   }
 

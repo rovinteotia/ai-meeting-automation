@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { AdaptiveFeedCard } from "./AdaptiveFeedCard";
+import { AdaptiveFeedCardSkeleton } from "./AdaptiveFeedCardSkeleton";
 import { BlogFeed } from "../types";
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
 
 export function AdaptiveFeedsList() {
   const [feeds, setFeeds] = useState<BlogFeed[]>([]);
@@ -30,18 +29,18 @@ export function AdaptiveFeedsList() {
 
   return (
     <section className="lg:col-span-2 space-y-4">
-      <div className="flex justify-between items-center border-b pb-2">
+      <div className="flex items-center border-b pb-2">
         <h2 className="text-xl font-medium text-foreground">Latest Tech Insights</h2>
-        <Button variant="default" className="bg-brand-green hover:opacity-90 rounded-none text-white px-6">
-          See all
-        </Button>
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
         {loading ? (
-          <div className="flex justify-center p-10">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
+          <>
+            <AdaptiveFeedCardSkeleton />
+            <AdaptiveFeedCardSkeleton />
+            <AdaptiveFeedCardSkeleton />
+            <AdaptiveFeedCardSkeleton />
+          </>
         ) : feeds.length > 0 ? (
           feeds.map(feed => (
             <AdaptiveFeedCard key={feed.id} blog={feed} />
