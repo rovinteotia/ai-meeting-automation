@@ -122,8 +122,8 @@ export async function GET() {
 
     if (results.length > 0) {
       await supabase.from('notifications').insert({
-        title: 'New feeds updated successfully',
-        message: `Processed ${results.length} new articles.`
+        title: 'Feeds Updated',
+        message: 'Feeds updated successfully'
       });
     }
 

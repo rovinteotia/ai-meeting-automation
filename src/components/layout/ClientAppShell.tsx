@@ -18,7 +18,7 @@ export function ClientAppShell({ children, user }: ClientAppShellProps) {
       <Sidebar user={user} isCollapsed={isCollapsed} onToggle={() => setIsCollapsed(!isCollapsed)} />
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-background">
         <Header onToggleSidebar={() => setIsCollapsed(!isCollapsed)} />
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto no-scrollbar">
           <div className="container mx-auto max-w-[1400px] px-4 py-6 md:px-8">
             {children}
           </div>

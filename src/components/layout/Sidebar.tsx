@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Suspense } from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import type { Session } from "next-auth"
@@ -22,12 +23,17 @@ interface SidebarProps {
   onToggle: () => void
 }
 
-export function Sidebar({ user, isCollapsed, onToggle }: SidebarProps) {
+// Extracted into its own component so useSearchParams() is properly Suspense-wrapped
+function SidebarNav({
+  isCollapsed,
+  onToggle,
+}: {
+  isCollapsed: boolean
+  onToggle: () => void
+}) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const userName = user?.name ?? "User"
-  const userEmail = user?.email ?? ""
   const currentHref = React.useMemo(() => {
     const queryString = searchParams.toString()
     return queryString ? `${pathname}?${queryString}` : pathname
@@ -43,6 +49,30 @@ export function Sidebar({ user, isCollapsed, onToggle }: SidebarProps) {
     Boolean(item.items?.some((subItem) => matchesRoute(pathname, subItem.href, currentHref)))
 
   return (
+    <ScrollArea className="flex-1 px-3 py-4">
+      <nav className="flex flex-col gap-1">
+        {sidebarItems.map((item) => (
+          <SidebarNavItem
+            key={item.title}
+            item={item}
+            pathname={pathname}
+            currentHref={currentHref}
+            isCollapsed={isCollapsed}
+            isActive={isItemActive(item)}
+            defaultOpen={isItemOpenByRoute(item)}
+            onCollapsedOpen={onToggle}
+          />
+        ))}
+      </nav>
+    </ScrollArea>
+  )
+}
+
+export function Sidebar({ user, isCollapsed, onToggle }: SidebarProps) {
+  const userName = user?.name ?? "User"
+  const userEmail = user?.email ?? ""
+
+  return (
     <div
       className={cn(
         "relative flex flex-col border-r bg-card transition-all duration-300 ease-in-out",
@@ -53,22 +83,10 @@ export function Sidebar({ user, isCollapsed, onToggle }: SidebarProps) {
 
       <Separator />
 
-      <ScrollArea className="flex-1 px-3 py-4">
-        <nav className="flex flex-col gap-1">
-          {sidebarItems.map((item) => (
-            <SidebarNavItem
-              key={item.title}
-              item={item}
-              pathname={pathname}
-              currentHref={currentHref}
-              isCollapsed={isCollapsed}
-              isActive={isItemActive(item)}
-              defaultOpen={isItemOpenByRoute(item)}
-              onCollapsedOpen={onToggle}
-            />
-          ))}
-        </nav>
-      </ScrollArea>
+      {/* Suspense boundary required for useSearchParams() inside SidebarNav */}
+      <Suspense fallback={<div className="flex-1" />}>
+        <SidebarNav isCollapsed={isCollapsed} onToggle={onToggle} />
+      </Suspense>
 
       <Separator />
 

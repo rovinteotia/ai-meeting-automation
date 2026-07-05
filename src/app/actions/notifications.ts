@@ -1,6 +1,7 @@
 "use server"
 
 import { createClient } from '@supabase/supabase-js'
+import { logErrorTrace } from '@/shared/observability/error-trace'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -19,11 +20,18 @@ export async function getNotifications() {
       .order('created_at', { ascending: false })
       .limit(10)
 
-    if (error) throw error
+    if (error) {
+      // PGRST205 = table not found in schema cache — treat as empty until migration runs
+      if ((error as { code?: string }).code === 'PGRST205') {
+        return []
+      }
+      logErrorTrace('getNotifications failed', error)
+      return []
+    }
     return data || []
   } catch (error) {
-    console.error('Failed to get notifications:', error)
-    throw error
+    logErrorTrace('getNotifications unexpected error', error)
+    return []
   }
 }
 
@@ -37,7 +45,7 @@ export async function markNotificationAsRead(id: string) {
     if (error) throw error
     return { success: true }
   } catch (error) {
-    console.error('Failed to mark notification as read:', error)
+    logErrorTrace('Failed to mark notification as read', error)
     return { success: false }
   }
 }

@@ -7,6 +7,13 @@ import { getCronSyncTargets } from "@/features/auth/server/cron-sync-users";
 import { syncWeeklyTranscriptsToOneNote } from "@/features/meetings/server/weekly-sync-service";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
+// Single shared client for the cron run — no need to recreate per user
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!,
+  { auth: { persistSession: false } }
+);
+
 /**
  * GET /api/cron/weekly
  *
@@ -58,13 +65,10 @@ export async function GET() {
     try {
       const result = await syncWeeklyTranscriptsToOneNote(target.accessToken, target.email);
       results.push({ email: target.email, success: true, weekLabel: result.weekLabel });
-      
-      const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-        auth: { persistSession: false },
-      });
+
       await supabase.from('notifications').insert({
-        title: 'Weekly Transcripts Processed',
-        message: `Your ${result.weekLabel || 'week'} transcripts stored successfully in notebook`
+        title: 'Weekly Analysis Ready',
+        message: 'Your weekly analysis has been stored in OneNote'
       });
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Unexpected error";
