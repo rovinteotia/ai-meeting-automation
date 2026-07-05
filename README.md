@@ -4,8 +4,11 @@ Workspace.AI is a Microsoft 365-focused workspace built with Next.js. It brings 
 
 ## Current Status
 
-- Frontend runs from `frontend/` as a Next.js 16 App Router application.
-- Protected product areas currently available are `calendar`, `dashboard`, `notebook`, `onedrive`, `projects`, `risk-items`, and `tasks`.
+- Frontend runs directly from the project root as a Next.js 16 App Router application (`src/` directory).
+- Protected product areas currently available are `calendar`, `dashboard`, `evaluation`, `feeds`, `notebook`, `onedrive`, `projects`, `risk-items`, and `tasks`.
+- Tech Blog Feeds support adaptive cards and automated synchronization.
+- Self-Evaluation feature integrates an AI chatbot for context-aware conversational insights.
+- Authentication supports Microsoft Teams SSO via a tab integration.
 - OneNote support includes notebook listing, notebook detail pages, section/page browsing, page creation/deletion, and in-app page editing.
 - OneDrive support includes folder views, file content preview/editing, rename/delete actions, and the public `syncAllToOneDriveAction` workflow for meetings and tasks.
 - Action Item tracking allows viewing and status updates for meeting follow-up tasks.
@@ -116,6 +119,8 @@ From `frontend/`:
 
 - `/dashboard` for the main overview experience
 - `/calendar` for meeting/calendar workflows
+- `/evaluation` for the AI self-evaluation chatbot
+- `/feeds` for tech blogs and internal feeds
 - `/notebook` and `/notebook/[notebookId]` for OneNote browsing and editing
 - `/onedrive` and `/onedrive/folder` for synced file management
 - `/projects` and `/projects/[projectId]` for project discovery

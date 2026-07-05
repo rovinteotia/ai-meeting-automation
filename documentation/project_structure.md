@@ -89,6 +89,8 @@ src/app/
 
 - `/calendar`
 - `/dashboard`
+- `/evaluation`
+- `/feeds`
 - `/notebook`
 - `/notebook/[notebookId]`
 - `/onedrive`
@@ -101,6 +103,9 @@ src/app/
 ### Current API Surface
 
 - `api/auth/[...nextauth]` for authentication
+- `api/chat`, `api/chat/analyze`, `api/chat/history` for self-evaluation chatbot
+- `api/cron/feeds` for scheduled tech blog parsing
+- `api/feeds` for tech blogs feed fetching
 - `api/onenote/pages/[pageId]`
 - `api/onenote/sections/[sectionId]`
 - `api/onenote/sections/[sectionId]/pages`
@@ -122,6 +127,8 @@ The application is organized primarily by feature. Each feature owns its UI, act
 src/features/
 |-- auth/
 |-- dashboard/
+|-- evaluation/
+|-- feeds/
 |-- meetings/
 |-- onedrive/
 |-- onenote/
@@ -221,6 +228,38 @@ src/features/onedrive/
 ```
 
 This feature currently handles folder views, file reading/updating, rename/delete actions, and sync operations for meetings and tasks.
+
+### Feeds Feature
+
+The current Feeds module includes:
+
+```text
+src/features/feeds/
+|-- components/
+|   |-- AdaptiveFeedCard.tsx
+|   |-- AdaptiveFeedCardSkeleton.tsx
+|   |-- AdaptiveFeedsList.tsx
+|   `-- HeaderSearch.tsx
+`-- types/
+    `-- index.ts
+```
+
+This feature integrates RSS/XML blog feeds (like Microsoft Teams tech blogs) into an adaptive masonry grid.
+
+### Evaluation Feature
+
+The current Evaluation module includes:
+
+```text
+src/features/evaluation/
+|-- components/
+|   |-- ChatHistorySidebar.tsx
+|   |-- ChatMessageList.tsx
+|   `-- SelfEvaluationChat.tsx
+`-- EvaluationPage.tsx
+```
+
+This feature powers an AI self-evaluation chatbot allowing users to analyze past interactions, review feedback, and track conversational history via Supabase.
 
 ### Dashboard Feature
 

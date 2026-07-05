@@ -15,7 +15,8 @@ async function main() {
     return;
   }
   
-  const userEmail = (accounts[0].users as { email: string }).email;
+  const usersData = accounts[0].users as unknown;
+  const userEmail = Array.isArray(usersData) ? (usersData[0] as { email: string })?.email : (usersData as { email: string })?.email;
   console.log("Found user:", userEmail);
 
   // Insert dummy transcript insight for this user so cron has something to process
