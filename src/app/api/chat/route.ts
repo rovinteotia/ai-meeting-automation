@@ -2,6 +2,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { streamText } from "ai";
 import { getEvaluationPrompts } from "@/app/actions/getPrompts";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getAuthSession } from "@/features/auth/server/session";
 
 export const maxDuration = 30;
 
@@ -11,10 +12,15 @@ const cerebras = createOpenAI({
 });
 
 export async function POST(req: Request): Promise<Response> {
-  const { messages, sessionId, userEmail } = (await req.json()) as {
+  const session = await getAuthSession();
+  if (!session?.user?.email) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const userEmail = session.user.email;
+
+  const { messages, sessionId } = (await req.json()) as {
     messages: { role: "user" | "assistant"; content: string }[];
     sessionId: string;
-    userEmail?: string;
   };
 
   const prompts = await getEvaluationPrompts();

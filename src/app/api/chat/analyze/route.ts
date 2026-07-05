@@ -2,6 +2,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { generateText } from "ai";
 import { getAnalysisPrompts } from "@/app/actions/getPrompts";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getAuthSession } from "@/features/auth/server/session";
 import type { ChatMessage, AnalysisResult } from "@/types/chat";
 
 export const maxDuration = 30;
@@ -12,6 +13,12 @@ const cerebras = createOpenAI({
 });
 
 export async function POST(req: Request): Promise<Response> {
+  const session = await getAuthSession();
+  if (!session?.user?.email) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const userEmail = session.user.email;
+
   const { sessionId, messages: frontendMessages } = (await req.json()) as {
     sessionId: string;
     messages: ChatMessage[];
@@ -28,6 +35,7 @@ export async function POST(req: Request): Promise<Response> {
     .from("chat_sessions")
     .select("messages, strengths, weaknesses")
     .eq("session_id", sessionId)
+    .eq("user_email", userEmail)
     .single();
 
   if (
@@ -83,7 +91,7 @@ export async function POST(req: Request): Promise<Response> {
   await supabase
     .from("chat_sessions")
     .upsert(
-      { session_id: sessionId, strengths, weaknesses },
+      { session_id: sessionId, user_email: userEmail, strengths, weaknesses },
       { onConflict: "session_id" }
     );
 

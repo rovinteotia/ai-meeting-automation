@@ -1,16 +1,17 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getAuthSession } from "@/features/auth/server/session";
 
 export async function GET(req: Request): Promise<Response> {
-  const { searchParams } = new URL(req.url);
-  const email = searchParams.get("email");
-
-  if (!email) {
+  const session = await getAuthSession();
+  
+  if (!session?.user?.email) {
     return NextResponse.json(
-      { error: "Email parameter is required" },
-      { status: 400 }
+      { error: "Unauthorized" },
+      { status: 401 }
     );
   }
+  const email = session.user.email;
 
   const supabase = createServerSupabaseClient();
 

@@ -142,6 +142,7 @@ export function SelfEvaluationChat({
   const startNewChat = () => {
     setSessionId(`session-${Math.random().toString(36).substring(2, 9)}`);
     analysisTriggeredRef.current = false;
+    setMessages([]);
     loadInitialPrompt();
     setIsHistoryOpen(false);
   };
@@ -174,7 +175,7 @@ export function SelfEvaluationChat({
       </div>
 
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-6">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto thin-scrollbar p-4 space-y-6">
         <ChatMessageList messages={messages as (ChatMessage & { id: string })[]} isLoading={isLoading} error={error} />
       </div>
 
@@ -184,13 +185,13 @@ export function SelfEvaluationChat({
           <input
             value={input ?? ""}
             onChange={handleInputChange}
-            placeholder="Type your response..."
-            className="w-full border rounded-full pl-4 pr-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-            disabled={isLoading}
+            placeholder={analysisTriggeredRef.current ? "Session complete." : "Type your response..."}
+            className="w-full border rounded-full pl-4 pr-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50"
+            disabled={isLoading || analysisTriggeredRef.current}
           />
           <button
             type="submit"
-            disabled={isLoading || !(input ?? "").trim()}
+            disabled={isLoading || !(input ?? "").trim() || analysisTriggeredRef.current}
             className="absolute right-2 p-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
