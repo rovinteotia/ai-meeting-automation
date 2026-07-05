@@ -99,7 +99,7 @@ export function PageEditorContent({
           </p>
         </div>
       ) : pageContent?.contentText ? (
-        <div className="whitespace-pre-wrap break-words text-sm leading-7 text-foreground/90">
+        <div className="whitespace-pre-wrap wrap-break-word text-sm leading-7 text-foreground/90">
           {pageContent.contentText}
         </div>
       ) : (
