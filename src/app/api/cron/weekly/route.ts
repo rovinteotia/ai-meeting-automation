@@ -32,20 +32,52 @@ export async function GET() {
   const headersList = await headers();
   const authHeader = headersList.get("Authorization");
   const vercelCronHeader = headersList.get("x-vercel-cron");
+  const cronSecret = process.env.CRON_SECRET;
 
   const isCronAuthed =
     process.env.NODE_ENV !== "production" ||
-    authHeader === `Bearer ${process.env.CRON_SECRET}` ||
+    (cronSecret !== undefined && authHeader === `Bearer ${cronSecret}`) ||
     vercelCronHeader === "1";
 
-  // ── Manual trigger (dev or browser-logged-in user) ──────────────────────
+  // ── Vercel Cron production trigger — skip session entirely ───────────────
+  // When running as a cron job, there's no user session. Go straight to targets.
+  if (isCronAuthed) {
+    const targets = await getCronSyncTargets();
+    const results: Array<{ email: string; success: boolean; weekLabel?: string; error?: string }> = [];
+
+    for (const target of targets) {
+      try {
+        const result = await syncWeeklyTranscriptsToOneNote(target.accessToken, target.email);
+        results.push({ email: target.email, success: true, weekLabel: result.weekLabel });
+
+        await supabase.from('notifications').insert({
+          title: 'Weekly Transcripts Processed',
+          message: `Your ${result.weekLabel || 'week'} transcripts stored successfully in notebook`
+        });
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : "Unexpected error";
+        logErrorTrace(`Weekly cron sync failed for ${target.email}`, error);
+        results.push({ email: target.email, success: false, error: message });
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Weekly cron completed",
+      mode: "vercel-cron",
+      processedUsers: results.length,
+      results,
+    });
+  }
+
+  // ── Manual trigger (browser-logged-in user) ──────────────────────────────
   const session = await getServerSession(authOptions);
 
-  if (!isCronAuthed && !session?.user?.email) {
+  if (!session?.user?.email) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (session?.user?.email && session.accessToken) {
+  if (session.accessToken) {
     try {
       const result = await syncWeeklyTranscriptsToOneNote(session.accessToken, session.user.email);
       return NextResponse.json({ ...result, mode: "manual" });
@@ -56,32 +88,5 @@ export async function GET() {
     }
   }
 
-  // ── Vercel Cron production trigger ───────────────────────────────────────
-  // Uses refresh tokens stored in Supabase — no active browser session needed.
-  const targets = await getCronSyncTargets();
-  const results: Array<{ email: string; success: boolean; weekLabel?: string; error?: string }> = [];
-
-  for (const target of targets) {
-    try {
-      const result = await syncWeeklyTranscriptsToOneNote(target.accessToken, target.email);
-      results.push({ email: target.email, success: true, weekLabel: result.weekLabel });
-
-      await supabase.from('notifications').insert({
-        title: 'Weekly Analysis Ready',
-        message: 'Your weekly analysis has been stored in OneNote'
-      });
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Unexpected error";
-      logErrorTrace(`Weekly cron sync failed for ${target.email}`, error);
-      results.push({ email: target.email, success: false, error: message });
-    }
-  }
-
-  return NextResponse.json({
-    success: true,
-    message: "Weekly cron completed",
-    mode: "vercel-cron",
-    processedUsers: results.length,
-    results,
-  });
+  return NextResponse.json({ error: "No access token available" }, { status: 401 });
 }

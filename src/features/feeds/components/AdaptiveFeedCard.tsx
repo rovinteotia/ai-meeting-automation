@@ -20,7 +20,6 @@ export function AdaptiveFeedCard({ blog }: AdaptiveFeedCardProps) {
           src={imageUrl} 
           alt={blog.title}
           fill
-          priority
           sizes="(max-width: 768px) 100vw, 50vw"
           unoptimized={imageUrl.toLowerCase().includes('.gif')}
           className="object-cover"

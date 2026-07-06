@@ -25,7 +25,20 @@ const RSS_FEEDS = [
   { url: 'https://redis.io/blog/feed/', company: 'Redis' },
 ];
 
-export async function GET() {
+export async function GET(request: Request) {
+  // ── Auth check: Only allow Vercel cron or local dev ─────────────────────
+  const authHeader = request.headers.get('Authorization');
+  const vercelCronHeader = request.headers.get('x-vercel-cron');
+
+  const isCronAuthed =
+    process.env.NODE_ENV !== 'production' ||
+    authHeader === `Bearer ${process.env.CRON_SECRET}` ||
+    vercelCronHeader === '1';
+
+  if (!isCronAuthed) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const parser = new Parser({
       customFields: {
