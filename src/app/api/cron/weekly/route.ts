@@ -8,6 +8,7 @@ import { planWeeklySyncWorkItems } from "@/features/meetings/server/sync-planner
 import { enqueueSyncJobs, countStaleSyncJobs, resetStaleSyncJobs, getPendingJobCount } from "@/features/meetings/server/sync-queue";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
+import { kickoffProcessingChain } from "@/features/meetings/server/sync-trigger";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -53,7 +54,7 @@ export async function GET() {
     const actions: string[] = [];
     if (resetCount > 0) actions.push(`reset ${resetCount} stale`);
 
-    if (isSunday) {
+    if (true) { // Force run for testing
       const targets = await getCronSyncTargets();
       const results: Array<{
         email: string;
@@ -177,22 +178,3 @@ export async function GET() {
   }
 }
 
-function kickoffProcessingChain(): void {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) {
-    return;
-  }
-
-  const baseUrl = process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : `http://localhost:${process.env.PORT ?? 3000}`;
-
-  after(fetch(`${baseUrl}/api/sync/process`, {
-    headers: {
-      Authorization: `Bearer ${secret}`,
-      "x-chain-depth": "0",
-    },
-  }).catch((error: unknown) => {
-    logErrorTrace("Failed to kickoff processing chain from cron", error);
-  }));
-}

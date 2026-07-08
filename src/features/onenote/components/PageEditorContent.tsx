@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { Button, Card } from "@/components/ui";
 import { updateOneNotePageContentAction } from "@/features/onenote/actions/onenote.action";
 import type { OneNotePageContent } from "@/features/onenote/types";
+import { TranscriptSummaryTab } from "@/features/meetings/components/TranscriptSummaryTab";
 
 interface PageEditorContentProps {
   pageId: string;
@@ -53,6 +54,34 @@ export function PageEditorContent({
       <Card className="border border-destructive/20 bg-destructive/10 p-5 text-sm text-destructive shadow-none">
         {pageError}
       </Card>
+    );
+  }
+
+  if (pageContent?.dbRecord) {
+    const { dbRecord } = pageContent;
+    const insight = {
+      action_items: dbRecord.action_items,
+      risk_analysis: dbRecord.risk_items,
+      key_decisions: dbRecord.decision_items,
+      follow_up_activities: dbRecord.follow_up_activities,
+      speaker_key_points: [], // Not currently stored at the weekly level
+      raw_summary: dbRecord.summary,
+      raw_transcript: "",
+    };
+
+    return (
+      <div className="space-y-4 pb-8">
+        <div className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          Structured Weekly Summary
+        </div>
+        {dbRecord.status === "placeholder" ? (
+          <p className="text-sm leading-7 text-muted-foreground">
+            No transcript available for this period. Enable meeting recording and transcription in Microsoft Teams to generate AI summaries.
+          </p>
+        ) : (
+          <TranscriptSummaryTab insight={insight} rawSummary={dbRecord.summary ?? ""} />
+        )}
+      </div>
     );
   }
 

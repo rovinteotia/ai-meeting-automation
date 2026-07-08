@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/features/auth/server/auth-options";
 import { planWeeklySyncWorkItems } from "@/features/meetings/server/sync-planner";
 import { enqueueSyncJobs } from "@/features/meetings/server/sync-queue";
+import { kickoffProcessingChain } from "@/features/meetings/server/sync-trigger";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
 export async function triggerPendingWeeklySyncAction() {
@@ -36,6 +37,9 @@ export async function triggerPendingWeeklySyncAction() {
 
     const queueCount = await enqueueSyncJobs(workItems, session.user.email);
     const alreadyInQueue = workItems.length - queueCount;
+
+    // Trigger the background processing chain so jobs don't sit pending forever
+    kickoffProcessingChain();
 
     const message =
       queueCount === workItems.length

@@ -27,6 +27,24 @@ export async function getNotebookPageData(defer = false): Promise<NotebookPageDa
 
   return withDashboardSession(async (session) => {
     try {
+      if (!APP_CONFIG.ONENOTE_PUBLISHING_ENABLED) {
+        return {
+          notebooks: [{
+            id: "db-backed-transcripts",
+            displayName: APP_CONFIG.DEFAULT_TRANSCRIPT_NOTEBOOK_LABEL,
+            webUrl: null,
+            clientUrl: null,
+            createdDateTime: null,
+            lastModifiedDateTime: null,
+            isDefault: false,
+            isShared: false,
+            sectionCount: null,
+          }],
+          workspaceNotebookName: APP_CONFIG.DEFAULT_TRANSCRIPT_NOTEBOOK_LABEL,
+          loadError: null,
+        };
+      }
+
       const notebooks = await listOneNoteNotebooks(session.accessToken);
       const workspaceNotebook = await ensureWorkspaceOneNoteNotebook(
         session.accessToken,

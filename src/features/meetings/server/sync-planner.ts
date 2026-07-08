@@ -58,7 +58,21 @@ export async function planWeeklySyncWorkItems(
     await logTranscriptResourceDiagnostics(accessToken, transcriptMeetings);
   }
 
-  const workItems = buildSeriesWeekWorkItems(transcriptMeetings, segments);
+  const rawWorkItems = buildSeriesWeekWorkItems(transcriptMeetings, segments);
+
+  const workItems: SeriesWeekWorkItem[] = [];
+  
+  // Idempotency check:
+  // // Old OneNote-based check (if any existed here) would have queried graph API for page existence
+  // // We now use the DB as the source of truth for idempotency.
+  const { getWeeklyTranscriptSummaryByKey } = await import("@/features/meetings/server/weekly-transcript-store");
+  for (const item of rawWorkItems) {
+    const existing = await getWeeklyTranscriptSummaryByKey(userEmail, item.seriesKey, item.segment.pageTitle);
+    if (existing?.status === "published") {
+      continue; // Skip, already published
+    }
+    workItems.push(item);
+  }
 
   logWeeklySyncEvent("Weekly sync plan created", {
     anchorDate: anchorDate.toISOString(),

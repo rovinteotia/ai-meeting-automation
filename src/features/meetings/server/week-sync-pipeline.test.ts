@@ -1,10 +1,22 @@
 import { vi, describe, it, expect, beforeEach } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
 import { processAndPublishWeek } from "./week-sync-pipeline";
+import * as weeklyTranscriptStore from "@/features/meetings/server/weekly-transcript-store";
 import * as onenoteTranscriptService from "@/features/onenote/server/onenote-transcript-service";
-import * as onenotePageService from "@/features/onenote/server/onenote-page-service";
+
+vi.mock("@/shared/config/constants", () => ({
+  APP_CONFIG: {
+    ONENOTE_PUBLISHING_ENABLED: true,
+  },
+}));
 
 vi.mock("@/features/onenote/server/onenote-transcript-service");
-vi.mock("@/features/onenote/server/onenote-page-service");
+vi.mock("@/features/meetings/server/weekly-transcript-store", () => ({
+  getWeeklyTranscriptSummaryByKey: vi.fn(),
+  upsertWeeklyTranscriptSummary: vi.fn().mockResolvedValue({ id: "db-id-1" }),
+}));
 vi.mock("@/features/meetings/server/weekly-meeting-summaries", () => ({
   getWeeklyMeetingSummarySources: vi.fn().mockResolvedValue([]),
 }));
@@ -28,6 +40,7 @@ describe("processAndPublishWeek idempotency", () => {
     segment: {
       pageTitle: "June - Week 1",
       monthLabel: "June",
+      weekNumber: 1,
       startDate: new Date("2026-06-01"),
       endDate: new Date("2026-06-05"),
     },
@@ -39,28 +52,24 @@ describe("processAndPublishWeek idempotency", () => {
     vi.clearAllMocks();
   });
 
-  it("should return skipped if page exists with real content", async () => {
-    vi.mocked(onenoteTranscriptService.getWeeklyTranscriptPageState).mockResolvedValue({
-      sectionId: "sec1",
-      existingPage: { id: "page1" } as any,
-    });
-    vi.mocked(onenotePageService.getOneNotePageContent).mockResolvedValue({
-      contentText: "Here is a real summary of the week.",
+  it("should return skipped if page exists with status published", async () => {
+    vi.mocked(weeklyTranscriptStore.getWeeklyTranscriptSummaryByKey).mockResolvedValue({
+      id: "page1",
+      status: "published",
     } as any);
 
     const result = await processAndPublishWeek(mockInput);
 
     expect(result.status).toBe("skipped");
     expect(onenoteTranscriptService.publishWeeklyTranscriptToOneNote).not.toHaveBeenCalled();
+    expect(weeklyTranscriptStore.upsertWeeklyTranscriptSummary).not.toHaveBeenCalled();
   });
 
   it("should overwrite if page exists but contains placeholder content", async () => {
-    vi.mocked(onenoteTranscriptService.getWeeklyTranscriptPageState).mockResolvedValue({
-      sectionId: "sec1",
-      existingPage: { id: "page1" } as any,
-    });
-    vi.mocked(onenotePageService.getOneNotePageContent).mockResolvedValue({
-      contentText: "No transcript available for this period.",
+    vi.mocked(weeklyTranscriptStore.getWeeklyTranscriptSummaryByKey).mockResolvedValue({
+      id: "page1",
+      status: "placeholder",
+      onenote_page_id: "oneNoteId123",
     } as any);
 
     const result = await processAndPublishWeek(mockInput);
@@ -71,8 +80,13 @@ describe("processAndPublishWeek idempotency", () => {
       "section",
       "June - Week 1",
       "<html><body></body></html>",
-      "page1",
-      "sec1"
+      "oneNoteId123",
+      undefined
+    );
+    expect(weeklyTranscriptStore.upsertWeeklyTranscriptSummary).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "published",
+      })
     );
   });
 });

@@ -38,23 +38,6 @@ export function TranscriptSummaryTab({ insight, rawSummary }: TranscriptSummaryT
         )}
       </InsightSection>
 
-      <InsightSection title="Key Points" icon={Lightbulb}>
-        {speakerKeyPoints.length > 0 ? (
-          <ul className="space-y-3">
-            {speakerKeyPoints.map((item, index) => (
-              <li
-                key={`${item.speaker}-${index}`}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-4"
-              >
-                <div className="font-medium text-slate-900">{item.speaker}</div>
-                <p className="mt-2 text-sm leading-6 text-slate-700">{item.point}</p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyText text="No key points identified." />
-        )}
-      </InsightSection>
 
       <InsightSection title="Decision Items" icon={Scale}>
         {keyDecisions.length > 0 ? (

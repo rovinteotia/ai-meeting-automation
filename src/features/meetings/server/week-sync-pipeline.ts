@@ -45,52 +45,59 @@ function formatDateKey(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-async function pageNeedsRegeneration(input: WeekPipelineInput): Promise<{ needsRegeneration: boolean; existingPageId?: string; sectionId: string }> {
-  const { accessToken, sectionName, segment } = input;
+async function pageNeedsRegeneration(input: WeekPipelineInput): Promise<{ needsRegeneration: boolean; existingPageId?: string; sectionId?: string }> {
+  const { userEmail, seriesKey, sectionName, segment } = input;
 
   try {
-    const state = await getWeeklyTranscriptPageState(
-      accessToken,
-      sectionName,
-      segment.pageTitle
-    );
+    const { getWeeklyTranscriptSummaryByKey } = await import("@/features/meetings/server/weekly-transcript-store");
+    const existingRecord = await getWeeklyTranscriptSummaryByKey(userEmail, seriesKey, segment.pageTitle);
 
-    if (state.existingPage) {
-      // Check if it's a placeholder page
-      const { getOneNotePageContent } = await import("@/features/onenote/server/onenote-page-service");
-      const content = await getOneNotePageContent(accessToken, state.existingPage.id);
-      
-      // If content is null (404) or contains the placeholder, it needs regeneration
-      if (!content || content.contentText.includes("No transcript available for this period")) {
+    // Old OneNote-based check (commented out per migration instructions):
+    // const state = await getWeeklyTranscriptPageState(
+    //   accessToken,
+    //   sectionName,
+    //   segment.pageTitle
+    // );
+    // if (state.existingPage) {
+    //   const { getOneNotePageContent } = await import("@/features/onenote/server/onenote-page-service");
+    //   const content = await getOneNotePageContent(accessToken, state.existingPage.id);
+    //   if (!content || content.contentText.includes("No transcript available for this period")) {
+    //     return { needsRegeneration: true, existingPageId: state.existingPage.id, sectionId: state.sectionId };
+    //   }
+    //   return { needsRegeneration: false, sectionId: state.sectionId };
+    // }
+    // return { needsRegeneration: true, sectionId: state.sectionId };
+
+    if (existingRecord) {
+      if (existingRecord.status === "placeholder") {
         logWeeklySyncEvent("Weekly transcript segment regenerating placeholder page", {
           monthLabel: segment.monthLabel,
           sectionName,
-          seriesKey: input.seriesKey,
+          seriesKey,
           pageTitle: segment.pageTitle,
-          pageId: state.existingPage.id,
+          pageId: existingRecord.id,
         });
-        return { needsRegeneration: true, existingPageId: state.existingPage.id, sectionId: state.sectionId };
+        return { needsRegeneration: true, existingPageId: existingRecord.onenote_page_id ?? undefined };
       }
 
       logWeeklySyncEvent("Weekly transcript segment skipped because page exists", {
         monthLabel: segment.monthLabel,
         sectionName,
-        seriesKey: input.seriesKey,
+        seriesKey,
         pageTitle: segment.pageTitle,
-        pageId: state.existingPage.id,
+        pageId: existingRecord.id,
       });
-      return { needsRegeneration: false, sectionId: state.sectionId };
+      return { needsRegeneration: false };
     }
 
-    return { needsRegeneration: true, sectionId: state.sectionId };
+    return { needsRegeneration: true };
   } catch (error: unknown) {
-    logErrorTrace("Weekly OneNote idempotency check failed", error, {
+    logErrorTrace("Weekly idempotency check failed", error, {
       monthLabel: segment.monthLabel,
       sectionName,
       seriesKey: input.seriesKey,
       pageTitle: segment.pageTitle,
       status: getErrorStatus(error),
-      requiredScope: "Notes.ReadWrite",
     });
     throw error;
   }
@@ -115,22 +122,15 @@ export async function processAndPublishWeek(
     };
   }
 
-  if (meetings.length === 0) {
+  const isPlaceholder = meetings.length === 0;
+
+  if (isPlaceholder) {
     logWeeklySyncEvent("Weekly transcript segment skipped because no meetings matched", {
       monthLabel: segment.monthLabel,
       sectionName,
       seriesKey,
       pageTitle: segment.pageTitle,
     });
-    return {
-      pageTitle: segment.pageTitle,
-      monthLabel: segment.monthLabel,
-      sectionName,
-      seriesKey,
-      status: "empty",
-      meetingCount: 0,
-      summaryCount: 0,
-    };
   }
 
   const sources = await getWeeklyMeetingSummarySources({
@@ -142,47 +142,74 @@ export async function processAndPublishWeek(
     seriesKey,
     sectionName,
   });
-  const weeklyInsight = await generateWeeklyRollupInsight(
-    segment.pageTitle,
-    segment.monthLabel,
-    sources
-  );
-  const bodyHtml = buildWeekSummaryPageHtml(
-    segment.pageTitle,
-    meetings,
-    weeklyInsight,
-    formatDateKey(segment.startDate),
-    formatDateKey(segment.endDate)
-  );
-  const fullHtml = buildOneNoteHtmlPage(segment.pageTitle, bodyHtml);
+  
+  const weeklyInsight = isPlaceholder 
+    ? null 
+    : await generateWeeklyRollupInsight(segment.pageTitle, segment.monthLabel, sources);
 
-  try {
-    await publishWeeklyTranscriptToOneNote(
-      accessToken,
-      sectionName,
+  const { APP_CONFIG } = await import("@/shared/config/constants");
+  const { upsertWeeklyTranscriptSummary } = await import("@/features/meetings/server/weekly-transcript-store");
+
+  let onenotePageId: string | undefined = undefined;
+
+  // OneNote publishing disabled — DB is now the primary store. 
+  // Flip ONENOTE_PUBLISHING_ENABLED to re-enable.
+  if (APP_CONFIG.ONENOTE_PUBLISHING_ENABLED) {
+    const bodyHtml = buildWeekSummaryPageHtml(
       segment.pageTitle,
-      fullHtml,
-      pageState.existingPageId,
-      pageState.sectionId
+      meetings,
+      weeklyInsight,
+      formatDateKey(segment.startDate),
+      formatDateKey(segment.endDate)
     );
-  } catch (error: unknown) {
-    logErrorTrace("Weekly OneNote publish failed", error, {
-      monthLabel: segment.monthLabel,
-      sectionName,
-      seriesKey,
-      pageTitle: segment.pageTitle,
-      status: getErrorStatus(error),
-      requiredScope: "Notes.ReadWrite",
-    });
-    throw error;
+    const fullHtml = buildOneNoteHtmlPage(segment.pageTitle, bodyHtml);
+
+    try {
+      await publishWeeklyTranscriptToOneNote(
+        accessToken,
+        sectionName,
+        segment.pageTitle,
+        fullHtml,
+        pageState.existingPageId,
+        pageState.sectionId
+      );
+      // We don't easily get back the onenotePageId from publishWeeklyTranscriptToOneNote right now,
+      // but it could be added if needed later.
+    } catch (error: unknown) {
+      logErrorTrace("Weekly OneNote publish failed", error, {
+        monthLabel: segment.monthLabel,
+        sectionName,
+        seriesKey,
+        pageTitle: segment.pageTitle,
+        status: getErrorStatus(error),
+        requiredScope: "Notes.ReadWrite",
+      });
+      throw error;
+    }
   }
+
+  // Primary write: Supabase
+  await upsertWeeklyTranscriptSummary({
+    userEmail,
+    seriesKey,
+    sectionName,
+    monthLabel: segment.monthLabel,
+    weekNumber: segment.weekNumber,
+    pageTitle: segment.pageTitle,
+    segmentStartDate: formatDateKey(segment.startDate),
+    segmentEndDate: formatDateKey(segment.endDate),
+    meetingCount: meetings.length,
+    insight: weeklyInsight,
+    onenotePageId: onenotePageId,
+    status: isPlaceholder ? "placeholder" : "published",
+  });
 
   return {
     pageTitle: segment.pageTitle,
     monthLabel: segment.monthLabel,
     sectionName,
     seriesKey,
-    status: "created",
+    status: isPlaceholder ? "empty" : "created",
     meetingCount: meetings.length,
     summaryCount: sources.length,
   };

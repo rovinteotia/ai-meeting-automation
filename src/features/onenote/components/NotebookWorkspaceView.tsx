@@ -8,6 +8,7 @@ import { NotebookCard } from "@/features/onenote/components/NotebookCard";
 import { EmptyNotebookState } from "@/features/onenote/components/EmptyNotebookState";
 import { NotebookDialogs } from "@/features/onenote/components/NotebookDialogs";
 import type { OneNoteNotebookSummary } from "@/features/onenote/types";
+import { APP_CONFIG } from "@/shared/config/constants";
 
 interface NotebookWorkspaceViewProps {
   notebooks: OneNoteNotebookSummary[];
@@ -121,13 +122,15 @@ export function NotebookWorkspaceView({
           </div>
         </div>
 
-        <Button
-          className="gap-2 self-start shadow-sm sm:self-auto"
-          onClick={() => notebookActions.create.setIsOpen(true)}
-        >
-          <Plus className="h-4 w-4" />
-          <span>Create New Notebook</span>
-        </Button>
+        {APP_CONFIG.ONENOTE_PUBLISHING_ENABLED && (
+          <Button
+            className="gap-2 self-start shadow-sm sm:self-auto"
+            onClick={() => notebookActions.create.setIsOpen(true)}
+          >
+            <Plus className="h-4 w-4" />
+            <span>Create New Notebook</span>
+          </Button>
+        )}
       </div>
 
       {error ? (

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import type { NotebookDetailsPageData, OneNotePageContent, OneNotePageSummary } from "@/features/onenote/types";
+import { APP_CONFIG } from "@/shared/config/constants";
 
 function getTime(d?: { lastModifiedDateTime?: string | null } | null): number {
   return d?.lastModifiedDateTime ? new Date(d.lastModifiedDateTime).getTime() : 0;
@@ -97,7 +98,10 @@ export function useNotebookCache(data: NotebookDetailsPageData, activeSectionId:
   const fetchPageContent = React.useCallback(async (pageId: string, sectionId?: string | null) => {
     setIsLoadingPageContent(true);
     try {
-      const response = await fetch(`/api/onenote/pages/${encodeURIComponent(pageId)}`);
+      const endpoint = APP_CONFIG.ONENOTE_PUBLISHING_ENABLED
+        ? `/api/onenote/pages/${encodeURIComponent(pageId)}`
+        : `/api/transcripts/weeks/${encodeURIComponent(pageId)}`;
+      const response = await fetch(endpoint);
       if (!response.ok) throw new Error("Failed to fetch page content.");
       const fetched = await response.json();
       if (!fetched.pageContent) throw new Error("Page content could not be found.");
@@ -117,7 +121,10 @@ export function useNotebookCache(data: NotebookDetailsPageData, activeSectionId:
   const fetchPages = React.useCallback(async (sectionId: string) => {
     setIsLoadingPages(true);
     try {
-      const response = await fetch(`/api/onenote/sections/${encodeURIComponent(sectionId)}/pages`);
+      const endpoint = APP_CONFIG.ONENOTE_PUBLISHING_ENABLED
+        ? `/api/onenote/sections/${encodeURIComponent(sectionId)}/pages`
+        : `/api/transcripts/series/${encodeURIComponent(sectionId)}/weeks`;
+      const response = await fetch(endpoint);
       if (!response.ok) throw new Error("Failed to fetch pages.");
       const fetched = await response.json();
       const fetchedPages: OneNotePageSummary[] = fetched.pages ?? [];

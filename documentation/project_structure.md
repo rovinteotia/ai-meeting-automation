@@ -6,6 +6,15 @@ This document reflects the current repository layout and active frontend archite
 
 ```text
 Workspace.AI/
+|-- .agents/                     # Agent configuration (empty)
+|-- .cursorrules                 # AI coding assistant rules
+|-- .env.example                 # Environment variable template
+|-- .env.local                   # Local environment (gitignored)
+|-- .env.production              # Production env for Vercel
+|-- .gitattributes               # Git LFS/attribute config
+|-- .gitignore                   # Git ignore rules
+|-- .npmrc                       # npm config
+|-- .vscode/                     # VS Code workspace settings
 |-- documentation/               # Product notes, architecture docs, screenshots, and videos
 |   |-- Application Photos/
 |   |-- Application Videos/
@@ -20,10 +29,14 @@ Workspace.AI/
 |   |-- projects/
 |   `-- README.md
 |-- public/                      # Static app assets
+|   |-- logo-test.png
+|   `-- logo.png
 |-- scripts/                     # Local cron and cron setup helpers
 |-- src/                         # Next.js 16 App Router application
 |-- supabase/                    # Local Supabase config and migrations
 |-- teams-app/                   # Microsoft Teams app manifest, icons, and zip
+|-- vitest-mocks/                # Vitest module mocks
+|   `-- server-only.js
 |-- package.json
 |-- package-lock.json
 |-- next.config.ts
@@ -60,12 +73,14 @@ src/
 |-- components/                  # Shared UI, feedback states, and layout shell
 |-- features/                    # Feature modules
 |-- hooks/                       # Shared client hooks
-|-- lib/                         # Legacy/shared helpers and prompt constants
+|-- lib/                         # Shared helpers, prompt constants, and utilities
+|   |-- prompts/
+|   |-- supabase/
+|   `-- utils.ts
 |-- server/                      # Shared server-side clients
 |-- shared/                      # Shared config, metadata, observability, store, utilities
 |-- types/                       # Global type declarations
-|-- instrumentation.ts
-`-- proxy.ts
+`-- instrumentation.ts
 ```
 
 ## App Router Structure
@@ -85,6 +100,8 @@ src/app/
 |   |-- error.tsx
 |   `-- layout.tsx
 |-- actions/
+|   |-- getPrompts.ts
+|   `-- notifications.ts
 |-- api/
 |   |-- auth/[...nextauth]/
 |   |-- chat/
@@ -101,12 +118,25 @@ src/app/
 |   |   `-- sections/
 |   |       `-- [sectionId]/
 |   |           `-- pages/
+|   |-- sync/
+|   |   |-- kickstart/
+|   |   |-- process/
+|   |   `-- status/
+|   |-- transcripts/
+|   |   |-- series/
+|   |   |   `-- [seriesKey]/
+|   |   |       `-- weeks/
+|   |   `-- weeks/
+|   |       `-- [id]/
 |   `-- webhooks/
 |-- auth/
 |   `-- teams-callback/
 |-- login/
+|   |-- layout.tsx
+|   `-- page.tsx
 |-- error.tsx
 |-- globals.css
+|-- icon.png
 |-- layout.tsx
 |-- not-found.tsx
 `-- page.tsx
@@ -123,12 +153,13 @@ src/app/
 - `/onedrive/folder`
 - `/evaluation`
 
-The root page redirects authenticated users to `/feeds`. `/onedrive` redirects to the folder view. Dashboard, calendar, meetings, and risk-items modules still exist under `src/features`, but they are not mounted as standalone protected routes in the current App Router tree. Risk items are displayed through `/tasks`.
+The root page redirects authenticated users to `/feeds`. `/onedrive` redirects to the folder view. Calendar and meetings modules still exist under `src/features`, but they are not mounted as standalone protected routes in the current App Router tree. Risk items are displayed through `/tasks`.
 
 ### Current API Surface
 
 - `api/auth/[...nextauth]` for NextAuth authentication
 - `api/chat`, `api/chat/analyze`, `api/chat/history` for the self-evaluation chatbot
+- `api/cron` for cron health checks
 - `api/cron/feeds` for scheduled tech blog parsing
 - `api/cron/weekly` for weekly meeting transcript aggregation and OneNote synchronization
 - `api/feeds` for feed fetching
@@ -136,6 +167,8 @@ The root page redirects authenticated users to `/feeds`. `/onedrive` redirects t
 - `api/onenote/pages` and `api/onenote/pages/[pageId]` for page operations
 - `api/onenote/sections/[sectionId]`
 - `api/onenote/sections/[sectionId]/pages`
+- `api/sync/kickstart`, `api/sync/process`, `api/sync/status` for sync job orchestration
+- `api/transcripts/series`, `api/transcripts/series/[seriesKey]/weeks`, `api/transcripts/weeks/[id]` for transcript browsing
 - `api/webhooks` for external event subscriptions
 
 ## Shared Components
@@ -151,7 +184,6 @@ src/components/
 
 ```text
 src/hooks/
-|-- use-mobile.ts
 |-- useNotifications.ts
 |-- useRelativeTimeTicker.ts
 `-- useTeamsFramework.ts
@@ -164,7 +196,6 @@ The application is organized primarily by feature. Route files usually delegate 
 ```text
 src/features/
 |-- auth/
-|-- dashboard/
 |-- evaluation/
 |-- feeds/
 |-- meetings/
@@ -195,8 +226,7 @@ features/<feature>/
 src/features/auth/
 |-- components/
 |   |-- LoginForm.tsx
-|   |-- LoginView.tsx
-|   `-- MicrosoftLogo.tsx
+|   `-- LoginView.tsx
 |-- hooks/
 |   `-- useTeamsLogin.ts
 `-- server/
@@ -284,11 +314,16 @@ src/features/onenote/
 |   |-- onenote-notebook-resolver.ts
 |   |-- onenote-notebook-service.ts
 |   |-- onenote-page-service-helpers.ts
+|   |-- onenote-page-service.test.ts
 |   |-- onenote-page-service.ts
+|   |-- onenote-page-title-cache.ts
+|   |-- onenote-page-update-service.ts
 |   |-- onenote-page.ts
 |   |-- onenote-runtime-cache.ts
+|   |-- onenote-section-service.test.ts
 |   |-- onenote-section-service.ts
 |   |-- onenote-service.ts
+|   |-- onenote-transcript-service.test.ts
 |   `-- onenote-transcript-service.ts
 `-- types.ts
 ```
@@ -369,7 +404,8 @@ src/features/meetings/
 |   |-- calendar-page.ts
 |   |-- llm-call-utils.ts
 |   |-- meetings-service.ts
-|   |-- monthly-sync-service.ts
+|   |-- sync-planner.ts
+|   |-- sync-queue.ts
 |   |-- transcript-aggregation-provider.ts
 |   |-- transcript-ai-parser.ts
 |   |-- transcript-ai-prompts.ts
@@ -382,11 +418,15 @@ src/features/meetings/
 |   |-- week-sync-pipeline.ts
 |   |-- weekly-calendar-service.ts
 |   |-- weekly-meeting-summaries.ts
+|   |-- weekly-sync-diagnostics.ts
 |   |-- weekly-sync-log.ts
 |   |-- weekly-sync-service.ts
 |   |-- weekly-transcript-aggregation.ts
+|   |-- weekly-transcript-diagnostics.ts
 |   |-- weekly-transcript-fetcher.ts
-|   `-- weekly-transcript-prompts.ts
+|   |-- weekly-transcript-graph.ts
+|   |-- weekly-transcript-prompts.ts
+|   `-- weekly-transcript-store.ts
 `-- types.ts
 ```
 
@@ -413,9 +453,19 @@ src/features/projects/
 |   `-- project.schemas.ts
 |-- server/
 |   |-- ai/
+|   |   |-- classifier.service.ts
+|   |   |-- prompt.ts
+|   |   `-- schema.ts
 |   |-- analysis/
+|   |   |-- heuristic.service.ts
+|   |   `-- knowledge.service.ts
 |   |-- data/
+|   |   |-- cache.ts
+|   |   `-- store.ts
 |   |-- graph/
+|   |   |-- participants.ts
+|   |   |-- sanitizer.ts
+|   |   `-- service.ts
 |   |-- project-details-page.ts
 |   |-- projects-analyzer.ts
 |   |-- projects-cache-resolver.ts
@@ -451,8 +501,7 @@ src/features/risk-items/
 |   `-- risk-items.action.ts
 |-- components/
 |   |-- RiskEditDialog.tsx
-|   |-- RiskItemsList.tsx
-|   `-- RiskItemsView.tsx
+|   `-- RiskItemsList.tsx
 |-- lib/
 |   |-- risk-assignee.ts
 |   `-- risk-items-utils.tsx
@@ -463,18 +512,6 @@ src/features/risk-items/
 ```
 
 Tasks and risk items are loaded together by the `/tasks` route.
-
-### Dashboard Feature
-
-```text
-src/features/dashboard/
-|-- components/
-|-- lib/
-|-- server/
-`-- types.ts
-```
-
-The dashboard module still contains UI and server loaders for action item previews, risk summaries, upcoming meetings, analyzed meetings, and failed analyses, but it is not mounted as a standalone route in the current App Router tree.
 
 ## Server Infrastructure
 
@@ -536,12 +573,32 @@ src/types/
 ```text
 supabase/
 |-- migrations/
+|   |-- 20260505190000_init_project_and_transcript_tables.sql
+|   |-- 20260505194500_add_transcript_speaker_points_and_risks.sql
+|   |-- 20260506113945_normalize_transcript_insights.sql
+|   |-- 20260506115705_convert_ids_to_sequences.sql
+|   |-- 20260506121614_reorder_columns.sql
+|   |-- 20260602120000_add_meeting_analysis_status.sql
+|   |-- 20260602123000_add_task_workflow_status.sql
+|   |-- 20260602124500_add_risk_items_workflow.sql
+|   |-- 20260602130000_add_onedrive_sync_runs.sql
+|   |-- 20260629000000_add_user_email_to_insights.sql
+|   |-- 20260702120000_setup_nextauth_adapter.sql
+|   |-- 20260702130000_grant_permissions.sql
+|   |-- 20260704000000_create_chat_sessions.sql
+|   |-- 20260705000000_create_tech_blogs_feed.sql
+|   |-- 20260705000001_grant_tech_blogs_permissions.sql
+|   |-- 20260705035721_create_notifications_table.sql
+|   |-- 20260705040826_grant_notifications_permissions.sql
+|   |-- 20260708000001_create_sync_jobs_table.sql
+|   |-- 20260708000002_sync_jobs_atomic_claim_and_cleanup.sql
+|   `-- 20260708153000_weekly_transcript_summaries.sql
 |-- snippets/
 |-- .gitignore
 `-- config.toml
 ```
 
-The migration history currently covers transcript insight normalization, task/risk workflows, OneDrive sync runs, NextAuth adapter tables, chat sessions, tech blog feeds, and notifications.
+The migration history covers transcript insight normalization, task/risk workflows, OneDrive sync runs, NextAuth adapter tables, chat sessions, tech blog feeds, notifications, sync job orchestration, and weekly transcript summaries.
 
 ## Scripts
 
@@ -554,6 +611,13 @@ The migration history currently covers transcript insight normalization, task/ri
 - `npm run test:watch`
 - `npm run cron:weekly` -> starts `scripts/weekly-cron.mjs`
 
+```text
+scripts/
+|-- feeds-cron.mjs               # Local feed parsing cron runner
+|-- test-cron-setup.ts           # Cron test setup script
+`-- weekly-cron.mjs              # Local weekly sync cron runner
+```
+
 ## Notes On The Current Architecture
 
 - The repo is feature-first rather than layer-first.
@@ -563,4 +627,4 @@ The migration history currently covers transcript insight normalization, task/ri
 - Weekly meeting sync is orchestrated through `src/features/meetings/server/weekly-sync-service.ts` and exposed through `src/app/api/cron/weekly/route.ts`.
 - Shared infrastructure is intentionally small: most domain behavior lives under `src/features`.
 
-*Updated: 2026-07-07*
+*Updated: 2026-07-08 (dashboard, proxy, MicrosoftLogo, RiskItemsView, week-grouping, tooltip, alert-dialog, sheet, use-mobile removed)*

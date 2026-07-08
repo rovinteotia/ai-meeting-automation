@@ -36,10 +36,28 @@ export async function getNotebookDetailsPageData(
 ): Promise<NotebookDetailsPageData> {
   return withDashboardSession(async (session) => {
     try {
-      const [notebook, sections] = await Promise.all([
-        getOneNoteNotebook(session.accessToken, notebookId),
-        listOneNoteSections(session.accessToken, notebookId),
-      ]);
+      const { APP_CONFIG } = await import("@/shared/config/constants");
+      let notebook, sections;
+
+      if (APP_CONFIG.ONENOTE_PUBLISHING_ENABLED) {
+        [notebook, sections] = await Promise.all([
+          getOneNoteNotebook(session.accessToken, notebookId),
+          listOneNoteSections(session.accessToken, notebookId),
+        ]);
+      } else {
+        const { listDistinctSeries } = await import("@/features/meetings/server/weekly-transcript-store");
+        const series = await listDistinctSeries(session.user?.email!);
+        notebook = createFallbackNotebook(notebookId);
+        notebook.displayName = APP_CONFIG.DEFAULT_TRANSCRIPT_NOTEBOOK_LABEL;
+        sections = series.map((s) => ({
+          id: s.series_key,
+          displayName: s.section_name,
+          webUrl: null,
+          clientUrl: null,
+          createdDateTime: null,
+          lastModifiedDateTime: null,
+        }));
+      }
 
       if (!notebook) {
         notFound();

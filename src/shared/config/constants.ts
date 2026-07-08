@@ -7,6 +7,8 @@ export const APP_CONFIG = {
   ONEDRIVE_FOLDER: "Meeting Summaries",
   TRANSCRIPTS_FOLDER: "Transcripts",
   TASKS_FOLDER: "Tasks",
+  ONENOTE_PUBLISHING_ENABLED: false,
+  DEFAULT_TRANSCRIPT_NOTEBOOK_LABEL: "Workspace.AI Transcript Summaries",
 } as const;
 
 export const APP_LOG_PREFIX = `[${APP_CONFIG.NAME}]` as const;
