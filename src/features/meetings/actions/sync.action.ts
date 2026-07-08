@@ -35,10 +35,18 @@ export async function triggerPendingWeeklySyncAction() {
     }
 
     const queueCount = await enqueueSyncJobs(workItems, session.user.email);
+    const alreadyInQueue = workItems.length - queueCount;
+
+    const message =
+      queueCount === workItems.length
+        ? `Sync planned: ${queueCount} segment(s) enqueued for processing. ${segmentsLabel}`
+        : queueCount === 0
+          ? `Sync planned: 0 new segment(s) enqueued (${alreadyInQueue} already in queue).`
+          : `Sync planned: ${queueCount} new segment(s) enqueued (${alreadyInQueue} already in queue).`;
 
     return {
       success: true,
-      message: `Sync planned: ${queueCount} segment(s) enqueued for processing. ${segmentsLabel}`,
+      message,
       queueCount,
       segmentsLabel,
     };
