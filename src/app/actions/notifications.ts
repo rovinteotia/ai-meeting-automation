@@ -49,3 +49,18 @@ export async function markNotificationAsRead(id: string) {
     return { success: false }
   }
 }
+
+export async function clearAllNotifications() {
+  try {
+    const { error } = await supabase
+      .from('notifications')
+      .update({ is_read: true })
+      .eq('is_read', false)
+
+    if (error) throw error
+    return { success: true }
+  } catch (error) {
+    logErrorTrace('Failed to clear all notifications', error)
+    return { success: false }
+  }
+}

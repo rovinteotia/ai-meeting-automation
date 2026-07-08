@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { getNotifications, markNotificationAsRead } from "@/app/actions/notifications"
+import { getNotifications, markNotificationAsRead, clearAllNotifications } from "@/app/actions/notifications"
 
 export interface WorkspaceNotification {
   id: string
@@ -27,5 +27,10 @@ export function useNotifications() {
     await markNotificationAsRead(id)
   }
 
-  return { notifications, markAsRead }
+  const clearAll = async () => {
+    setNotifications([])
+    await clearAllNotifications()
+  }
+
+  return { notifications, markAsRead, clearAll }
 }

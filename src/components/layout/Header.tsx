@@ -12,7 +12,7 @@ interface HeaderProps {
 }
 
 export function Header({ onToggleSidebar }: HeaderProps) {
-  const { notifications, markAsRead } = useNotifications()
+  const { notifications, markAsRead, clearAll } = useNotifications()
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 transition-all duration-300">
@@ -50,13 +50,20 @@ export function Header({ onToggleSidebar }: HeaderProps) {
           <PopoverContent className="w-80 p-0 mr-4 mt-2">
             <div className="flex items-center justify-between px-4 py-2 border-b">
               <h4 className="font-semibold text-sm">Notifications</h4>
-              <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">
-                {notifications.length} new
-              </span>
+              <div className="flex items-center gap-2">
+                {notifications.length > 0 && (
+                  <Button variant="ghost" size="sm" onClick={clearAll} className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground">
+                    Clear all
+                  </Button>
+                )}
+                <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">
+                  {notifications.length} new
+                </span>
+              </div>
             </div>
             <div className="max-h-[300px] overflow-y-auto no-scrollbar">
               {notifications.length === 0 ? (
-                <div className="p-4 text-center text-sm text-muted-foreground">
+                <div className="p-8 text-center text-sm text-muted-foreground">
                   No new notifications
                 </div>
               ) : (
