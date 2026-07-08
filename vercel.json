@@ -6,7 +6,7 @@
     },
     {
       "path": "/api/cron/weekly",
-      "schedule": "30 17 * * 0"
+      "schedule": "30 17 * * *"
     },
     {
       "path": "/api/cron/feeds",

@@ -1,6 +1,6 @@
 "use client";
 
-import { Info } from "lucide-react";
+import { Info, Loader2 } from "lucide-react";
 import { Card, Skeleton } from "@/components/ui";
 import { PageEditor } from "@/features/onenote/components/PageEditor";
 import { PagesPanel } from "@/features/onenote/components/PagesPanel";
@@ -9,10 +9,23 @@ import { useNotebookDetailsState } from "@/features/onenote/hooks/useNotebookDet
 import type { NotebookDetailsPageData } from "@/features/onenote/types";
 import { ROUTES } from "@/shared/config/constants";
 import { useBreadcrumbStore } from "@/shared/store/breadcrumb-store";
-import { useEffect } from "react";
+import { useEffect, useState, useRef } from "react";
 
 import { triggerPendingWeeklySyncAction } from "@/features/meetings/actions/sync.action";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+
+type SyncProgress = {
+  isRunning: boolean;
+  isComplete: boolean;
+  pending: number;
+  processing: number;
+  completed: number;
+  failed: number;
+  total: number;
+};
+
+const POLL_INTERVAL_MS = 3_000;
 
 export function NotebookDetailsView(data: NotebookDetailsPageData) {
   const { notebook, loadError } = data;
@@ -39,26 +52,115 @@ export function NotebookDetailsView(data: NotebookDetailsPageData) {
   const setOverride = useBreadcrumbStore((state) => state.setOverride);
   const removeOverride = useBreadcrumbStore((state) => state.removeOverride);
 
+  const [syncProgress, setSyncProgress] = useState<SyncProgress | null>(null);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  function stopPolling() {
+    if (pollingRef.current) {
+      clearInterval(pollingRef.current);
+      pollingRef.current = null;
+    }
+  }
+
+  function startPolling() {
+    if (pollingRef.current) return;
+    pollingRef.current = setInterval(async () => {
+      try {
+        const res = await fetch("/api/sync/status");
+        if (!res.ok) {
+          stopPolling();
+          return;
+        }
+        const status: SyncProgress = await res.json();
+        setSyncProgress(status);
+        if (status.isComplete || (!status.isRunning && status.total > 0)) {
+          stopPolling();
+          setIsSyncing(false);
+          toast.success(
+            `Sync complete: ${status.completed} succeeded, ${status.failed} failed`,
+            { duration: 5000 }
+          );
+          window.location.reload();
+        }
+      } catch {
+        stopPolling();
+        setIsSyncing(false);
+      }
+    }, POLL_INTERVAL_MS);
+  }
+
+  useEffect(() => {
+    return () => stopPolling();
+  }, []);
+
   useEffect(() => {
     const notebookPath = `${ROUTES.NOTEBOOK}/${notebook.id}`;
     setOverride(notebookPath, notebook.displayName);
     return () => removeOverride(notebookPath);
   }, [notebook.id, notebook.displayName, setOverride, removeOverride]);
 
+  const handleSync = async () => {
+    setIsSyncing(true);
+    setSyncProgress(null);
+
+    toast.loading("Planning sync segments...");
+
+    try {
+      const result = await triggerPendingWeeklySyncAction();
+      toast.dismiss();
+
+      if (!result.success || "error" in result) {
+        const errorMsg = "error" in result ? result.error : "Unknown error";
+        toast.error(`Sync failed: ${errorMsg}`);
+        setIsSyncing(false);
+        return;
+      }
+
+      if (result.queueCount === 0) {
+        toast.info(result.message || "No pending segments to sync");
+        setIsSyncing(false);
+        return;
+      }
+
+      toast.success(`Planned ${result.queueCount} segment(s). Starting...`);
+
+      const kickRes = await fetch("/api/sync/kickstart", { method: "POST" });
+      if (kickRes.ok) {
+        startPolling();
+      } else {
+        setIsSyncing(false);
+        toast.error("Failed to start sync processing chain");
+      }
+    } catch (error) {
+      toast.dismiss();
+      toast.error(error instanceof Error ? error.message : "Sync failed unexpectedly");
+      setIsSyncing(false);
+    }
+  };
+
   return (
     <div className="space-y-8 pb-10">
-      <div className="flex justify-end">
-        <Button onClick={async () => {
-            alert("Starting Sync... This will take a moment.");
-            const result = await triggerPendingWeeklySyncAction();
-            if (!result.success || "error" in result) {
-              alert(`Sync failed: ${"error" in result ? result.error : "Unknown error"}`);
-              return;
-            }
-            alert(`${"message" in result ? result.message : "Sync completed."} Refreshing...`);
-            window.location.reload();
-        }}>
-          Sync All Pending Weeks
+      <div className="flex items-center justify-end gap-3">
+        {isSyncing && syncProgress && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span>
+              {syncProgress.processing > 0 ? "Processing" : "Waiting"} &mdash;{" "}
+              {syncProgress.completed + syncProgress.failed}/{syncProgress.total}
+              {syncProgress.failed > 0 && ` (${syncProgress.failed} failed)`}
+            </span>
+          </div>
+        )}
+        <Button onClick={handleSync} disabled={isSyncing}>
+          {isSyncing ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Syncing...
+            </>
+          ) : (
+            "Sync All Pending Weeks"
+          )}
         </Button>
       </div>
 

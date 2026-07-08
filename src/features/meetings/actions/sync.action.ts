@@ -2,7 +2,8 @@
 
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/features/auth/server/auth-options";
-import { syncWeeklyTranscriptsToOneNote } from "@/features/meetings/server/weekly-sync-service";
+import { planWeeklySyncWorkItems } from "@/features/meetings/server/sync-planner";
+import { enqueueSyncJobs } from "@/features/meetings/server/sync-queue";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
 export async function triggerPendingWeeklySyncAction() {
@@ -11,16 +12,38 @@ export async function triggerPendingWeeklySyncAction() {
   if (!session?.user?.email) {
     return { success: false, error: "Not authenticated or missing email" };
   }
-  
+
   if (!session.accessToken) {
     return { success: false, error: "Missing Graph API access token" };
   }
 
   try {
-    const result = await syncWeeklyTranscriptsToOneNote(session.accessToken, session.user.email);
-    return result;
+    const { workItems, segmentsLabel } = await planWeeklySyncWorkItems(
+      session.accessToken,
+      session.user.email
+    );
+
+    if (workItems.length === 0) {
+      return {
+        success: true,
+        message: segmentsLabel
+          ? `No pending segments due for ${segmentsLabel}`
+          : "No completed business-week segments found",
+        queueCount: 0,
+        segmentsLabel,
+      };
+    }
+
+    const queueCount = await enqueueSyncJobs(workItems, session.user.email);
+
+    return {
+      success: true,
+      message: `Sync planned: ${queueCount} segment(s) enqueued for processing. ${segmentsLabel}`,
+      queueCount,
+      segmentsLabel,
+    };
   } catch (error: unknown) {
-    logErrorTrace("Pending weekly sync failed", error);
+    logErrorTrace("Pending weekly sync planning failed", error);
     const message = error instanceof Error ? error.message : "An unexpected error occurred";
     return { success: false, error: message };
   }

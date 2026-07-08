@@ -1,7 +1,6 @@
 import "server-only";
 
-import { isTranscriptEligibleMeeting, getTranscriptEligibility } from "@/features/meetings/lib/meeting-transcript-eligibility";
-import { fetchGraphWithRetry } from "@/server/clients/graph-client";
+import { isTranscriptEligibleMeeting } from "@/features/meetings/lib/meeting-transcript-eligibility";
 import { buildSeriesWeekWorkItems } from "@/features/meetings/lib/meeting-series-grouping";
 import {
   getCompletedBusinessWeekSegments,
@@ -23,7 +22,9 @@ import {
   logCalendarEventDiagnostics,
 } from "@/features/meetings/server/weekly-sync-diagnostics";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
-import { logTranscriptResourceDiagnostics } from "@/features/meetings/server/weekly-transcript-diagnostics";
+import { logErrorTrace } from "@/shared/observability/error-trace";
+import type { SyncJobClaim } from "@/features/meetings/server/sync-queue";
+import { completeSyncJob, failSyncJob } from "@/features/meetings/server/sync-queue";
 
 type WeeklySyncResult = {
   success: boolean;
@@ -75,6 +76,9 @@ export async function syncWeeklyTranscriptsToOneNote(
   logCalendarEventDiagnostics(allMeetings);
   const transcriptMeetings = allMeetings.filter(isTranscriptEligibleMeeting);
   if (process.env.NODE_ENV === "development") {
+    const { logTranscriptResourceDiagnostics } = await import(
+      "@/features/meetings/server/weekly-transcript-diagnostics"
+    );
     await logTranscriptResourceDiagnostics(accessToken, transcriptMeetings);
   }
   const workItems = buildSeriesWeekWorkItems(transcriptMeetings, segments);
@@ -159,4 +163,85 @@ export async function syncWeeklyTranscriptsToOneNote(
     weekLabel,
     segments: results,
   };
+}
+
+type WeekSegmentShape = {
+  monthLabel: string;
+  weekNumber: number;
+  startDate: Date;
+  endDate: Date;
+  pageTitle: string;
+};
+
+export async function processQueueJob(
+  accessToken: string,
+  job: SyncJobClaim
+): Promise<WeekPipelineResult> {
+  const { user_email, series_key, section_name, month_label, week_number, page_title, segment_start_date, segment_end_date, meetings } = job;
+
+  const segment: WeekSegmentShape = {
+    monthLabel: month_label,
+    weekNumber: week_number,
+    startDate: new Date(segment_start_date),
+    endDate: new Date(segment_end_date),
+    pageTitle: page_title,
+  };
+
+  const anchorDate = parseAnchorDate(process.env.WEEKLY_TRANSCRIPT_SYNC_ANCHOR_DATE);
+  const recentInsights = await getRecentTranscriptInsights(user_email, anchorDate);
+  const insightByKey = new Map(
+    recentInsights.map((record) => [
+      getWeeklyInsightKey(record.joinUrl, record.startTime, record.endTime),
+      record,
+    ])
+  );
+
+  logWeeklySyncEvent("Queue job processing started", {
+    jobId: job.id,
+    seriesKey: series_key,
+    pageTitle: page_title,
+    meetingCount: meetings.length,
+  });
+
+  try {
+    const result = await processAndPublishWeek({
+      accessToken,
+      userEmail: user_email,
+      seriesKey: series_key,
+      sectionName: section_name,
+      segment,
+      meetings,
+      insightByKey,
+    });
+
+    await completeSyncJob(job.id);
+
+    logWeeklySyncEvent("Queue job completed", {
+      jobId: job.id,
+      seriesKey: series_key,
+      pageTitle: page_title,
+      status: result.status,
+    });
+
+    return result;
+  } catch (error: unknown) {
+    const reason = error instanceof Error ? error.message : "Unknown error";
+    await failSyncJob(job.id, reason);
+
+    logErrorTrace("Queue job failed", error, {
+      jobId: String(job.id),
+      seriesKey: series_key,
+      pageTitle: page_title,
+    });
+
+    return {
+      pageTitle: page_title,
+      monthLabel: month_label,
+      sectionName: section_name,
+      seriesKey: series_key,
+      status: "skipped" as const,
+      meetingCount: meetings.length,
+      summaryCount: 0,
+    };
+  }
 }
