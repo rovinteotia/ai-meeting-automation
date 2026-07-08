@@ -100,14 +100,14 @@ export function SectionsPanel({
                   type="button"
                   onClick={() => onSectionSelect?.(section.id)}
                   className={`block h-auto w-full rounded-2xl px-4 py-3 text-left ${
-                    isActive ? "bg-secondary" : "hover:bg-muted/40"
+                    isActive ? "bg-primary text-primary-foreground" : "hover:bg-muted/40 text-foreground"
                   }`}
                 >
                   <div className="group/section flex w-full items-start gap-3">
                     <LayoutPanelLeft className="mt-0.5 h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1 text-left">
                       <div className="truncate font-medium">{section.displayName}</div>
-                      <div className="text-xs text-muted-foreground">
+                      <div suppressHydrationWarning className={`text-xs ${isActive ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
                         Updated {formatRelativeTime(section.lastModifiedDateTime)}
                       </div>
                     </div>

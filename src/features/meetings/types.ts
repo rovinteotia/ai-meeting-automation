@@ -9,6 +9,7 @@ import type {
 export type OutlookEvent = {
   id: string;
   subject: string;
+  seriesMasterId?: string | null;
   start: { dateTime: string; timeZone: string };
   end: { dateTime: string; timeZone: string };
   isOnlineMeeting: boolean;

@@ -7,20 +7,14 @@ import {
 import {
   listOneNoteSections,
   createOneNoteSection,
+  sanitizeOneNoteSectionName,
 } from "./onenote-section-service";
 import {
   createOneNotePage,
   listOneNotePagesForSection,
-  updateOneNotePageContent,
-  updateOneNotePageHtmlContent,
-  updateOneNotePageTitle,
 } from "./onenote-page-service";
-import { invalidateOneNoteCache } from "./onenote-runtime-cache";
-import { getOneNoteCacheKey } from "@/features/onenote/server/onenote-mappers";
-
-function invalidateSectionPageListCache(accessToken: string, sectionId: string): void {
-  invalidateOneNoteCache(getOneNoteCacheKey("pages", accessToken, sectionId));
-}
+import { updateOneNotePageContent } from "./onenote-page-update-service";
+import type { OneNotePageSummary } from "@/features/onenote/types";
 
 export async function ensureTranscriptOneNoteSection(
   accessToken: string,
@@ -55,13 +49,13 @@ export async function publishTranscriptToOneNote(
   const sectionId = await ensureTranscriptOneNoteSection(accessToken, category);
   const page = await createOneNotePage(accessToken, { sectionId, title });
   await updateOneNotePageContent(accessToken, { pageId: page.id, content: htmlContent });
-  invalidateSectionPageListCache(accessToken, sectionId);
 }
 
 export async function ensureCustomTranscriptOneNoteSection(
   accessToken: string,
   sectionName: string
 ): Promise<string> {
+  const safeName = sanitizeOneNoteSectionName(sectionName);
   const notebooks = await listOneNoteNotebooks(accessToken);
   let transcriptNotebook = notebooks.find(n => n.displayName === "Transcripts");
   
@@ -70,12 +64,12 @@ export async function ensureCustomTranscriptOneNoteSection(
   }
 
   const sections = await listOneNoteSections(accessToken, transcriptNotebook.id);
-  let section = sections.find(s => s.displayName === sectionName);
+  let section = sections.find(s => s.displayName === safeName);
   
   if (!section) {
     section = await createOneNoteSection(accessToken, { 
       notebookId: transcriptNotebook.id, 
-      displayName: sectionName 
+      displayName: safeName,
     });
   }
 
@@ -84,36 +78,52 @@ export async function ensureCustomTranscriptOneNoteSection(
 
 export async function publishWeeklyTranscriptToOneNote(
   accessToken: string,
-  meetingSubject: string,
+  sectionName: string,
   pageTitle: string,
-  htmlContent: string
+  htmlContent: string,
+  existingPageId?: string,
+  sectionIdOverride?: string
 ): Promise<void> {
-  const sectionId = await ensureCustomTranscriptOneNoteSection(accessToken, meetingSubject);
-  const existingPages = await listOneNotePagesForSection(accessToken, sectionId);
-  const existingPage = existingPages.find(page => page.title.trim().toLowerCase() === pageTitle.trim().toLowerCase());
-  const untitledPage = existingPage
-    ? null
-    : existingPages.find(page => page.title.trim().toLowerCase() === "untitled page");
+  const sectionId = sectionIdOverride ?? (await getWeeklyTranscriptPageState(accessToken, sectionName, pageTitle)).sectionId;
 
-  if (existingPage) {
-    await updateOneNotePageHtmlContent(accessToken, { pageId: existingPage.id, content: htmlContent });
-    invalidateSectionPageListCache(accessToken, sectionId);
-    return;
-  }
+  if (existingPageId) {
+    const { updateOneNotePageHtmlContent } = await import("./onenote-page-update-service");
+    const { invalidateOneNoteCache } = await import("./onenote-runtime-cache");
+    const { getOneNoteCacheKey } = await import("./onenote-mappers");
 
-  if (untitledPage) {
     try {
-      await updateOneNotePageTitle(accessToken, { pageId: untitledPage.id, title: pageTitle });
-      await updateOneNotePageHtmlContent(accessToken, { pageId: untitledPage.id, content: htmlContent });
-      invalidateSectionPageListCache(accessToken, sectionId);
-      return;
-    } catch {
-      // Untitled page may no longer exist; fall through to create a fresh page
+      await updateOneNotePageHtmlContent(accessToken, { pageId: existingPageId, content: htmlContent });
+      // Invalidate the page-content cache so the UI fetches the fresh HTML immediately
+      invalidateOneNoteCache(getOneNoteCacheKey("page-content", accessToken, existingPageId));
+    } catch (error) {
+      const { logErrorTrace } = await import("@/shared/observability/error-trace");
+      logErrorTrace("Weekly sync failed to update existing page via PATCH, falling back to CREATE", error, { pageTitle, existingPageId });
+      
+      // Fallback: If PATCH fails (e.g. ghost page), create a new one.
+      await createOneNotePage(accessToken, { sectionId, title: pageTitle, htmlContent });
+      invalidateOneNoteCache(getOneNoteCacheKey("pages", accessToken, sectionId));
     }
+  } else {
+    // Completely new page
+    await createOneNotePage(accessToken, { sectionId, title: pageTitle, htmlContent });
+    
+    const { invalidateOneNoteCache } = await import("./onenote-runtime-cache");
+    const { getOneNoteCacheKey } = await import("./onenote-mappers");
+    invalidateOneNoteCache(getOneNoteCacheKey("pages", accessToken, sectionId));
   }
+}
 
-  // Create a fresh page. The title is already embedded in the htmlContent, so
-  // no separate updateOneNotePageTitle call is needed (it would 404 on a brand-new page).
-  await createOneNotePage(accessToken, { sectionId, title: pageTitle, htmlContent });
-  invalidateSectionPageListCache(accessToken, sectionId);
+export async function getWeeklyTranscriptPageState(
+  accessToken: string,
+  sectionName: string,
+  pageTitle: string
+): Promise<{ sectionId: string; existingPage: OneNotePageSummary | null }> {
+  const sectionId = await ensureCustomTranscriptOneNoteSection(accessToken, sectionName);
+  const existingPages = await listOneNotePagesForSection(accessToken, sectionId);
+  const normalizedTitle = pageTitle.trim().toLowerCase();
+  const existingPage = existingPages.find(
+    (page) => page.title.trim().toLowerCase() === normalizedTitle
+  ) ?? null;
+
+  return { sectionId, existingPage };
 }

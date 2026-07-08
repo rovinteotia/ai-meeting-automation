@@ -1,69 +1,162 @@
 import "server-only";
 
-import { getMeetings } from "@/features/meetings/server/meetings-service";
-import { logErrorTrace } from "@/shared/observability/error-trace";
+import { isTranscriptEligibleMeeting, getTranscriptEligibility } from "@/features/meetings/lib/meeting-transcript-eligibility";
+import { fetchGraphWithRetry } from "@/server/clients/graph-client";
+import { buildSeriesWeekWorkItems } from "@/features/meetings/lib/meeting-series-grouping";
 import {
-  groupMeetingsBySubject,
-  groupMeetingsByCalendarWeeks,
-  getCurrentOrJustCompletedWorkWeek,
-} from "@/features/meetings/lib/week-grouping";
+  getCompletedBusinessWeekSegments,
+  parseAnchorDate,
+} from "@/features/meetings/lib/weekly-sync-range";
 import { clearOneNoteRuntimeCache } from "@/features/onenote/server/onenote-runtime-cache";
 import { getRecentTranscriptInsights } from "@/features/meetings/server/transcript-insight-store";
 import { getWeeklyInsightKey } from "@/features/meetings/server/weekly-transcript-aggregation";
-import { processAndPublishWeek } from "@/features/meetings/server/week-sync-pipeline";
+import {
+  INTER_WEEK_DELAY_CACHED_MS,
+  INTER_WEEK_DELAY_MS,
+  processAndPublishWeek,
+  sleep,
+  type WeekPipelineResult,
+} from "@/features/meetings/server/week-sync-pipeline";
+import {
+  countRawSeriesSegmentMeetings,
+  loadCalendarMeetings,
+  logCalendarEventDiagnostics,
+} from "@/features/meetings/server/weekly-sync-diagnostics";
+import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
+import { logTranscriptResourceDiagnostics } from "@/features/meetings/server/weekly-transcript-diagnostics";
 
-/**
- * Auto weekly sync: processes the just-completed Mon–Fri work week.
- * Designed to be triggered every Sunday night by a cron job.
- *
- * Example: Sunday Jul 05 night → processes "July - Week 1" (Jul 01–03).
- * Example: Sunday Jul 12 night → processes "July - Week 2" (Jul 06–10).
- */
+type WeeklySyncResult = {
+  success: boolean;
+  message: string;
+  weekLabel: string;
+  segments: WeekPipelineResult[];
+};
+
+type SegmentFailure = {
+  seriesKey: string;
+  pageTitle: string;
+  error: string;
+};
+
 export async function syncWeeklyTranscriptsToOneNote(
   accessToken: string,
   userEmail: string
-): Promise<{ success: boolean; message: string; weekLabel: string }> {
+): Promise<WeeklySyncResult> {
   clearOneNoteRuntimeCache();
 
-  const currentWeek = getCurrentOrJustCompletedWorkWeek();
-  const { weekStart, weekEnd, weekLabel } = currentWeek;
-  const year = weekStart.getFullYear();
-  const month = weekStart.getMonth();
+  const anchorDate = parseAnchorDate(process.env.WEEKLY_TRANSCRIPT_SYNC_ANCHOR_DATE);
+  const segments = getCompletedBusinessWeekSegments(anchorDate, new Date());
+  const lastSegment = segments.at(-1);
 
+  if (!lastSegment) {
+    return {
+      success: true,
+      message: "Weekly sync skipped because no completed business-week segments were due",
+      weekLabel: "",
+      segments: [],
+    };
+  }
 
-
-  // Fetch stored insights within this week's date range
-  const recentInsights = await getRecentTranscriptInsights(userEmail, weekStart);
+  const recentInsights = await getRecentTranscriptInsights(userEmail, anchorDate);
   const insightByKey = new Map(
-    recentInsights.map((r) => [getWeeklyInsightKey(r.joinUrl, r.startTime, r.endTime), r])
+    recentInsights.map((record) => [
+      getWeeklyInsightKey(record.joinUrl, record.startTime, record.endTime),
+      record,
+    ])
   );
-
-  // Fetch meetings for this specific week
-  const allMeetings = await getMeetings(
+  const allMeetings = await loadCalendarMeetings(
     accessToken,
-    weekStart.toISOString(),
-    new Date(weekEnd.getTime() + 24 * 60 * 60 * 1000).toISOString(),
-    "start/dateTime asc"
+    anchorDate,
+    lastSegment.endDate
   );
 
-  const onlineMeetings = allMeetings.filter((m) => m.isOnlineMeeting && m.onlineMeeting?.joinUrl);
-  const meetingsBySubject = groupMeetingsBySubject(onlineMeetings);
 
-  for (const [subject, meetings] of meetingsBySubject.entries()) {
-    const weekGroups = groupMeetingsByCalendarWeeks(meetings, year, month);
-    const weekData = weekGroups[weekLabel];
 
-    if (!weekData || weekData.meetings.length === 0) {
+  logCalendarEventDiagnostics(allMeetings);
+  const transcriptMeetings = allMeetings.filter(isTranscriptEligibleMeeting);
+  if (process.env.NODE_ENV === "development") {
+    await logTranscriptResourceDiagnostics(accessToken, transcriptMeetings);
+  }
+  const workItems = buildSeriesWeekWorkItems(transcriptMeetings, segments);
+  const results: WeekPipelineResult[] = [];
+  const failures: SegmentFailure[] = [];
 
-      continue;
-    }
+  logWeeklySyncEvent("Weekly calendar range loaded", {
+    anchorDate: anchorDate.toISOString(),
+    rangeEndDate: lastSegment.endDate.toISOString(),
+    rawCalendarEventCount: allMeetings.length,
+    transcriptEligibleEventCount: transcriptMeetings.length,
+  });
+
+  for (let i = 0; i < workItems.length; i++) {
+    const workItem = workItems[i];
+    logWeeklySyncEvent("Weekly series segment selected", {
+      seriesKey: workItem.seriesKey,
+      sectionName: workItem.sectionName,
+      pageTitle: workItem.segment.pageTitle,
+      segmentStartDate: workItem.segment.startDate.toISOString(),
+      segmentEndDate: workItem.segment.endDate.toISOString(),
+      rawCalendarEventCount: countRawSeriesSegmentMeetings(
+        allMeetings,
+        workItem.seriesKey,
+        workItem.segment.startDate,
+        workItem.segment.endDate
+      ),
+      transcriptEligibleEventCount: workItem.meetings.length,
+    });
+    let result: WeekPipelineResult | null = null;
 
     try {
-      await processAndPublishWeek({ accessToken, userEmail, subject, weekLabel, weekData, insightByKey });
-    } catch (err) {
-      logErrorTrace(`[weekly-sync] Failed for ${weekLabel} / ${subject}`, err);
+      result = await processAndPublishWeek({
+        accessToken,
+        userEmail,
+        seriesKey: workItem.seriesKey,
+        sectionName: workItem.sectionName,
+        segment: workItem.segment,
+        meetings: workItem.meetings,
+        insightByKey,
+      });
+      results.push(result);
+    } catch (error: unknown) {
+      const reason = error instanceof Error ? error.message : "Unknown error";
+      failures.push({
+        seriesKey: workItem.seriesKey,
+        pageTitle: workItem.segment.pageTitle,
+        error: reason,
+      });
+      logWeeklySyncEvent("Weekly series segment failed", {
+        seriesKey: workItem.seriesKey,
+        sectionName: workItem.sectionName,
+        pageTitle: workItem.segment.pageTitle,
+        error: reason,
+      });
+    }
+
+    if (i < workItems.length - 1) {
+      await sleep(
+        result?.status === "skipped"
+          ? INTER_WEEK_DELAY_CACHED_MS
+          : INTER_WEEK_DELAY_MS
+      );
     }
   }
 
-  return { success: true, message: `Weekly sync completed for "${weekLabel}"`, weekLabel };
+  const weekLabel = segments.map((segment) => segment.pageTitle).join(", ");
+  logWeeklySyncEvent("Weekly sync completed", {
+    total: workItems.length,
+    succeeded: results.filter((result) => result.status === "created").length,
+    skipped: results.filter((result) => result.status !== "created").length,
+    failed: failures.length,
+    failedReasons: failures.length > 0 ? failures : undefined,
+  });
+
+  return {
+    success: failures.length === 0,
+    message:
+      failures.length === 0
+        ? `Weekly sync completed for ${weekLabel}`
+        : `Weekly sync completed with ${failures.length} failure(s) for ${weekLabel}`,
+    weekLabel,
+    segments: results,
+  };
 }

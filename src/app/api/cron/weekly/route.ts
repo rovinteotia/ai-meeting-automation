@@ -43,12 +43,23 @@ export async function GET() {
   // When running as a cron job, there's no user session. Go straight to targets.
   if (isCronAuthed) {
     const targets = await getCronSyncTargets();
-    const results: Array<{ email: string; success: boolean; weekLabel?: string; error?: string }> = [];
+    const results: Array<{
+      email: string;
+      success: boolean;
+      weekLabel?: string;
+      segments?: Awaited<ReturnType<typeof syncWeeklyTranscriptsToOneNote>>["segments"];
+      error?: string;
+    }> = [];
 
     for (const target of targets) {
       try {
         const result = await syncWeeklyTranscriptsToOneNote(target.accessToken, target.email);
-        results.push({ email: target.email, success: true, weekLabel: result.weekLabel });
+        results.push({
+          email: target.email,
+          success: true,
+          weekLabel: result.weekLabel,
+          segments: result.segments,
+        });
 
         await supabase.from('notifications').insert({
           title: 'Weekly Transcripts Processed',

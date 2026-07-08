@@ -12,6 +12,8 @@ Rules:
 - Deduplicate repeated points across meetings.
 - Keep the summary concise, business-focused, and easy to scan.
 - Do not invent owners, deadlines, or decisions.
+- Populate raw_summary for the Summary section.
+- Populate action_items, risk_analysis, key_decisions, and follow_up_activities for the remaining sections.
 - Return only valid JSON in the required schema.
 
 raw_summary must be a short executive summary for ${weekLabel}.`;

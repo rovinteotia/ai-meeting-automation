@@ -1,6 +1,6 @@
 # Workspace.AI - Project Structure
 
-This document reflects the current repository layout and the active frontend architecture in the workspace today.
+This document reflects the current repository layout and active frontend architecture in the workspace.
 
 ## Repository Overview
 
@@ -10,46 +10,59 @@ Workspace.AI/
 |   |-- Application Photos/
 |   |-- Application Videos/
 |   |-- ProjectHighLevelOverview.md
+|   |-- chatbot_roadmap.md
 |   |-- frontend-design.md
 |   |-- frontend-knowledge-base.md
 |   |-- project_structure.md
 |   `-- roadmap.md
-|-- frontend/                    # Next.js 16 application
-|-- supabase/                    # Local Supabase config, temp state, snippets, migrations
-|-- package.json                 # Root scripts delegating to frontend
+|-- prompts/                     # YAML prompt templates and prompt docs
+|   |-- meetings/
+|   |-- projects/
+|   `-- README.md
+|-- public/                      # Static app assets
+|-- scripts/                     # Local cron and cron setup helpers
+|-- src/                         # Next.js 16 App Router application
+|-- supabase/                    # Local Supabase config and migrations
+|-- teams-app/                   # Microsoft Teams app manifest, icons, and zip
+|-- package.json
 |-- package-lock.json
+|-- next.config.ts
+|-- tsconfig.json
+|-- vitest.config.ts
 `-- README.md
 ```
 
-## Frontend Overview
+The app now runs directly from the repository root. There is no separate `frontend/` package.
 
-The product frontend lives in `frontend/` and is a Next.js `16.2.4` App Router app using React `19`, TypeScript, Tailwind CSS `4`, NextAuth, Supabase, Microsoft Graph, and the OpenAI SDK.
-
-### Top-Level Frontend Files
+## Root App Files
 
 ```text
-frontend/
-|-- .env.example
+Workspace.AI/
 |-- components.json
 |-- eslint.config.mjs
-|-- knip.json
+|-- next-env.d.ts
 |-- next.config.ts
 |-- package.json
 |-- postcss.config.mjs
+|-- schema.json
 |-- tsconfig.json
-|-- vitest.config.ts
-`-- src/
+|-- vercel.json
+`-- vitest.config.ts
 ```
 
-## `frontend/src`
+The root `package.json` owns the Next.js, lint, test, build, and local weekly cron scripts.
+
+## `src` Overview
 
 ```text
 src/
-|-- app/                         # Routes, layouts, route groups, API handlers
-|-- components/                  # Shared UI and app-shell components
+|-- app/                         # Routes, route groups, API handlers, app actions
+|-- components/                  # Shared UI, feedback states, and layout shell
 |-- features/                    # Feature modules
+|-- hooks/                       # Shared client hooks
+|-- lib/                         # Legacy/shared helpers and prompt constants
 |-- server/                      # Shared server-side clients
-|-- shared/                      # Shared config, metadata, observability, utilities
+|-- shared/                      # Shared config, metadata, observability, store, utilities
 |-- types/                       # Global type declarations
 |-- instrumentation.ts
 `-- proxy.ts
@@ -59,26 +72,40 @@ src/
 
 ```text
 src/app/
-|-- (protected)/                 # Authenticated app routes
-|   |-- calendar/
-|   |-- dashboard/
+|-- (protected)/
+|   |-- evaluation/
+|   |-- feeds/
 |   |-- notebook/
+|   |   `-- [notebookId]/
 |   |-- onedrive/
+|   |   `-- folder/
 |   |-- projects/
-|   |-- risk-items/
+|   |   `-- [projectId]/
 |   |-- tasks/
 |   |-- error.tsx
-|   |-- layout.tsx
-|   `-- loading.tsx
+|   `-- layout.tsx
+|-- actions/
 |-- api/
 |   |-- auth/[...nextauth]/
-|   `-- onenote/
-|       |-- pages/[pageId]/
-|       |-- sections/[sectionId]/
-|       `-- sections/[sectionId]/pages/
+|   |-- chat/
+|   |   |-- analyze/
+|   |   `-- history/
+|   |-- cron/
+|   |   |-- feeds/
+|   |   `-- weekly/
+|   |-- feeds/
+|   |-- onenote/
+|   |   |-- notebooks/
+|   |   |-- pages/
+|   |   |   `-- [pageId]/
+|   |   `-- sections/
+|   |       `-- [sectionId]/
+|   |           `-- pages/
+|   `-- webhooks/
+|-- auth/
+|   `-- teams-callback/
 |-- login/
 |-- error.tsx
-|-- favicon.ico
 |-- globals.css
 |-- layout.tsx
 |-- not-found.tsx
@@ -87,41 +114,52 @@ src/app/
 
 ### Current Protected Routes
 
-- `/calendar`
-- `/dashboard`
-- `/evaluation`
 - `/feeds`
-- `/notebook`
-- `/notebook/[notebookId]`
-- `/onedrive`
-- `/onedrive/folder`
 - `/projects`
 - `/projects/[projectId]`
-- `/risk-items`
 - `/tasks`
+- `/notebook`
+- `/notebook/[notebookId]`
+- `/onedrive/folder`
+- `/evaluation`
+
+The root page redirects authenticated users to `/feeds`. `/onedrive` redirects to the folder view. Dashboard, calendar, meetings, and risk-items modules still exist under `src/features`, but they are not mounted as standalone protected routes in the current App Router tree. Risk items are displayed through `/tasks`.
 
 ### Current API Surface
 
-- `api/auth/[...nextauth]` for authentication
-- `api/chat`, `api/chat/analyze`, `api/chat/history` for self-evaluation chatbot
+- `api/auth/[...nextauth]` for NextAuth authentication
+- `api/chat`, `api/chat/analyze`, `api/chat/history` for the self-evaluation chatbot
 - `api/cron/feeds` for scheduled tech blog parsing
-- `api/feeds` for tech blogs feed fetching
-- `api/onenote/pages/[pageId]`
+- `api/cron/weekly` for weekly meeting transcript aggregation and OneNote synchronization
+- `api/feeds` for feed fetching
+- `api/onenote/notebooks` for notebook operations
+- `api/onenote/pages` and `api/onenote/pages/[pageId]` for page operations
 - `api/onenote/sections/[sectionId]`
 - `api/onenote/sections/[sectionId]/pages`
+- `api/webhooks` for external event subscriptions
 
 ## Shared Components
 
 ```text
 src/components/
-|-- feedback/                    # Loading, empty, inline error, full-screen status states, and barrel export
-|-- layout/                      # Sidebar, Header, ClientAppShell, protected shell components, and barrel export
-`-- ui/                          # Reusable UI primitives and barrel export
+|-- feedback/                    # Loading, empty, inline error, and full-screen status states
+|-- layout/                      # Sidebar, header, breadcrumbs, Teams initializer, protected shell
+`-- ui/                          # Reusable shadcn/Radix-style UI primitives
+```
+
+## Shared Hooks
+
+```text
+src/hooks/
+|-- use-mobile.ts
+|-- useNotifications.ts
+|-- useRelativeTimeTicker.ts
+`-- useTeamsFramework.ts
 ```
 
 ## Feature Modules
 
-The application is organized primarily by feature. Each feature owns its UI, actions, server logic, and types where appropriate.
+The application is organized primarily by feature. Route files usually delegate to feature-owned UI, server loaders, and actions.
 
 ```text
 src/features/
@@ -146,14 +184,59 @@ features/<feature>/
 |-- actions/                     # Server actions or mutation entrypoints
 |-- components/                  # Feature UI
 |-- hooks/                       # Client hooks when needed
-|-- lib/                         # Feature-specific helpers and schemas
+|-- lib/                         # Feature-specific helpers, schemas, and tests
 |-- server/                      # Feature data loaders and service integrations
 `-- types.ts                     # Feature types
 ```
 
-### OneNote Feature
+### Auth Feature
 
-The current OneNote module includes:
+```text
+src/features/auth/
+|-- components/
+|   |-- LoginForm.tsx
+|   |-- LoginView.tsx
+|   `-- MicrosoftLogo.tsx
+|-- hooks/
+|   `-- useTeamsLogin.ts
+`-- server/
+    |-- auth-options.ts
+    |-- cron-sync-users.ts
+    |-- proxy-config.ts
+    `-- session.ts
+```
+
+This feature owns NextAuth configuration, Microsoft login UI, Teams login hooks, session helpers, proxy auth behavior, and cron sync target resolution.
+
+### Feeds Feature
+
+```text
+src/features/feeds/
+|-- components/
+|   |-- AdaptiveFeedCard.tsx
+|   |-- AdaptiveFeedCardSkeleton.tsx
+|   |-- AdaptiveFeedsList.tsx
+|   `-- HeaderSearch.tsx
+`-- types/
+    `-- index.ts
+```
+
+This feature integrates RSS/XML blog feeds into an adaptive card layout.
+
+### Evaluation Feature
+
+```text
+src/features/evaluation/
+|-- components/
+|   |-- ChatHistorySidebar.tsx
+|   |-- ChatMessageList.tsx
+|   `-- SelfEvaluationChat.tsx
+`-- EvaluationPage.tsx
+```
+
+This feature powers the AI self-evaluation chatbot with conversation analysis and chat history.
+
+### OneNote Feature
 
 ```text
 src/features/onenote/
@@ -163,7 +246,11 @@ src/features/onenote/
 |   |-- onenote-page.action.ts
 |   `-- onenote.action.ts
 |-- components/
+|   |-- ClearSectionDialog.tsx
+|   |-- CreateNotebookDialog.tsx
 |   |-- CreatePageDialog.tsx
+|   |-- CreateSectionDialog.tsx
+|   |-- DeleteNotebookDialog.tsx
 |   |-- DeletePageDialog.tsx
 |   |-- EmptyNotebookState.tsx
 |   |-- NotebookCard.tsx
@@ -171,16 +258,22 @@ src/features/onenote/
 |   |-- NotebookDialogs.tsx
 |   |-- NotebookWorkspaceView.tsx
 |   |-- PageEditor.tsx
+|   |-- PageEditorContent.tsx
+|   |-- PageEditorTitle.tsx
+|   |-- PageListItem.tsx
 |   |-- PagesPanel.tsx
+|   |-- RenameNotebookDialog.tsx
 |   |-- SectionsPanel.tsx
 |   `-- notebook-details.utils.ts
 |-- hooks/
+|   |-- useNotebookCache.ts
 |   |-- useNotebookDetailsState.ts
 |   `-- useNotebookWorkspaceActions.ts
 |-- lib/
 |   |-- notebook-routes.test.ts
 |   |-- notebook-routes.ts
 |   |-- onenote-detail-schema.ts
+|   |-- onenote-html-builder.ts
 |   |-- onenote-notebook-schema.test.ts
 |   |-- onenote-notebook-schema.ts
 |   `-- onenote-parser.ts
@@ -188,32 +281,36 @@ src/features/onenote/
 |   |-- onenote-details-page.ts
 |   |-- onenote-errors.ts
 |   |-- onenote-mappers.ts
+|   |-- onenote-notebook-resolver.ts
 |   |-- onenote-notebook-service.ts
+|   |-- onenote-page-service-helpers.ts
 |   |-- onenote-page-service.ts
 |   |-- onenote-page.ts
 |   |-- onenote-runtime-cache.ts
 |   |-- onenote-section-service.ts
-|   `-- onenote-service.ts
+|   |-- onenote-service.ts
+|   `-- onenote-transcript-service.ts
 `-- types.ts
 ```
 
-This feature currently powers notebook listing, notebook detail pages, section/page navigation, page editing, and page creation/deletion flows.
+This feature powers notebook listing, notebook detail pages, section/page navigation, page editing, notebook/page/section operations, runtime caching, and weekly transcript synchronization to OneNote.
 
 ### OneDrive Feature
-
-The current OneDrive module includes:
 
 ```text
 src/features/onedrive/
 |-- actions/
+|   |-- onedrive-meeting-sync-helpers.ts
 |   |-- onedrive-meeting-sync.action.ts
 |   |-- onedrive-task-sync.action.ts
 |   `-- onedrive.action.ts
 |-- components/
 |   |-- FileContentSheet.tsx
 |   |-- FolderCard.tsx
+|   |-- OneDriveFolderCardsGrid.tsx
 |   |-- OneDriveFolderDialogs.tsx
 |   |-- OneDriveFolderView.tsx
+|   |-- OneDrivePageHeader.tsx
 |   |-- SelectedOneDriveFolderView.tsx
 |   |-- SyncRunSummary.tsx
 |   `-- onedrive-folder-utils.ts
@@ -227,76 +324,14 @@ src/features/onedrive/
 `-- types.ts
 ```
 
-This feature currently handles folder views, file reading/updating, rename/delete actions, and sync operations for meetings and tasks.
-
-### Feeds Feature
-
-The current Feeds module includes:
-
-```text
-src/features/feeds/
-|-- components/
-|   |-- AdaptiveFeedCard.tsx
-|   |-- AdaptiveFeedCardSkeleton.tsx
-|   |-- AdaptiveFeedsList.tsx
-|   `-- HeaderSearch.tsx
-`-- types/
-    `-- index.ts
-```
-
-This feature integrates RSS/XML blog feeds (like Microsoft Teams tech blogs) into an adaptive masonry grid.
-
-### Evaluation Feature
-
-The current Evaluation module includes:
-
-```text
-src/features/evaluation/
-|-- components/
-|   |-- ChatHistorySidebar.tsx
-|   |-- ChatMessageList.tsx
-|   `-- SelfEvaluationChat.tsx
-`-- EvaluationPage.tsx
-```
-
-This feature powers an AI self-evaluation chatbot allowing users to analyze past interactions, review feedback, and track conversational history via Supabase.
-
-### Dashboard Feature
-
-The current Dashboard module includes:
-
-```text
-src/features/dashboard/
-|-- components/
-|   |-- ActionItemsPreview.tsx
-|   |-- AlertBanner.tsx
-|   |-- AnalysedMeetingCard.tsx
-|   |-- AnalysedMeetings.tsx
-|   |-- DashboardView.tsx
-|   |-- KpiCard.tsx
-|   |-- RiskList.tsx
-|   |-- UnprocessedMeetings.tsx
-|   `-- UpcomingMeetings.tsx
-|-- lib/
-|   `-- dashboard-utils.ts
-|-- server/
-|   |-- dashboard-db-service.ts
-|   |-- dashboard-graph-service.ts
-|   |-- dashboard-page.ts
-|   |-- dashboard-service.ts
-|   `-- dashboard-tasks-service.ts
-`-- types.ts
-```
-
-This feature provides an overview of action items, risks, and meeting analyses.
+This feature handles folder views, file reading/updating, rename/delete actions, and sync operations for meetings and tasks.
 
 ### Meetings Feature
-
-The current Meetings module includes:
 
 ```text
 src/features/meetings/
 |-- actions/
+|   |-- sync.action.ts
 |   `-- transcript.action.ts
 |-- components/
 |   |-- CalendarLoadingView.tsx
@@ -304,22 +339,38 @@ src/features/meetings/
 |   |-- DateFilterClient.tsx
 |   |-- MeetingCardClient.tsx
 |   |-- MeetingList.tsx
+|   |-- MeetingListWithSearch.tsx
+|   |-- MeetingSearchBar.tsx
 |   |-- TranscriptDialog.tsx
 |   |-- TranscriptDialogHelpers.tsx
 |   `-- TranscriptSummaryTab.tsx
 |-- lib/
 |   |-- date-filters.ts
+|   |-- meeting-series-grouping.test.ts
+|   |-- meeting-series-grouping.ts
 |   |-- meeting-time.ts
+|   |-- meeting-transcript-eligibility.ts
 |   |-- raw-transcript.ts
 |   |-- transcript-fallback.ts
 |   |-- transcript-filenames.ts
+|   |-- transcript-insight-cleaners.ts
+|   |-- transcript-insight-coercion.ts
 |   |-- transcript-insight-normalization.test.ts
 |   |-- transcript-insight-normalization.ts
 |   |-- transcript-insight-schema.ts
-|   `-- transcript-insight-string-utils.ts
+|   |-- transcript-insight-signal.ts
+|   |-- transcript-insight-string-utils.ts
+|   |-- week-boundaries.test.ts
+|   |-- week-boundaries.ts
+|   |-- week-grouping.ts
+|   |-- weekly-sync-range.test.ts
+|   `-- weekly-sync-range.ts
 |-- server/
 |   |-- calendar-page.ts
+|   |-- llm-call-utils.ts
 |   |-- meetings-service.ts
+|   |-- monthly-sync-service.ts
+|   |-- transcript-aggregation-provider.ts
 |   |-- transcript-ai-parser.ts
 |   |-- transcript-ai-prompts.ts
 |   |-- transcript-ai-provider.ts
@@ -327,19 +378,26 @@ src/features/meetings/
 |   |-- transcript-fetcher.ts
 |   |-- transcript-insight-mappers.ts
 |   |-- transcript-insight-store.ts
-|   `-- transcript-service.ts
+|   |-- transcript-service.ts
+|   |-- week-sync-pipeline.ts
+|   |-- weekly-calendar-service.ts
+|   |-- weekly-meeting-summaries.ts
+|   |-- weekly-sync-log.ts
+|   |-- weekly-sync-service.ts
+|   |-- weekly-transcript-aggregation.ts
+|   |-- weekly-transcript-fetcher.ts
+|   `-- weekly-transcript-prompts.ts
 `-- types.ts
 ```
 
-This feature powers Microsoft Teams transcript integration, meeting date filtering, AI meeting transcript analysis (powered by OpenAI / Cerebras API and Llama model), transcript insight extraction, and calendar-page visualization.
+This feature powers Microsoft Teams transcript integration, calendar loading, date filtering, transcript eligibility checks, meeting series grouping, LLM transcript analysis, insight extraction, and weekly/monthly transcript aggregation.
 
 ### Projects Feature
-
-The current Projects module includes:
 
 ```text
 src/features/projects/
 |-- components/
+|   |-- ProjectDetailComponents.tsx
 |   |-- ProjectDetailsView.tsx
 |   |-- ProjectsGallery.tsx
 |   |-- ProjectsLoadingView.tsx
@@ -355,19 +413,9 @@ src/features/projects/
 |   `-- project.schemas.ts
 |-- server/
 |   |-- ai/
-|   |   |-- classifier.service.ts
-|   |   |-- prompt.ts
-|   |   `-- schema.ts
 |   |-- analysis/
-|   |   |-- heuristic.service.ts
-|   |   `-- knowledge.service.ts
 |   |-- data/
-|   |   |-- cache.ts
-|   |   `-- store.ts
 |   |-- graph/
-|   |   |-- participants.ts
-|   |   |-- sanitizer.ts
-|   |   `-- service.ts
 |   |-- project-details-page.ts
 |   |-- projects-analyzer.ts
 |   |-- projects-cache-resolver.ts
@@ -376,11 +424,9 @@ src/features/projects/
 `-- types.ts
 ```
 
-This feature powers project discovery, categorization via AI classification heuristics, Microsoft Graph integration for chat mapping, and detailed project views.
+This feature powers project discovery, categorization, Microsoft Graph chat mapping, and project detail views.
 
-### Tasks Feature
-
-The current Tasks module includes:
+### Tasks And Risk Items
 
 ```text
 src/features/tasks/
@@ -389,6 +435,7 @@ src/features/tasks/
 |-- components/
 |   |-- TaskEditDialog.tsx
 |   |-- TaskList.tsx
+|   |-- TaskRow.tsx
 |   `-- TasksView.tsx
 |-- lib/
 |   |-- task-assignee.test.ts
@@ -398,15 +445,7 @@ src/features/tasks/
 |   |-- tasks-page.ts
 |   `-- tasks-service.ts
 `-- types.ts
-```
 
-This feature handles tracking, displaying, and updating the status of AI-extracted meeting action items and assignees.
-
-### Risk Items Feature
-
-The current Risk Items module includes:
-
-```text
 src/features/risk-items/
 |-- actions/
 |   `-- risk-items.action.ts
@@ -423,21 +462,34 @@ src/features/risk-items/
 `-- types.ts
 ```
 
-This feature enables tracking and mitigating risks and blockers identified during AI meeting transcript analysis.
+Tasks and risk items are loaded together by the `/tasks` route.
+
+### Dashboard Feature
+
+```text
+src/features/dashboard/
+|-- components/
+|-- lib/
+|-- server/
+`-- types.ts
+```
+
+The dashboard module still contains UI and server loaders for action item previews, risk summaries, upcoming meetings, analyzed meetings, and failed analyses, but it is not mounted as a standalone route in the current App Router tree.
 
 ## Server Infrastructure
-
-Shared server-side integrations are kept in `src/server/clients`:
 
 ```text
 src/server/
 `-- clients/
     |-- graph-client.ts
+    |-- graph-errors.ts
+    |-- graph-utils.ts
     |-- openai-client.ts
     `-- supabase-admin.ts
 ```
 
-- `graph-client.ts` centralizes Microsoft Graph access and retry/error behavior.
+- `graph-client.ts` centralizes Microsoft Graph access.
+- `graph-errors.ts` and `graph-utils.ts` isolate Graph error and helper behavior.
 - `openai-client.ts` configures AI provider access.
 - `supabase-admin.ts` provides privileged database access for server-side workflows.
 
@@ -455,55 +507,43 @@ src/shared/
 |   |-- error-trace.ts
 |   |-- observability-reporting.ts
 |   `-- request-error.ts
+|-- store/
+|   `-- breadcrumb-store.ts
 `-- utils/
+    |-- assignee-utils.ts
     |-- cn.ts
+    |-- format-relative-time.ts
     |-- person.ts
-    |-- run-with-concurrency.ts
     |-- run-with-concurrency.test.ts
+    |-- run-with-concurrency.ts
+    |-- status-utils.tsx
     |-- transcript-markdown.ts
     `-- transcript.ts
 ```
 
-These folders hold repo-wide concerns such as environment validation, app constants, page metadata, error reporting, concurrency helpers, and transcript formatting/parsing utilities.
+These folders hold repo-wide concerns such as environment validation, app constants, page metadata, error reporting, breadcrumb state, assignee/status formatting, concurrency helpers, and transcript formatting/parsing utilities.
 
 ## Global Types
 
 ```text
 src/types/
+|-- chat.ts
 `-- next-auth.d.ts
 ```
-
-This folder currently contains the NextAuth type augmentation used across the app.
 
 ## Supabase Structure
 
 ```text
 supabase/
-|-- .branches/
-|-- .temp/
 |-- migrations/
-|   |-- 20260505190000_init_project_and_...
-|   |-- 20260505194500_add_transcript_spe...
-|   |-- 20260506113945_normalize_transcri...
-|   |-- 20260506115705_convert_ids_to_seq...
-|   `-- 20260506121614_reorder_columns.sql
 |-- snippets/
 |-- .gitignore
 `-- config.toml
 ```
 
-The migration history shows the current backend emphasis on transcript schema evolution and normalized relational storage.
+The migration history currently covers transcript insight normalization, task/risk workflows, OneDrive sync runs, NextAuth adapter tables, chat sessions, tech blog feeds, and notifications.
 
 ## Scripts
-
-### Root `package.json`
-
-- `npm run dev` -> runs the frontend dev server from the repo root
-- `npm run build`
-- `npm run start`
-- `npm run lint`
-
-### Frontend `package.json`
 
 - `npm run dev` -> `next dev --webpack`
 - `npm run dev:turbo` -> `next dev`
@@ -512,13 +552,15 @@ The migration history shows the current backend emphasis on transcript schema ev
 - `npm run lint`
 - `npm run test`
 - `npm run test:watch`
+- `npm run cron:weekly` -> starts `scripts/weekly-cron.mjs`
 
-## Notes on the Current Architecture
+## Notes On The Current Architecture
 
 - The repo is feature-first rather than layer-first.
-- App Router pages are thin entrypoints that delegate to feature components, actions, and server loaders directly.
-- OneNote currently has the most explicit internal modularization, including client hooks, detail schemas, and runtime caching.
-- OneDrive and OneNote both expose server-side services plus UI views, keeping Graph-facing code out of route files.
+- App Router pages are thin entrypoints that delegate to feature components, actions, and server loaders.
+- The active navigation is defined in `src/components/layout/sidebar-config.ts`.
+- OneNote and OneDrive keep Graph-facing code inside feature services and actions rather than route files.
+- Weekly meeting sync is orchestrated through `src/features/meetings/server/weekly-sync-service.ts` and exposed through `src/app/api/cron/weekly/route.ts`.
 - Shared infrastructure is intentionally small: most domain behavior lives under `src/features`.
 
-*Updated: 2026-06-23*
+*Updated: 2026-07-07*

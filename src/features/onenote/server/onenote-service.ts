@@ -7,6 +7,7 @@
  *   - onenote-notebook-service.ts → notebook CRUD + drive resolution
  *   - onenote-section-service.ts  → section CRUD
  *   - onenote-page-service.ts     → page CRUD + content
+ *   - onenote-page-update-service.ts → page updates
  */
 export {
   listOneNoteNotebooks,
@@ -29,7 +30,11 @@ export {
   listOneNotePagesForSection,
   getOneNotePageContent,
   createOneNotePage,
+} from "@/features/onenote/server/onenote-page-service";
+
+export {
   deleteOneNotePage,
   updateOneNotePageTitle,
   updateOneNotePageContent,
-} from "@/features/onenote/server/onenote-page-service";
+  updateOneNotePageHtmlContent,
+} from "@/features/onenote/server/onenote-page-update-service";

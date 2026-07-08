@@ -99,21 +99,22 @@ export function getCalendarMonthWorkWeeks(year: number, month: number): Calendar
 }
 
 /**
- * Returns the work-week span (Mon–Fri) that contains today, or the most
- * recently completed work-week if today is a weekend.
+ * Returns the Mon–Fri work-week span that JUST COMPLETED.
+ *
+ * - Weekend (Sat/Sun): the week that ended this past Friday.
+ * - Weekday (Mon–Fri): the week that ended LAST Friday (current week still ongoing).
+ *
+ * Example (today = Sunday Jul 05):  → returns "July - Week 1" (Jul 01–03)
+ * Example (today = Monday Jul 06):  → returns "July - Week 1" (Jul 01–03)  ← NOT Week 2!
+ * Example (today = Sunday Jul 12):  → returns "July - Week 2" (Jul 06–10)
  */
 export function getCurrentOrJustCompletedWorkWeek(): CalendarWeekSpan {
   const now = new Date();
-  const dayOfWeek = now.getDay(); // 0=Sun
+  const dayOfWeek = now.getDay(); // 0=Sun, 1=Mon … 6=Sat
 
-  // If weekend (Sat=6 or Sun=0), find the Friday that just passed
-  let friday = new Date(now);
-  if (dayOfWeek === 6) friday = new Date(now.getTime() - 1 * MS_PER_DAY);
-  if (dayOfWeek === 0) friday = new Date(now.getTime() - 2 * MS_PER_DAY);
-  if (dayOfWeek >= 1 && dayOfWeek <= 5) {
-    // This is a weekday — advance to this week's Friday
-    friday = new Date(now.getTime() + (5 - dayOfWeek) * MS_PER_DAY);
-  }
+  // Days since last Friday: Fri=0, Sat=1, Sun=2, Mon=3, Tue=4, Wed=5, Thu=6
+  const daysSinceFriday = (dayOfWeek + 2) % 7;
+  const friday = new Date(now.getTime() - daysSinceFriday * MS_PER_DAY);
 
   const fridayYear = friday.getFullYear();
   const fridayMonth = friday.getMonth();
@@ -126,6 +127,7 @@ export function getCurrentOrJustCompletedWorkWeek(): CalendarWeekSpan {
 
   return matched ?? allWeeks[allWeeks.length - 1];
 }
+
 
 /**
  * Returns the previous full calendar month (year + 0-indexed month).

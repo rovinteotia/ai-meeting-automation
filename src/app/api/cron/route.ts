@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/features/auth/server/auth-options";
 import { getCronSyncTargets } from "@/features/auth/server/cron-sync-users";
-import { syncMonthlyTranscriptsToOneNote } from "@/features/meetings/server/monthly-sync-service";
+import { syncWeeklyTranscriptsToOneNote } from "@/features/meetings/server/weekly-sync-service";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
 export async function GET() {
@@ -24,7 +24,7 @@ export async function GET() {
   // If triggered by a user in the browser, we use their token
   if (session?.user?.email && session.accessToken) {
     try {
-      await syncMonthlyTranscriptsToOneNote(session.accessToken, session.user.email);
+      await syncWeeklyTranscriptsToOneNote(session.accessToken, session.user.email);
       return NextResponse.json({ success: true, message: "Manual sync triggered successfully" });
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : String(err);
@@ -37,7 +37,7 @@ export async function GET() {
 
   for (const target of targets) {
     try {
-      await syncMonthlyTranscriptsToOneNote(target.accessToken, target.email);
+      await syncWeeklyTranscriptsToOneNote(target.accessToken, target.email);
       results.push({ email: target.email, success: true });
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "An unexpected error occurred";

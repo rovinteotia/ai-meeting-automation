@@ -7,16 +7,18 @@ import {
   trimDuplicatedTitleFromContent,
   extractPlainTextFromOneNoteHtml,
   buildSimpleOneNotePageHtml,
-  buildOneNoteBodyHtmlFromPlainText,
 } from "@/features/onenote/lib/onenote-parser";
+import { invalidateOneNoteCache } from "@/features/onenote/server/onenote-runtime-cache";
+import { getOneNoteCacheKey } from "@/features/onenote/server/onenote-mappers";
+import {
+  setAuthoritativePageTitle,
+  getAuthoritativePageTitle,
+} from "@/features/onenote/server/onenote-page-title-cache";
 import type {
   CreateOneNotePageInput,
-  DeleteOneNotePageInput,
   OneNotePage,
   OneNotePageContent,
   OneNotePageSummary,
-  UpdateOneNotePageContentInput,
-  UpdateOneNotePageTitleInput,
 } from "@/features/onenote/types";
 import {
   assertOneNoteResponse,
@@ -34,7 +36,15 @@ export async function listOneNotePagesForSection(
     const res = await fetchGraphWithRetry(url, oneNoteGetInit(accessToken, "application/json"));
     await assertOneNoteResponse(res, `listing OneNote pages (${sectionId})`, "list the OneNote pages");
     const data = (await res.json()) as { value?: OneNotePage[] };
-    return (data.value ?? []).map(mapOneNotePage).sort((left, right) => left.title.localeCompare(right.title));
+    
+    return (data.value ?? []).map((page) => {
+      const summary = mapOneNotePage(page);
+      const authoritativeTitle = getAuthoritativePageTitle(summary.id);
+      if (authoritativeTitle) {
+        summary.title = authoritativeTitle;
+      }
+      return summary;
+    }).sort((left, right) => left.title.localeCompare(right.title));
   });
 }
 
@@ -66,6 +76,11 @@ export async function getOneNotePageContent(
       contentRes.text(),
     ]);
     const summary = mapOneNotePage(page);
+    
+    const authoritativeTitle = getAuthoritativePageTitle(summary.id);
+    if (authoritativeTitle) {
+      summary.title = authoritativeTitle;
+    }
 
     return {
       ...summary,
@@ -93,75 +108,20 @@ export async function createOneNotePage(
 
   await assertOneNoteResponse(res, `creating OneNote page (${input.title})`, "create the OneNote page");
   const page = (await res.json()) as OneNotePage;
-  return mapOneNotePage(page);
-}
+  const result = mapOneNotePage(page);
 
-export async function deleteOneNotePage(
-  accessToken: string,
-  input: DeleteOneNotePageInput
-): Promise<void> {
-  const url = `${API.GRAPH_BASE_URL}/me/onenote/pages/${encodeURIComponent(input.pageId)}`;
-  const res = await fetchGraphWithRetry(url, {
-    method: "DELETE",
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
+  if (result.title === "Untitled page" && input.title) {
+    result.title = input.title;
+  }
+  
+  if (input.title) {
+    setAuthoritativePageTitle(result.id, input.title);
+  }
 
-  await assertOneNoteResponse(res, `deleting OneNote page (${input.pageId})`, "delete the OneNote page");
-}
+  // Invalidate the runtime cache for the page list so that the next read
+  // will fetch from Graph (and apply our new authoritative title) rather 
+  // than returning a stale list without this new page.
+  invalidateOneNoteCache(getOneNoteCacheKey("pages", accessToken, input.sectionId));
 
-export async function updateOneNotePageTitle(
-  accessToken: string,
-  input: UpdateOneNotePageTitleInput
-): Promise<void> {
-  const url = `${API.GRAPH_BASE_URL}/me/onenote/pages/${encodeURIComponent(input.pageId)}/content`;
-  const res = await fetchGraphWithRetry(url, {
-    method: "PATCH",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify([
-      { target: "title", action: "replace", content: input.title },
-    ]),
-  });
-
-  await assertOneNoteResponse(res, `updating OneNote page title (${input.pageId})`, "update the OneNote page title");
-}
-
-export async function updateOneNotePageContent(
-  accessToken: string,
-  input: UpdateOneNotePageContentInput
-): Promise<void> {
-  const url = `${API.GRAPH_BASE_URL}/me/onenote/pages/${encodeURIComponent(input.pageId)}/content`;
-  const res = await fetchGraphWithRetry(url, {
-    method: "PATCH",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify([
-      { target: "body", action: "replace", content: buildOneNoteBodyHtmlFromPlainText(input.content) },
-    ]),
-  });
-
-  await assertOneNoteResponse(res, `updating OneNote page content (${input.pageId})`, "update the OneNote page content");
-}
-
-export async function updateOneNotePageHtmlContent(
-  accessToken: string,
-  input: UpdateOneNotePageContentInput
-): Promise<void> {
-  const url = `${API.GRAPH_BASE_URL}/me/onenote/pages/${encodeURIComponent(input.pageId)}/content`;
-  const res = await fetchGraphWithRetry(url, {
-    method: "PATCH",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify([
-      { target: "body", action: "replace", content: input.content },
-    ]),
-  });
-
-  await assertOneNoteResponse(res, `updating OneNote HTML page content (${input.pageId})`, "update the OneNote page content");
+  return result;
 }

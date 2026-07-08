@@ -9,6 +9,7 @@ import {
 import {
   cacheOneNoteValue,
   getCachedOneNoteValue,
+  invalidateOneNoteCache,
 } from "@/features/onenote/server/onenote-runtime-cache";
 import {
   getOneNoteCacheKey,
@@ -22,6 +23,20 @@ import type {
   OneNoteSection,
   OneNoteSectionSummary,
 } from "@/features/onenote/types";
+
+/**
+ * OneNote section names cannot contain: ? * \ / : < > | & # " ' % ~
+ * Replace any invalid characters with a dash, collapse runs, and
+ * strip leading/trailing dashes and non-word characters.
+ */
+export function sanitizeOneNoteSectionName(name: string): string {
+  return name
+    .replace(/[?*\\/:< >|&#'"%~!]/g, "-")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .trim()
+    || "Untitled Section";
+}
 
 export async function listOneNoteSections(
   accessToken: string,
@@ -91,7 +106,10 @@ export async function createOneNoteSection(
 
   if (res.status === 409) {
     const existingSections = await listOneNoteSections(accessToken, input.notebookId);
-    const existingSection = existingSections.find((s) => s.displayName === input.displayName);
+    const sanitizedInput = sanitizeOneNoteSectionName(input.displayName).toLowerCase();
+    const existingSection = existingSections.find(
+      (s) => sanitizeOneNoteSectionName(s.displayName).toLowerCase() === sanitizedInput
+    );
     if (existingSection) {
       return existingSection;
     }
@@ -106,7 +124,11 @@ export async function createOneNoteSection(
   }
 
   const section = (await res.json()) as OneNoteSection;
-  return mapOneNoteSection(section);
+  const result = mapOneNoteSection(section);
+
+  invalidateOneNoteCache(getOneNoteCacheKey("sections", accessToken, input.notebookId));
+
+  return result;
 }
 
 /**

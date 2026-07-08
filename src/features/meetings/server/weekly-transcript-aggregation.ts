@@ -1,14 +1,20 @@
+import "server-only";
+
 import type { MeetingTranscriptInsight } from "@/features/meetings/types";
 import type { TranscriptInsightRecord } from "@/features/meetings/server/transcript-insight-store";
+import type { TranscriptInsight } from "@/features/meetings/lib/transcript-insight-schema";
 import { dedupeByText, normalizeText } from "@/features/meetings/lib/transcript-insight-string-utils";
 import { buildTranscriptFallbackInsight } from "@/features/meetings/lib/transcript-fallback";
+import { generateMultiTranscriptInsight } from "@/features/meetings/server/transcript-aggregation-provider";
+import { getWeeklyTranscriptAggregationSystemPrompt } from "@/features/meetings/server/weekly-transcript-prompts";
+import { logErrorTrace } from "@/shared/observability/error-trace";
 
 export type WeeklyTranscriptSource = {
   meetingKey: string;
   subject: string;
   startTime: string;
   endTime: string;
-  insight: TranscriptInsightRecord | MeetingTranscriptInsight;
+  insight: TranscriptInsightRecord | MeetingTranscriptInsight | TranscriptInsight;
 };
 
 export function toMeetingTranscriptInsight(
@@ -76,6 +82,59 @@ export function buildWeeklyAggregatedInsight(
   };
 }
 
+function getSummaryOnlyPayload(source: WeeklyTranscriptSource) {
+  return {
+    subject: source.subject,
+    startTime: source.startTime,
+    endTime: source.endTime,
+    raw_summary: source.insight.raw_summary,
+    action_items: source.insight.action_items,
+    risk_analysis: source.insight.risk_analysis,
+    key_decisions: source.insight.key_decisions,
+    follow_up_activities: source.insight.follow_up_activities,
+    speaker_key_points: source.insight.speaker_key_points,
+  };
+}
+
+function buildWeeklyRollupPromptInput(sources: WeeklyTranscriptSource[]): string {
+  return sources
+    .map((source) => JSON.stringify(getSummaryOnlyPayload(source), null, 2))
+    .join("\n---\n");
+}
+
+export async function generateWeeklyRollupInsight(
+  weekLabel: string,
+  reportingMonthLabel: string,
+  sources: WeeklyTranscriptSource[]
+): Promise<MeetingTranscriptInsight | null> {
+  if (sources.length === 0) {
+    return null;
+  }
+
+  try {
+    const systemPrompt = getWeeklyTranscriptAggregationSystemPrompt(weekLabel);
+    const weeklyInsight = await generateMultiTranscriptInsight(
+      weekLabel,
+      buildWeeklyRollupPromptInput(sources),
+      systemPrompt
+    );
+
+    if (weeklyInsight) {
+      return {
+        ...weeklyInsight,
+        raw_transcript: `Aggregated from ${sources.length} meeting summary item(s).`,
+      };
+    }
+  } catch (error: unknown) {
+    logErrorTrace("Weekly rollup LLM aggregation failed", error, {
+      weekLabel,
+      reportingMonthLabel,
+    });
+  }
+
+  return buildWeeklyAggregatedInsight(weekLabel, reportingMonthLabel, sources);
+}
+
 function buildWeeklyRawSummary(
   weekName: string,
   reportingMonthLabel: string,
@@ -111,5 +170,13 @@ export function buildFallbackWeeklyInsight(
 }
 
 export function getWeeklyInsightKey(joinUrl: string, startTime: string, endTime: string): string {
-  return normalizeText(`${joinUrl}|${startTime}|${endTime}`);
+  // Normalize timestamps to epoch-ms to eliminate format mismatches:
+  // Graph API returns  "2026-06-01T05:00:00.0000000"  (no tz suffix)
+  // Supabase returns   "2026-06-01T05:00:00+00:00"    (UTC offset)
+  // Both represent the same instant but produce different raw strings.
+  const startMs = new Date(startTime).getTime();
+  const endMs   = new Date(endTime).getTime();
+  const s = isNaN(startMs) ? startTime.trim() : String(startMs);
+  const e = isNaN(endMs)   ? endTime.trim()   : String(endMs);
+  return normalizeText(`${joinUrl.trim()}|${s}|${e}`);
 }

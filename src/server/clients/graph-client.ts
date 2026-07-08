@@ -20,6 +20,27 @@ import {
 export { GraphAuthError, GraphApiError };
 export type { GraphApiFailureDetails };
 
+function getRequiredScopeHint(context: string): string | undefined {
+  const normalizedContext = context.toLowerCase();
+
+  if (normalizedContext.includes("calendar")) {
+    return "Calendars.Read";
+  }
+
+  if (
+    normalizedContext.includes("transcript") ||
+    normalizedContext.includes("online meeting")
+  ) {
+    return "OnlineMeetings.Read";
+  }
+
+  if (normalizedContext.includes("onenote")) {
+    return "Notes.ReadWrite";
+  }
+
+  return undefined;
+}
+
 export async function fetchGraphWithRetry(
   url: string,
   options: RequestInit,
@@ -104,6 +125,7 @@ export async function logGraphApiFailure(
     requestId: getRequestId(res, body),
     rawBody: JSON.stringify(body),
   };
+  const requiredScope = res.status === 403 ? getRequiredScopeHint(context) : undefined;
 
   if (res.status === 429) {
     console.warn(`${APP_LOG_PREFIX} Graph API ${res.status} throttled ${context}:`, details.message);
@@ -113,6 +135,7 @@ export async function logGraphApiFailure(
   logErrorTrace(`Graph API ${res.status} ${context}`, details.message, {
     code: details.code,
     requestId: details.requestId,
+    requiredScope,
   });
   return details;
 }

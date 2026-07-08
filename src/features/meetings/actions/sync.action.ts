@@ -2,10 +2,10 @@
 
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/features/auth/server/auth-options";
-import { syncMonthlyTranscriptsToOneNote } from "@/features/meetings/server/monthly-sync-service";
+import { syncWeeklyTranscriptsToOneNote } from "@/features/meetings/server/weekly-sync-service";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
-export async function triggerMonthlySyncAction() {
+export async function triggerPendingWeeklySyncAction() {
   const session = await getServerSession(authOptions);
 
   if (!session?.user?.email) {
@@ -17,11 +17,13 @@ export async function triggerMonthlySyncAction() {
   }
 
   try {
-    const result = await syncMonthlyTranscriptsToOneNote(session.accessToken, session.user.email);
+    const result = await syncWeeklyTranscriptsToOneNote(session.accessToken, session.user.email);
     return result;
   } catch (error: unknown) {
-    logErrorTrace("Monthly sync failed", error);
+    logErrorTrace("Pending weekly sync failed", error);
     const message = error instanceof Error ? error.message : "An unexpected error occurred";
     return { success: false, error: message };
   }
 }
+
+export const triggerMonthlySyncAction = triggerPendingWeeklySyncAction;

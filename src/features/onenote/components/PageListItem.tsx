@@ -26,7 +26,7 @@ export function PageListItem({ page, isActive, onSelect, onDelete }: PageListIte
         <FileText className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0 flex-1">
           <div className="truncate font-medium">{page.title}</div>
-          <div className="text-xs text-muted-foreground">
+          <div suppressHydrationWarning className="truncate text-xs text-muted-foreground mt-0.5">
             Updated {formatRelativeTime(page.lastModifiedDateTime)}
           </div>
         </div>

@@ -11,7 +11,7 @@ import { ROUTES } from "@/shared/config/constants";
 import { useBreadcrumbStore } from "@/shared/store/breadcrumb-store";
 import { useEffect } from "react";
 
-import { triggerMonthlySyncAction } from "@/features/meetings/actions/sync.action";
+import { triggerPendingWeeklySyncAction } from "@/features/meetings/actions/sync.action";
 import { Button } from "@/components/ui/button";
 
 export function NotebookDetailsView(data: NotebookDetailsPageData) {
@@ -50,11 +50,15 @@ export function NotebookDetailsView(data: NotebookDetailsPageData) {
       <div className="flex justify-end">
         <Button onClick={async () => {
             alert("Starting Sync... This will take a moment.");
-            await triggerMonthlySyncAction();
-            alert("Sync completed! Refreshing...");
+            const result = await triggerPendingWeeklySyncAction();
+            if (!result.success || "error" in result) {
+              alert(`Sync failed: ${"error" in result ? result.error : "Unknown error"}`);
+              return;
+            }
+            alert(`${"message" in result ? result.message : "Sync completed."} Refreshing...`);
             window.location.reload();
         }}>
-          Test Monthly Sync
+          Sync All Pending Weeks
         </Button>
       </div>
 

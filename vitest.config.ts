@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": resolve(rootDir, "src"),
+      "server-only": resolve(rootDir, "vitest-mocks/server-only.js"),
     },
   },
   test: {

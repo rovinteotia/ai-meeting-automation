@@ -1,18 +1,19 @@
 # Workspace.AI
 
-Workspace.AI is a Microsoft 365-focused workspace built with Next.js. It brings meeting analysis, task tracking, OneDrive sync, and OneNote workspace management into a single app backed by Supabase and Microsoft Graph.
+Workspace.AI is a Microsoft 365-focused workspace built with Next.js. It brings AI-assisted meeting analysis, task and risk tracking, OneDrive sync, OneNote workspace management, tech feeds, and self-evaluation chat into a single app backed by Supabase and Microsoft Graph.
 
 ## Current Status
 
-- Frontend runs directly from the project root as a Next.js 16 App Router application (`src/` directory).
-- Protected product areas currently available are `calendar`, `dashboard`, `evaluation`, `feeds`, `notebook`, `onedrive`, `projects`, `risk-items`, and `tasks`.
-- Tech Blog Feeds support adaptive cards and automated synchronization.
-- Self-Evaluation feature integrates an AI chatbot for context-aware conversational insights.
-- Authentication supports Microsoft Teams SSO via a tab integration.
-- OneNote support includes notebook listing, notebook detail pages, section/page browsing, page creation/deletion, and in-app page editing.
-- OneDrive support includes folder views, file content preview/editing, rename/delete actions, and the public `syncAllToOneDriveAction` workflow for meetings and tasks.
-- Action Item tracking allows viewing and status updates for meeting follow-up tasks.
-- Risk Items tracking allows tracking project risks, blocker severity, and status.
+- The app runs from the project root as a Next.js 16 App Router application in `src/`.
+- Protected product routes currently available in the App Router are `feeds`, `projects`, `tasks`, `notebook`, `notebook/[notebookId]`, `onedrive/folder`, and `evaluation`.
+- The root route sends authenticated users to `/feeds` and unauthenticated users to `/login`.
+- Tech Blog Feeds support adaptive cards, feed fetching, and scheduled synchronization.
+- Self-Evaluation includes an AI chatbot with Supabase-backed chat sessions and history.
+- Authentication supports Microsoft Teams SSO through the Teams app callback flow.
+- OneNote support includes notebook listing, notebook detail pages, section/page browsing, notebook/page/section operations, in-app page editing, runtime caching, and automated weekly transcript synchronization.
+- OneDrive support includes folder views, file content preview/editing, rename/delete actions, and sync workflows for meetings and tasks.
+- Tasks and risk items are managed together from `/tasks`.
+- Weekly meeting sync fetches Microsoft Graph calendar events, groups eligible meetings, summarizes transcripts with an LLM, stores weekly summaries in OneNote, and can run through `/api/cron/weekly`.
 - Supabase is configured locally through the `supabase/` folder and SQL migrations.
 
 ## Tech Stack
@@ -25,26 +26,29 @@ Workspace.AI is a Microsoft 365-focused workspace built with Next.js. It brings 
 - NextAuth.js
 - Supabase
 - Microsoft Graph
-- OpenAI SDK
+- OpenAI / AI SDK
 - Vitest
 
 ## Repository Layout
 
 ```text
 Workspace.AI/
-|-- documentation/            # Product and architecture documentation
-|-- frontend/                 # Next.js application
-|   |-- src/
-|   |   |-- app/              # App Router pages, layouts, route groups, API routes
-|   |   |-- components/       # Shared UI primitives, Header, Sidebar, ClientAppShell, and barrel exports
-|   |   |-- features/         # Feature modules: auth, dashboard, meetings, onedrive, onenote, projects, risk-items, tasks
-|   |   |-- server/           # Shared server clients for Graph, OpenAI, Supabase
-|   |   |-- shared/           # Cross-cutting config, metadata, observability, utilities
-|   |   `-- types/            # Global type augmentations
-|   |-- package.json
-|   `-- next.config.ts
+|-- documentation/            # Product and architecture documentation, screenshots, videos
+|-- prompts/                  # YAML prompt templates for meetings, projects, and docs
+|-- public/                   # Static app assets
+|-- scripts/                  # Local cron and cron-test helpers
+|-- src/
+|   |-- app/                  # App Router pages, route groups, actions, API routes
+|   |-- components/           # Shared UI, feedback states, and layout shell
+|   |-- features/             # Feature modules: auth, dashboard, evaluation, feeds, meetings, onedrive, onenote, projects, risk-items, tasks
+|   |-- hooks/                # Shared client hooks
+|   |-- lib/                  # Legacy/shared helpers and prompt constants
+|   |-- server/               # Shared Graph, OpenAI, and Supabase clients
+|   |-- shared/               # Cross-cutting config, metadata, observability, store, utilities
+|   `-- types/                # Global type declarations
 |-- supabase/                 # Supabase config and SQL migrations
-|-- package.json              # Root helper scripts that delegate to frontend
+|-- teams-app/                # Microsoft Teams app manifest and icons
+|-- package.json
 `-- README.md
 ```
 
@@ -63,12 +67,11 @@ Workspace.AI/
 
 ```bash
 npm install
-npm install --prefix frontend
 ```
 
 ### Environment Variables
 
-Create `frontend/.env.local`. The app validates runtime config in `frontend/src/shared/config/env.ts`.
+Create `.env.local` in the project root. The app validates runtime config in `src/shared/config/env.ts`.
 
 Typical values include:
 
@@ -77,11 +80,13 @@ AZURE_CLIENT_ID=...
 AZURE_TENANT_ID=...
 MICROSOFT_CLIENT_SECRET=...
 NEXTAUTH_SECRET=...
+NEXTAUTH_URL=http://localhost:3000
 LLM_API_KEY=...
 LLM_BASE_URL=...
 NEXT_PUBLIC_SUPABASE_URL=...
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...
+CRON_SECRET=...
 ```
 
 ### Run Locally
@@ -90,48 +95,53 @@ SUPABASE_SERVICE_ROLE_KEY=...
    ```bash
    npx supabase start
    ```
-2. Start the app from the repo root:
+2. Start the app:
    ```bash
    npm run dev
    ```
 3. Open `http://localhost:3000`.
 
+### Weekly Cron Locally
+
+The weekly transcript sync endpoint is `GET /api/cron/weekly`. For local scheduling, run this in a separate terminal while the app is running:
+
+```bash
+npm run cron:weekly
+```
+
 ## Available Scripts
 
-From the repo root:
-
-- `npm run dev` - starts the frontend dev server
-- `npm run build` - builds the frontend app
-- `npm run start` - runs the production Next server
-- `npm run lint` - runs frontend linting
-
-From `frontend/`:
-
-- `npm run dev` - `next dev --webpack`
-- `npm run dev:turbo` - `next dev`
-- `npm run build`
-- `npm run start`
-- `npm run lint`
-- `npm run test`
-- `npm run test:watch`
+- `npm run dev` - starts the Next.js dev server with webpack
+- `npm run dev:turbo` - starts the Next.js dev server with Turbopack
+- `npm run build` - builds the app
+- `npm run start` - runs the production Next.js server
+- `npm run lint` - runs ESLint
+- `npm run test` - runs Vitest once
+- `npm run test:watch` - runs Vitest in watch mode
+- `npm run cron:weekly` - starts the local weekly sync scheduler
 
 ## Current App Surface
 
-- `/dashboard` for the main overview experience
-- `/calendar` for meeting/calendar workflows
-- `/evaluation` for the AI self-evaluation chatbot
 - `/feeds` for tech blogs and internal feeds
+- `/projects` and `/projects/[projectId]` for project discovery and details
+- `/tasks` for action-item and risk-item tracking
 - `/notebook` and `/notebook/[notebookId]` for OneNote browsing and editing
-- `/onedrive` and `/onedrive/folder` for synced file management
-- `/projects` and `/projects/[projectId]` for project discovery
-- `/tasks` for extracted action-item tracking
-- `/risk-items` for tracking project risks and blockers
+- `/onedrive/folder` for synced OneDrive file management
+- `/evaluation` for the AI self-evaluation chatbot
+- `/login` and `/auth/teams-callback` for authentication flows
 - `/api/auth/[...nextauth]` for authentication
-- `/api/onenote/...` for OneNote page and section operations
+- `/api/chat`, `/api/chat/analyze`, and `/api/chat/history` for self-evaluation chat
+- `/api/cron/feeds` and `/api/cron/weekly` for scheduled work
+- `/api/feeds` for feed fetching
+- `/api/onenote/...` for notebook, section, and page operations
+- `/api/webhooks` for external event subscriptions
 
 ## Feature Entry Points
 
-Features are modularized into internal sub-directories (`actions/`, `components/`, `lib/`, `server/`). They expose their functionality directly rather than through barrel exports to ensure strict client/server separation.
+Features are modularized into internal sub-directories such as `actions/`, `components/`, `hooks/`, `lib/`, and `server/`. Route files stay thin and delegate to feature-owned loaders, services, actions, and UI.
+
+The meetings feature is currently server-heavy: it owns calendar loading, transcript fetching, LLM parsing, transcript eligibility, weekly range and boundary helpers, weekly/monthly aggregation, OneNote sync orchestration, and sync logging.
+
 
 ## Documentation
 

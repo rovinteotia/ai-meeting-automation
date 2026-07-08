@@ -32,13 +32,13 @@ export function PageEditor({
       <div className="space-y-4">
         <div className="flex flex-wrap gap-2">
           <Badge variant="outline">{sectionName}</Badge>
-          <Badge variant="secondary" className="gap-1.5">
-            <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Updated</span>
-            <span>{formatRelativeTime(effectiveUpdatedAt, now)}</span>
+          <Badge variant="default" className="gap-1.5">
+            <span className="text-[10px] uppercase tracking-[0.16em] text-primary-foreground/70">Updated</span>
+            <span suppressHydrationWarning>{formatRelativeTime(effectiveUpdatedAt, now)}</span>
           </Badge>
-          <Badge variant="secondary" className="gap-1.5">
-            <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Created</span>
-            <span>{formatRelativeTime(page.createdDateTime, now)}</span>
+          <Badge variant="default" className="gap-1.5">
+            <span className="text-[10px] uppercase tracking-[0.16em] text-primary-foreground/70">Created</span>
+            <span suppressHydrationWarning>{formatRelativeTime(page.createdDateTime, now)}</span>
           </Badge>
         </div>
 
