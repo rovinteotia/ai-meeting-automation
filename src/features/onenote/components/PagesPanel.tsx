@@ -72,8 +72,8 @@ export function PagesPanel({
 
   return (
     <>
-      <div className="border-b border-border/60 p-5 lg:border-r lg:border-b-0">
-        <div className="mb-5 flex items-center justify-between gap-3">
+      <div className="flex h-full flex-col border-b border-border/60 p-5 lg:border-r lg:border-b-0">
+        <div className="mb-5 flex shrink-0 items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold">{selectedSection?.displayName ?? "Pages"}</h2>
             <p className="text-sm text-muted-foreground">
@@ -86,7 +86,7 @@ export function PagesPanel({
           </Button>
         </div>
 
-        <div className="space-y-2">
+        <div className="flex-1 space-y-2 overflow-y-auto pr-2 no-scrollbar">
           {selectedSection ? (
             isLoading ? (
               <div className="space-y-2">

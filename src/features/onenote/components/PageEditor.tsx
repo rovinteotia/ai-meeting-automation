@@ -28,8 +28,8 @@ export function PageEditor({
     ?? page.lastModifiedDateTime;
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-4">
+    <div className="flex h-full flex-col space-y-6 overflow-hidden">
+      <div className="shrink-0 space-y-4">
         <div className="flex flex-wrap gap-2">
           <Badge variant="outline">{sectionName}</Badge>
           <Badge variant="default" className="gap-1.5">
@@ -64,13 +64,15 @@ export function PageEditor({
         <Separator />
       </div>
 
-      <PageEditorContent
-        pageId={page.id}
-        pageTitle={page.title}
-        pageContent={pageContent}
-        pageError={pageError}
-        onPageUpdated={onPageUpdated}
-      />
+      <div className="flex-1 overflow-y-auto pr-2 no-scrollbar">
+        <PageEditorContent
+          pageId={page.id}
+          pageTitle={page.title}
+          pageContent={pageContent}
+          pageError={pageError}
+          onPageUpdated={onPageUpdated}
+        />
+      </div>
     </div>
   );
 }

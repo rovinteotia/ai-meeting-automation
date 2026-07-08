@@ -54,7 +54,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
                 {notifications.length} new
               </span>
             </div>
-            <div className="max-h-[300px] overflow-y-auto">
+            <div className="max-h-[300px] overflow-y-auto no-scrollbar">
               {notifications.length === 0 ? (
                 <div className="p-4 text-center text-sm text-muted-foreground">
                   No new notifications

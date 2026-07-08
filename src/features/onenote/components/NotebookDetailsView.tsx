@@ -62,8 +62,8 @@ export function NotebookDetailsView(data: NotebookDetailsPageData) {
         </Button>
       </div>
 
-      <Card className="rounded-[28px] border border-border/70 shadow-none">
-        <div className="grid min-h-[680px] lg:grid-cols-[280px_280px_minmax(0,1fr)]">
+      <Card className="rounded-[28px] border border-border/70 shadow-none overflow-hidden">
+        <div className="grid h-[calc(100vh-220px)] min-h-[600px] lg:grid-cols-[280px_280px_minmax(0,1fr)]">
           <SectionsPanel
             notebookId={notebook.id}
             notebookName={notebook.displayName}
@@ -89,7 +89,7 @@ export function NotebookDetailsView(data: NotebookDetailsPageData) {
             onPageSelect={selectPage}
           />
 
-          <div className="p-6">
+          <div className="p-6 h-full flex flex-col overflow-hidden">
             {loadError ? (
               <Card className="border border-destructive/20 bg-destructive/10 p-5 text-sm text-destructive shadow-none">
                 {loadError}

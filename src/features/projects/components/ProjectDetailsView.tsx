@@ -1,16 +1,10 @@
+"use client";
+
+import { useEffect } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ExternalLink,
-  FolderKanban,
-} from "lucide-react";
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui";
+import { usePathname } from "next/navigation";
+import { ArrowLeft, ExternalLink, FolderKanban } from "lucide-react";
+import { Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import {
   getParticipantDisplayValues,
   isFallbackProjectSummary,
@@ -19,11 +13,8 @@ import {
   getRecentTeamsSignals,
 } from "@/features/projects/lib/project-view";
 import type { Project } from "@/features/projects/types";
-import {
-  ProjectListSection,
-  PillList,
-  InfoBlock,
-} from "./ProjectDetailComponents";
+import { ProjectListSection, PillList, InfoBlock } from "./ProjectDetailComponents";
+import { useBreadcrumbStore } from "@/shared/store/breadcrumb-store";
 
 interface ProjectDetailsViewProps {
   project: Project;
@@ -34,16 +25,18 @@ export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
   const detailSections = getProjectDetailSections(project);
   const metadataSections = getProjectMetadataSections(project);
 
+  const pathname = usePathname();
+  const setOverride = useBreadcrumbStore((state) => state.setOverride);
+  const removeOverride = useBreadcrumbStore((state) => state.removeOverride);
+
+  useEffect(() => {
+    setOverride(pathname, project.name);
+    return () => removeOverride(pathname);
+  }, [pathname, project.name, setOverride, removeOverride]);
+
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button asChild variant="ghost" className="w-fit rounded-full px-3">
-          <Link href="/projects">
-            <ArrowLeft className="h-4 w-4" />
-            Back to projects
-          </Link>
-        </Button>
-
+      <div className="flex flex-wrap items-center justify-end gap-3">
         {project.webUrl ? (
           <Button asChild variant="outline" className="rounded-full px-4">
             <a href={project.webUrl} target="_blank" rel="noreferrer">
@@ -88,7 +81,6 @@ export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
                 values={getRecentTeamsSignals(project)}
               />
             )}
-
           </div>
 
           <div className="space-y-4">
@@ -125,7 +117,6 @@ export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
                     ))}
                   </ul>
                 </InfoBlock>
-
               </CardContent>
             </Card>
           </div>
@@ -134,4 +125,3 @@ export function ProjectDetailsView({ project }: ProjectDetailsViewProps) {
     </div>
   );
 }
-

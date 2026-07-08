@@ -72,8 +72,8 @@ export function SectionsPanel({
 
   return (
     <>
-      <div className="border-b border-border/60 p-5 lg:border-r lg:border-b-0">
-        <div className="mb-5 flex items-start gap-3">
+      <div className="flex h-full flex-col border-b border-border/60 p-5 lg:border-r lg:border-b-0">
+        <div className="mb-5 flex shrink-0 items-start gap-3">
           <div className="rounded-[18px] bg-primary/10 p-3 text-primary">
             <BookOpen className="h-6 w-6" />
           </div>
@@ -85,12 +85,12 @@ export function SectionsPanel({
           </div>
         </div>
 
-        <Button className="mb-4 w-full justify-start gap-2" onClick={() => setIsCreateDialogOpen(true)}>
+        <Button className="mb-4 w-full shrink-0 justify-start gap-2" onClick={() => setIsCreateDialogOpen(true)}>
           <FolderPlus className="h-4 w-4" />
           Add section
         </Button>
 
-        <div className="space-y-2">
+        <div className="flex-1 space-y-2 overflow-y-auto pr-2 no-scrollbar">
           {sections.length > 0 ? (
             sections.map((section) => {
               const isActive = section.id === selectedSection?.id;
