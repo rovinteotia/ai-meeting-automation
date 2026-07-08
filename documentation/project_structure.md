@@ -19,9 +19,13 @@ Workspace.AI/
 |   |-- Application Photos/
 |   |-- Application Videos/
 |   |-- ProjectHighLevelOverview.md
+|   |-- Workspace_AI_Project_Documentation.docx
 |   |-- chatbot_roadmap.md
+|   |-- flutter-mobile-roadmap.md
 |   |-- frontend-design.md
 |   |-- frontend-knowledge-base.md
+|   |-- logo.png
+|   |-- password.txt
 |   |-- project_structure.md
 |   `-- roadmap.md
 |-- prompts/                     # YAML prompt templates and prompt docs
@@ -91,11 +95,19 @@ src/app/
 |   |-- evaluation/
 |   |-- feeds/
 |   |-- notebook/
-|   |   `-- [notebookId]/
+|   |   |-- [notebookId]/
+|   |   `-- page.tsx
 |   |-- onedrive/
-|   |   `-- folder/
+|   |   |-- folder/
+|   |   |   |-- loading.tsx
+|   |   |   `-- page.tsx
+|   |   `-- page.tsx
 |   |-- projects/
-|   |   `-- [projectId]/
+|   |   |-- [projectId]/
+|   |   |   |-- loading.tsx
+|   |   |   `-- page.tsx
+|   |   |-- loading.tsx
+|   |   `-- page.tsx
 |   |-- tasks/
 |   |-- error.tsx
 |   `-- layout.tsx
@@ -109,7 +121,8 @@ src/app/
 |   |   `-- history/
 |   |-- cron/
 |   |   |-- feeds/
-|   |   `-- weekly/
+|   |   |-- weekly/
+|   |   `-- route.ts
 |   |-- feeds/
 |   |-- onenote/
 |   |   |-- notebooks/
@@ -367,6 +380,7 @@ This feature handles folder views, file reading/updating, rename/delete actions,
 src/features/meetings/
 |-- actions/
 |   |-- sync.action.ts
+|   |-- sync.action.test.ts
 |   `-- transcript.action.ts
 |-- components/
 |   |-- CalendarLoadingView.tsx
@@ -406,6 +420,7 @@ src/features/meetings/
 |   |-- meetings-service.ts
 |   |-- sync-planner.ts
 |   |-- sync-queue.ts
+|   |-- sync-trigger.ts
 |   |-- transcript-aggregation-provider.ts
 |   |-- transcript-ai-parser.ts
 |   |-- transcript-ai-prompts.ts
@@ -416,17 +431,20 @@ src/features/meetings/
 |   |-- transcript-insight-store.ts
 |   |-- transcript-service.ts
 |   |-- week-sync-pipeline.ts
+|   |-- week-sync-pipeline.test.ts
 |   |-- weekly-calendar-service.ts
 |   |-- weekly-meeting-summaries.ts
 |   |-- weekly-sync-diagnostics.ts
 |   |-- weekly-sync-log.ts
 |   |-- weekly-sync-service.ts
+|   |-- weekly-sync-service.test.ts
 |   |-- weekly-transcript-aggregation.ts
 |   |-- weekly-transcript-diagnostics.ts
 |   |-- weekly-transcript-fetcher.ts
 |   |-- weekly-transcript-graph.ts
 |   |-- weekly-transcript-prompts.ts
-|   `-- weekly-transcript-store.ts
+|   |-- weekly-transcript-store.ts
+|   `-- weekly-transcript-store.test.ts
 `-- types.ts
 ```
 
@@ -450,7 +468,7 @@ src/features/projects/
 |   |-- project-routes.test.ts
 |   |-- project-routes.ts
 |   |-- project-view.ts
-|   `-- project.schemas.ts
+|   `-- project-schemas.ts
 |-- server/
 |   |-- ai/
 |   |   |-- classifier.service.ts
@@ -551,11 +569,11 @@ src/shared/
     |-- cn.ts
     |-- format-relative-time.ts
     |-- person.ts
-    |-- run-with-concurrency.test.ts
     |-- run-with-concurrency.ts
+    |-- run-with-concurrency.test.ts
     |-- status-utils.tsx
-    |-- transcript-markdown.ts
-    `-- transcript.ts
+    |-- transcript.ts
+    `-- transcript-markdown.ts
 ```
 
 These folders hold repo-wide concerns such as environment validation, app constants, page metadata, error reporting, breadcrumb state, assignee/status formatting, concurrency helpers, and transcript formatting/parsing utilities.
@@ -627,4 +645,4 @@ scripts/
 - Weekly meeting sync is orchestrated through `src/features/meetings/server/weekly-sync-service.ts` and exposed through `src/app/api/cron/weekly/route.ts`.
 - Shared infrastructure is intentionally small: most domain behavior lives under `src/features`.
 
-*Updated: 2026-07-08 (dashboard, proxy, MicrosoftLogo, RiskItemsView, week-grouping, tooltip, alert-dialog, sheet, use-mobile removed)*
+*Updated: 2026-07-08*

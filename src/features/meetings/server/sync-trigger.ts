@@ -11,7 +11,7 @@ export function kickoffProcessingChain(): void {
   const isLocal = process.env.NODE_ENV !== "production";
   
   if (!secret && !isLocal) {
-    return;
+    throw new Error("CRON_SECRET environment variable is missing. It is required in production to authorize the background processor.");
   }
 
   const baseUrl = process.env.VERCEL_URL

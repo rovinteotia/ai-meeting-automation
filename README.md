@@ -40,14 +40,15 @@ Workspace.AI/
 |-- src/
 |   |-- app/                  # App Router pages, route groups, actions, API routes
 |   |-- components/           # Shared UI, feedback states, and layout shell
-|   |-- features/             # Feature modules: auth, dashboard, evaluation, feeds, meetings, onedrive, onenote, projects, risk-items, tasks
+|   |-- features/             # Feature modules: auth, evaluation, feeds, meetings, onedrive, onenote, projects, risk-items, tasks
 |   |-- hooks/                # Shared client hooks
-|   |-- lib/                  # Legacy/shared helpers and prompt constants
+|   |-- lib/                  # Shared helpers, prompt constants, and utilities
 |   |-- server/               # Shared Graph, OpenAI, and Supabase clients
 |   |-- shared/               # Cross-cutting config, metadata, observability, store, utilities
 |   `-- types/                # Global type declarations
 |-- supabase/                 # Supabase config and SQL migrations
 |-- teams-app/                # Microsoft Teams app manifest and icons
+|-- vitest-mocks/             # Vitest module mocks
 |-- package.json
 `-- README.md
 ```

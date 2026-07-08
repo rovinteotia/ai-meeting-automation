@@ -7,6 +7,7 @@ venv/
 # Environment
 .env
 .env.local
+.env.production
 
 # Node.js & Next.js
 node_modules/
@@ -22,13 +23,15 @@ out/
 
 # System
 .DS_Store
+tsconfig.tsbuildinfo
+schema.json
 
 #documentation
 documentation/flutter-mobile-roadmap.md
 documentation/password.txt
+documentation/Application Photos/
+documentation/Application Videos/
 
 # AI Rules
 .cursorrules
-.vercel
-
-documentation/teams_blog_publisher/
+.vercel/

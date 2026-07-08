@@ -2,7 +2,6 @@ export * from "@/components/ui/alert-dialog";
 export * from "@/components/ui/avatar";
 export * from "@/components/ui/badge";
 export * from "@/components/ui/button";
-export * from "@/components/ui/calendar";
 export * from "@/components/ui/card";
 export * from "@/components/ui/dialog";
 export * from "@/components/ui/dropdown-menu";
