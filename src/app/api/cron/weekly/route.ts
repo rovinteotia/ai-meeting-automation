@@ -55,7 +55,9 @@ export async function GET() {
     const actions: string[] = [];
     if (resetCount > 0) actions.push(`reset ${resetCount} stale`);
 
-    if (true) { // Force run for testing
+    const forceSyncHeader = headersList.get("x-force-sync");
+    const isSunday = new Date().getDay() === 0;
+    if (isSunday || forceSyncHeader === "1") { // Allow forced testing via custom header or actual Sunday
       const targets = await getCronSyncTargets();
       const results: Array<{
         email: string;
@@ -106,17 +108,7 @@ export async function GET() {
 
       if (totalEnqueued > 0) {
         actions.push(`enqueued ${totalEnqueued}`);
-        void kickoffProcessingChain();
       }
-
-      return NextResponse.json({
-        success: true,
-        message: `Weekly cron (Sunday) completed: ${totalEnqueued} segment(s) enqueued across ${results.length} user(s)`,
-        mode: "vercel-cron",
-        processedUsers: results.length,
-        results,
-        actions,
-      });
     }
 
     const pendingCount = await getPendingJobCount();
