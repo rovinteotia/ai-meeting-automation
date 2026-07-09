@@ -10,21 +10,6 @@ function toUtcDateOnly(date: Date): Date {
   ));
 }
 
-function addDays(date: Date, days: number): Date {
-  return new Date(date.getTime() + days * 24 * 60 * 60 * 1000);
-}
-
-function isWeekday(date: Date): boolean {
-  const day = date.getUTCDay();
-  return day >= 1 && day <= 5;
-}
-
-function isSameUtcMonth(left: Date, right: Date): boolean {
-  return (
-    left.getUTCFullYear() === right.getUTCFullYear() &&
-    left.getUTCMonth() === right.getUTCMonth()
-  );
-}
 
 export function parseAnchorDate(value: string | undefined): Date {
   const parsed = value ? new Date(`${value}T00:00:00.000Z`) : null;

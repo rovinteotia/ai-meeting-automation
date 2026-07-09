@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 import { processAndPublishWeek } from "./week-sync-pipeline";
 import * as weeklyTranscriptStore from "@/features/meetings/server/weekly-transcript-store";
 import * as onenoteTranscriptService from "@/features/onenote/server/onenote-transcript-service";
+import * as weeklyItemFanout from "@/features/meetings/server/weekly-item-fanout";
 
 vi.mock("@/shared/config/constants", () => ({
   APP_CONFIG: {
@@ -15,7 +16,18 @@ vi.mock("@/shared/config/constants", () => ({
 vi.mock("@/features/onenote/server/onenote-transcript-service");
 vi.mock("@/features/meetings/server/weekly-transcript-store", () => ({
   getWeeklyTranscriptSummaryByKey: vi.fn(),
-  upsertWeeklyTranscriptSummary: vi.fn().mockResolvedValue({ id: "db-id-1" }),
+  upsertWeeklyTranscriptSummary: vi.fn().mockResolvedValue({ 
+    id: "db-id-1",
+    series_key: "series1",
+    page_title: "June - Week 1",
+    action_items: [],
+    risk_items: [],
+    decision_items: [],
+    follow_up_activities: [],
+  }),
+}));
+vi.mock("@/features/meetings/server/weekly-item-fanout", () => ({
+  fanoutWeeklyItems: vi.fn(),
 }));
 vi.mock("@/features/meetings/server/weekly-meeting-summaries", () => ({
   getWeeklyMeetingSummarySources: vi.fn().mockResolvedValue([]),
@@ -44,6 +56,7 @@ describe("processAndPublishWeek idempotency", () => {
       startDate: new Date("2026-06-01"),
       endDate: new Date("2026-06-05"),
     },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     meetings: [{ id: "m1", start: { dateTime: "2026-06-02T10:00:00Z" } } as any],
     insightByKey: new Map(),
   };
@@ -56,6 +69,7 @@ describe("processAndPublishWeek idempotency", () => {
     vi.mocked(weeklyTranscriptStore.getWeeklyTranscriptSummaryByKey).mockResolvedValue({
       id: "page1",
       status: "published",
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } as any);
 
     const result = await processAndPublishWeek(mockInput);
@@ -70,6 +84,7 @@ describe("processAndPublishWeek idempotency", () => {
       id: "page1",
       status: "placeholder",
       onenote_page_id: "oneNoteId123",
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } as any);
 
     const result = await processAndPublishWeek(mockInput);
@@ -86,6 +101,17 @@ describe("processAndPublishWeek idempotency", () => {
     expect(weeklyTranscriptStore.upsertWeeklyTranscriptSummary).toHaveBeenCalledWith(
       expect.objectContaining({
         status: "published",
+      })
+    );
+    expect(weeklyItemFanout.fanoutWeeklyItems).toHaveBeenCalledWith(
+      expect.objectContaining({
+        summaryId: "db-id-1",
+        seriesKey: "series1",
+        pageTitle: "June - Week 1",
+        actionItems: [],
+        riskItems: [],
+        decisionItems: [],
+        followUpActivities: [],
       })
     );
   });

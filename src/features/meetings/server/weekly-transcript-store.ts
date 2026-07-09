@@ -14,10 +14,10 @@ export type WeeklyTranscriptSummaryRecord = {
   segment_start_date: string;
   segment_end_date: string;
   summary: string | null;
-  action_items: any | null;
-  risk_items: any | null;
-  decision_items: any | null;
-  follow_up_activities: any | null;
+  action_items: Record<string, unknown>[] | null;
+  risk_items: Record<string, unknown>[] | null;
+  decision_items: Record<string, unknown>[] | null;
+  follow_up_activities: Record<string, unknown>[] | null;
   meeting_count: number;
   onenote_page_id: string | null;
   onenote_section_id: string | null;

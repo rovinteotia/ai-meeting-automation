@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getAuthSession } from "@/features/auth/server/session";
 
-export async function GET(req: Request): Promise<Response> {
+export async function GET(): Promise<Response> {
   const session = await getAuthSession();
   
   if (!session?.user?.email) {

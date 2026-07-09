@@ -9,6 +9,7 @@ import { Button, Card } from "@/components/ui";
 import { updateOneNotePageContentAction } from "@/features/onenote/actions/onenote.action";
 import type { OneNotePageContent } from "@/features/onenote/types";
 import { TranscriptSummaryTab } from "@/features/meetings/components/TranscriptSummaryTab";
+import type { MeetingTranscriptInsight } from "@/features/meetings/types";
 
 interface PageEditorContentProps {
   pageId: string;
@@ -67,7 +68,7 @@ export function PageEditorContent({
       speaker_key_points: [], // Not currently stored at the weekly level
       raw_summary: dbRecord.summary,
       raw_transcript: "",
-    };
+    } as unknown as MeetingTranscriptInsight;
 
     return (
       <div className="space-y-4 pb-8">
@@ -79,7 +80,7 @@ export function PageEditorContent({
             No transcript available for this period. Enable meeting recording and transcription in Microsoft Teams to generate AI summaries.
           </p>
         ) : (
-          <TranscriptSummaryTab insight={insight} rawSummary={dbRecord.summary ?? ""} />
+          <TranscriptSummaryTab insight={insight} rawSummary={(dbRecord.summary as string) ?? ""} />
         )}
       </div>
     );

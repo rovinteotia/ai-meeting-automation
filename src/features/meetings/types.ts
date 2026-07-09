@@ -5,6 +5,8 @@ import type {
   TranscriptFollowUp,
   TranscriptRisk,
 } from "@/features/meetings/lib/transcript-insight-schema";
+import type { WeekSegment } from "@/features/meetings/lib/week-boundaries";
+import type { TranscriptInsightRecord } from "@/features/meetings/server/transcript-insight-store";
 
 export type OutlookEvent = {
   id: string;
@@ -47,3 +49,73 @@ export interface MeetingTranscript {
   id: string;
   createdDateTime: string;
 }
+
+export type SyncJobStatus = "pending" | "processing" | "completed" | "failed";
+
+export type SyncJobRow = {
+  id: number;
+  user_email: string;
+  series_key: string;
+  section_name: string;
+  month_label: string;
+  week_number: number;
+  page_title: string;
+  segment_start_date: string;
+  segment_end_date: string;
+  meeting_data: unknown;
+  status: SyncJobStatus;
+  error_message: string | null;
+  created_at: string;
+  updated_at: string;
+  started_at: string | null;
+  completed_at: string | null;
+};
+
+export type SyncStatusSummary = {
+  pending: number;
+  processing: number;
+  completed: number;
+  failed: number;
+  total: number;
+};
+
+export type SyncJobClaim = {
+  id: number;
+  user_email: string;
+  series_key: string;
+  section_name: string;
+  month_label: string;
+  week_number: number;
+  page_title: string;
+  segment_start_date: string;
+  segment_end_date: string;
+  meetings: OutlookEvent[];
+};
+
+export type WeekPipelineInput = {
+  accessToken: string;
+  userEmail: string;
+  seriesKey: string;
+  sectionName: string;
+  segment: WeekSegment;
+  meetings: OutlookEvent[];
+  insightByKey: Map<string, TranscriptInsightRecord>;
+};
+
+export type WeekPipelineResult = {
+  pageTitle: string;
+  monthLabel: string;
+  sectionName: string;
+  seriesKey: string;
+  status: "created" | "skipped" | "empty";
+  meetingCount: number;
+  summaryCount: number;
+};
+
+export type WeekSegmentShape = {
+  monthLabel: string;
+  weekNumber: number;
+  startDate: Date;
+  endDate: Date;
+  pageTitle: string;
+};

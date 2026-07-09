@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   upsertWeeklyTranscriptSummary,
-  getWeeklyTranscriptSummaries,
   getWeeklyTranscriptSummaryByKey,
 } from "./weekly-transcript-store";
-import { createClient } from "@/lib/supabase/server";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 vi.mock("@/lib/supabase/server");
 
 describe("weekly-transcript-store", () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let mockSupabase: any;
 
   beforeEach(() => {
@@ -22,7 +22,7 @@ describe("weekly-transcript-store", () => {
       maybeSingle: vi.fn(),
     };
 
-    vi.mocked(createClient).mockResolvedValue(mockSupabase);
+    vi.mocked(createServerSupabaseClient).mockResolvedValue(mockSupabase);
   });
 
   describe("upsertWeeklyTranscriptSummary", () => {

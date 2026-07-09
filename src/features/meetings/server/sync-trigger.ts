@@ -27,14 +27,11 @@ export function kickoffProcessingChain(): void {
     })
       .then((res) => {
         if (!res.ok) {
-          console.error(`[kickoffProcessingChain] Failed to trigger sync process. URL: ${baseUrl}/api/sync/process, Status: ${res.status}`);
-        } else {
-          console.log(`[kickoffProcessingChain] Successfully triggered sync process. URL: ${baseUrl}/api/sync/process`);
+          logErrorTrace(`[kickoffProcessingChain] Failed to trigger sync process. URL: ${baseUrl}/api/sync/process, Status: ${res.status}`, new Error("Failed to trigger sync"));
         }
       })
       .catch((error: unknown) => {
-        console.error(`[kickoffProcessingChain] Network error triggering sync process at ${baseUrl}/api/sync/process:`, error);
-        logErrorTrace("Failed to kickoff processing chain", error);
+        logErrorTrace(`[kickoffProcessingChain] Network error triggering sync process at ${baseUrl}/api/sync/process`, error);
       })
   );
 }

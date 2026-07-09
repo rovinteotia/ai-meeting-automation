@@ -1,7 +1,8 @@
 import { NextResponse, after } from "next/server";
 import { headers } from "next/headers";
-import { claimNextPendingJobs, getPendingJobCount } from "@/features/meetings/server/sync-queue";
-import { processQueueJob } from "@/features/meetings/server/weekly-sync-service";
+import { claimNextPendingJobs } from "@/features/meetings/server/sync-queue";
+import { getPendingJobCount } from "@/features/meetings/server/sync-queue-status";
+import { processQueueJob } from "@/features/meetings/server/weekly-sync-queue-processor";
 import { getCronSyncTargets } from "@/features/auth/server/cron-sync-users";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
 

@@ -1,11 +1,12 @@
-import { NextResponse, after } from "next/server";
+import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { createClient } from '@supabase/supabase-js';
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/features/auth/server/auth-options";
 import { getCronSyncTargets } from "@/features/auth/server/cron-sync-users";
 import { planWeeklySyncWorkItems } from "@/features/meetings/server/sync-planner";
-import { enqueueSyncJobs, countStaleSyncJobs, resetStaleSyncJobs, getPendingJobCount } from "@/features/meetings/server/sync-queue";
+import { enqueueSyncJobs } from "@/features/meetings/server/sync-queue";
+import { countStaleSyncJobs, resetStaleSyncJobs, getPendingJobCount } from "@/features/meetings/server/sync-queue-status";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
 import { kickoffProcessingChain } from "@/features/meetings/server/sync-trigger";
@@ -50,7 +51,7 @@ export async function GET() {
       });
     }
 
-    const isSunday = new Date().getDay() === 0;
+
     const actions: string[] = [];
     if (resetCount > 0) actions.push(`reset ${resetCount} stale`);
 

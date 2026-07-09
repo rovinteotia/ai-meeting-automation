@@ -23,7 +23,7 @@ export function SelfEvaluationChat({
   onAnalysisEnd,
 }: SelfEvaluationChatProps) {
   const [sessionId, setSessionId] = useState<string>(() => `session-${Math.random().toString(36).substring(2, 9)}`);
-  const analysisTriggeredRef = useRef<boolean>(false);
+  const [analysisTriggered, setAnalysisTriggered] = useState<boolean>(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -81,7 +81,7 @@ export function SelfEvaluationChat({
 
   // Detect chat completion and trigger analysis
   useEffect(() => {
-    if (analysisTriggeredRef.current || isLoading || messages.length === 0) return;
+    if (analysisTriggered || isLoading || messages.length === 0) return;
 
     const lastMessage = messages[messages.length - 1];
     const lastContent = lastMessage.content.toLowerCase().replace(/-/g, " ");
@@ -94,7 +94,8 @@ export function SelfEvaluationChat({
 
     if (!isComplete) return;
 
-    analysisTriggeredRef.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAnalysisTriggered(true);
     onAnalysisStart?.();
 
     fetch("/api/chat/analyze", {
@@ -106,7 +107,7 @@ export function SelfEvaluationChat({
       .then((data: AnalysisResult) => onAnalysisComplete?.(data))
       .catch((err) => console.error("Analysis failed:", err))
       .finally(() => onAnalysisEnd?.());
-  }, [messages, isLoading, onAnalysisComplete, onAnalysisStart, onAnalysisEnd, sessionId]);
+  }, [messages, isLoading, onAnalysisComplete, onAnalysisStart, onAnalysisEnd, sessionId, analysisTriggered]);
 
   const fetchHistory = async () => {
     if (!userEmail) return;
@@ -133,15 +134,15 @@ export function SelfEvaluationChat({
     setIsHistoryOpen(false);
     if ((log.strengths?.length ?? 0) > 0) {
       onAnalysisComplete?.({ strengths: log.strengths!, weaknesses: log.weaknesses! });
-      analysisTriggeredRef.current = true;
+      setAnalysisTriggered(true);
     } else {
-      analysisTriggeredRef.current = false;
+      setAnalysisTriggered(false);
     }
   };
 
   const startNewChat = () => {
     setSessionId(`session-${Math.random().toString(36).substring(2, 9)}`);
-    analysisTriggeredRef.current = false;
+    setAnalysisTriggered(false);
     setMessages([]);
     loadInitialPrompt();
     setIsHistoryOpen(false);
@@ -185,13 +186,13 @@ export function SelfEvaluationChat({
           <input
             value={input ?? ""}
             onChange={handleInputChange}
-            placeholder={analysisTriggeredRef.current ? "Session complete." : "Type your response..."}
+            placeholder={analysisTriggered ? "Session complete." : "Type your response..."}
             className="w-full border rounded-full pl-4 pr-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50"
-            disabled={isLoading || analysisTriggeredRef.current}
+            disabled={isLoading || analysisTriggered}
           />
           <button
             type="submit"
-            disabled={isLoading || !(input ?? "").trim() || analysisTriggeredRef.current}
+            disabled={isLoading || !(input ?? "").trim() || analysisTriggered}
             className="absolute right-2 p-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
           >
             <Send className="w-4 h-4" />

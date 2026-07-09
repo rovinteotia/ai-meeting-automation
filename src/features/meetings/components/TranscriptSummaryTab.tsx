@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   UserRound,
   AlignLeft,
-  Lightbulb,
   ListTodo,
   Scale,
   ShieldAlert,
@@ -22,7 +21,7 @@ interface TranscriptSummaryTabProps {
 }
 
 export function TranscriptSummaryTab({ insight, rawSummary }: TranscriptSummaryTabProps) {
-  const speakerKeyPoints = insight.speaker_key_points ?? [];
+
   const actionItems = insight.action_items ?? [];
   const keyDecisions = insight.key_decisions ?? [];
   const riskAnalysis = insight.risk_analysis ?? [];

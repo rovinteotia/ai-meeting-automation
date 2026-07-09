@@ -50,7 +50,7 @@ describe("OneNote Page Service", () => {
           }),
         };
 
-        vi.mocked(fetchGraphWithRetry).mockResolvedValueOnce(mockCreateResponse as any);
+        vi.mocked(fetchGraphWithRetry).mockResolvedValueOnce(mockCreateResponse as unknown as Response);
 
         await createOneNotePage(accessToken, { sectionId, title });
 
@@ -77,7 +77,7 @@ describe("OneNote Page Service", () => {
         }),
       };
 
-      vi.mocked(fetchGraphWithRetry).mockResolvedValueOnce(mockListResponse as any);
+      vi.mocked(fetchGraphWithRetry).mockResolvedValueOnce(mockListResponse as unknown as Response);
 
       const finalPages = await listOneNotePagesForSection(accessToken, sectionId);
 

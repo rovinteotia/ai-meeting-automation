@@ -46,7 +46,9 @@ export async function getNotebookDetailsPageData(
         ]);
       } else {
         const { listDistinctSeries } = await import("@/features/meetings/server/weekly-transcript-store");
-        const series = await listDistinctSeries(session.user?.email!);
+        const userEmail = session.user?.email;
+        if (!userEmail) throw new Error("Unauthorized");
+        const series = await listDistinctSeries(userEmail);
         notebook = createFallbackNotebook(notebookId);
         notebook.displayName = APP_CONFIG.DEFAULT_TRANSCRIPT_NOTEBOOK_LABEL;
         sections = series.map((s) => ({

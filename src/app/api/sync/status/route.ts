@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/features/auth/server/auth-options";
-import { getSyncStatus, getRecentFailedJobs } from "@/features/meetings/server/sync-queue";
+import { getSyncStatus, getRecentFailedJobs } from "@/features/meetings/server/sync-queue-status";
 
 /**
  * GET /api/sync/status

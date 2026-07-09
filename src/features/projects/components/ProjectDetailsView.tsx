@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
+
 import { usePathname } from "next/navigation";
-import { ArrowLeft, ExternalLink, FolderKanban } from "lucide-react";
+import { ExternalLink, FolderKanban } from "lucide-react";
 import { Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import {
   getParticipantDisplayValues,

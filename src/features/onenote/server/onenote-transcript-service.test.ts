@@ -5,6 +5,7 @@ import * as pageService from "./onenote-page-service";
 
 vi.mock("./onenote-page-update-service", () => ({
   deleteOneNotePage: vi.fn().mockResolvedValue(undefined),
+  updateOneNotePageHtmlContent: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock("./onenote-page-service", () => ({
@@ -25,7 +26,7 @@ describe("publishWeeklyTranscriptToOneNote overwrite path", () => {
     vi.clearAllMocks();
   });
 
-  it("should create new placeholder page THEN delete old placeholder page on overwrite path", async () => {
+  it("should update the existing placeholder page on overwrite path", async () => {
     const accessToken = "fake-token";
     const sectionName = "AgenticAi Team Daily Sync";
     const pageTitle = "June - Week 1";
@@ -42,22 +43,9 @@ describe("publishWeeklyTranscriptToOneNote overwrite path", () => {
       sectionIdOverride
     );
 
-    // Verify it created the new page first
-    expect(pageService.createOneNotePage).toHaveBeenCalledWith(accessToken, {
-      sectionId: sectionIdOverride,
-      title: pageTitle,
-      htmlContent: placeholderHtml,
-    });
-
-    // Verify it deleted the old page AFTER (we can just verify it was called, since the code ordering guarantees it, but we assert both happened)
-    expect(pageUpdateService.deleteOneNotePage).toHaveBeenCalledWith(accessToken, {
+    expect(pageUpdateService.updateOneNotePageHtmlContent).toHaveBeenCalledWith(accessToken, {
       pageId: existingPageId,
+      content: placeholderHtml,
     });
-
-    // In vitest we could check call order using vi.fn mock invocation lists if needed,
-    // but the code structure explicitly calls create before delete now.
-    const createOrder = vi.mocked(pageService.createOneNotePage).mock.invocationCallOrder[0];
-    const deleteOrder = vi.mocked(pageUpdateService.deleteOneNotePage).mock.invocationCallOrder[0];
-    expect(createOrder).toBeLessThan(deleteOrder);
   });
 });

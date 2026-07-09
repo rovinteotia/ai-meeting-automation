@@ -2,7 +2,7 @@ import { NextResponse, after } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/features/auth/server/auth-options";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
-import { countStaleSyncJobs, resetStaleSyncJobs } from "@/features/meetings/server/sync-queue";
+import { countStaleSyncJobs, resetStaleSyncJobs } from "@/features/meetings/server/sync-queue-status";
 
 /**
  * POST /api/sync/kickstart
@@ -43,13 +43,12 @@ export async function POST() {
   })
     .then((res) => {
       if (!res.ok) {
-        console.error(`[kickstart] Failed to trigger sync process. URL: ${processUrl}, Status: ${res.status}`);
-      } else {
-        console.log(`[kickstart] Successfully triggered sync process. URL: ${processUrl}`);
+        logWeeklySyncEvent("Sync kickstart fetch failed", {
+          error: `Failed to trigger sync process. Status: ${res.status}`,
+        });
       }
     })
     .catch((error) => {
-      console.error(`[kickstart] Network error triggering sync process at ${processUrl}:`, error);
       logWeeklySyncEvent("Sync kickstart fetch failed", {
         error: error instanceof Error ? error.message : String(error),
       });

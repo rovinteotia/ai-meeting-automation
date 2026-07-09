@@ -81,7 +81,7 @@ export interface OneNotePageContent {
   createdDateTime: string | null;
   lastModifiedDateTime: string | null;
   contentText: string;
-  dbRecord?: any; // For Supabase DB-backed pages
+  dbRecord?: Record<string, unknown>; // For Supabase DB-backed pages
 }
 
 export interface NotebookDetailsPageData {

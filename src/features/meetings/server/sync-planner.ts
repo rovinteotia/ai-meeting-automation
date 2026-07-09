@@ -7,8 +7,7 @@ import {
   parseAnchorDate,
 } from "@/features/meetings/lib/weekly-sync-range";
 import { clearOneNoteRuntimeCache } from "@/features/onenote/server/onenote-runtime-cache";
-import { getRecentTranscriptInsights } from "@/features/meetings/server/transcript-insight-store";
-import { getWeeklyInsightKey } from "@/features/meetings/server/weekly-transcript-aggregation";
+
 import {
   loadCalendarMeetings,
   logCalendarEventDiagnostics,
@@ -34,13 +33,6 @@ export async function planWeeklySyncWorkItems(
     return { workItems: [], segmentsLabel: "" };
   }
 
-  const recentInsights = await getRecentTranscriptInsights(userEmail, anchorDate);
-  const insightByKey = new Map(
-    recentInsights.map((record) => [
-      getWeeklyInsightKey(record.joinUrl, record.startTime, record.endTime),
-      record,
-    ])
-  );
 
   const allMeetings = await loadCalendarMeetings(
     accessToken,
