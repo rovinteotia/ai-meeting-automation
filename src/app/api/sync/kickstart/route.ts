@@ -29,9 +29,9 @@ export async function POST() {
     return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });
   }
 
-  const baseUrl = process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : `http://localhost:${process.env.PORT ?? 3000}`;
+  const baseUrl = process.env.NEXTAUTH_URL
+    || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null)
+    || `http://localhost:${process.env.PORT ?? 3000}`;
 
   const processUrl = `${baseUrl}/api/sync/process`;
 
@@ -40,11 +40,20 @@ export async function POST() {
       Authorization: `Bearer ${cronSecret}`,
       "x-chain-depth": "0",
     },
-  }).catch((error) => {
-    logWeeklySyncEvent("Sync kickstart fetch failed", {
-      error: error instanceof Error ? error.message : String(error),
-    });
-  }));
+  })
+    .then((res) => {
+      if (!res.ok) {
+        console.error(`[kickstart] Failed to trigger sync process. URL: ${processUrl}, Status: ${res.status}`);
+      } else {
+        console.log(`[kickstart] Successfully triggered sync process. URL: ${processUrl}`);
+      }
+    })
+    .catch((error) => {
+      console.error(`[kickstart] Network error triggering sync process at ${processUrl}:`, error);
+      logWeeklySyncEvent("Sync kickstart fetch failed", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }));
 
   return NextResponse.json({
     success: true,

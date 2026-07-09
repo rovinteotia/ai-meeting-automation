@@ -116,6 +116,10 @@ function getBaseUrl(headersList: Headers): string {
     const isLocal = host.startsWith("localhost:") || host.startsWith("127.0.0.1:");
     return `${isLocal ? "http" : "https"}://${host}`;
   }
+  const nextAuthUrl = process.env.NEXTAUTH_URL;
+  if (nextAuthUrl) {
+    return nextAuthUrl.endsWith('/') ? nextAuthUrl.slice(0, -1) : nextAuthUrl;
+  }
   const vercelUrl = process.env.VERCEL_URL;
   if (vercelUrl) {
     return `https://${vercelUrl}`;

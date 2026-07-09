@@ -14,9 +14,9 @@ export function kickoffProcessingChain(): void {
     throw new Error("CRON_SECRET environment variable is missing. It is required in production to authorize the background processor.");
   }
 
-  const baseUrl = process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : `http://localhost:${process.env.PORT ?? 3000}`;
+  const baseUrl = process.env.NEXTAUTH_URL
+    || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null)
+    || `http://localhost:${process.env.PORT ?? 3000}`;
 
   after(
     fetch(`${baseUrl}/api/sync/process`, {
@@ -24,8 +24,17 @@ export function kickoffProcessingChain(): void {
         Authorization: `Bearer ${secret}`,
         "x-chain-depth": "0",
       },
-    }).catch((error: unknown) => {
-      logErrorTrace("Failed to kickoff processing chain", error);
     })
+      .then((res) => {
+        if (!res.ok) {
+          console.error(`[kickoffProcessingChain] Failed to trigger sync process. URL: ${baseUrl}/api/sync/process, Status: ${res.status}`);
+        } else {
+          console.log(`[kickoffProcessingChain] Successfully triggered sync process. URL: ${baseUrl}/api/sync/process`);
+        }
+      })
+      .catch((error: unknown) => {
+        console.error(`[kickoffProcessingChain] Network error triggering sync process at ${baseUrl}/api/sync/process:`, error);
+        logErrorTrace("Failed to kickoff processing chain", error);
+      })
   );
 }
