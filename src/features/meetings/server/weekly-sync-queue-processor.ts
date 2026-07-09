@@ -62,7 +62,21 @@ export async function processQueueJob(
 
     return result;
   } catch (error: unknown) {
-    const reason = error instanceof Error ? error.message : "Unknown error";
+    let reason = "Unknown error";
+    if (error instanceof Error) {
+      reason = error.message;
+    } else if (typeof error === "string") {
+      reason = error;
+    } else if (error && typeof error === "object") {
+      try {
+        reason = JSON.stringify(error);
+      } catch {
+        reason = String(error);
+      }
+    } else {
+      reason = String(error);
+    }
+    
     await failSyncJob(job.id, reason);
 
     logErrorTrace("Queue job failed", error, {
