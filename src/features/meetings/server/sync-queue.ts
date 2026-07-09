@@ -43,7 +43,7 @@ export async function enqueueSyncJobs(
     page_title: item.segment.pageTitle,
     segment_start_date: item.segment.startDate.toISOString(),
     segment_end_date: item.segment.endDate.toISOString(),
-    meeting_data: JSON.stringify(item.meetings),
+    meeting_data: item.meetings,
   }));
 
   const { error } = await supabase.from("sync_jobs").insert(rows);
@@ -141,15 +141,17 @@ function parseRpcResult(data: unknown): SyncJobRow[] {
 }
 
 function parseMeetings(raw: unknown): OutlookEvent[] {
-  if (typeof raw === "string") {
+  let parsed = raw;
+  // Handle potential double-stringification from Supabase jsonb
+  while (typeof parsed === "string") {
     try {
-      return JSON.parse(raw) as OutlookEvent[];
+      parsed = JSON.parse(parsed);
     } catch {
       return [];
     }
   }
-  if (Array.isArray(raw)) {
-    return raw as OutlookEvent[];
+  if (Array.isArray(parsed)) {
+    return parsed as OutlookEvent[];
   }
   return [];
 }
