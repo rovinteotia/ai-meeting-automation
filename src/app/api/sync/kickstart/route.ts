@@ -36,6 +36,7 @@ export async function POST() {
   const processUrl = `${baseUrl}/api/sync/process`;
 
   after(fetch(processUrl, {
+    method: "POST",
     headers: {
       Authorization: `Bearer ${cronSecret}`,
       "x-chain-depth": "0",

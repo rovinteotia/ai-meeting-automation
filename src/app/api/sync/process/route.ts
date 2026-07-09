@@ -10,7 +10,7 @@ const MAX_CHAIN_DEPTH = 50;
 const BATCH_SIZE = 1;
 const MAX_BUDGET_MS = 45_000;
 
-export async function GET() {
+export async function POST() {
   const headersList = await headers();
   const authHeader = headersList.get("Authorization");
   const chainDepthStr = headersList.get("x-chain-depth") || "0";
@@ -89,6 +89,7 @@ export async function GET() {
     const nextUrl = `${baseUrl}/api/sync/process`;
 
     after(fetch(nextUrl, {
+      method: "POST",
       headers: {
         Authorization: `Bearer ${cronSecret ?? ""}`,
         "x-chain-depth": String(nextDepth),

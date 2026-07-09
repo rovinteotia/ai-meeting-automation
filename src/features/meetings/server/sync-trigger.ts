@@ -20,6 +20,7 @@ export function kickoffProcessingChain(): void {
 
   after(
     fetch(`${baseUrl}/api/sync/process`, {
+      method: "POST",
       headers: {
         Authorization: `Bearer ${secret}`,
         "x-chain-depth": "0",
