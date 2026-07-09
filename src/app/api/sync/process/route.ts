@@ -111,10 +111,9 @@ export async function GET() {
 }
 
 function getBaseUrl(headersList: Headers): string {
-  const host = headersList.get("x-forwarded-host") ?? headersList.get("host");
-  if (host) {
-    const isLocal = host.startsWith("localhost:") || host.startsWith("127.0.0.1:");
-    return `${isLocal ? "http" : "https"}://${host}`;
+  const appBaseUrl = process.env.APP_BASE_URL;
+  if (appBaseUrl) {
+    return appBaseUrl.endsWith('/') ? appBaseUrl.slice(0, -1) : appBaseUrl;
   }
   const nextAuthUrl = process.env.NEXTAUTH_URL;
   if (nextAuthUrl) {
@@ -123,6 +122,11 @@ function getBaseUrl(headersList: Headers): string {
   const vercelUrl = process.env.VERCEL_URL;
   if (vercelUrl) {
     return `https://${vercelUrl}`;
+  }
+  const host = headersList.get("x-forwarded-host") ?? headersList.get("host");
+  if (host) {
+    const isLocal = host.startsWith("localhost:") || host.startsWith("127.0.0.1:");
+    return `${isLocal ? "http" : "https"}://${host}`;
   }
   return "";
 }

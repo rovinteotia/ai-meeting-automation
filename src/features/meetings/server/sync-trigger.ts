@@ -14,7 +14,7 @@ export function kickoffProcessingChain(): void {
     throw new Error("CRON_SECRET environment variable is missing. It is required in production to authorize the background processor.");
   }
 
-  const baseUrl = process.env.NEXTAUTH_URL
+  const baseUrl = process.env.APP_BASE_URL || process.env.NEXTAUTH_URL
     || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null)
     || `http://localhost:${process.env.PORT ?? 3000}`;
 

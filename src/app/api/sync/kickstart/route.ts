@@ -29,7 +29,7 @@ export async function POST() {
     return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });
   }
 
-  const baseUrl = process.env.NEXTAUTH_URL
+  const baseUrl = process.env.APP_BASE_URL || process.env.NEXTAUTH_URL
     || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null)
     || `http://localhost:${process.env.PORT ?? 3000}`;
 
