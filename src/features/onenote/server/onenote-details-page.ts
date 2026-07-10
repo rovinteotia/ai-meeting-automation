@@ -7,6 +7,7 @@ import { OneNotePermissionError } from "@/features/onenote/server/onenote-errors
 import {
   getOneNoteNotebook,
   listOneNoteSections,
+  listOneNoteNotebooks,
 } from "@/features/onenote/server/onenote-service";
 import type {
   NotebookDetailsPageData,
@@ -30,7 +31,7 @@ function createFallbackNotebook(notebookId: string): OneNoteNotebookSummary {
 }
 
 export async function getNotebookDetailsPageData(
-  notebookId: string,
+  notebookName: string,
   sectionParam?: string,
   pageParam?: string
 ): Promise<NotebookDetailsPageData> {
@@ -40,16 +41,17 @@ export async function getNotebookDetailsPageData(
       let notebook, sections;
 
       if (APP_CONFIG.ONENOTE_PUBLISHING_ENABLED) {
-        [notebook, sections] = await Promise.all([
-          getOneNoteNotebook(session.accessToken, notebookId),
-          listOneNoteSections(session.accessToken, notebookId),
-        ]);
+        const notebooks = await listOneNoteNotebooks(session.accessToken);
+        notebook = notebooks.find((n) => n.displayName === notebookName);
+        if (notebook) {
+          sections = await listOneNoteSections(session.accessToken, notebook.id);
+        }
       } else {
         const { listDistinctSeries } = await import("@/features/meetings/server/weekly-transcript-store");
         const userEmail = session.user?.email;
         if (!userEmail) throw new Error("Unauthorized");
         const series = await listDistinctSeries(userEmail);
-        notebook = createFallbackNotebook(notebookId);
+        notebook = createFallbackNotebook("db-backed-transcripts");
         notebook.displayName = APP_CONFIG.DEFAULT_TRANSCRIPT_NOTEBOOK_LABEL;
         sections = series.map((s) => ({
           id: s.series_key,
@@ -66,9 +68,9 @@ export async function getNotebookDetailsPageData(
       }
 
       const preferredSection = sectionParam
-        ? sections.find((section) => section.id === sectionParam) ?? null
+        ? sections?.find((section) => section.displayName === sectionParam) ?? null
         : null;
-      const selectedSection = preferredSection ?? sections[0] ?? null;
+      const selectedSection = preferredSection ?? sections?.[0] ?? null;
 
       // We defer pages list and page content loading to the client to optimize performance,
       // preventing sequential blocking Graph API requests (especially on transient timeouts)
@@ -86,7 +88,7 @@ export async function getNotebookDetailsPageData(
 
       return {
         notebook,
-        sections,
+        sections: sections ?? [],
         pages: [],
         selectedSection,
         selectedPage,
@@ -98,7 +100,7 @@ export async function getNotebookDetailsPageData(
     } catch (error) {
       if (error instanceof OneNotePermissionError) {
         return {
-          notebook: createFallbackNotebook(notebookId),
+          notebook: createFallbackNotebook("db-backed-transcripts"),
           sections: [],
           pages: [],
           selectedSection: null,
@@ -111,12 +113,12 @@ export async function getNotebookDetailsPageData(
       }
 
       logErrorTrace("getNotebookDetailsPageData failed", error, {
-        notebookId,
+        notebookName,
         sectionParam,
         pageParam,
       });
       return {
-        notebook: createFallbackNotebook(notebookId),
+        notebook: createFallbackNotebook("db-backed-transcripts"),
         sections: [],
         pages: [],
         selectedSection: null,

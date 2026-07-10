@@ -10,7 +10,7 @@ export const metadata = createPageMetadata({
 
 type NotebookDetailsPageProps = {
   params: Promise<{
-    notebookId: string;
+    notebookName: string;
   }>;
   searchParams: Promise<{
     section?: string;
@@ -22,8 +22,9 @@ export default async function NotebookDetailsPage({
   params,
   searchParams,
 }: NotebookDetailsPageProps) {
-  const [{ notebookId }, { section, page }] = await Promise.all([params, searchParams]);
-  const pageData = await getNotebookDetailsPageData(notebookId, section, page);
+  const [{ notebookName }, { section, page }] = await Promise.all([params, searchParams]);
+  const decodedNotebookName = decodeURIComponent(notebookName);
+  const pageData = await getNotebookDetailsPageData(decodedNotebookName, section, page);
 
   return <NotebookDetailsView {...pageData} />;
 }

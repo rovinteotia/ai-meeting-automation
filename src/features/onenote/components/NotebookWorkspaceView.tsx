@@ -116,7 +116,7 @@ export function NotebookWorkspaceView({
             <div>
               <h1 className="text-3xl font-bold tracking-tight">Notebook</h1>
               <p className="text-muted-foreground">
-                Browse and create your OneNote notebooks from Workspace.AI.
+                Browse your Notebooks from Workspace.AI
               </p>
             </div>
           </div>

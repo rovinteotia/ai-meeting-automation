@@ -105,7 +105,7 @@ export function NotebookCard({ notebook, onRename, onDelete }: NotebookCardProps
 
         <div className="pt-2">
           <Button variant="outline" className="w-full justify-between" asChild>
-            <Link href={buildNotebookDetailHref(notebook.id)}>
+            <Link href={buildNotebookDetailHref(notebook.displayName)}>
               <span>Open Notebook</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>

@@ -44,14 +44,27 @@ export function useNotebookDetailsState(data: NotebookDetailsPageData): Notebook
   const updateUrl = React.useCallback((sectionId?: string | null, pageId?: string | null) => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams();
-    if (sectionId) params.set("section", sectionId);
-    if (pageId) params.set("page", pageId);
+    if (sectionId) {
+      const sectionName = localSections.find(s => s.id === sectionId)?.displayName || sectionId;
+      params.set("section", sectionName);
+    }
+    if (pageId && sectionId) {
+      const pages = cache.pagesCacheRef.current[sectionId] || [];
+      const pageTitle = pages.find(p => p.id === pageId)?.title || pageId;
+      params.set("page", pageTitle);
+    } else if (pageId) {
+      params.set("page", pageId);
+    }
     window.history.pushState(null, "", `${window.location.pathname}?${params.toString()}`);
-  }, []);
+  }, [localSections, cache.pagesCacheRef]);
 
   const handleFetchPages = React.useCallback(async (sectionId: string, autoSelectPageId?: string | null) => {
     const fetchedPages = await cache.fetchPages(sectionId);
     let targetPageId = autoSelectPageId;
+    if (targetPageId) {
+      const resolved = fetchedPages.find(p => p.title === targetPageId || p.id === targetPageId)?.id;
+      if (resolved) targetPageId = resolved;
+    }
     if (targetPageId === undefined) targetPageId = fetchedPages[0]?.id ?? null;
     if (targetPageId) {
       setActivePageId(targetPageId);
@@ -90,15 +103,18 @@ export function useNotebookDetailsState(data: NotebookDetailsPageData): Notebook
   React.useEffect(() => {
     const handlePopState = () => {
       const params = new URLSearchParams(window.location.search);
-      const section = params.get("section");
-      const page = params.get("page");
-      if (section) {
-        setActiveSectionId(section);
-        if (cache.pagesCacheRef.current[section]) {
-          setActivePageId(page);
-          if (page && !cache.pageContentCacheRef.current[page]) cache.fetchPageContent(page, section);
+      const sectionParam = params.get("section");
+      const pageParam = params.get("page");
+      if (sectionParam) {
+        const sectionId = localSections.find(s => s.displayName === sectionParam || s.id === sectionParam)?.id || sectionParam;
+        setActiveSectionId(sectionId);
+        if (cache.pagesCacheRef.current[sectionId]) {
+          const pages = cache.pagesCacheRef.current[sectionId];
+          const pageId = pageParam ? (pages.find(p => p.title === pageParam || p.id === pageParam)?.id || pageParam) : null;
+          setActivePageId(pageId);
+          if (pageId && !cache.pageContentCacheRef.current[pageId]) cache.fetchPageContent(pageId, sectionId);
         } else {
-          handleFetchPages(section, page);
+          handleFetchPages(sectionId, pageParam);
         }
       }
     };

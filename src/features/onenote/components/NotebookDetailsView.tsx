@@ -42,10 +42,10 @@ export function NotebookDetailsView(data: NotebookDetailsPageData) {
   const { syncProgress, isSyncing, handleSync } = useNotebookSync();
 
   useEffect(() => {
-    const notebookPath = `${ROUTES.NOTEBOOK}/${notebook.id}`;
+    const notebookPath = `${ROUTES.NOTEBOOK}/${encodeURIComponent(notebook.displayName)}`;
     setOverride(notebookPath, notebook.displayName);
     return () => removeOverride(notebookPath);
-  }, [notebook.id, notebook.displayName, setOverride, removeOverride]);
+  }, [notebook.displayName, setOverride, removeOverride]);
 
   return (
     <div className="space-y-8 pb-10">
