@@ -129,6 +129,7 @@ export function useNotebookCache(data: NotebookDetailsPageData, activeSectionId:
       const fetched = await response.json();
       const fetchedPages: OneNotePageSummary[] = fetched.pages ?? [];
       setPagesCache((prev) => ({ ...prev, [sectionId]: fetchedPages }));
+      pagesCacheRef.current = { ...pagesCacheRef.current, [sectionId]: fetchedPages };
       setPagesErrors((prev) => ({ ...prev, [sectionId]: null }));
       return fetchedPages;
     } catch (err: unknown) {
@@ -145,7 +146,10 @@ export function useNotebookCache(data: NotebookDetailsPageData, activeSectionId:
   const addPageToCache = React.useCallback((sectionId: string, page: OneNotePageSummary) => {
     setPagesCache((prev) => {
       const sectionPages = prev[sectionId] ?? [];
-      return sectionPages.some((p) => p.id === page.id) ? prev : { ...prev, [sectionId]: [...sectionPages, page] };
+      if (sectionPages.some((p) => p.id === page.id)) return prev;
+      const newPages = [...sectionPages, page];
+      pagesCacheRef.current = { ...pagesCacheRef.current, [sectionId]: newPages };
+      return { ...prev, [sectionId]: newPages };
     });
   }, []);
 
@@ -154,7 +158,9 @@ export function useNotebookCache(data: NotebookDetailsPageData, activeSectionId:
       setPagesCache((prev) => {
         const sectionPages = prev[sectionId] ?? [];
         const { ...summaryUpdates } = updates;
-        return { ...prev, [sectionId]: sectionPages.map((p) => (p.id === pageId ? { ...p, ...summaryUpdates } : p)) };
+        const newPages = sectionPages.map((p) => (p.id === pageId ? { ...p, ...summaryUpdates } : p));
+        pagesCacheRef.current = { ...pagesCacheRef.current, [sectionId]: newPages };
+        return { ...prev, [sectionId]: newPages };
       });
       setPageContentCache((prev) => {
         const cached = prev[pageId];
@@ -165,7 +171,11 @@ export function useNotebookCache(data: NotebookDetailsPageData, activeSectionId:
   );
 
   const removePageFromCaches = React.useCallback((sectionId: string, pageId: string) => {
-    setPagesCache((prev) => ({ ...prev, [sectionId]: (prev[sectionId] ?? []).filter((p) => p.id !== pageId) }));
+    setPagesCache((prev) => {
+      const newPages = (prev[sectionId] ?? []).filter((p) => p.id !== pageId);
+      pagesCacheRef.current = { ...pagesCacheRef.current, [sectionId]: newPages };
+      return { ...prev, [sectionId]: newPages };
+    });
     setPageContentCache((prev) => {
       const copy = { ...prev };
       delete copy[pageId];
