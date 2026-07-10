@@ -171,3 +171,37 @@ export async function listDistinctSeries(
 
   return result.sort((a, b) => a.section_name.localeCompare(b.section_name));
 }
+
+export async function deleteWeeklyTranscriptSummariesBySeries(
+  userEmail: string,
+  seriesKey: string
+): Promise<number> {
+  const supabase = await createServerSupabaseClient();
+  const { error, count } = await supabase
+    .from("weekly_transcript_summaries")
+    .delete({ count: "exact" })
+    .eq("user_email", userEmail)
+    .eq("series_key", seriesKey);
+
+  if (error) {
+    throw new Error(`Failed to delete distinct series: ${error.message}`);
+  }
+
+  return count ?? 0;
+}
+
+export async function deleteWeeklyTranscriptSummaryById(
+  userEmail: string,
+  id: string
+): Promise<void> {
+  const supabase = await createServerSupabaseClient();
+  const { error } = await supabase
+    .from("weekly_transcript_summaries")
+    .delete()
+    .eq("user_email", userEmail)
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(`Failed to delete summary by id: ${error.message}`);
+  }
+}

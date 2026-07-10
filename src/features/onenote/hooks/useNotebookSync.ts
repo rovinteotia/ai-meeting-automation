@@ -77,12 +77,10 @@ export function useNotebookSync() {
       }
 
       if (result.queueCount === 0) {
-        toast.info(result.message || "No pending segments to sync");
-        setIsSyncing(false);
-        return;
+        toast.info(result.message || "No new pending segments to sync, checking for stuck jobs...");
+      } else {
+        toast.success(`Planned ${result.queueCount} segment(s). Starting...`);
       }
-
-      toast.success(`Planned ${result.queueCount} segment(s). Starting...`);
 
       const kickRes = await fetch("/api/sync/kickstart", { method: "POST" });
       if (kickRes.ok) {

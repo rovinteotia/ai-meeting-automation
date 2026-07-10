@@ -29,8 +29,17 @@ export function ClearSectionDialog({ section, onOpenChange, onClear, isClearing 
         <AlertDialogHeader>
           <AlertDialogTitle>Clear section pages</AlertDialogTitle>
           <AlertDialogDescription>
-            Delete all pages inside &quot;{section?.displayName ?? "this section"}&quot;?
-            Microsoft Graph supports deleting pages, but the section tab itself must be removed in OneNote.
+            {section?.webUrl ? (
+              <>
+                Delete all pages inside &quot;{section?.displayName ?? "this section"}&quot;?
+                Microsoft Graph supports deleting pages, but the section tab itself must be removed in OneNote.
+              </>
+            ) : (
+              <>
+                Delete all transcript summaries inside &quot;{section?.displayName ?? "this section"}&quot;?
+                This action cannot be undone.
+              </>
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
