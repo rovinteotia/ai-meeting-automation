@@ -1,4 +1,5 @@
 import { NextResponse, after } from "next/server";
+import { headers } from "next/headers";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/features/auth/server/auth-options";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
@@ -29,9 +30,21 @@ export async function POST() {
     return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });
   }
 
-  const baseUrl = process.env.APP_BASE_URL || process.env.NEXTAUTH_URL
-    || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null)
-    || `http://localhost:${process.env.PORT ?? 3000}`;
+  const headersList = await headers();
+  const host = headersList.get("x-forwarded-host") ?? headersList.get("host");
+  let baseUrl = "";
+  if (host) {
+    const isLocal = host.startsWith("localhost:") || host.startsWith("127.0.0.1:");
+    baseUrl = `${isLocal ? "http" : "https"}://${host}`;
+  } else {
+    baseUrl = process.env.APP_BASE_URL && !process.env.APP_BASE_URL.includes("localhost")
+      ? process.env.APP_BASE_URL.endsWith('/') ? process.env.APP_BASE_URL.slice(0, -1) : process.env.APP_BASE_URL
+      : process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : process.env.NEXTAUTH_URL && !process.env.NEXTAUTH_URL.includes("localhost")
+          ? process.env.NEXTAUTH_URL.endsWith('/') ? process.env.NEXTAUTH_URL.slice(0, -1) : process.env.NEXTAUTH_URL
+          : `http://localhost:${process.env.PORT ?? 3000}`;
+  }
 
   const processUrl = `${baseUrl}/api/sync/process`;
 

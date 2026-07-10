@@ -41,7 +41,7 @@ describe("triggerPendingWeeklySyncAction", () => {
       user: { email: "achman@example.com" },
     });
     vi.mocked(planWeeklySyncWorkItems).mockResolvedValue({
-      workItems: [{ userEmail: "achman@example.com", seriesKey: "key1", pageTitle: "Week 1", sectionName: "sec1" } as unknown],
+      workItems: [{ userEmail: "achman@example.com", seriesKey: "key1", pageTitle: "Week 1", sectionName: "sec1" } as any],
       segmentsLabel: "June - Week 1",
     });
     vi.mocked(enqueueSyncJobs).mockResolvedValue(1);

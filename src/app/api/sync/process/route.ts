@@ -6,9 +6,10 @@ import { processQueueJob } from "@/features/meetings/server/weekly-sync-queue-pr
 import { getCronSyncTargets } from "@/features/auth/server/cron-sync-users";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
 
+export const maxDuration = 300; // Allow up to 5 minutes on Vercel Pro (or max Hobby duration)
 const MAX_CHAIN_DEPTH = 50;
-const BATCH_SIZE = 1;
-const MAX_BUDGET_MS = 45_000;
+const BATCH_SIZE = 5;
+const MAX_BUDGET_MS = 240_000; // 4 minutes of processing budget
 
 export async function POST() {
   const headersList = await headers();
@@ -113,22 +114,25 @@ export async function POST() {
 }
 
 function getBaseUrl(headersList: Headers): string {
-  const appBaseUrl = process.env.APP_BASE_URL;
-  if (appBaseUrl) {
-    return appBaseUrl.endsWith('/') ? appBaseUrl.slice(0, -1) : appBaseUrl;
+  // 1. Try to get the actual host the request arrived on
+  const host = headersList.get("x-forwarded-host") ?? headersList.get("host");
+  if (host) {
+    const isLocal = host.startsWith("localhost:") || host.startsWith("127.0.0.1:");
+    return `${isLocal ? "http" : "https"}://${host}`;
   }
-  const nextAuthUrl = process.env.NEXTAUTH_URL;
-  if (nextAuthUrl) {
-    return nextAuthUrl.endsWith('/') ? nextAuthUrl.slice(0, -1) : nextAuthUrl;
+  
+  // 2. Fallbacks
+  const appBaseUrl = process.env.APP_BASE_URL;
+  if (appBaseUrl && !appBaseUrl.includes("localhost")) {
+    return appBaseUrl.endsWith('/') ? appBaseUrl.slice(0, -1) : appBaseUrl;
   }
   const vercelUrl = process.env.VERCEL_URL;
   if (vercelUrl) {
     return `https://${vercelUrl}`;
   }
-  const host = headersList.get("x-forwarded-host") ?? headersList.get("host");
-  if (host) {
-    const isLocal = host.startsWith("localhost:") || host.startsWith("127.0.0.1:");
-    return `${isLocal ? "http" : "https"}://${host}`;
+  const nextAuthUrl = process.env.NEXTAUTH_URL;
+  if (nextAuthUrl) {
+    return nextAuthUrl.endsWith('/') ? nextAuthUrl.slice(0, -1) : nextAuthUrl;
   }
   return "";
 }

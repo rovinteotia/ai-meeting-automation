@@ -114,7 +114,7 @@ export async function GET() {
     const pendingCount = await getPendingJobCount();
     if (pendingCount > 0) {
       actions.push(`found ${pendingCount} pending`);
-      void kickoffProcessingChain();
+      await kickoffProcessingChain();
     }
 
     return NextResponse.json({
@@ -155,7 +155,7 @@ export async function GET() {
 
     const queueCount = await enqueueSyncJobs(workItems, session.user.email);
 
-    void kickoffProcessingChain();
+    await kickoffProcessingChain();
 
     return NextResponse.json({
       success: true,

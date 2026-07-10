@@ -39,7 +39,15 @@ export function useNotebookSync() {
         }
         const status: SyncProgress = await res.json();
         setSyncProgress(status);
+
         if (status.isComplete || (!status.isRunning && status.total > 0)) {
+          // If the server-side chain was cut off, we should have pending jobs left
+          if (status.pending > 0) {
+            toast.loading(`Resuming sync... (${status.pending} pending)`);
+            await fetch("/api/sync/kickstart", { method: "POST" });
+            return; // keep polling
+          }
+
           stopPolling();
           setIsSyncing(false);
           toast.success(

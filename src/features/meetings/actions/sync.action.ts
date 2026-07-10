@@ -39,7 +39,7 @@ export async function triggerPendingWeeklySyncAction() {
     const alreadyInQueue = workItems.length - queueCount;
 
     // Trigger the background processing chain so jobs don't sit pending forever
-    kickoffProcessingChain();
+    await kickoffProcessingChain();
 
     const message =
       queueCount === workItems.length
