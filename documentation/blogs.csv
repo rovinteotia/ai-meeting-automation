@@ -1,0 +1,1040 @@
+id,title,url,company,published,aiScore
+11066,"StarRocks 4.1: Built for Production, Designed to Simplify",https://www.starrocks.io/blog/starrocks-4.1-now-available-built-for-production-designed-to-simplify,StarRocks,"Wed, 29 Apr 2026 07:17:54 GMT",44
+10558,Introducing the Nuxt Agent,https://nuxt.com/blog/introducing-nuxt-agent,Nuxt,"Wed, 29 Apr 2026 00:00:00 GMT",56
+10537,Giving agents the ability to pay,https://stripe.com/blog/giving-agents-the-ability-to-pay,Stripe Engineering,"Wed, 29 Apr 2026 00:00:00 +0000",56
+10996,Everything we announced at Sessions 2026,https://stripe.com/blog/everything-we-announced-at-sessions-2026,Stripe Engineering,"Wed, 29 Apr 2026 00:00:00 +0000",44
+11156,"Wake up, Remix!",https://remix.run/blog/wake-up-remix,Remix,"Wed, 28 May 2025 00:00:00 GMT",40
+10950,"Engineering VP Josh Clemm on how we use knowledge graphs, MCP, and DSPy in Dash",https://dropbox.tech/machine-learning/vp-josh-clemm-knowledge-graphs-mcp-and-dspy-dash,Dropbox,"Wed, 28 Jan 2026 10:00:00 -0800",46
+10863,MariaDB Community Server Q2 2026 corrective releases,https://mariadb.com/resources/blog/mariadb-community-server-q2-2026-corrective-releases/,MariaDB,"Wed, 27 May 2026 19:09:10 +0000",47
+10568,ScyllaDB Elastic Scaling in Action [Demo],https://www.scylladb.com/2026/05/27/scylladb-elastic-scaling-in-action-demo/,ScyllaDB,"Wed, 27 May 2026 18:53:27 +0000",55
+10408,"Iran's Internet is partially restored, Cloudflare Radar data shows",https://blog.cloudflare.com/iran-internet-partially-restored-may-2026/,Cloudflare,"Wed, 27 May 2026 17:25:00 GMT",61
+10206,Real-Time Data Convergence: The Architecture Hi-Tech Teams Are Building for Agentic AI,https://www.singlestore.com/blog/real-time-data-convergence-architecture-agentic-ai-hitech,SingleStore,"Wed, 27 May 2026 16:49:48 GMT",85
+10792,Meet Our Newest AWS Heroes – May 2026,https://aws.amazon.com/blogs/aws/meet-our-newest-aws-heroes-may-2026/,AWS,"Wed, 27 May 2026 16:15:05 +0000",47
+10429,Extending Human Intelligence Through AI,https://www.microsoft.com/en-us/research/blog/extending-human-intelligence-through-ai/,Microsoft Research,"Wed, 27 May 2026 16:00:00 +0000",59
+10299,Introducing Package Traffic Controller: Software Supply Chain Security at the Network Edge,https://jfrog.com/blog/introducing-jfrog-package-traffic-controller/,JFrog,"Wed, 27 May 2026 13:04:14 +0000",67
+10943,The 5 Claude skills for React I can’t live without,https://blog.logrocket.com/top-five-claude-skills-for-react/,LogRocket,"Wed, 27 May 2026 13:00:01 +0000",47
+10440,Mitigating CVE-2026-31431 (“Copy Fail”) in Docker Engine,https://www.docker.com/blog/mitigating-cve-2026-31431-copy-fail-in-docker-engine/,Docker,"Wed, 27 May 2026 13:00:00 +0000",59
+10944,Stop calling product managers “CEOs of the product”,https://blog.logrocket.com/product-management/ceo-of-product-metaphor/,LogRocket,"Wed, 27 May 2026 12:30:57 +0000",47
+10602,Migrate from Crunchy Data PostgreSQL Operator to Percona PostgreSQL Operator: Backup-Restore and PV Reuse,https://www.percona.com/blog/migrate-from-crunchy-data-to-percona-postgresql-operator-backup-restore-pv-reuse/,Percona,"Wed, 27 May 2026 12:02:55 +0000",53
+10219,How Neon's lakebase architecture stays resilient to cloud failures,https://neon.com/blog/resilience-to-failures-in-agentic-era,Neon,"Wed, 27 May 2026 12:00:00 GMT",75
+10298,Distributed AI Inference: Why Placement Is the New Bottleneck,https://www.akamai.com/blog/cloud/2026/may/distributed-ai-inference-why-placement-new-bottleneck,Linode,"Wed, 27 May 2026 09:00:00 UTC",67
+10583,Continuous Offensive Security: The Line We've Been Walking,https://snyk.io/blog/continuous-offensive-security/,Snyk,"Wed, 27 May 2026 04:00:00 GMT",55
+10486,"Where Railway is, and where it's going (Summer 2026)",https://blog.railway.com/p/railway-summer-update-2026,Railway,"Wed, 27 May 2026 00:00:00 GMT",59
+10802,You don’t need to pick one: how Sentry and OpenTelemetry work together,https://blog.sentry.io/sentry-opentelemetry-work-together/,Sentry,"Wed, 27 May 2026 00:00:00 GMT",47
+10873,Modernizing Administrative Access for CMMC Level 2,https://goteleport.com/blog/cmmc-level-2-admin-access/,Teleport,"Wed, 27 May 2026 00:00:00 GMT",47
+10912,The Best PaaS for Multi-Region Deployments in 2026,https://blog.railway.com/p/best-paas-multi-region-deployments-2026,Railway,"Wed, 27 May 2026 00:00:00 GMT",47
+10913,The Best Continuous Deployment Tools in 2026,https://blog.railway.com/p/best-continuous-deployment-tools-2026,Railway,"Wed, 27 May 2026 00:00:00 GMT",47
+10914,PaaS vs IaaS vs SaaS: What Each Means and Who Should Pick What in 2026,https://blog.railway.com/p/paas-vs-iaas-vs-saas-2026,Railway,"Wed, 27 May 2026 00:00:00 GMT",47
+10927,Build a Snapchat clone with Presences and Realtime,https://appwrite.io/blog/post/building-snapchat-clone-with-presences-and-realtime,Appwrite,"Wed, 27 May 2026 00:00:00 GMT",47
+10938,Redpanda SQL is GA: the query engine that skips the pipeline,https://www.redpanda.com/blog/redpanda-sql-ga,Redpanda,"Wed, 27 May 2026 00:00:00 GMT",47
+10842,Expanding Stripe Radar to protect more of your business,https://stripe.com/blog/expanding-stripe-radar-to-protect-more-of-your-business,Stripe Engineering,"Wed, 27 May 2026 00:00:00 +0000",47
+11044,Firefox Developer Edition and Beta: Try out Mozilla’s .rpm package!,https://hacks.mozilla.org/2026/03/firefox-developer-edition-and-beta-try-out-mozillas-rpm-package/,Mozilla Hacks,"Wed, 25 Mar 2026 16:17:11 +0000",44
+10957,Reducing our monorepo size to improve developer velocity,https://dropbox.tech/infrastructure/reducing-our-monorepo-size-to-improve-developer-velocity,Dropbox,"Wed, 25 Mar 2026 10:00:00 -0700",44
+11041,The future of SCIP,http://localhost:5174/blog/the-future-of-scip,Sourcegraph,"Wed, 25 Mar 2026 00:00:00 GMT",44
+10619,The new dbt VS Code extension: The experience we've all been waiting for,https://docs.getdbt.com/blog/vscode-extension-experience,dbt Labs,"Wed, 25 Jun 2025 00:00:00 GMT",52
+11167,SeaORM 2.0 with SQL Server Support,https://www.sea-ql.org/blog/2026-02-25-sea-orm-x/,SeaQL,"Wed, 25 Feb 2026 00:00:00 GMT",40
+11103,"React Labs: View Transitions, Activity, and more",https://react.dev/blog/2025/04/23/react-labs-view-transitions-activity-and-more,React,"Wed, 23 Apr 2025 00:00:00 GMT",40
+11035,"Write azd hooks in Python, JavaScript, TypeScript, or .NET",https://devblogs.microsoft.com/azure-sdk/azd-multi-language-hooks/,Azure SDK,"Wed, 22 Apr 2026 22:04:08 +0000",44
+10280,Why AI Agents Need Operational Context — Not Just Semantic Definitions,https://dagster.io/blog/the-missing-half-of-the-enterprise-context-layer,Dagster,"Wed, 22 Apr 2026 19:42:03 GMT",68
+10340,"Background Coding Agents: Supercharging Downstream Consumer Dataset Migrations (Honk, Part 4)",https://engineering.atspotify.com/2026/4/background-coding-agents-dataset-migrations-honk-part-4/,Spotify Engineering,"Wed, 22 Apr 2026 19:39:08 +0000",62
+10999,Terminal dependencies for CircleCI workflows: Always run what matters,https://circleci.com/blog/terminal-jobs/,CircleCI,"Wed, 22 Apr 2026 16:15:00 -0700",44
+10561,Structuring AI Evaluation and Observability with MLflow: From Development to Production,https://mlflow.org/blog/structured-ai-eval/,MLflow,"Wed, 22 Apr 2026 00:00:00 GMT",56
+11039,"Code Search, Deep Search, or MCP: When to Use Each",http://localhost:5174/blog/the-right-tool-at-the-right-time-using-sourcegraph-search-effectively,Sourcegraph,"Wed, 22 Apr 2026 00:00:00 GMT",44
+11202,Inside StarRocks: Why Joins Are Faster Than You’d Expect,https://www.starrocks.io/blog/inside-starrocks-why-joins-are-faster-than-youd-expect,StarRocks,"Wed, 21 Jan 2026 05:18:43 GMT",40
+11075,Modernizing the Semantic Layer Spec,https://docs.getdbt.com/blog/modernizing-the-semantic-layer-spec,dbt Labs,"Wed, 21 Jan 2026 00:00:00 GMT",40
+10811,We’re announcing new community investments in Missouri.,https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/missouri-programs/,Google AI,"Wed, 20 May 2026 20:40:00 +0000",47
+10837,The Rise of the Intelligence Layer,https://www.singlestore.com/blog/the-rise-of-the-intelligence-layer,SingleStore,"Wed, 20 May 2026 19:53:51 GMT",47
+10591,Azure IaaS: Deploy high-performance workloads with a system-level approach,https://azure.microsoft.com/en-us/blog/azure-iaas-deploy-high-performance-workloads-with-a-system-level-approach/,Azure Blog,"Wed, 20 May 2026 16:00:00 +0000",54
+10239,Stop Paying for Air: Most Cloud Database Spend Is Wasted,https://mariadb.com/resources/blog/stop-paying-for-air-most-cloud-database-spend-is-wasted/,MariaDB,"Wed, 20 May 2026 15:58:06 +0000",73
+10888,Node.js 26.2.0 (Current),https://nodejs.org/en/blog/release/v26.2.0,Node.js,"Wed, 20 May 2026 13:03:28 GMT",47
+10317,Agentic Engineering at Prisma,https://www.prisma.io/blog/agentic-engineering-at-prisma,Prisma,"Wed, 20 May 2026 00:00:00 GMT",65
+10869,What's new in Lens Desktop 2026.5,https://www.mirantis.com/blog/what-s-new-in-lens-desktop-2026-5,Mirantis,"Wed, 20 May 2026 00:00:00 GMT",47
+10874,How to Eliminate Static Credentials from Trading Infrastructure,https://goteleport.com/blog/static-credentials-trading-infrastructure/,Teleport,"Wed, 20 May 2026 00:00:00 GMT",47
+10922,Six Steps to Improve Your Sender Reputation,https://resend.com/blog/6-steps-to-improve-your-sender-reputation-score,Resend,"Wed, 20 May 2026 00:00:00 GMT",47
+10923,"Welcoming Tatira Andrade, our new Executive Assistant",https://resend.com/blog/welcoming-tatira-andrade,Resend,"Wed, 20 May 2026 00:00:00 GMT",47
+10852,Announcing etcd 3.7.0-beta.0,https://kubernetes.io/blog/2026/05/20/etcd-370-beta/,Kubernetes,"Wed, 20 May 2026 00:00:00 +0000",47
+11070,Android VPAT journey,https://slack.engineering/android-vpat-journey/,Slack Engineering,"Wed, 19 Nov 2025 18:00:39 +0000",40
+11012,Linux Foundation Newsletter: March 2026,https://www.linuxfoundation.org/blog/linux-foundation-newsletter-march-2026,Linux Foundation,"Wed, 18 Mar 2026 17:30:01 GMT",44
+11153,Middleware in React Router,https://remix.run/blog/middleware,Remix,"Wed, 17 Sep 2025 00:00:00 GMT",40
+10229,Key Principles in Designing Agents for Production – Part IV: Design Patterns for Guardrails and Safeguards,https://camunda.com/blog/2026/06/key-principles-in-designing-agents-for-production-part-4/,Camunda,"Wed, 17 Jun 2026 00:00:00 GMT",74
+11154,React Router and React Server Components: The Path Forward,https://remix.run/blog/react-router-and-react-server-components,Remix,"Wed, 16 Jul 2025 00:00:00 GMT",40
+11018,Node.js 24.15.0 (LTS),https://nodejs.org/en/blog/release/v24.15.0,Node.js,"Wed, 15 Apr 2026 18:17:11 GMT",44
+11010,Linux Foundation Newsletter: April 2026,https://www.linuxfoundation.org/blog/linux-foundation-newsletter-april-2026,Linux Foundation,"Wed, 15 Apr 2026 18:00:00 GMT",44
+11002,2025–2026 Annual Apache CouchDB User Survey,https://blog.couchdb.org/2026/04/15/2025-2026-annual-apache-couchdb-user-survey/,CouchDB,"Wed, 15 Apr 2026 11:28:18 +0000",44
+10365,Building a better data agent benchmark,https://docs.getdbt.com/blog/building-a-better-data-agent-benchmark,dbt Labs,"Wed, 15 Apr 2026 00:00:00 GMT",62
+10969,After the alert: Rethinking how we investigate financial crime,https://www.elastic.co/blog/rethinking-financial-crime-investigation,Elastic,"Wed, 15 Apr 2026 00:00:00 GMT",44
+11009,Linux Foundation Newsletter: May 2026,https://www.linuxfoundation.org/blog/linux-foundation-newsletter-may-2026,Linux Foundation,"Wed, 13 May 2026 21:00:00 GMT",44
+11037,Process API Improvements in .NET 11,https://devblogs.microsoft.com/dotnet/process-api-improvements-in-dotnet-11/,.NET Blog,"Wed, 13 May 2026 21:00:00 +0000",44
+11013,Node.js 22.22.3 (LTS),https://nodejs.org/en/blog/release/v22.22.3,Node.js,"Wed, 13 May 2026 18:45:03 GMT",44
+10632,"mimalloc: A new, high-performance, scalable memory allocator for the modern era",https://www.microsoft.com/en-us/research/blog/mimalloc-a-high-performance-scalable-memory-allocator-for-the-modern-era/,Microsoft Research,"Wed, 13 May 2026 17:19:59 +0000",51
+10979,"GridSFM: A new, small foundation model for the electric grid",https://www.microsoft.com/en-us/research/blog/gridsfm-a-new-small-foundation-model-for-the-electric-grid/,Microsoft Research,"Wed, 13 May 2026 16:00:20 +0000",44
+10536,Introducing ScyllaDB Agent Skills,https://www.scylladb.com/2026/05/13/introducing-scylladb-agent-skills/,ScyllaDB,"Wed, 13 May 2026 13:49:41 +0000",56
+10621,Kubernetes v1.36: Advancing Workload-Aware Scheduling,https://kubernetes.io/blog/2026/05/13/kubernetes-v1-36-advancing-workload-aware-scheduling/,Kubernetes,"Wed, 13 May 2026 10:35:00 -0800",52
+10959,Celebrate Discord’s 11th Birthday with an Exclusive Set of Emoji and Wallpapers,https://discord.com/blog/celebrate-discords-11th-birthday-with-an-exclusive-set-of-emoji-and-wallpapers,Discord,"Wed, 13 May 2026 00:00:00 GMT",44
+11038,How we're using Sourcegraph and a Slack bot to detect vulnerabilities and react quickly,http://localhost:5174/blog/slack-bot-supply-chain-incident-response,Sourcegraph,"Wed, 13 May 2026 00:00:00 GMT",44
+10997,Getting started with Codex and CircleCI,https://circleci.com/blog/getting-started-with-codex-and-circleci/,CircleCI,"Wed, 13 May 2026 00:00:00 -0700",44
+10782,"Heroku and GitHub Enterprise Server: Stronger Security, Seamless Delivery",https://www.heroku.com/blog/github-enterprise-server-stronger-security-seamless-delivery/,Heroku,"Wed, 11 Feb 2026 22:08:19 +0000",48
+11115,Announcing TypeScript 6.0 Beta,https://devblogs.microsoft.com/typescript/announcing-typescript-6-0-beta/,TypeScript,"Wed, 11 Feb 2026 18:50:26 +0000",40
+10413,Deconstructing Voidlink: Why New AI and Cloud-Native Threats Require a New Class of Defense ,https://isovalent.com/blog/post/voidlink-cloud-malware-detection/,Cilium,"Wed, 11 Feb 2026 10:07:00 GMT",60
+10498,Insights from our executive roundtable on AI and engineering productivity,https://dropbox.tech/culture/insights-from-our-executive-roundtable-on-ai-and-engineering-productivity,Dropbox,"Wed, 11 Feb 2026 09:00:00 -0800",58
+10539,From Intelligence to Action: Operationalizing MS-ISAC Threat Data Across SLED Environments,https://blogs.cisco.com/industries/from-intelligence-to-action-operationalizing-ms-isac-threat-data-across-sled-environments,Cisco,"Wed, 10 Jun 2026 21:05:53 +0000",56
+10265,Access OpenAI models and Codex through your Oracle cloud commitment,https://openai.com/index/openai-on-oracle-cloud,OpenAI,"Wed, 10 Jun 2026 20:00:00 GMT",70
+10719,How to Use 65B+ Language Models on Runpod,https://www.runpod.io/blog/use-large-llms-runpod,RunPod,"Wed, 10 Jun 2026 19:42:09 GMT",50
+10392,Training StyleGAN3 with Vision-Aided GAN on Runpod,https://www.runpod.io/blog/train-stylegan3-vision-aided-runpod,RunPod,"Wed, 10 Jun 2026 19:42:08 GMT",62
+10720,"The Dos and Don’ts of VACE: What It Does Well, What It Doesn’t",https://www.runpod.io/blog/the-dos-and-donts-of-vace,RunPod,"Wed, 10 Jun 2026 19:42:06 GMT",50
+10721,Using Stable Diffusion Scripts and Extensions,https://www.runpod.io/blog/stable-diffusion-scripts-and-extensions,RunPod,"Wed, 10 Jun 2026 19:42:05 GMT",50
+10722,Why Altering the Resolution in Stable Diffusion Gives Strange Results,https://www.runpod.io/blog/stable-diffusion-resolution-artifacts,RunPod,"Wed, 10 Jun 2026 19:42:03 GMT",50
+10723,Stable Diffusion + ComfyUI on Runpod: Easy Setup Guide,https://www.runpod.io/blog/stable-diffusion-comfyui-setup,RunPod,"Wed, 10 Jun 2026 19:42:01 GMT",50
+10724,How to Remix Artwork with ControlNet + Stable Diffusion,https://www.runpod.io/blog/remix-art-controlnet-stable-diffusion,RunPod,"Wed, 10 Jun 2026 19:42:00 GMT",50
+10282,The Governance Gap: What IDC’s 2026 Data Reveals About AI and the Software Supply Chain,https://jfrog.com/blog/idcs-2026-data/,JFrog,"Wed, 10 Jun 2026 19:35:35 +0000",68
+10653,"For Robotaxis, Safety Must Be Built In, Not Bolted On",https://blogs.nvidia.com/blog/halos-os-robotaxi-safety/,NVIDIA,"Wed, 10 Jun 2026 19:00:12 +0000",50
+10711,SUSE at DTW Ignite 2026: Accelerating Telco Modernization,https://www.suse.com/c/suse-at-dtw-ignite-2026-accelerating-telco-modernization/,SUSE,"Wed, 10 Jun 2026 18:19:53 +0000",50
+10754,Automate Amazon Aurora PostgreSQL major or minor version upgrade using AWS Systems Manager and Amazon EC2,https://aws.amazon.com/blogs/database/automate-amazon-aurora-postgresql-major-or-minor-version-upgrade-using-aws-systems-manager-and-amazon-ec2/,AWS Database Blog,"Wed, 10 Jun 2026 18:18:26 +0000",50
+10520,How to migrate from Oracle to Amazon Aurora PostgreSQL using AWS CloudFormation (Part 1),https://aws.amazon.com/blogs/database/how-to-migrate-from-oracle-to-amazon-aurora-postgresql-using-aws-cloudformation-part-1/,AWS Database Blog,"Wed, 10 Jun 2026 18:17:02 +0000",58
+10553,Avoid shared database accounts with federated IAM authentication,https://aws.amazon.com/blogs/database/avoid-shared-database-accounts-with-federated-iam-authentication/,AWS Database Blog,"Wed, 10 Jun 2026 18:15:58 +0000",56
+10378,"MariaDB Connector/C 3.4.9, and 3.3.19 now available",https://mariadb.com/resources/blog/mariadb-connector-c-3-4-9-and-3-3-19-now-available/,MariaDB,"Wed, 10 Jun 2026 17:42:44 +0000",62
+10396,Join us for .NET Day on Agentic Modernization Livestream,https://devblogs.microsoft.com/dotnet/join-us-for-dotnet-day-on-agentic-modernization-livestream/,.NET Blog,"Wed, 10 Jun 2026 17:05:00 +0000",62
+10372,Scale. Speed. Trust: Three Imperatives for the AI Era,https://blogs.cisco.com/news/accelerating-the-pace-of-innovation-for-the-ai-era,Cisco,"Wed, 10 Jun 2026 16:29:24 +0000",62
+10344,NVIDIA Accelerates Google DeepMind’s DiffusionGemma for Local AI,https://blogs.nvidia.com/blog/rtx-ai-garage-local-gemma-diffusion/,NVIDIA,"Wed, 10 Jun 2026 16:15:20 +0000",62
+10663,"Static Code Analysis and the Rules of Zero, Three, and Five",https://blog.jetbrains.com/qodana/2026/06/static-code-analysis-and-the-rules-of-zero-three-and-five/,JetBrains,"Wed, 10 Jun 2026 16:14:45 +0000",50
+10505,ScyllaDB Operator 1.21 Release — with Oracle Kubernetes Engine (OKE) Support,https://www.scylladb.com/2026/06/10/scylladb-operator-1-21-release-with-oracle-kubernetes-engine-oke-support/,ScyllaDB,"Wed, 10 Jun 2026 16:03:55 +0000",58
+10642,Give GitHub Copilot CLI real code intelligence with language servers,https://github.blog/ai-and-ml/github-copilot/give-github-copilot-cli-real-code-intelligence-with-language-servers/,GitHub,"Wed, 10 Jun 2026 16:00:00 +0000",50
+10759,Choosing the right workflow orchestration service for your use case: Amazon MWAA and AWS Step Functions,https://aws.amazon.com/blogs/big-data/choosing-the-right-workflow-orchestration-service-for-your-use-case-amazon-mwaa-and-aws-step-functions/,AWS Big Data,"Wed, 10 Jun 2026 15:32:13 +0000",50
+10760,Real-time CDC from Aurora PostgreSQL to Amazon S3 Tables using Debezium and Firehose,https://aws.amazon.com/blogs/big-data/real-time-cdc-from-aurora-postgresql-to-amazon-s3-tables-using-debezium-and-firehose/,AWS Big Data,"Wed, 10 Jun 2026 15:29:26 +0000",50
+10236,Stop hand-tuning kernels: How Neuron Agentic Development accelerates AWS Trainium optimizations,https://aws.amazon.com/blogs/machine-learning/stop-hand-tuning-kernels-how-neuron-agentic-development-accelerates-aws-trainium-optimizations/,AWS Machine Learning,"Wed, 10 Jun 2026 15:26:45 +0000",74
+10335,Now available: Amazon EC2 M9g and M9gd instances powered by new AWS Graviton5 processors,https://aws.amazon.com/blogs/aws/now-available-amazon-ec2-m9g-and-m9gd-instances-powered-by-new-aws-graviton5-processors/,AWS,"Wed, 10 Jun 2026 15:04:30 +0000",62
+10702,Humanitec keeps being cutting edge with MCP support   | Humanitec,https://humanitec.com/blog/feature-announcement-mcp-knowledge-server,Humanitec,"Wed, 10 Jun 2026 13:51:36 GMT",50
+10703,Generate a complex resource estate from three lines of code  | Humanitec,https://humanitec.com/blog/generate-a-complex-resource-estate-from-three-lines-of-code,Humanitec,"Wed, 10 Jun 2026 13:51:36 GMT",50
+10323,SUSE Security Data considerations,https://www.suse.com/c/suse-security-data-considerations/,SUSE,"Wed, 10 Jun 2026 13:27:47 +0000",64
+10208,Our AI Agent Now Has a Security Conscience: Introducing the JFrog Plugin for Claude Code,https://jfrog.com/blog/introducing-the-jfrog-plugin-for-claude-code/,JFrog,"Wed, 10 Jun 2026 13:10:23 +0000",82
+10278,Encoding Your Domain Expert: The Context Layer Behind Spotify's Data Assistant,https://engineering.atspotify.com/2026/6/encoding-your-domain-expert-the-context-layer-behind-spotifys-data-assistant/,Spotify Engineering,"Wed, 10 Jun 2026 13:01:14 +0000",68
+10273,AI Security at Machine Speed: A Roadmap for Modern AppSec,https://www.akamai.com/blog/security/2026/jun/ai-security-machine-speed-roadmap-modern-appsec,Linode,"Wed, 10 Jun 2026 13:00:00 UTC",70
+10499,Route public traffic to private applications with Cloudflare,https://blog.cloudflare.com/private-origins-dns-routing/,Cloudflare,"Wed, 10 Jun 2026 13:00:00 GMT",58
+10507,Reflecting on Cisco Live: OT security is the new IT. Are you ready?,https://blogs.cisco.com/industrial-iot/reflecting-on-cisco-live-ot-security-is-the-new-it-are-you-ready,Cisco,"Wed, 10 Jun 2026 12:53:15 +0000",58
+10334,PRC-linked influence operations are targeting AI debates in the US,https://openai.com/index/prc-linked-influence-operations-ai-debates,OpenAI,"Wed, 10 Jun 2026 12:00:00 GMT",62
+10766,"A branch-first dev loop for Neon: link, checkout and env pull",https://neon.com/blog/branch-first-dev-loop,Neon,"Wed, 10 Jun 2026 12:00:00 GMT",50
+10664,Modern C++ Support in CLion: What’s New,https://blog.jetbrains.com/clion/2026/06/modern-cpp-support/,JetBrains,"Wed, 10 Jun 2026 09:36:29 +0000",50
+10695,2025-2026 Apache CouchDB User Survey: Results,https://blog.couchdb.org/2026/06/10/2025-2026-apache-couchdb-user-survey-results/,CouchDB,"Wed, 10 Jun 2026 08:47:41 +0000",50
+10374,AI主導の脆弱性攻撃にどう備えるか,https://blogs.vmware.com/vmware-japan/2026/06/howtoprepare_ai.html,VMware,"Wed, 10 Jun 2026 08:28:57 +0000",62
+10737,Introducing the Field Guide to Grid Lanes,https://webkit.org/blog/18098/introducing-the-field-guide-to-grid-lanes/,WebKit,"Wed, 10 Jun 2026 07:30:35 +0000",50
+10226,Agentic AI Governance: Designing for Accountability and Control,https://blog.jetbrains.com/ai/2026/06/agentic-ai-governance-designing-for-accountability-and-control/,JetBrains,"Wed, 10 Jun 2026 03:31:57 +0000",74
+10712,Empowering Channel Growth: SUSE Amplifies Reach as Microsoft Expands Multiparty Private Offers Across Europe and Asia,https://www.suse.com/c/suse-microsoft-multiparty-private-offers-channel-growth/,SUSE,"Wed, 10 Jun 2026 02:21:32 +0000",50
+10249,Improving VMware Cloud Foundation Performance with Enhanced Data Path (EDP),https://blogs.vmware.com/cloud-foundation/2026/06/09/improving-vmware-cloud-foundation-performance-with-enhanced-data-path-edp/,VMware,"Wed, 10 Jun 2026 01:00:00 +0000",71
+10218,From data to decisions: how LSEG is scaling trusted AI,https://openai.com/index/lseg,OpenAI,"Wed, 10 Jun 2026 00:00:00 GMT",76
+10231,How to Connect Any OAuth2 Service to AI Agents with Auth0 Token Vault,https://auth0.com/blog/connect-oauth2-service-to-ai-agents-with-auth0-token-vault/,Auth0,"Wed, 10 Jun 2026 00:00:00 GMT",74
+10343,Context windows in AI: why every token is a budget decision,https://redis.io/blog/context-window-ai/,Redis,"Wed, 10 Jun 2026 00:00:00 GMT",62
+10349,Building trust in enterprise AI: Together AI earns ISO 27001:2022 certification,https://www.together.ai/blog/iso-27001-2022-certification,Together AI,"Wed, 10 Jun 2026 00:00:00 GMT",62
+10381,Key Principles in Designing Agents for Production – Part III: Design Principles for Agent Tooling,https://camunda.com/blog/2026/06/key-principles-in-designing-agents-for-production-part-3/,Camunda,"Wed, 10 Jun 2026 00:00:00 GMT",62
+10383,Modern Mainframe DevOps: Automate CI/CD for z/OS Application,https://www.harness.io/blog/mainframe-devops-modern-ci-cd-for-big-iron,Harness,"Wed, 10 Jun 2026 00:00:00 GMT",62
+10503,Connecting to Redis Cloud with AWS PrivateLink vs. VPC peering,https://redis.io/blog/connecting-to-redis-cloud-with-aws-privatelink-vs-vpc-peering/,Redis,"Wed, 10 Jun 2026 00:00:00 GMT",58
+10526,Updated Requirements to How Apps Access Data in Servers,https://discord.com/blog/updated-requirements-to-how-apps-access-data-in-servers,Discord,"Wed, 10 Jun 2026 00:00:00 GMT",56
+10637,Game On: Discord Is Backing the Next Generation of Dutch Gaming Founders,https://discord.com/blog/game-on-discord-is-backing-the-next-generation-of-dutch-gaming-founders,Discord,"Wed, 10 Jun 2026 00:00:00 GMT",50
+10651,Real-time fraud detection for financial transactions,https://redis.io/blog/real-time-fraud-detection/,Redis,"Wed, 10 Jun 2026 00:00:00 GMT",50
+10735,"What Our Design Team Stopped Doing to Start Leading the System for Quality
+",https://auth0.com/blog/what-our-design-team-stopped-doing/,Auth0,"Wed, 10 Jun 2026 00:00:00 GMT",50
+10768,Announcing self-serve BAA: Enable HIPAA compliance from the Console,https://appwrite.io/blog/post/announcing-self-serve-baa,Appwrite,"Wed, 10 Jun 2026 00:00:00 GMT",50
+10769,Anthropic just launched Claude Fable 5 and Claude Mythos 5,https://appwrite.io/blog/post/anthropic-just-launched-claude-fable-5-and-claude-mythos-5,Appwrite,"Wed, 10 Jun 2026 00:00:00 GMT",50
+10541,What's New in Ansible Automation Platform 2.7,https://www.redhat.com/en/blog/whats-new-ansible-automation-platform-2-7,Red Hat,"Wed, 10 Jun 2026 00:00:00 +0000",56
+10688,Expiration of Secure Boot signing certificates in 2026,https://www.redhat.com/en/blog/expiration-secure-boot-signing-certificates-2026,Red Hat,"Wed, 10 Jun 2026 00:00:00 +0000",50
+11048,Release Notes for Safari Technology Preview 241,https://webkit.org/blog/17917/release-notes-for-safari-technology-preview-241/,WebKit,"Wed, 08 Apr 2026 21:21:17 +0000",44
+11003,CouchDB Digest — March 2026,https://blog.couchdb.org/2026/04/08/couchdb-digest-march-2026/,CouchDB,"Wed, 08 Apr 2026 10:06:13 +0000",44
+11063,Bazel Q1 2026 Community Update,/2026/04/08/bazel-q1-2026-community-update.html,Bazel,"Wed, 08 Apr 2026 00:00:00 +0000",44
+10542,Introducing Chunk sidecars: Inner loop validation that keeps up with your agents,https://circleci.com/blog/chunk-sidecars/,CircleCI,"Wed, 06 May 2026 08:45:00 -0700",56
+11060,A Brand New Remix,https://remix.run/blog/brand-new,Remix,"Wed, 06 May 2026 00:00:00 GMT",44
+11064,From Black Box to Observability: Tracing OpenClaw with MLflow,https://mlflow.org/blog/openclaw-tracing/,MLflow,"Wed, 06 May 2026 00:00:00 GMT",44
+11161,Nuxt Image v2,https://nuxt.com/blog/nuxt-image-v2,Nuxt,"Wed, 05 Nov 2025 00:00:00 GMT",40
+10578,Inspektor Gadget: Results from the first security audit,https://www.cncf.io/blog/2026/06/03/inspektor-gadget-results-from-the-first-security-audit/,CNCF,"Wed, 03 Jun 2026 23:01:00 +0000",55
+10790,Improve your application resilience with Amazon Cognito multi-Region replication,https://aws.amazon.com/blogs/aws/improve-your-application-resilience-with-amazon-cognito-multi-region-replication/,AWS,"Wed, 03 Jun 2026 22:37:29 +0000",47
+10882,Taking Stock of the State of European Cyber Resilience Act (CRA) Compliance: An Urgent Wake-up Call for the Open Source Ecosystem,https://www.linuxfoundation.org/blog/taking-stock-of-the-state-of-european-cyber-resilience-act-cra-compliance-an-urgent-wake-up-call-for-the-open-source-ecosystem,Linux Foundation,"Wed, 03 Jun 2026 22:22:46 GMT",47
+10242,"Agentic Supplier Management with MongoDB Atlas, Voyage AI, and Multi-Modal Search",https://www.mongodb.com/company/blog/innovation/agentic-supplier-management-with-atlas-voyage-ai-multi-modal-search,MongoDB,"Wed, 03 Jun 2026 19:51:09 GMT",71
+10297,What is Software Supply Chain Security?,https://www.docker.com/blog/what-is-software-supply-chain-security/,Docker,"Wed, 03 Jun 2026 18:24:39 +0000",67
+10824,"1 of 3: The difference between a graph, a knowledge graph, and a context graph",https://neo4j.com/blog/graph-database/1-of-3-the-difference-between-a-graph-a-knowledge-graph-and-a-context-graph/,Neo4j,"Wed, 03 Jun 2026 17:23:19 +0000",47
+10825,"2 of 3: Why graphs, knowledge graphs, and context graphs matter to customers",https://neo4j.com/blog/graph-database/2-of-3-why-graphs-knowledge-graphs-and-context-graphs-matter-to-customers/,Neo4j,"Wed, 03 Jun 2026 17:23:06 +0000",47
+10445,3 of 3: The graph ecosystem: Bringing connected context to enterprise AI,https://neo4j.com/blog/graph-database/3-of-3-the-graph-ecosystem-bringing-connected-context-to-enterprise-ai/,Neo4j,"Wed, 03 Jun 2026 17:22:52 +0000",59
+10796,Enforcing the First AS in BGP AS_PATHs,https://blog.cloudflare.com/enforce-first-as-bgp/,Cloudflare,"Wed, 03 Jun 2026 17:00:00 GMT",47
+10302,"The EU Cloud and AI Development Act: What It Gets Right, and What It Still Needs",https://www.suse.com/c/eu-cloud-ai-development-act-open-source-first/,SUSE,"Wed, 03 Jun 2026 16:53:12 +0000",67
+10250,How SonarQube traces a SQL injection your AI coding agent produced,https://www.sonarsource.com/blog/how-sonarqube-traces-a-sql-injection-your-ai-coding-agent-produced/,SonarSource,"Wed, 03 Jun 2026 16:00:00 GMT",71
+10212,Coding Is No Longer the Constraint: Scaling Developer Experience to Teams and Agents at Spotify,https://engineering.atspotify.com/2026/6/code-with-claude-coding-is-no-longer-the-constraint/,Spotify Engineering,"Wed, 03 Jun 2026 15:50:18 +0000",79
+10838,Creative Dagster Projects from the Community,https://dagster.io/blog/community-showcase-part-1,Dagster,"Wed, 03 Jun 2026 14:14:37 GMT",47
+10834,You Built Right. Now Build Bigger.,https://www.singlestore.com/blog/fintech-postgres-migration-singlestore,SingleStore,"Wed, 03 Jun 2026 14:00:59 GMT",47
+10601,Talk to Your Platform: Spin Up JFrog Self-Service Trials with MCP – No Human Intervention Required,https://jfrog.com/blog/jfrog-mcp-self-service-trials/,JFrog,"Wed, 03 Jun 2026 13:16:05 +0000",53
+10806,5 ways Google Search can level up your thrift and vintage shopping,https://blog.google/products-and-platforms/products/search/thrifting-tips/,Google AI,"Wed, 03 Jun 2026 13:00:00 +0000",47
+10812,Direct Preference Optimization Beyond Chatbots,https://huggingface.co/blog/Dharma-AI/direct-preference-optimization-beyond-chatbots,Hugging Face,"Wed, 03 Jun 2026 12:55:11 GMT",47
+10900,The Many Faces of OAuth 2.0 Token Exchange,https://auth0.com/blog/the-many-faces-of-oauth2-token-exchange/,Auth0,"Wed, 03 Jun 2026 12:36:00 GMT",47
+10940,How PMs misread acquisition spikes (and what to measure instead),https://blog.logrocket.com/product-management/misread-acquisition-spikes/,LogRocket,"Wed, 03 Jun 2026 12:30:10 +0000",47
+10451,Optimize AI Inference: Real-Time NodeBalancers Metrics for AI Workloads,https://www.akamai.com/blog/cloud/2026/jun/optimize-ai-inference-nodebalancers-metrics-ai-workloads,Linode,"Wed, 03 Jun 2026 12:00:00 UTC",59
+10915,I Slop Forked Neon. You Should Too.,https://neon.com/blog/slop-fork-neon,Neon,"Wed, 03 Jun 2026 12:00:00 GMT",47
+10260,"Less Dashboards. More Robots. Railway, for Agents",https://blog.railway.com/p/railway-for-agents,Railway,"Wed, 03 Jun 2026 00:00:00 GMT",71
+10306,The New Security Risks of the Agentic Development Lifecycle,https://snyk.io/blog/agentic-development-lifecycle/,Snyk,"Wed, 03 Jun 2026 00:00:00 GMT",67
+10423,AI reasoning explained: smarter models still need context,https://redis.io/blog/ai-reasoning-explained-context-matters/,Redis,"Wed, 03 Jun 2026 00:00:00 GMT",59
+10424,Semantic layer vs context layer: where BI modeling ends & AI grounding begins,https://redis.io/blog/semantic-layer-vs-context-layer/,Redis,"Wed, 03 Jun 2026 00:00:00 GMT",59
+10462,Key Principles in Designing Agents for Production – Part II: Design Principles for Camunda Agents,https://camunda.com/blog/2026/06/key-principles-in-designing-agents-for-production-part-2/,Camunda,"Wed, 03 Jun 2026 00:00:00 GMT",59
+10609,"Claude please rack me a datacenter, make no mistakes",https://blog.railway.com/p/datacenter-no-mistakes,Railway,"Wed, 03 Jun 2026 00:00:00 GMT",53
+10813,Adding MCP Tools to Reachy Mini,https://huggingface.co/blog/adding-mcp-tools-to-reachy-mini,Hugging Face,"Wed, 03 Jun 2026 00:00:00 GMT",47
+10868,Lens Experimental Features,https://www.mirantis.com/blog/lens-experimental-features,Mirantis,"Wed, 03 Jun 2026 00:00:00 GMT",47
+10870,Harness May 2026 Product Updates: 60+ New Features,https://www.harness.io/blog/shipped-in-may-2026,Harness,"Wed, 03 Jun 2026 00:00:00 GMT",47
+10918,"3,000,000 users",https://resend.com/blog/3-million-users,Resend,"Wed, 03 Jun 2026 00:00:00 GMT",47
+10847,Patterns of validation,https://circleci.com/blog/patterns-of-validation/,CircleCI,"Wed, 03 Jun 2026 00:00:00 -0700",47
+10841,Helping businesses optimize network costs with the Visa Digital Commerce Authentication Program (DCAP),https://stripe.com/blog/helping-businesses-optimize-network-costs-with-visa-digital-commerce-authentication-program,Stripe Engineering,"Wed, 03 Jun 2026 00:00:00 +0000",47
+10788,Critical Security Vulnerability in React Server Components,https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components,React,"Wed, 03 Dec 2025 00:00:00 GMT",48
+11102,React 19.2,https://react.dev/blog/2025/10/01/react-19-2,React,"Wed, 01 Oct 2025 00:00:00 GMT",40
+11053,What’s new in Svelte: April 2026,https://svelte.dev/blog/whats-new-in-svelte-april-2026,Svelte,"Wed, 01 Apr 2026 00:00:00 GMT",44
+10961,From Custom to Open: Scalable Network Probing and HTTP/3 Readiness with Prometheus,https://slack.engineering/from-custom-to-open-scalable-network-probing-and-http-3-readiness-with-prometheus/,Slack Engineering,"Tue, 31 Mar 2026 17:00:39 +0000",44
+10531,Introducing MongoDB Agent Skills and Plugins for Coding Agents,https://www.mongodb.com/company/blog/product-release-announcements/introducing-mongodb-agent-skills,MongoDB,"Tue, 31 Mar 2026 13:00:00 GMT",56
+11067,How to Manage Schema Migrations in StarRocks with SQLAlchemy and Alembic,https://www.starrocks.io/blog/how-to-manage-schema-migrations-in-starrocks-with-sqlalchemy-and-alembic,StarRocks,"Tue, 31 Mar 2026 06:33:09 GMT",44
+11058,What's new in Astro - March 2026,https://astro.build/blog/whats-new-march-2026/,Astro,"Tue, 31 Mar 2026 00:00:00 GMT",44
+11034,The problem: All-or-nothing batch processing in Azure Service Bus,https://devblogs.microsoft.com/azure-sdk/per-message-settlement-azure-service-bus/,Azure SDK,"Tue, 28 Apr 2026 18:47:37 +0000",44
+10994,Announcing the Dagster+ Terraform Provider,https://dagster.io/blog/announcing-the-dagster-terraform-provider,Dagster,"Tue, 28 Apr 2026 15:03:12 GMT",44
+10559,Five principles for governed autonomy with enterprise AI,https://www.redpanda.com/blog/five-principles-for-governed-autonomy-with-enterprise-ai,Redpanda,"Tue, 28 Apr 2026 00:00:00 GMT",56
+10560,"See What Your AI Sees: Multimodal Tracing for Images, Audio, and Files",https://mlflow.org/blog/multimodal-tracing/,MLflow,"Tue, 28 Apr 2026 00:00:00 GMT",56
+10469,Navigating the 2026 Tech Talent Landscape: Why Upskilling Is Our Best Answer to the AI Skills Crisis,https://www.linuxfoundation.org/blog/navigating-the-2026-tech-talent-landscape-why-upskilling-is-our-best-answer-to-the-ai-skills-crisis,Linux Foundation,"Tue, 26 May 2026 23:09:46 GMT",59
+10844,Introducing Password-Less Provisioning and Atomic Customization for VMs,https://www.akamai.com/blog/cloud/2026/may/password-less-provisioning-atomic-customization-vms,Linode,"Tue, 26 May 2026 18:00:00 UTC",47
+10836,Zero Trust Isn't a Checkbox,https://www.singlestore.com/blog/zero-trust-isnt-a-checkbox,SingleStore,"Tue, 26 May 2026 17:33:06 GMT",47
+10895,Doing More with GitHub Copilot as a .NET Developer,https://devblogs.microsoft.com/dotnet/doing-more-with-github-copilot/,.NET Blog,"Tue, 26 May 2026 17:05:00 +0000",47
+10896,Give Your .NET MAUI Android Apps a Material 3 Makeover,https://devblogs.microsoft.com/dotnet/dotnet-maui-material-3/,.NET Blog,"Tue, 26 May 2026 17:00:00 +0000",47
+10421,Your agent can't fix what it can't see,https://blog.sentry.io/agents-need-production-context/,Sentry,"Tue, 26 May 2026 16:00:00 GMT",59
+10850,Sonar named a Leader in the 2026 Gartner® Magic Quadrant™ for Technical Debt Management Tools,https://www.sonarsource.com/blog/sonar-named-leader-2026-gartner-magic-quadrant/,SonarSource,"Tue, 26 May 2026 16:00:00 GMT",47
+10603,How Procurement Leaders Realize ROI from Open Source Databases,https://www.percona.com/blog/how-procurement-leaders-realize-roi-from-open-source-databases/,Percona,"Tue, 26 May 2026 15:20:50 +0000",53
+10827,7 tips for submitting your NODES 2026 talk,https://neo4j.com/blog/nodes/nodes-talk-submission-tips/,Neo4j,"Tue, 26 May 2026 13:51:54 +0000",47
+10245,The Untrusted Autonomous Workload: How AI Coding Agents Reshape What Isolation Has to Do,https://www.docker.com/blog/untrusted-autonomous-workload-ai-sandboxes/,Docker,"Tue, 26 May 2026 13:00:00 +0000",71
+10571,Reconciling the Past: Correcting Records for Unfixed Kubernetes CVEs,https://kubernetes.io/blog/2026/05/26/reconciling-unfixed-kubernetes-cves/,Kubernetes,"Tue, 26 May 2026 09:30:00 -0800",55
+10277,"CloudCasa on Mirantis k0rdent: Composable, Self-Service Resilience for Kubernetes Platforms",https://www.mirantis.com/blog/cloudcasa-on-mirantis-k0rdent-composable-self-service-resilience-for-kubernetes-platforms,Mirantis,"Tue, 26 May 2026 00:00:00 GMT",69
+10464,Why Multi-Step AI Workflows Fail,https://www.mirantis.com/blog/why-multi-step-ai-workflows-fail,Mirantis,"Tue, 26 May 2026 00:00:00 GMT",59
+10586,What is BYOC (Bring Your Own Cloud)? A Developer's Guide for 2026,https://blog.railway.com/p/what-is-byoc-developer-guide-2026,Railway,"Tue, 26 May 2026 00:00:00 GMT",55
+10928,Announcing Dart 3.12 for Functions and Flutter 3.44 for Sites,https://appwrite.io/blog/post/announcing-dart-flutter-runtimes,Appwrite,"Tue, 26 May 2026 00:00:00 GMT",47
+10946,How to migrate from Composio to Nango,https://nango.dev/blog/how-to-migrate-from-composio-to-nango/,Nango,"Tue, 26 May 2026 00:00:00 GMT",47
+10848,Run your first microbuild in 5 minutes,https://circleci.com/blog/sidecar-microbuild-in-five-minutes/,CircleCI,"Tue, 26 May 2026 00:00:00 -0700",47
+10880,Stop Tuning Prompts. Build a Harness.,https://www.pulumi.com/blog/stop-tuning-prompts-build-a-harness/,Pulumi,"Tue, 26 May 2026 00:00:00 +0000",47
+11076,Building the Remote dbt MCP Server,https://docs.getdbt.com/blog/building-the-remote-dbt-mcp-server,dbt Labs,"Tue, 26 Aug 2025 00:00:00 GMT",40
+11173,SeaORM 2.0: Nested ActiveModel,https://www.sea-ql.org/blog/2025-11-25-sea-orm-2.0/,SeaQL,"Tue, 25 Nov 2025 00:00:00 GMT",40
+11126,Improving Firefox Stability in the Enterprise by Reducing DLL Injection,https://hacks.mozilla.org/2025/03/improving-firefox-stability-in-the-enterprise-by-reducing-dll-injection/,Mozilla Hacks,"Tue, 25 Mar 2025 18:31:16 +0000",40
+11068,StarRocks Monitor & Alert Guide_Part 2: Cluster Service Health,https://www.starrocks.io/blog/starrocks-monitor-alert-guide_part-2-cluster-service-health,StarRocks,"Tue, 24 Mar 2026 07:09:50 GMT",44
+10293,Harness Your OpenHands Agent with AI Observability and Governance,https://mlflow.org/blog/mlflow-openhands/,MLflow,"Tue, 24 Mar 2026 00:00:00 GMT",68
+10949,Deep Dive: How StarRocks Built a High-Performance Vectorized Engine,https://www.starrocks.io/blog/deep-dive-how-starrocks-built-a-high-performance-vectorized-engine,StarRocks,"Tue, 24 Feb 2026 19:00:00 GMT",47
+11123,"Goodbye innerHTML, Hello setHTML: Stronger XSS Protection in Firefox 148",https://hacks.mozilla.org/2026/02/goodbye-innerhtml-hello-sethtml-stronger-xss-protection-in-firefox-148/,Mozilla Hacks,"Tue, 24 Feb 2026 13:00:02 +0000",40
+11097,The React Foundation: A New Home for React Hosted by the Linux Foundation,https://react.dev/blog/2026/02/24/the-react-foundation,React,"Tue, 24 Feb 2026 00:00:00 GMT",40
+11036,Azure SDK Release (April 2026),https://devblogs.microsoft.com/azure-sdk/azure-sdk-release-april-2026/,Azure SDK,"Tue, 21 Apr 2026 23:13:33 +0000",44
+10564,StarRocks Monitor & Alert Guide_Part 3: Application Availability,https://www.starrocks.io/blog/starrocks-monitor-alert-guide_part-3-application-availability,StarRocks,"Tue, 21 Apr 2026 22:00:00 GMT",56
+11024,Announcing TypeScript 7.0 Beta,https://devblogs.microsoft.com/typescript/announcing-typescript-7-0-beta/,TypeScript,"Tue, 21 Apr 2026 18:24:17 +0000",44
+10562,Enforce Content Policies at the Gateway with AI Gateway Guardrails,https://mlflow.org/blog/gateway-guardrails/,MLflow,"Tue, 21 Apr 2026 00:00:00 GMT",56
+11040,What it actually takes to run code intelligence in-house,http://localhost:5174/blog/what-it-actually-takes-to-run-code-intelligence-in-house,Sourcegraph,"Tue, 21 Apr 2026 00:00:00 GMT",44
+11062,Me and my shadow (link!): Disaster recovery replication made easy,https://www.redpanda.com/blog/shadow-linking-disaster-recovery-replication-made-easy,Redpanda,"Tue, 21 Apr 2026 00:00:00 GMT",44
+11176,Bazel 9 LTS,/2026/01/20/bazel-9.html,Bazel,"Tue, 20 Jan 2026 00:00:00 +0000",40
+10820,Swapping External Dependencies with Local Mocks Servers,https://blog.postman.com/swapping-external-dependencies-with-local-mocks-servers/,Postman,"Tue, 19 May 2026 23:00:14 +0000",47
+10246,Meet Gordon: Docker’s AI Agent For Your Entire Container Workflow,https://www.docker.com/blog/meet-gordon-dockers-ai-agent-for-your-entire-container-workflow/,Docker,"Tue, 19 May 2026 19:08:04 +0000",71
+10447,SumoDB in Neo4j: Chaining Multiple Graph Algorithms in Snowflake — Part 3,https://neo4j.com/blog/graph-data-science/sumodb-in-neo4j-chaining-multiple-graph-algorithms-in-snowflake-part-3/,Neo4j,"Tue, 19 May 2026 18:10:00 +0000",59
+10255,TODO Group Launches New Working Group on Agentic AI to Empower Open Source Program Offices,https://www.linuxfoundation.org/blog/todo-group-launches-new-working-group-on-agentic-ai-to-empower-open-source-program-offices,Linux Foundation,"Tue, 19 May 2026 15:20:06 GMT",71
+10256,Eliminate LLM Cold starts: Load models up to 6x Faster with Azure Blob Storage and Run:AI Model Streamer,https://devblogs.microsoft.com/azure-sdk/eliminate-llm-cold-starts-load-models-up-to-6x-faster-with-azure-blob-storage-and-runai-model-streamer/,Azure SDK,"Tue, 19 May 2026 15:00:07 +0000",71
+10589,Apache Cassandra Performance Tuning: What We Learned,https://www.scylladb.com/2026/05/19/cassandra-performance-tuning-lessons-learned/,ScyllaDB,"Tue, 19 May 2026 12:59:38 +0000",54
+10577,Buzzing Beyond Clouds: The Illustrated Children's Guide to Cilium,https://isovalent.com/blog/post/children-guide-cilium/,Cilium,"Tue, 19 May 2026 10:23:39 GMT",55
+10851,3.5.2,https://blog.couchdb.org/2026/05/19/3-5-2/,CouchDB,"Tue, 19 May 2026 08:33:38 +0000",47
+10597,Community Spotlight: A Native iOS App for Your InfluxDB Data,https://www.influxdata.com/blog/native-ios-app-influxdb/,InfluxData,"Tue, 19 May 2026 08:00:00 +0000",53
+10436,Benchmarking inference at scale: coding agents,https://www.together.ai/blog/coding-agent-benchmarks,Together AI,"Tue, 19 May 2026 00:00:00 GMT",59
+10491,How to use AI coding tools safely and responsibly,https://www.prisma.io/blog/how-to-use-ai-safely-and-responsibly,Prisma,"Tue, 19 May 2026 00:00:00 GMT",59
+10587,Cloud Topics: Level Zero garbage collection,https://www.redpanda.com/blog/cloud-topics-level-zero-garbage-collection,Redpanda,"Tue, 19 May 2026 00:00:00 GMT",55
+10610,Hunting orphan objects: 45% off our ClickHouse storage bill (and a near data-loss incident),https://www.tinybird.co/blog/how-we-deal-with-cloud-orphan-objects,Tinybird,"Tue, 19 May 2026 00:00:00 GMT",53
+10948,Paragon vs Nango: which embedded iPaaS fits your product in 2026?,https://nango.dev/blog/paragon-vs-nango/,Nango,"Tue, 19 May 2026 00:00:00 GMT",47
+11125,"CRLite: Fast, private, and comprehensive certificate revocation checking in Firefox",https://hacks.mozilla.org/2025/08/crlite-fast-private-and-comprehensive-certificate-revocation-checking-in-firefox/,Mozilla Hacks,"Tue, 19 Aug 2025 16:03:19 +0000",40
+11088,Debian/Ubuntu Helm Apt Repository Move,https://helm.sh/blog/debian-helm-repository-move,Helm,"Tue, 19 Aug 2025 00:00:00 GMT",40
+10646,Enhance Your In-IDE Data Browsing Experience With MongoDB,https://www.mongodb.com/company/blog/technical/enhance-your-in-ide-data-browsing-experience-with-mongodb,MongoDB,"Tue, 17 Mar 2026 17:00:00 GMT",50
+10266,Behind the Scenes: How Maintaining Cloud Native Buildpacks Powers Platforms Like Heroku,https://www.heroku.com/blog/how-maintaining-cloud-native-buildpacks-powers-platforms-like-heroku/,Heroku,"Tue, 17 Mar 2026 15:00:03 +0000",70
+10958,How we optimized Dash's relevance judge with DSPy,https://dropbox.tech/machine-learning/optimizing-dropbox-dash-relevance-judge-with-dspy,Dropbox,"Tue, 17 Mar 2026 10:00:00 -0700",44
+10616,Code Execution Sandbox for Agents on Heroku,https://www.heroku.com/blog/code-execution-sandbox-for-agents-on-heroku/,Heroku,"Tue, 17 Feb 2026 20:34:33 +0000",52
+10530,New Research Reveals Overcoming Legacy Tech Issues Key to AI Success,https://www.mongodb.com/company/blog/innovation/new-research-reveals-overcoming-legacy-tech-issues-key-ai-success,MongoDB,"Tue, 14 Apr 2026 17:01:07 GMT",56
+10506,"New Research on Cloud Database Trends: Technical Risks, Cost Pressures, and Migration Triggers",https://www.scylladb.com/2026/05/12/new-research-on-cloud-database-trends/,ScyllaDB,"Tue, 12 May 2026 15:06:40 +0000",58
+10532,"Advancing AI for materials with MatterSim: experimental synthesis, faster simulation, and multi-task models",https://www.microsoft.com/en-us/research/blog/advancing-ai-for-materials-with-mattersim-experimental-synthesis-faster-simulation-and-multi-task-models/,Microsoft Research,"Tue, 12 May 2026 13:00:00 +0000",56
+10622,Kubernetes v1.36: PSI Metrics for Kubernetes Graduates to GA,https://kubernetes.io/blog/2026/05/12/kubernetes-v1-36-psi-metrics-ga/,Kubernetes,"Tue, 12 May 2026 10:35:00 -0800",52
+10290,5 predictions about agentic AI and analytics in 2026,https://www.redpanda.com/blog/5-predictions-about-agentic-ai-and-analytics-in-2026,Redpanda,"Tue, 12 May 2026 00:00:00 GMT",68
+10776,Your Database Might Not Be the Bottleneck,https://www.prisma.io/blog/your-database-might-not-be-the-bottleneck,Prisma,"Tue, 12 May 2026 00:00:00 GMT",50
+10981,Introducing voice finder — a new tool to quickly find the right voice for your app from over 600+ voices ,https://www.together.ai/blog/introducing-voice-finder-a-new-tool-to-quickly-find-the-right-voice-for-your-app-from-over-600-voices,Together AI,"Tue, 12 May 2026 00:00:00 GMT",44
+11121,A 10x Faster TypeScript,https://devblogs.microsoft.com/typescript/typescript-native-port/,TypeScript,"Tue, 11 Mar 2025 14:31:27 +0000",40
+11087,Path To Releasing Helm v4,https://helm.sh/blog/path-to-helm-v4,Helm,"Tue, 09 Sep 2025 00:00:00 GMT",40
+10504,NVIDIA Confidential Computing to Help Expand Apple’s Private Cloud Compute,https://blogs.nvidia.com/blog/nvidia-confidential-computing-apple-private-cloud-compute/,NVIDIA,"Tue, 09 Jun 2026 22:34:27 +0000",58
+10517,"Wednesday, June 17, 2026 Security Releases",https://nodejs.org/en/blog/vulnerability/june-2026-security-releases,Node.js,"Tue, 09 Jun 2026 22:00:00 GMT",58
+10379,MariaDB Node.js Connector 3.5.3 and 3.4.6 now available,https://mariadb.com/resources/blog/mariadb-node-js-connector-3-5-3-and-3-4-6-now-available/,MariaDB,"Tue, 09 Jun 2026 19:46:19 +0000",62
+10357,JetBrains Plugin Developer Conf 2026 – Call for Speakers,https://blog.jetbrains.com/platform/2026/06/jetbrains-plugin-developer-conf-2026-call-for-speakers/,JetBrains,"Tue, 09 Jun 2026 19:08:21 +0000",62
+10322,Comprehensive Self-Service Backups for Continuous Data Protection in MariaDB Cloud,https://mariadb.com/resources/blog/comprehensive-self-service-backups-for-continuous-data-protection-in-mariadb-cloud/,MariaDB,"Tue, 09 Jun 2026 18:57:49 +0000",64
+10397,.NET 11 Preview 5 is now available!,https://devblogs.microsoft.com/dotnet/dotnet-11-preview-5/,.NET Blog,"Tue, 09 Jun 2026 18:30:00 +0000",62
+10684,VCF 9.1 Networking: Precision Workload Placement with VPC Network Span,https://blogs.vmware.com/cloud-foundation/2026/06/09/vcf-9-1-networking-precision-workload-placement-with-vpc-network-span/,VMware,"Tue, 09 Jun 2026 18:25:53 +0000",50
+10755,Building type-safe applications with Drizzle ORM in Aurora DSQL,https://aws.amazon.com/blogs/database/building-type-safe-applications-with-drizzle-orm-in-aurora-dsql/,AWS Database Blog,"Tue, 09 Jun 2026 18:24:08 +0000",50
+10756,Pagination patterns in Amazon Aurora DSQL,https://aws.amazon.com/blogs/database/pagination-patterns-in-amazon-aurora-dsql/,AWS Database Blog,"Tue, 09 Jun 2026 18:23:08 +0000",50
+10731,.NET and .NET Framework June 2026 servicing releases updates,https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-june-2026-servicing-updates/,.NET Blog,"Tue, 09 Jun 2026 18:08:00 +0000",50
+10336,Anthropic Claude Fable 5 on AWS: Mythos-class capabilities with built-in safeguards now available,https://aws.amazon.com/blogs/aws/anthropic-claude-fable-5-on-aws-mythos-class-capabilities-with-built-in-safeguards-now-available/,AWS,"Tue, 09 Jun 2026 17:40:31 +0000",62
+10674,The Orchestration Maturity Model: Why Teams Move from Jobs to Assets,https://dagster.io/blog/how-to-make-the-architectural-case-for-dagster,Dagster,"Tue, 09 Jun 2026 17:38:02 GMT",50
+10556,Beyond JSON blobs: Implementing the VARIANT data type in Apache Iceberg V3,https://aws.amazon.com/blogs/big-data/beyond-json-blobs-implementing-the-variant-data-type-in-apache-iceberg-v3/,AWS Big Data,"Tue, 09 Jun 2026 17:01:16 +0000",56
+10738,Discover MapKit JS 6: Rebuilt for Today’s Web Developer,https://webkit.org/blog/18027/discover-mapkit-js-6-rebuilt-for-todays-web-developer/,WebKit,"Tue, 09 Jun 2026 17:00:35 +0000",50
+10405,Upgrade PySpark from Spark 3.5 to Spark 4.0 with AWS Spark Upgrade Agent,https://aws.amazon.com/blogs/big-data/upgrade-pyspark-from-spark-3-5-to-spark-4-0-with-aws-spark-upgrade-agent/,AWS Big Data,"Tue, 09 Jun 2026 16:17:23 +0000",62
+10761,"Announcing Spark Connect on Amazon EMR Serverless: Interactive PySpark development, anywhere",https://aws.amazon.com/blogs/big-data/announcing-spark-connect-on-amazon-emr-serverless-interactive-pyspark-development-anywhere/,AWS Big Data,"Tue, 09 Jun 2026 16:15:54 +0000",50
+10762,Build stateful streaming applications with Apache Spark 4.0 on Amazon EMR Serverless,https://aws.amazon.com/blogs/big-data/build-stateful-streaming-applications-with-apache-spark-4-0-on-amazon-emr-serverless/,AWS Big Data,"Tue, 09 Jun 2026 16:14:54 +0000",50
+10406,Announcing general availability of Apache Spark 4.0 on Amazon EMR,https://aws.amazon.com/blogs/big-data/announcing-general-availability-of-apache-spark-4-0-on-amazon-emr/,AWS Big Data,"Tue, 09 Jun 2026 16:13:21 +0000",62
+10225,Agents and APIs developer meetup Mumbai recap,https://blog.postman.com/agents-and-apis-developer-meetup-mumbai-recap/,Postman,"Tue, 09 Jun 2026 16:10:00 +0000",74
+10694,The java.time bugs that don’t throw exceptions,https://www.sonarsource.com/blog/the-java-time-bugs-that-dont-throw-exceptions/,SonarSource,"Tue, 09 Jun 2026 16:00:00 GMT",50
+10338,From one-off prompts to workflows: How to use custom agents in GitHub Copilot CLI,https://github.blog/ai-and-ml/github-copilot/from-one-off-prompts-to-workflows-how-to-use-custom-agents-in-github-copilot-cli/,GitHub,"Tue, 09 Jun 2026 16:00:00 +0000",62
+10508,Security in the Post-Mythos Era,https://blogs.cisco.com/security/security-in-the-post-mythos-era,Cisco,"Tue, 09 Jun 2026 15:00:53 +0000",58
+10713,"Workload Repatriation Is a Resilience Strategy, Not an IT Project",https://www.suse.com/c/workload-repatriation-is-a-resilience-strategy-not-an-it-project/,SUSE,"Tue, 09 Jun 2026 14:46:44 +0000",50
+10511,Architecting VMware vSphere Kubernetes Service on VCF: Top Webinar and Field Questions Answered,https://blogs.vmware.com/cloud-foundation/2026/06/09/architecting-vmware-vsphere-kubernetes-service-on-vcf-top-webinar-and-field-questions-answered/,VMware,"Tue, 09 Jun 2026 14:37:49 +0000",58
+10524,"Tetragon 1.7: Precision filtering, richer context, and better performance",https://isovalent.com/blog/post/tetragon-v1.7-release/,Cilium,"Tue, 09 Jun 2026 14:01:46 GMT",57
+10366,SingleStore and HPE Enable Enterprises to Scale the Next Generation of AI Applications,https://www.singlestore.com/blog/singlestore-and-hpe-enable-enterprises-to-scale-the-next-generation-of-ai-applications,SingleStore,"Tue, 09 Jun 2026 12:59:30 GMT",62
+10373,How we built an AI foundation for Marketing Revenue Operations at Cisco,https://blogs.cisco.com/cisco-on-cisco/cisco-marketing-ai-enablement-playbook,Cisco,"Tue, 09 Jun 2026 12:00:22 +0000",62
+10665,"Fewer False Alarms, Better Coding Flow in RustRover 2026.2",https://blog.jetbrains.com/rust/2026/06/09/fewer-false-positives-rustrover/,JetBrains,"Tue, 09 Jun 2026 11:35:00 +0000",50
+10516,Solving secret sprawl in multi-account Kubernetes with External Secrets Operator,https://www.cncf.io/blog/2026/06/09/solving-secret-sprawl-in-multi-account-kubernetes-with-external-secrets-operator/,CNCF,"Tue, 09 Jun 2026 11:00:00 +0000",58
+10224,How an Agent Built a 3D Paris Gallery by Chaining Two Hugging Face Spaces,https://huggingface.co/blog/mishig/spaces-agents-md,Hugging Face,"Tue, 09 Jun 2026 10:46:19 GMT",74
+10698,"Percona Operator for MySQL (PXC) 1.20.0: Automatic Storage Resizing, TLS Certificate Rotation, and ARM64 Support",https://www.percona.com/blog/percona-operator-for-mysql-pxc-1-20-0-automatic-storage-resizing-tls-rotation-arm64/,Percona,"Tue, 09 Jun 2026 10:25:46 +0000",50
+10389,OpenAI Uses Isovalent for a Common Networking for AI Infrastructure,https://isovalent.com/blog/post/openai-isovalent-networking-kubernetes-case-study/,Cilium,"Tue, 09 Jun 2026 09:56:26 GMT",62
+10363,Building a Predictive Maintenance Plugin with the InfluxDB 3 Processing Engine ,https://www.influxdata.com/blog/predictive-maintenance-plugin-tutorial/,InfluxData,"Tue, 09 Jun 2026 08:00:00 +0000",62
+10213,Defend against frontier cyber models: Cloudflare's architecture as customer zero,https://blog.cloudflare.com/frontier-model-defense/,Cloudflare,"Tue, 09 Jun 2026 06:00:00 GMT",78
+10393,"AI, Open Source, and the Skills Imperative: Unpacking the 2026 State of Tech Talent Europe Report",https://www.linuxfoundation.org/blog/ai-open-source-and-the-skills-imperative-unpacking-the-2026-state-of-tech-talent-europe-report,Linux Foundation,"Tue, 09 Jun 2026 00:27:05 GMT",62
+10210,Context engineering for AI agents: the infrastructure behind every decision,https://redis.io/blog/ai-agent-context/,Redis,"Tue, 09 Jun 2026 00:00:00 GMT",80
+10211,Best self-hosted API integration platforms for AI agents,https://nango.dev/blog/best-self-hosted-api-integration-platforms-for-ai-agents/,Nango,"Tue, 09 Jun 2026 00:00:00 GMT",80
+10230,Understanding Agentic AI Infrastructure,https://www.mirantis.com/blog/agentic-ai-infrastructure,Mirantis,"Tue, 09 Jun 2026 00:00:00 GMT",74
+10382,Infrastructure Options for Scalable AI Inference,https://www.mirantis.com/blog/best-infrastructure-for-scalable-ai-inference,Mirantis,"Tue, 09 Jun 2026 00:00:00 GMT",62
+10384,Harness VS Code Extension: AI for Software Delivery,https://www.harness.io/blog/harness-vs-code-extension,Harness,"Tue, 09 Jun 2026 00:00:00 GMT",62
+10385,"With AI, The Proof Is in Production",https://www.harness.io/blog/with-ai-the-proof-is-in-production,Harness,"Tue, 09 Jun 2026 00:00:00 GMT",62
+10512,A Practical Guide to Kubernetes Multi-Tenancy: Best Practices and Approaches,https://www.mirantis.com/blog/kubernetes-multi-tenancy-best-practices,Mirantis,"Tue, 09 Jun 2026 00:00:00 GMT",58
+10513,Sovereign Cloud: How Private Cloud and Open Source Deliver Real Control,https://www.mirantis.com/blog/sovereign-cloud,Mirantis,"Tue, 09 Jun 2026 00:00:00 GMT",58
+10521,Cloud Topics: the Metastore,https://www.redpanda.com/blog/cloud-topics-metastore,Redpanda,"Tue, 09 Jun 2026 00:00:00 GMT",58
+10544,Secure DevSecOps: Evaluating OPA Policies Local to Your Data,https://www.harness.io/blog/announcing-opa-policy-evaluation-on-your-own-infrastructure,Harness,"Tue, 09 Jun 2026 00:00:00 GMT",56
+10638,How We Moved Discord Voice to the Edge,https://discord.com/blog/how-we-moved-discord-voice-to-the-edge,Discord,"Tue, 09 Jun 2026 00:00:00 GMT",50
+10649,Meet Elastic's ERGs,https://www.elastic.co/blog/culture-meet-our-7-ergs-who-are-building-communities-at-elastic,Elastic,"Tue, 09 Jun 2026 00:00:00 GMT",50
+10658,Migrating Your GitHub CI to Hugging Face Jobs,https://huggingface.co/blog/github-ci-hf-jobs,Hugging Face,"Tue, 09 Jun 2026 00:00:00 GMT",50
+10705,Azure Deployment Strategies & CI/CD Best Practices,https://www.harness.io/blog/azure-deployment,Harness,"Tue, 09 Jun 2026 00:00:00 GMT",50
+10706,Future of IaC: Continuous Governance Through a Control Plane,https://www.harness.io/blog/the-future-of-iac-continuous-governance-through-a-control-plane,Harness,"Tue, 09 Jun 2026 00:00:00 GMT",50
+10707,"SOC 2 Controls for Non-Human Identities: CC6, CC7, and CC8",https://goteleport.com/blog/soc2-non-human-identities/,Teleport,"Tue, 09 Jun 2026 00:00:00 GMT",50
+10736,The Pre-Launch Identity Audit: Shipping Secure and Optimized Auth,https://auth0.com/blog/pre-launch-identity-audit/,Auth0,"Tue, 09 Jun 2026 00:00:00 GMT",50
+10770,Announcing Password strength: minimum length and character requirements,https://appwrite.io/blog/post/announcing-password-strength,Appwrite,"Tue, 09 Jun 2026 00:00:00 GMT",50
+10771,Meet Nuxi,https://nuxt.com/blog/meet-nuxi,Nuxt,"Tue, 09 Jun 2026 00:00:00 GMT",50
+10774,Gremlin: turning open tasks into pull requests,https://www.prisma.io/blog/gremlin-turning-open-tasks-into-pull-requests,Prisma,"Tue, 09 Jun 2026 00:00:00 GMT",50
+10281,The AI-enabled enterprise: Why we are applying software engineering principles to business operations,https://www.redhat.com/en/blog/ai-enabled-enterprise-why-we-are-applying-software-engineering-principles-business-operations,Red Hat,"Tue, 09 Jun 2026 00:00:00 +0000",68
+10376,Lessons from an autonomous computer vision system on the air-gapped edge,https://www.redhat.com/en/blog/lessons-autonomous-computer-vision-system-air-gapped-edge,Red Hat,"Tue, 09 Jun 2026 00:00:00 +0000",62
+10710,Stop Prompting. Design the Loop.,https://www.pulumi.com/blog/stop-prompting-design-the-loop/,Pulumi,"Tue, 09 Jun 2026 00:00:00 +0000",50
+11119,Announcing TypeScript 5.9 Beta,https://devblogs.microsoft.com/typescript/announcing-typescript-5-9-beta/,TypeScript,"Tue, 08 Jul 2025 17:38:54 +0000",40
+11100,React Compiler v1.0,https://react.dev/blog/2025/10/07/react-compiler-1,React,"Tue, 07 Oct 2025 00:00:00 GMT",40
+11101,Introducing the React Foundation,https://react.dev/blog/2025/10/07/introducing-the-react-foundation,React,"Tue, 07 Oct 2025 00:00:00 GMT",40
+11179,Bazel Q3 2025 Community Update,/2025/10/07/bazel-q3-2025-community-update.html,Bazel,"Tue, 07 Oct 2025 00:00:00 +0000",40
+10546,Introducing Project Glasswing: Giving Maintainers Advanced AI to Secure the World's Code,https://www.linuxfoundation.org/blog/project-glasswing-gives-maintainers-advanced-ai-to-secure-open-source,Linux Foundation,"Tue, 07 Apr 2026 18:07:23 GMT",56
+10617,MongoDB Predictive Auto-Scaling: An Experiment,https://www.mongodb.com/company/blog/engineering/mongodb-predictive-auto-scaling-an-experiment,MongoDB,"Tue, 07 Apr 2026 17:03:00 GMT",52
+10294,Designing an Analytics Engine for AI Agent Workloads,https://www.starrocks.io/blog/designing-an-analytics-engine-for-ai-agent-workloads,StarRocks,"Tue, 07 Apr 2026 08:11:29 GMT",68
+10993,Semantic Layer vs. Text-to-SQL: 2026 Benchmark Update,https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026,dbt Labs,"Tue, 07 Apr 2026 00:00:00 GMT",44
+11043,Trustworthy JavaScript for the Open Web,https://hacks.mozilla.org/2026/05/trustworthy-javascript-for-the-open-web/,Mozilla Hacks,"Tue, 05 May 2026 15:49:11 +0000",44
+10991,Native Vector Search for the DynamoDB API,https://www.scylladb.com/2026/05/05/native-vector-search-dynamodb/,ScyllaDB,"Tue, 05 May 2026 15:11:22 +0000",44
+11016,Node.js 26.0.0 (Current),https://nodejs.org/en/blog/release/v26.0.0,Node.js,"Tue, 05 May 2026 14:26:09 GMT",44
+10501,From SSH to REST: A Security-Driven Modernization of Slack’s EMR Data Pipelines,https://slack.engineering/from-ssh-to-rest-a-security-driven-modernization-of-slacks-emr-data-pipelines/,Slack Engineering,"Tue, 05 May 2026 14:00:01 +0000",58
+10630,Little's Law in practice with Cloud Topics,https://www.redpanda.com/blog/littles-law-in-practice-with-cloud-topics,Redpanda,"Tue, 05 May 2026 00:00:00 GMT",52
+10784,Helm @ KubeCon + CloudNativeCon NA '25,https://helm.sh/blog/helm-at-kubecon-na-25,Helm,"Tue, 04 Nov 2025 00:00:00 GMT",48
+11164,Nuxt 4.1,https://nuxt.com/blog/v4-1,Nuxt,"Tue, 02 Sep 2025 00:00:00 GMT",40
+10473,Introducing azure-functions-skills: An AI-Era Workspace for Azure Functions (Preview),https://devblogs.microsoft.com/azure-sdk/introducing-azure-functions-skills-ai-era-workspace/,Azure SDK,"Tue, 02 Jun 2026 19:19:59 +0000",59
+10481,AI alone won’t change your business. The system running it will.,https://blogs.microsoft.com/blog/2026/06/02/ai-alone-wont-change-your-business-the-system-running-it-will/,Azure Blog,"Tue, 02 Jun 2026 19:15:57 +0000",59
+10862,MariaDB Enterprise Server Q1 2026 Corrective Releases,https://mariadb.com/resources/blog/mariadb-enterprise-server-q1-2026-corrective-releases/,MariaDB,"Tue, 02 Jun 2026 18:38:08 +0000",47
+10482,Announcing Microsoft Discovery general availability and Microsoft Discovery app preview,https://azure.microsoft.com/en-us/blog/announcing-microsoft-discovery-general-availability-and-microsoft-discovery-app-preview/,Azure Blog,"Tue, 02 Jun 2026 18:15:00 +0000",59
+10419,GitHub Copilot app: The agent-native desktop experience,https://github.blog/news-insights/product-news/github-copilot-app-the-agent-native-desktop-experience/,GitHub,"Tue, 02 Jun 2026 17:30:03 +0000",59
+10315,Microsoft Build 2026: Building agentic apps with Microsoft Fabric and Microsoft Databases,https://azure.microsoft.com/en-us/blog/microsoft-build-2026-building-agentic-apps-with-microsoft-fabric-and-microsoft-databases/,Azure Blog,"Tue, 02 Jun 2026 16:59:00 +0000",65
+10457,Introducing the Global Software Supply Chain Excellence Awards: Celebrating the People Behind the Software Pipelines,https://jfrog.com/blog/global-software-supply-chain-excellence-awards/,JFrog,"Tue, 02 Jun 2026 16:45:24 +0000",59
+10244,How to Secure AI Agents: A Practical Overview for Development Teams,https://www.docker.com/blog/how-to-secure-ai-agents/,Docker,"Tue, 02 Jun 2026 16:11:02 +0000",71
+10452,Highlights from the Akamai India Partner Summit 2026,https://www.akamai.com/blog/partners/2026/jun/highlights-akamai-india-partner-summit-2026,Linode,"Tue, 02 Jun 2026 16:00:00 UTC",59
+10251,Now available: SonarQube Agent App in GitHub,https://www.sonarsource.com/blog/sonarqube-agent-app-in-github/,SonarSource,"Tue, 02 Jun 2026 16:00:00 GMT",71
+10849,Jellyfin remote code execution: Inconsistent validation leads to argument injection,https://www.sonarsource.com/blog/jellyfin-remote-code-execution/,SonarSource,"Tue, 02 Jun 2026 16:00:00 GMT",47
+10483,Foundry IQ: Build smarter agents faster with unified knowledge and serverless retrieval,https://devblogs.microsoft.com/foundry/build-smarter-agents-faster-with-foundry-iq/,Azure Blog,"Tue, 02 Jun 2026 16:00:00 +0000",59
+10909,"A Developer’s Guide to Managing Models, Cost and Quality in Microsoft Foundry",https://devblogs.microsoft.com/foundry/build-2026-foundry-models/,Azure Blog,"Tue, 02 Jun 2026 16:00:00 +0000",47
+10263,Introducing the LogRocket MCP: Take the blindfold off your AI agents,https://blog.logrocket.com/introducing-the-logrocket-mcp/,LogRocket,"Tue, 02 Jun 2026 14:16:23 +0000",71
+10434,Holo3.1: Fast & Local Computer Use Agents,https://huggingface.co/blog/Hcompany/holo31,Hugging Face,"Tue, 02 Jun 2026 14:13:23 GMT",59
+10456,Trusted AI Adoption (Part 2): Detection,https://jfrog.com/blog/trusted-ai-adoption-part-2-detection/,JFrog,"Tue, 02 Jun 2026 13:15:06 +0000",59
+10493,Penguins and pasta: What I learned from making an app in 4 weeks with AI,https://blog.logrocket.com/making-an-app-in-4-weeks-with-ai/,LogRocket,"Tue, 02 Jun 2026 13:00:11 +0000",59
+10576,Isovalent Networking for Virtualization: Enterprise-Grade Network Segmentation and Multi-Tenancy for VMs in Kubernetes,https://isovalent.com/blog/post/isovalent-networking-for-virtualization/,Cilium,"Tue, 02 Jun 2026 12:59:28 GMT",55
+10608,From Tickets to Pull Requests: Running Cilium in a GitOps Platform,https://isovalent.com/blog/post/cilium-gitops-platform-engineering/,Cilium,"Tue, 02 Jun 2026 12:56:19 GMT",53
+10831,Dear cqlsh: Your dependencies were killing us (P.S. We rewrote you in Rust),https://www.scylladb.com/2026/06/02/rewrote-cqlsh-in-rust/,ScyllaDB,"Tue, 02 Jun 2026 12:35:19 +0000",47
+10443,Introducing the AI Engineer,https://blog.postman.com/introducing-the-ai-engineer/,Postman,"Tue, 02 Jun 2026 12:00:46 +0000",59
+10240,Cloud native is now AI-native: Engineering production-ready AI,https://www.cncf.io/blog/2026/06/02/cloud-native-is-now-ai-native-engineering-production-ready-ai/,CNCF,"Tue, 02 Jun 2026 11:00:00 +0000",73
+10303,Mumbai Maha Mahotsav – KubeCon + CloudNativeCon India edition,https://www.cncf.io/blog/2026/06/02/mumbai-maha-mahotsav-kubecon-cloudnativecon-india-edition/,CNCF,"Tue, 02 Jun 2026 11:00:00 +0000",67
+10207,Run Your First AI Agent in Minutes with Camunda Provided LLM,https://camunda.com/blog/2026/06/run-your-first-ai-agent-in-minutes-with-camunda-provided-llm/,Camunda,"Tue, 02 Jun 2026 00:00:00 GMT",83
+10262,How OmniNode uses Redpanda to scale AI agent workflows,https://www.redpanda.com/blog/omninode-scale-ai-agent-workflows,Redpanda,"Tue, 02 Jun 2026 00:00:00 GMT",71
+10318,Best integration platform for mail and calendar integrations (2026),https://nango.dev/blog/best-integration-platform-for-mail-and-calendar-integrations/,Nango,"Tue, 02 Jun 2026 00:00:00 GMT",65
+10485,The next generation of Metal; Railway Metal Gen 2,https://blog.railway.com/p/railway-metal-gen-2,Railway,"Tue, 02 Jun 2026 00:00:00 GMT",59
+10489,Best AI productivity stack for developers in 2026,https://appwrite.io/blog/post/best-ai-productivity-stack-for-developers-in-2026,Appwrite,"Tue, 02 Jun 2026 00:00:00 GMT",59
+10814,Serving MiniMax-M3 for efficient inference: Unlocking 1M-Token Context and Multimodality Without Regrets ,https://www.together.ai/blog/serving-minimax-m3-for-efficient-inference-unlocking-1m-token-context-and-multimodality-without-regrets,Together AI,"Tue, 02 Jun 2026 00:00:00 GMT",47
+10853,Helm 3 End of Life,https://helm.sh/blog/helm-v3-end-of-life,Helm,"Tue, 02 Jun 2026 00:00:00 GMT",47
+10901,Back-Channel Logout with TanStack Start,https://auth0.com/blog/back-channel-logout-tanstack-start/,Auth0,"Tue, 02 Jun 2026 00:00:00 GMT",47
+10919,"Welcoming Ben Anderson, our new Ops Generalist",https://resend.com/blog/welcoming-ben-anderson,Resend,"Tue, 02 Jun 2026 00:00:00 GMT",47
+10929,New Tinybird Forward docs: one level of nesting and SDKs toggle,https://www.tinybird.co/blog/new-docs-structure,Tinybird,"Tue, 02 Jun 2026 00:00:00 GMT",47
+10877,Why Choose Pulumi Over Terraform?,https://www.pulumi.com/blog/why-choose-pulumi-over-terraform/,Pulumi,"Tue, 02 Jun 2026 00:00:00 +0000",47
+10878,Five Stacks Before Lunch: The Parallel Coding Playbook for Pulumi,https://www.pulumi.com/blog/parallel-coding-playbook-for-pulumi/,Pulumi,"Tue, 02 Jun 2026 00:00:00 +0000",47
+11116,Progress on TypeScript 7 – December 2025,https://devblogs.microsoft.com/typescript/progress-on-typescript-7-december-2025/,TypeScript,"Tue, 02 Dec 2025 17:31:32 +0000",40
+10625,Secure Multitenancy with OpenShift and Isovalent Networking for Kubernetes,https://isovalent.com/blog/post/secure-multitenancy-with-openshift-and-isovalent-networking-for-kubernetes/,Cilium,"Thu, 30 Apr 2026 07:01:05 GMT",52
+11056,Astro 6.2,https://astro.build/blog/astro-620/,Astro,"Thu, 30 Apr 2026 00:00:00 GMT",44
+11057,What's new in Astro - April 2026,https://astro.build/blog/whats-new-april-2026/,Astro,"Thu, 30 Apr 2026 00:00:00 GMT",44
+11061,Remix 3 Beta Preview,https://remix.run/blog/remix-3-beta-preview,Remix,"Thu, 30 Apr 2026 00:00:00 GMT",44
+11201,Escaping the Small-File Trap: How StarRocks Optimizes Bulk Ingestion,https://www.starrocks.io/blog/escaping-the-small-file-trap-how-starrocks-optimizes-bulk-ingestion,StarRocks,"Thu, 29 Jan 2026 06:36:44 GMT",40
+10416,Introducing the next generation of AWS Resilience Hub for generative AI-based SRE resilience journey,https://aws.amazon.com/blogs/aws/introducing-the-next-generation-of-aws-resilience-hub-for-generative-ai-based-sre-resilience-journey/,AWS,"Thu, 28 May 2026 19:29:55 +0000",59
+10310,MariaDB Community Server 12.3 LTS: How It Scales AI Workloads and Delivers 4x Write Performance,https://mariadb.com/resources/blog/mariadb-community-server-12-3-lts-how-it-scales-ai-workloads-and-delivers-4x-write-performance/,MariaDB,"Thu, 28 May 2026 19:27:14 +0000",66
+10241,Introducing the next generation of Amazon OpenSearch Serverless for building your agentic AI applications,https://aws.amazon.com/blogs/aws/introducing-the-next-generation-of-amazon-opensearch-serverless-for-building-your-agentic-ai-applications/,AWS,"Thu, 28 May 2026 18:26:16 +0000",71
+10832,ScyllaDB Customer Experience Spotlight: Tyler Denton,https://www.scylladb.com/2026/05/28/scylladb-customer-experience-spotlight-tyler-denton/,ScyllaDB,"Thu, 28 May 2026 17:28:26 +0000",47
+10569,"Why Real-Time EdTech Needs Security Built In, Not Bolted On",https://www.singlestore.com/blog/edtech-data-security-student-privacy-rbac-ferpa-compliance,SingleStore,"Thu, 28 May 2026 16:32:30 GMT",55
+10252,SonarQube Remediation Agent Wins Best Innovation in AI for DevOps,https://www.sonarsource.com/blog/sonarqube-remediation-agent-wins-best-innovation-in-ai-for-devops/,SonarSource,"Thu, 28 May 2026 16:00:00 GMT",71
+10312,Data Formulator 0.7: AI-powered data analytics for enterprise data,https://www.microsoft.com/en-us/research/blog/data-formulator-0-7-ai-powered-data-analytics-for-enterprise-data/,Microsoft Research,"Thu, 28 May 2026 16:00:00 +0000",65
+10588,"What’s new in Postman: AsyncAPI 3.0, performance streaming, and service accounts",https://blog.postman.com/whats-new-in-postman-asyncapi-3-0-performance-streaming-and-service-accounts/,Postman,"Thu, 28 May 2026 15:00:03 +0000",54
+10809,Catch up on 12 major I/O 2026 moments,https://blog.google/innovation-and-ai/technology/ai/io-2026-keynote-moment-videos/,Google AI,"Thu, 28 May 2026 15:00:00 +0000",47
+10296,Slack AI: The Path to Multi-Cloud,https://slack.engineering/slack-ai-the-path-to-multi-cloud/,Slack Engineering,"Thu, 28 May 2026 14:15:20 +0000",67
+10865,"Percona Operator for PostgreSQL 3.0.0: Hard Fork, OLM Scoping, Major Upgrades",https://www.percona.com/blog/percona-operator-for-postgresql-3-0-0-hard-fork-olm-scoping-major-upgrades/,Percona,"Thu, 28 May 2026 13:29:03 +0000",47
+10494,I benchmarked Claude Code and OpenCode on a heavy refactor: The reality of agentic CLI workflows,https://blog.logrocket.com/benchmarked-claude-open-reality-agentic-cli-workflow/,LogRocket,"Thu, 28 May 2026 13:00:22 +0000",59
+10453,Consistent Protections Without Compromise: Akamai’s WAF Is Now on AWS Marketplace,https://www.akamai.com/blog/security/2026/may/protections-without-compromise-akamais-waf-aws-marketplace,Linode,"Thu, 28 May 2026 12:00:00 UTC",59
+10487,We're building the boring backend for apps and agents,https://neon.com/blog/were-building-backends,Neon,"Thu, 28 May 2026 12:00:00 GMT",59
+10216,Beyond code generation: rethinking engineering productivity in the age of AI agents,https://dropbox.tech/culture/beyond-code-generation-rethinking-engineering-productivity-in-the-age-of-ai-agents,Dropbox,"Thu, 28 May 2026 11:00:00 -0700",77
+10801,How we cut build times by two-thirds by deleting our CMS,https://blog.sentry.io/cut-build-times-delete-cms/,Sentry,"Thu, 28 May 2026 09:00:00 GMT",47
+10314,InfluxDB 3 MCP Server v1.3.0: AI Access to Time Series Data,https://www.influxdata.com/blog/influxdb-3-mcp-server-v1-3/,InfluxData,"Thu, 28 May 2026 02:00:00 +0000",65
+10417,"Official Discord Integrations for Steal a Brainrot, Grow a Garden, Brookhaven RP, and more",https://discord.com/blog/official-discord-integrations-for-steal-a-brainrot-grow-a-garden-brookhaven-rp-and-more,Discord,"Thu, 28 May 2026 00:00:00 GMT",59
+10488,6 Tips for Accessible Emails,https://resend.com/blog/6-tips-for-accessible-emails,Resend,"Thu, 28 May 2026 00:00:00 GMT",59
+10582,Security Automation Evolved: From SlackOps to Programmatic SIEM Triage (Part 1/2),http://localhost:5174/blog/from-slack-ops-to-programmatic-siem-triage,Sourcegraph,"Thu, 28 May 2026 00:00:00 GMT",55
+10872,"Remote Access That Works Behind NAT, CGNAT, and Uncontrolled Firewalls",https://goteleport.com/blog/remote-access-nat-cgnat-firewalls/,Teleport,"Thu, 28 May 2026 00:00:00 GMT",47
+10936,Astro 6.4,https://astro.build/blog/astro-640/,Astro,"Thu, 28 May 2026 00:00:00 GMT",47
+10937,Bloom Filters in Postgres: The Index Type Most Developers Overlook,https://www.prisma.io/blog/postgres-bloom-index-the-overlooked-postgres-feature,Prisma,"Thu, 28 May 2026 00:00:00 GMT",47
+10450,Solo founding is at an all-time high: Top performers have these traits in common,https://stripe.com/blog/top-solo-founder-traits,Stripe Engineering,"Thu, 28 May 2026 00:00:00 +0000",59
+10879,Generating a Pulumi Provider from an OpenAPI Spec,https://www.pulumi.com/blog/generating-a-pulumi-provider-from-an-openapi-spec/,Pulumi,"Thu, 28 May 2026 00:00:00 +0000",47
+11011,The Economic Value of Open Source Software Contributions,https://www.linuxfoundation.org/blog/the-economic-value-of-open-source-software-contributions,Linux Foundation,"Thu, 26 Mar 2026 19:39:20 GMT",44
+10549,Detecting supply chain attacks at scale with Deep Search,http://localhost:5174/blog/detecting-supply-chain-attacks-at-scale-with-deep-search,Sourcegraph,"Thu, 26 Mar 2026 00:00:00 GMT",56
+10672,The Catalog Linked Database Diaries: On Freshness and Writes,https://docs.getdbt.com/blog/catalog-linked-databases,dbt Labs,"Thu, 26 Mar 2026 00:00:00 GMT",50
+11059,Astro 6.1,https://astro.build/blog/astro-610/,Astro,"Thu, 26 Mar 2026 00:00:00 GMT",44
+11122,Why is WebAssembly a second-class language on the web?,https://hacks.mozilla.org/2026/02/making-webassembly-a-first-class-language-on-the-web/,Mozilla Hacks,"Thu, 26 Feb 2026 16:02:36 +0000",40
+10612,Using LLMs to amplify human labeling and improve Dash search relevance,https://dropbox.tech/machine-learning/llm-human-labeling-improving-search-relevance-dropbox-dash,Dropbox,"Thu, 26 Feb 2026 09:00:00 -0800",52
+11047,Release Notes for Safari Technology Preview 242,https://webkit.org/blog/17934/release-notes-for-safari-technology-preview-242/,WebKit,"Thu, 23 Apr 2026 20:04:50 +0000",44
+11120,Announcing TypeScript Native Previews,https://devblogs.microsoft.com/typescript/announcing-typescript-native-previews/,TypeScript,"Thu, 22 May 2025 15:04:21 +0000",40
+11159,Nuxt 4.3,https://nuxt.com/blog/v4-3,Nuxt,"Thu, 22 Jan 2026 00:00:00 GMT",40
+10903,Release Notes for Safari Technology Preview 244,https://webkit.org/blog/17962/release-notes-for-safari-technology-preview-244/,WebKit,"Thu, 21 May 2026 23:00:26 +0000",47
+10819,Postman as a Local Development Environment,https://blog.postman.com/postman-as-a-local-development-environment/,Postman,"Thu, 21 May 2026 23:00:00 +0000",47
+10845,Decentralized Threat: Stealthy P2P Cryptominer Targeting Ollama Endpoints,https://www.akamai.com/blog/security-research/2026/may/stealthy-p2p-cryptominer-ollama-endpoints,Linode,"Thu, 21 May 2026 20:00:00 UTC",47
+10248,4 AI Use Cases Exposing Your Learning Platform's Data Gap,https://www.singlestore.com/blog/4-ai-use-cases-exposing-your-learning-platform-s-data-gap,SingleStore,"Thu, 21 May 2026 18:05:52 GMT",71
+10902,Announcing Web Serial Support in Firefox,https://hacks.mozilla.org/2026/05/web-serial-support-in-firefox/,Mozilla Hacks,"Thu, 21 May 2026 18:00:05 +0000",47
+10474,Announcing Agent Governance Toolkit MCP Extensions for .NET,https://devblogs.microsoft.com/dotnet/announcing-agent-governance-toolkit-mcp-extensions-for-dotnet/,.NET Blog,"Thu, 21 May 2026 17:05:00 +0000",59
+10243,"MagenticLite, MagenticBrain, Fara1.5: An agentic experience optimized for small models",https://www.microsoft.com/en-us/research/blog/magenticlite-magenticbrain-fara1-5-an-agentic-experience-optimized-for-small-models/,Microsoft Research,"Thu, 21 May 2026 17:00:00 +0000",71
+10897,Improving C# Memory Safety,https://devblogs.microsoft.com/dotnet/improving-csharp-memory-safety/,.NET Blog,"Thu, 21 May 2026 16:08:00 +0000",47
+10839,The Dagster Almanack: From Complexity to Composability,https://dagster.io/blog/the-dagster-almanack-from-complexity-to-composability,Dagster,"Thu, 21 May 2026 13:50:09 GMT",47
+10430,Vega: Zero-knowledge proofs for digital identity in the age of AI,https://www.microsoft.com/en-us/research/blog/vega-zero-knowledge-proofs-for-digital-identity-in-the-age-of-ai/,Microsoft Research,"Thu, 21 May 2026 13:48:40 +0000",59
+10590,We Tried ty for Performance. It Found Real Bugs,https://dagster.io/blog/we-tried-ty-for-performance-it-found-real-bugs,Dagster,"Thu, 21 May 2026 13:32:53 GMT",54
+10887,Node.js 24.16.0 (LTS),https://nodejs.org/en/blog/release/v24.16.0,Node.js,"Thu, 21 May 2026 13:25:43 GMT",47
+10454,Secure Identity at the Edge: Akamai Partners with Auth0,https://www.akamai.com/blog/security/2026/may/secure-identity-edge-akamai-partners-auth0,Linode,"Thu, 21 May 2026 13:00:00 UTC",59
+10803,The product analytics you already have,https://blog.sentry.io/product-analytics-you-already-have/,Sentry,"Thu, 21 May 2026 09:00:00 GMT",47
+10311,"Introducing Nova, our internal platform for coding agents",https://dropbox.tech/machine-learning/introducing-nova-our-internal-platform-for-coding-agents,Dropbox,"Thu, 21 May 2026 09:00:00 -0700",65
+10567,A Runnable Reference Architecture for Network Telemetry on InfluxDB 3,https://www.influxdata.com/blog/network-telemetry-reference-architecture/,InfluxData,"Thu, 21 May 2026 08:00:00 +0000",55
+10465,How Lens Built Lens Agents,https://www.mirantis.com/blog/how-lens-built-lens-agents,Mirantis,"Thu, 21 May 2026 00:00:00 GMT",59
+10574,How to Extend SPIFFE Beyond Kubernetes: Bring Zero Trust Identity to Your VMs,https://goteleport.com/blog/extend-spiffe-beyond-kubernetes/,Teleport,"Thu, 21 May 2026 00:00:00 GMT",55
+10794,Making It Easier Than Ever to Connect with Friends in League & VAL!,https://discord.com/blog/making-it-easier-than-ever-to-connect-with-friends-in-league-val,Discord,"Thu, 21 May 2026 00:00:00 GMT",47
+10921,"Welcoming Michael Vaz, our new Customer Success Engineer",https://resend.com/blog/welcoming-michael-vaz,Resend,"Thu, 21 May 2026 00:00:00 GMT",47
+10947,How to fix the Salesforce INVALID_SESSION_ID error,https://nango.dev/blog/fix-salesforce-invalid-session-id-error/,Nango,"Thu, 21 May 2026 00:00:00 GMT",47
+10963,Heroku March 2026 Update,https://www.heroku.com/blog/march-2026-update/,Heroku,"Thu, 19 Mar 2026 22:31:10 +0000",44
+10964,Modernizing the Command Line: Heroku CLI v11,https://www.heroku.com/blog/modernizing-the-command-line-heroku-cli-v11/,Heroku,"Thu, 19 Mar 2026 22:29:49 +0000",44
+10965,Bigger Slugs and Greater Build Timeout Flexibility,https://www.heroku.com/blog/bigger-slugs-and-greater-build-timeout-flexibility/,Heroku,"Thu, 19 Mar 2026 22:28:36 +0000",44
+10962,How Slack Rebuilt Notifications 📣,https://slack.engineering/how-slack-rebuilt-notifications/,Slack Engineering,"Thu, 19 Mar 2026 19:00:54 +0000",44
+10615,Whats New in Heroku AI: New Models and a Flexible Standard Plan,https://www.heroku.com/blog/new-models-and-flexible-standard-plan/,Heroku,"Thu, 19 Feb 2026 17:08:20 +0000",52
+11152,React Router RSC Framework Mode Preview,https://remix.run/blog/rsc-framework-mode-preview,Remix,"Thu, 18 Sep 2025 00:00:00 GMT",40
+11099,React Conf 2025 Recap,https://react.dev/blog/2025/10/16/react-conf-2025-recap,React,"Thu, 16 Oct 2025 00:00:00 GMT",40
+11157,React Router RSC Preview,https://remix.run/blog/rsc-preview,Remix,"Thu, 15 May 2025 00:00:00 GMT",40
+11145,CVEs affecting the Svelte ecosystem,https://svelte.dev/blog/cves-affecting-the-svelte-ecosystem,Svelte,"Thu, 15 Jan 2026 00:00:00 GMT",40
+11031,Exponential backoff and circuit breaker for Service Bus-triggered Azure Functions,https://devblogs.microsoft.com/azure-sdk/exponential-backoff-circuit-breaker-azure-functions/,Azure SDK,"Thu, 14 May 2026 23:04:41 +0000",44
+11004,MariaDB Community Server 10.6 Is Reaching End of Life – Here’s What to Do Next,https://mariadb.com/resources/blog/mariadb-community-server-10-6-is-reaching-end-of-life-heres-what-to-do-next/,MariaDB,"Thu, 14 May 2026 17:21:52 +0000",44
+11032,From beta to stable: Announcing the Azure SDK for Rust 🎉🦀,https://devblogs.microsoft.com/azure-sdk/from-beta-to-stable-announcing-the-azure-sdk-for-rust-ga/,Azure SDK,"Thu, 14 May 2026 15:46:19 +0000",44
+10990,“Key-Value” is Misleading. Access Patterns are Key.,https://www.scylladb.com/2026/05/14/access-patterns-are-key/,ScyllaDB,"Thu, 14 May 2026 12:48:50 +0000",44
+10620,Kubernetes v1.36: Deprecation and removal of Service ExternalIPs,https://kubernetes.io/blog/2026/05/14/kubernetes-v1-36-deprecation-and-removal-of-service-externalips/,Kubernetes,"Thu, 14 May 2026 10:35:00 -0800",52
+10528,New ways to agentically build and edit dashboards,https://blog.sentry.io/dashboard-updates/,Sentry,"Thu, 14 May 2026 09:00:00 GMT",56
+10980,Violin: An open-source video translation skill that breaks language barriers,https://www.together.ai/blog/violin-open-source-translation-skill,Together AI,"Thu, 14 May 2026 00:00:00 GMT",44
+11160,Building an MCP Server for Nuxt,https://nuxt.com/blog/building-nuxt-mcp,Nuxt,"Thu, 13 Nov 2025 00:00:00 GMT",40
+11127,Launching Interop 2025,https://hacks.mozilla.org/2025/02/interop-2025/,Mozilla Hacks,"Thu, 13 Feb 2025 16:59:13 +0000",40
+10614,From Fragmented Logs to Full-Stack Visibility with SolarWinds Papertrail,https://www.heroku.com/blog/fragmented-logs-to-full-stack-visibility-solarwinds-papertrail/,Heroku,"Thu, 12 Mar 2026 15:00:36 +0000",52
+11072,Observability and OpenTelemetry: Introducing MongoDB Atlas Log Integration,https://www.mongodb.com/company/blog/product-release-announcements/introducing-mongodb-atlas-log-integration,MongoDB,"Thu, 12 Mar 2026 14:00:00 GMT",40
+10789,CloudCannon Joins Astro as an Official CMS Partner,https://astro.build/blog/cloudcannon-official-cms-partner/,Astro,"Thu, 12 Mar 2026 00:00:00 GMT",48
+11158,Nuxt 4.4,https://nuxt.com/blog/v4-4,Nuxt,"Thu, 12 Mar 2026 00:00:00 GMT",40
+11124,Launching Interop 2026,https://hacks.mozilla.org/2026/02/launching-interop-2026/,Mozilla Hacks,"Thu, 12 Feb 2026 17:07:24 +0000",40
+10955,DataOps-Driven Governance and Analytics with dbt and StarRocks,https://www.starrocks.io/blog/dataops-driven-governance-and-analytics-with-dbt-and-starrocks,StarRocks,"Thu, 12 Feb 2026 11:50:29 GMT",46
+10613,How low-bit inference enables efficient AI,https://dropbox.tech/machine-learning/how-low-bit-inference-enables-efficient-ai,Dropbox,"Thu, 12 Feb 2026 10:00:00 -0800",52
+11169,Notification in SeaORM Pro,https://www.sea-ql.org/blog/2026-02-12-sea-orm-pro-notification/,SeaQL,"Thu, 12 Feb 2026 00:00:00 GMT",40
+10691,Introducing the JFrog Power for Kiro,https://jfrog.com/blog/introducing-the-jfrog-power-for-kiro/,JFrog,"Thu, 11 Jun 2026 22:19:02 +0000",50
+10337,GitHub availability report: May 2026,https://github.blog/news-insights/company-news/github-availability-report-may-2026/,GitHub,"Thu, 11 Jun 2026 21:30:15 +0000",62
+10270,"CCNP Security News Roundup: Free SDSI Training, New Duo Course",https://blogs.cisco.com/learning/ccnp-security-news-roundup-free-sdsi-training-new-duo-course,Cisco,"Thu, 11 Jun 2026 21:13:02 +0000",70
+10390,Introduction to vLLM and PagedAttention,https://www.runpod.io/blog/introduction-to-vllm-and-pagedattention,RunPod,"Thu, 11 Jun 2026 20:49:15 GMT",62
+10654,Our new community investments in Virginia support local jobs and expand energy affordability.,https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/virginia-community-investments/,Google AI,"Thu, 11 Jun 2026 20:00:00 +0000",50
+10220,Production-Ready Agents Need A Production-Ready Data Platform,https://www.mongodb.com/company/blog/innovation/production-ready-agents-need-production-ready-data-platform,MongoDB,"Thu, 11 Jun 2026 19:46:11 GMT",74
+10552,Provision Oracle Database@AWS resources using Terraform,https://aws.amazon.com/blogs/database/provision-oracle-databaseaws-resources-using-terraform/,AWS Database Blog,"Thu, 11 Jun 2026 19:43:18 +0000",56
+10550,Extract Data with On-demand and Batch Pipelines Dynamically,https://aws.amazon.com/blogs/machine-learning/extract-data-with-on-demand-and-batch-pipelines-dynamically/,AWS Machine Learning,"Thu, 11 Jun 2026 19:40:33 +0000",56
+10391,Runpod Just Got Native in Your AI IDE,https://www.runpod.io/blog/runpod-just-got-native-in-your-ai-ide,RunPod,"Thu, 11 Jun 2026 19:28:23 GMT",62
+10718,The Chips Got Faster. The Stack Didn't.,https://www.runpod.io/blog/the-chips-got-faster-the-stack-didnt,RunPod,"Thu, 11 Jun 2026 19:28:23 GMT",50
+10271,VCF Breakroom Chats Episode 89 – Governing the AI Private Cloud: Deep Dive into VCF 9.1 Infrastructure Placement Policies,https://blogs.vmware.com/cloud-foundation/2026/06/11/vcf-breakroom-chats-episode-89-governing-the-ai-private-cloud-deep-dive-into-vcf-9-1-infrastructure-placement-policies/,VMware,"Thu, 11 Jun 2026 18:13:36 +0000",70
+10272,VCF Breakroom Chats Episode 87 – Governing the AI Private Cloud: Deep Dive into VCF 9.1 Infrastructure Placement Policies,https://blogs.vmware.com/cloud-foundation/2026/06/11/vcf-breakroom-chats-episode-87-governing-the-ai-private-cloud-deep-dive-into-vcf-9-1-infrastructure-placement-policies/,VMware,"Thu, 11 Jun 2026 18:13:36 +0000",70
+10543,Loop engineering without verification is just automation,https://www.sonarsource.com/blog/loop-engineering-without-verification-is-just-automation/,SonarSource,"Thu, 11 Jun 2026 16:00:00 GMT",56
+10692,Why Fable 5 Still Needs a Second Loop,https://www.sonarsource.com/blog/why-fable-5-still-needs-a-second-loop/,SonarSource,"Thu, 11 Jun 2026 16:00:00 GMT",50
+10693,Claude Fable 5 built a Java module in 13 minutes,https://www.sonarsource.com/blog/claude-fable-5-built-a-java-module-in-13-minutes/,SonarSource,"Thu, 11 Jun 2026 16:00:00 GMT",50
+10641,Making secret scanning more trustworthy: Reducing false positives at scale,https://github.blog/security/making-secret-scanning-more-trustworthy-reducing-false-positives-at-scale/,GitHub,"Thu, 11 Jun 2026 16:00:00 +0000",50
+10377,How to Validate Policy-as-Code Without Breaking Builds (Even When AI Writes the Code),https://jfrog.com/blog/how-to-validate-policy-as-code/,JFrog,"Thu, 11 Jun 2026 15:55:16 +0000",62
+10235,Evaluate AI agents systematically with Agent-EvalKit,https://aws.amazon.com/blogs/machine-learning/evaluate-ai-agents-systematically-with-agent-evalkit/,AWS Machine Learning,"Thu, 11 Jun 2026 15:49:47 +0000",74
+10214,Deploying VMware Cloud Foundation Private AI Services: Navigating Supervisor Architectures With and Without NSX,https://blogs.vmware.com/cloud-foundation/2026/06/11/deploying-vmware-cloud-foundation-private-ai-services-navigating-supervisor-architectures-with-and-without-nsx/,VMware,"Thu, 11 Jun 2026 15:42:00 +0000",78
+10753,"Spot trends faster, sort smarter: Unlocking Sparklines and Custom Sort in Amazon Quick",https://aws.amazon.com/blogs/machine-learning/spot-trends-faster-sort-smarter-unlocking-sparklines-and-custom-sort-in-amazon-quick/,AWS Machine Learning,"Thu, 11 Jun 2026 15:36:31 +0000",50
+10237,Building AI shopping agent using Amazon Bedrock AgentCore Runtime and Amazon OpenSearch Service,https://aws.amazon.com/blogs/big-data/building-ai-shopping-agent-using-amazon-bedrock-agentcore-runtime-and-amazon-opensearch-service/,AWS Big Data,"Thu, 11 Jun 2026 15:27:16 +0000",74
+10551,Optimize blueprint extraction accuracy in Amazon Bedrock Data Automation,https://aws.amazon.com/blogs/machine-learning/optimize-blueprint-extraction-accuracy-in-amazon-bedrock-data-automation/,AWS Machine Learning,"Thu, 11 Jun 2026 15:11:56 +0000",56
+10673,The Encryption Control Spectrum,https://www.singlestore.com/blog/customer-managed-encryption-keys-cloud-database-cmek,SingleStore,"Thu, 11 Jun 2026 14:24:18 GMT",50
+10652,Save Big and Play Bigger: GeForce NOW Summer Sale Brings Major Membership Savings,https://blogs.nvidia.com/blog/geforce-now-thursday-summer-sale-2026/,NVIDIA,"Thu, 11 Jun 2026 13:00:17 +0000",50
+10726,Introducing Verifiable Execution in Dapr 1.18,https://www.cncf.io/blog/2026/06/11/introducing-verifiable-execution-in-dapr-1-18/,CNCF,"Thu, 11 Jun 2026 13:00:00 +0000",50
+10661,MPS 2026.1 Release Candidate Arrives,https://blog.jetbrains.com/mps/2026/06/the-mps-2026-1-rc1/,JetBrains,"Thu, 11 Jun 2026 12:07:28 +0000",50
+10364,ScyllaDB Customer Experience Spotlight: Faisal Saeed,https://www.scylladb.com/2026/06/11/cx-spotlight-faisal-saeed/,ScyllaDB,"Thu, 11 Jun 2026 12:01:56 +0000",62
+10350,Docker Hardened Images enhanced vulnerability scanning with Docker and Aikido,https://www.docker.com/blog/docker-hardened-images-enhanced-vulnerability-scanning-with-docker-and-aikido/,Docker,"Thu, 11 Jun 2026 12:00:00 +0000",62
+10510,Modern Automation with VMware Cloud Foundation Part 2: Modern Infrastructure as Code with VCF,https://blogs.vmware.com/cloud-foundation/2026/06/11/modern-automation-with-vmware-cloud-foundation-part-2-modern-infrastructure-as-code-with-vcf/,VMware,"Thu, 11 Jun 2026 11:54:00 +0000",58
+10356,Best Python AI Frameworks in 2026,https://blog.jetbrains.com/pycharm/2026/06/best-python-ai-frameworks-in-2026/,JetBrains,"Thu, 11 Jun 2026 11:28:08 +0000",62
+10514,Driving 5G-Advanced and Open RAN Excellence: SUSE Telco Cloud on AMD EPYC 9005 Series Processors,https://www.suse.com/c/driving-5g-advanced-and-open-ran-excellence-suse-telco-cloud-on-amd-epyc-9005-series-processors/,SUSE,"Thu, 11 Jun 2026 11:15:08 +0000",58
+10662,Contribute to the State of PHP Survey,https://blog.jetbrains.com/phpstorm/2026/06/state-of-php-survey-2026/,JetBrains,"Thu, 11 Jun 2026 10:38:57 +0000",50
+10645,"Catch visual regressions with Snapshots, now in beta",https://blog.sentry.io/snapshots-available-beta/,Sentry,"Thu, 11 Jun 2026 09:00:00 GMT",50
+10321,"Satellite Telemetry, ITAR, and Data Residency: Building Architecture for Speed and Control",https://www.influxdata.com/blog/satellite-telemetry-itar-architecture/,InfluxData,"Thu, 11 Jun 2026 08:00:00 +0000",64
+10274,Join the Security Summer School 2026: Prepare for the AI age,https://isovalent.com/blog/post/security-summer-school-2026/,Cilium,"Thu, 11 Jun 2026 07:27:25 GMT",70
+10403,How frontier teams are reinventing AI-native development,https://aws.amazon.com/blogs/machine-learning/how-frontier-teams-are-reinventing-ai-native-development/,AWS Machine Learning,"Thu, 11 Jun 2026 00:54:42 +0000",62
+10371,Cisco AI Defense Policy Studio: Turning Unwritten Policy into Adaptive AI Guardrails,https://blogs.cisco.com/ai/cisco-ai-defense-policy-studio-turning-unwritten-policy-into-adaptive-ai-guardrails,Cisco,"Thu, 11 Jun 2026 00:45:59 +0000",62
+10309,[TAM Blog] VMware Cloud Foundation® で実現する Kubernetes 運用【後編】,https://blogs.vmware.com/vmware-japan/2026/06/monitoring-k8s-from-vcfops-2.html,VMware,"Thu, 11 Jun 2026 00:14:12 +0000",66
+10221,"Quantum computing, agentic AI, and the next infrastructure layer in financial services",https://www.elastic.co/blog/quantum-computing-in-financial-services,Elastic,"Thu, 11 Jun 2026 00:00:00 GMT",74
+10222,Connect Your Redis index to AI agents with RedisVL MCP,https://redis.io/blog/connect-your-redis-index-to-ai-agents-with-redisvl-mcp/,Redis,"Thu, 11 Jun 2026 00:00:00 GMT",74
+10331,Supporting Europe’s work in ensuring a trustworthy AI ecosystem ,https://openai.com/index/supporting-eu-trustworthy-ai-ecosystem,OpenAI,"Thu, 11 Jun 2026 00:00:00 GMT",62
+10332,BBVA puts AI at the core of banking with OpenAI,https://openai.com/index/bbva,OpenAI,"Thu, 11 Jun 2026 00:00:00 GMT",62
+10333,OpenAI to acquire Ona,https://openai.com/index/openai-to-acquire-ona,OpenAI,"Thu, 11 Jun 2026 00:00:00 GMT",62
+10400,Token Vault with Organizations Support Is Generally Available,https://auth0.com/blog/token-vault-with-organization-support-generally-available/,Auth0,"Thu, 11 Jun 2026 00:00:00 GMT",62
+10518,Spring Cloud 2025.1.2 (aka Oakwood) Has Been Released,https://spring.io/blog/2026/06/11/spring-cloud-2025-1-2-aka-oakwood-has-been-released,Spring,"Thu, 11 Jun 2026 00:00:00 GMT",58
+10519,Spring Cloud 2025.0.3 (aka Northfields) Has Been Released,https://spring.io/blog/2026/06/11/spring-cloud-2025-0-3-aka-northfields-has-been-released,Spring,"Thu, 11 Jun 2026 00:00:00 GMT",58
+10635,How an astrophysicist uses Codex to help simulate black holes,https://openai.com/index/using-codex-to-simulate-black-holes,OpenAI,"Thu, 11 Jun 2026 00:00:00 GMT",50
+10647,From M-21-31 to M-26-14: What US government agencies need to know now,https://www.elastic.co/blog/m-26-14-memorandum,Elastic,"Thu, 11 Jun 2026 00:00:00 GMT",50
+10648,Compliance work is overdue for a new approach,https://www.elastic.co/blog/agentic-compliance-skills,Elastic,"Thu, 11 Jun 2026 00:00:00 GMT",50
+10657,Profiling in PyTorch (Part 2): From nn.Linear to a Fused MLP,https://huggingface.co/blog/torch-mlp-fusion,Hugging Face,"Thu, 11 Jun 2026 00:00:00 GMT",50
+10734,You Are in Control: Auth0 Enterprise Is Now Self-Service,https://auth0.com/blog/auth0-enterprise-self-service-plans/,Auth0,"Thu, 11 Jun 2026 00:00:00 GMT",50
+10767,"May product update: Presences API, Rust runtime, 7x faster Storage uploads, and more",https://appwrite.io/blog/post/may-product-update-presences-api-rust-runtime-7x-faster-storage-uploads-and-more,Appwrite,"Thu, 11 Jun 2026 00:00:00 GMT",50
+10772,We put Bun's Rust rewrite in production on Prisma Compute,https://www.prisma.io/blog/bun-rust-rewrite-prisma-compute,Prisma,"Thu, 11 Jun 2026 00:00:00 GMT",50
+10773,Prisma Next is 50% faster than Prisma 7 | Benchmark,https://www.prisma.io/blog/prisma-next-performance-benchmark,Prisma,"Thu, 11 Jun 2026 00:00:00 GMT",50
+10228,Why platform engineering fails to scale: Product and adoption design in practice,https://www.redhat.com/en/blog/why-platform-engineering-fails-scale-product-and-adoption-design-practice,Red Hat,"Thu, 11 Jun 2026 00:00:00 +0000",74
+10367,"Stripe Projects adds new agent integrations, more providers, and custom developer controls",https://stripe.com/blog/stripe-projects-adds-new-agents-providers-developer-controls,Stripe Engineering,"Thu, 11 Jun 2026 00:00:00 +0000",62
+10375,AI threats move fast. Your defenses should too.,https://www.redhat.com/en/blog/ai-threats-move-fast-your-defenses-should-too,Red Hat,"Thu, 11 Jun 2026 00:00:00 +0000",62
+11098,Denial of Service and Source Code Exposure in React Server Components,https://react.dev/blog/2025/12/11/denial-of-service-and-source-code-exposure-in-react-server-components,React,"Thu, 11 Dec 2025 00:00:00 GMT",40
+11181,Bazel Q1 2025 Community Update,/2025/04/10/bazel-q1-2025-community-update.html,Bazel,"Thu, 10 Apr 2025 00:00:00 +0000",40
+10292,How to Prevent Runaway Agent Costs with MLflow AI Gateway,https://mlflow.org/blog/agent-costs-mlflow-gateway/,MLflow,"Thu, 09 Apr 2026 00:00:00 GMT",68
+10563,Tired of Reviewing Traces? Meet Automatic Issue Detection for Your Agent,https://mlflow.org/blog/issue-detection/,MLflow,"Thu, 09 Apr 2026 00:00:00 GMT",56
+10787,Helm at KubeCon/CloudNativeCon SLC,https://helm.sh/blog/kubecon-slc,Helm,"Thu, 07 Nov 2024 00:00:00 GMT",48
+11046,Release Notes for Safari Technology Preview 243,https://webkit.org/blog/17953/release-notes-for-safari-technology-preview-243/,WebKit,"Thu, 07 May 2026 22:06:53 +0000",44
+10288,Least privilege AI agents: A new azd template from Curity and Microsoft,https://devblogs.microsoft.com/azure-sdk/azd-curity-least-privilege-ai-agents/,Azure SDK,"Thu, 07 May 2026 21:26:27 +0000",68
+11042,Behind the Scenes Hardening Firefox with Claude Mythos Preview,https://hacks.mozilla.org/2026/05/behind-the-scenes-hardening-firefox/,Mozilla Hacks,"Thu, 07 May 2026 16:01:21 +0000",44
+10342,AI Is Changing What Customers Need From a Database. MongoDB 8.3 Is Built for It,https://www.mongodb.com/company/blog/product-release-announcements/ai-changing-what-customers-need-from-database-mongodb-8-3-built-for-it,MongoDB,"Thu, 07 May 2026 14:33:00 GMT",62
+11015,Node.js 26.1.0 (Current),https://nodejs.org/en/blog/release/v26.1.0,Node.js,"Thu, 07 May 2026 10:09:15 GMT",44
+11049,Everyone gets faster writes: We turned off FPW's in Neon,https://neon.com/blog/turning-off-fpw-for-faster-writes,Neon,"Thu, 07 May 2026 10:00:00 GMT",44
+10709,How to Secure Third-Party Remote Access to Data Centers (Without SSH Keys),https://goteleport.com/blog/third-party-access/,Teleport,"Thu, 07 May 2026 00:00:00 GMT",50
+10777,Engineering Den: Claude Code skills and hooks for frontend teams,https://www.redpanda.com/blog/claude-code-skills-hooks-frontend,Redpanda,"Thu, 07 May 2026 00:00:00 GMT",50
+10968,How one partnership powers hundreds of millions of WP Engine searches per month,https://www.elastic.co/blog/wp-engine-partnership,Elastic,"Thu, 07 May 2026 00:00:00 GMT",44
+11054,Astro 6.3,https://astro.build/blog/astro-630/,Astro,"Thu, 07 May 2026 00:00:00 GMT",44
+11055,Starlight 0.39,https://astro.build/blog/starlight-039/,Astro,"Thu, 07 May 2026 00:00:00 GMT",44
+11155,React Router Open Governance,https://remix.run/blog/rr-governance,Remix,"Thu, 05 Jun 2025 00:00:00 GMT",40
+10268,Make your AI better at data work with dbt's agent skills,https://docs.getdbt.com/blog/dbt-agent-skills,dbt Labs,"Thu, 05 Feb 2026 00:00:00 GMT",70
+11105,React v19,https://react.dev/blog/2024/12/05/react-19,React,"Thu, 05 Dec 2024 00:00:00 GMT",40
+10432,Nemotron 3.5 Content Safety: Customizable Multimodal Safety for Global Enterprise AI,https://huggingface.co/blog/nvidia/nemotron-3-5-content-safety,Hugging Face,"Thu, 04 Jun 2026 18:57:45 GMT",59
+10883,Identity and Access Management Whitepaper,https://www.cncf.io/blog/2026/06/04/identity-and-access-management-whitepaper/,CNCF,"Thu, 04 Jun 2026 18:23:17 +0000",47
+10438,"Hardened Images Explained: Fewer CVEs, Smaller Attack Surface",https://www.docker.com/blog/what-are-hardened-images/,Docker,"Thu, 04 Jun 2026 17:02:51 +0000",59
+10607,  Isovalent Private Networks and Cisco Nexus One: BGP EVPN Integration for the Enterprise Data Center ,https://isovalent.com/blog/post/isovalent-private-networks-and-cisco-nexus-one-bgp-evpn-integration-for-the-enterprise-data-center/,Cilium,"Thu, 04 Jun 2026 16:42:52 GMT",53
+10418,"GitHub Universe is back: All together now, in the agentic era",https://github.blog/news-insights/company-news/github-universe-is-back-all-together-now-in-the-agentic-era/,GitHub,"Thu, 04 Jun 2026 16:00:00 +0000",59
+10455,NVIDIA NIM Models Are Now Governed Assets in Your Supply Chain,https://jfrog.com/blog/nvidia-nim-models-are-now-governed-assets-in-your-supply-chain/,JFrog,"Thu, 04 Jun 2026 15:55:50 +0000",59
+10442,Generating Client SDKs and AI-Ready CLIs with Postman,https://blog.postman.com/generating-client-sdks-and-ai-ready-clis-with-postman/,Postman,"Thu, 04 Jun 2026 15:00:53 +0000",59
+10881,Cyber Resilience Act (CRA): How SUSE Provides Innovation and Trust in the Secure Software Era,https://www.suse.com/c/cyber-resilience-act-compliance-suse/,SUSE,"Thu, 04 Jun 2026 13:56:36 +0000",47
+10565,VoidZero is joining Cloudflare,https://blog.cloudflare.com/voidzero-joins-cloudflare/,Cloudflare,"Thu, 04 Jun 2026 12:59:00 GMT",55
+10843,Putting CLIMATE into Practice: Building an Inventory Management Plan,https://www.akamai.com/blog/sustainability/2026/jun/building-decision-ready-climate-inventory-management-plan,Linode,"Thu, 04 Jun 2026 12:00:00 UTC",47
+10864,Migrating from MongoDB 6.0 to 8.0: How Percona ClusterSync Handles Cross-Version Replication,https://www.percona.com/blog/migrating-from-mongodb-6-0-to-8-0-how-percona-clustersync-handles-cross-version-replication/,Percona,"Thu, 04 Jun 2026 11:44:04 +0000",47
+10884,Securing CI/CD for an open source project: Controlling who runs what,https://www.cncf.io/blog/2026/06/04/securing-ci-cd-for-an-open-source-project-controlling-who-runs-what/,CNCF,"Thu, 04 Jun 2026 11:00:00 +0000",47
+10598,The Hi-Tech Data Convergence Migration Playbook: Field Examples and How to Start,https://www.singlestore.com/blog/hitech-data-convergence-migration-playbook,SingleStore,"Thu, 04 Jun 2026 10:09:41 GMT",53
+10828,Anomaly Detection and Forecasting That Learns From Every Write in InfluxDB,https://www.influxdata.com/blog/river-plugins-influxdb-3/,InfluxData,"Thu, 04 Jun 2026 08:00:00 +0000",47
+10476,Node-gyp Supply Chain Compromise: A Self-Propagating npm Worm That Hides in binding.gyp,https://snyk.io/blog/node-gyp-supply-chain-compromise-self-propagating-npm-worm-binding-gyp/,Snyk,"Thu, 04 Jun 2026 04:00:00 GMT",59
+10304,So You Have an AI Security Budget. Now what?,https://snyk.io/blog/ai-security-budget/,Snyk,"Thu, 04 Jun 2026 00:00:00 GMT",67
+10305,Type Level Security: The future of secure AI code generation?,https://snyk.io/blog/type-level-security/,Snyk,"Thu, 04 Jun 2026 00:00:00 GMT",67
+10409,"How to Make Trading Infrastructure Audit-Ready Across SSH, Kubernetes, Databases, and RDP",https://goteleport.com/blog/audit-ready-trading-infrastructure/,Teleport,"Thu, 04 Jun 2026 00:00:00 GMT",61
+10433,Designing the hf CLI as an agent-optimized way to work with the Hub,https://huggingface.co/blog/hf-cli-for-agents,Hugging Face,"Thu, 04 Jun 2026 00:00:00 GMT",59
+10793,"Discord Patch Notes: June 4, 2026",https://discord.com/blog/discord-patch-notes-june-4-2026,Discord,"Thu, 04 Jun 2026 00:00:00 GMT",47
+10899,How to Sign Up and Log In with Passkeys on iOS Using Auth0's Native Login,https://auth0.com/blog/sign-up-log-in-passkeys-ios-using-auth0-native-login/,Auth0,"Thu, 04 Jun 2026 00:00:00 GMT",47
+10911,How to build a 30M RPS CDN in 30 days with Rust and WASM,https://blog.railway.com/p/railway-cdn,Railway,"Thu, 04 Jun 2026 00:00:00 GMT",47
+10917,"Welcoming Kelsey Mills, our new Operations Generalist",https://resend.com/blog/welcoming-kelsey-mills,Resend,"Thu, 04 Jun 2026 00:00:00 GMT",47
+10934,Astro Mart: Summer 2026 Collection,https://astro.build/blog/astro-mart-ss26/,Astro,"Thu, 04 Jun 2026 00:00:00 GMT",47
+10254,Use Your Mac for AI Agents: Self-Host Gemma 4 12 B with Pulumi and Tailscale,https://www.pulumi.com/blog/self-host-gemma4-llama-cpp-k8s-tailscale-pulumi/,Pulumi,"Thu, 04 Jun 2026 00:00:00 +0000",71
+10448,The future of agentic commerce is here,https://stripe.events/acnext_seattle?utm_campaign=TD0976N7Lv4IS9ymCxV2jTAHH,Stripe Engineering,"Thu, 04 Jun 2026 00:00:00 +0000",59
+10449,Rethinking risk in the age of AI,https://stripe.events/stripeforumseattle1?utm_campaign=T5QX6Eo2zn5AP8iIGrUCWB7FFhttps%3A%2F%2Fstripe.events%2Facnext_seattle%3Futm_campaign%3DTD0976N7Lv4IS9ymCxV2jTAHH,Stripe Engineering,"Thu, 04 Jun 2026 00:00:00 +0000",59
+10573,ISTIO-SECURITY-2026-004,https://istio.io/latest/news/security/istio-security-2026-004/,Istio,"Thu, 04 Jun 2026 00:00:00 +0000",55
+10840,New ways to turn global demand into revenue,https://stripe.com/blog/new-ways-to-turn-global-demand-into-revenue,Stripe Engineering,"Thu, 04 Jun 2026 00:00:00 +0000",47
+10854,Announcing Istio 1.30.1,https://istio.io/latest/news/releases/1.30.x/announcing-1.30.1/,Istio,"Thu, 04 Jun 2026 00:00:00 +0000",47
+10855,Announcing Istio 1.29.4,https://istio.io/latest/news/releases/1.29.x/announcing-1.29.4/,Istio,"Thu, 04 Jun 2026 00:00:00 +0000",47
+10856,Announcing Istio 1.28.8,https://istio.io/latest/news/releases/1.28.x/announcing-1.28.8/,Istio,"Thu, 04 Jun 2026 00:00:00 +0000",47
+10876,Build an EKS Environment Factory with Pulumi and vCluster,https://www.pulumi.com/blog/eks-vcluster-ephemeral-environments-with-pulumi/,Pulumi,"Thu, 04 Jun 2026 00:00:00 +0000",47
+10956,"Improving storage efficiency in Magic Pocket, our immutable blob store",https://dropbox.tech/infrastructure/improving-storage-efficiency-in-magic-pocket-our-immutable-blob-store,Dropbox,"Thu, 02 Apr 2026 10:00:00 -0700",44
+11146,What’s new in Svelte: January 2026,https://svelte.dev/blog/whats-new-in-svelte-january-2026,Svelte,"Thu, 01 Jan 2026 00:00:00 GMT",40
+10935,What's new in Astro - May 2026,https://astro.build/blog/whats-new-may-2026/,Astro,"Sun, 31 May 2026 00:00:00 GMT",47
+11168,SeaORM now supports Arrow & Parquet,https://www.sea-ql.org/blog/2026-02-22-sea-orm-arrow/,SeaQL,"Sun, 22 Feb 2026 00:00:00 GMT",40
+11086,Helm Turns 10,https://helm.sh/blog/helm-turns-ten,Helm,"Sun, 19 Oct 2025 00:00:00 GMT",40
+10328,Introducing the OpenAI Partner Network,https://openai.com/index/introducing-openai-partner-network,OpenAI,"Sun, 14 Jun 2026 17:00:00 GMT",62
+10276,When a Government Pulls an AI Model: What the Fable 5 and Mythos 5 Suspension Means for Security Teams,https://snyk.io/blog/fable-mythos-suspension-security-takeaways/,Snyk,"Sun, 14 Jun 2026 13:00:00 GMT",70
+10386,The New AI Computing Stack: A Guide for Tech Leaders to Navigate Shifting Power Dynamics,https://www.suse.com/c/the-new-ai-computing-stack-a-guide-for-tech-leaders-to-navigate-shifting-power-dynamics/,SUSE,"Sun, 14 Jun 2026 02:15:25 +0000",62
+10953,ClickHouse meets SeaORM: Arrow-powered data pipeline,https://www.sea-ql.org/blog/2026-03-08-sea-clickhouse/,SeaQL,"Sun, 08 Mar 2026 00:00:00 GMT",46
+10347,NVIDIA and Doosan Group Collaborate to Advance Physical AI and AI Factory Infrastructure,https://blogs.nvidia.com/blog/nvidia-and-doosan-group-physical-ai/,NVIDIA,"Sun, 07 Jun 2026 23:00:36 +0000",62
+10805,"NVIDIA, KRAFTON, NC and Reigning ‘League of Legends’ Champions T1 Celebrate RTX Spark at Korea’s PC Bangs",https://blogs.nvidia.com/blog/krafton-nc-t1-korea-gaming-pc-bang-rtx-spark/,NVIDIA,"Sun, 07 Jun 2026 07:00:15 +0000",47
+10422,AI context windows: Why context quality beats context size,https://redis.io/blog/quality-context-ai-agents/,Redis,"Sun, 07 Jun 2026 00:00:00 GMT",59
+10945,How to build a Notion API integration with Nango and Claude,https://nango.dev/blog/how-to-build-a-notion-api-integration-using-nango-and-claude/,Nango,"Sun, 07 Jun 2026 00:00:00 GMT",47
+11143,What’s new in Svelte: March 2026,https://svelte.dev/blog/whats-new-in-svelte-march-2026,Svelte,"Sun, 01 Mar 2026 00:00:00 GMT",40
+11144,What’s new in Svelte: February 2026,https://svelte.dev/blog/whats-new-in-svelte-february-2026,Svelte,"Sun, 01 Feb 2026 00:00:00 GMT",40
+11166,Tutorial: let's make a resumable Pi Spigot with SQLite,https://www.sea-ql.org/blog/2026-02-28-sea-orm-sync/,SeaQL,"Sat, 28 Feb 2026 00:00:00 GMT",40
+11162,Nuxt 4.2,https://nuxt.com/blog/v4-2,Nuxt,"Sat, 25 Oct 2025 00:00:00 GMT",40
+10867,Why Modern Finance Runs on Open Source,https://www.percona.com/blog/why-modern-finance-runs-on-open-source/,Percona,"Sat, 23 May 2026 10:59:30 +0000",47
+10714,Layering eBPF and OpenTelemetry for Full Observability,https://www.groundcover.com/blog/why-you-should-be-layering-ebpf-with-opentelemetry,Groundcover,"Sat, 13 Jun 2026 17:42:02 GMT",50
+10715,Enhanced Tracing Experience with Waterfall View,https://www.groundcover.com/blog/waterfall-view,Groundcover,"Sat, 13 Jun 2026 17:41:45 GMT",50
+10388,The AI Tidal Wave Breaking Traditional Observability,https://www.groundcover.com/blog/the-ai-tidal-wave-your-observability-stack-wasnt-built-for,Groundcover,"Sat, 13 Jun 2026 17:41:31 GMT",62
+10522,groundcover Synthetic Performance Monitoring: Know Before Your Customers Do,https://www.groundcover.com/blog/synthetic-performance-monitoring,Groundcover,"Sat, 13 Jun 2026 17:41:12 GMT",57
+10716,Session Replay for RUM: Debug User Sessions Faster,https://www.groundcover.com/blog/session-replay-groundcover-rum,Groundcover,"Sat, 13 Jun 2026 17:40:55 GMT",50
+10284,Prometheus vs. DataDog: Detailed comparison [2026],https://www.groundcover.com/blog/prometheus-vs-datadog,Groundcover,"Sat, 13 Jun 2026 17:40:26 GMT",68
+10515,Prometheus vs Grafana on Monitoring Kubernetes,https://www.groundcover.com/blog/prometheus-grafana-kubernetes,Groundcover,"Sat, 13 Jun 2026 17:40:08 GMT",58
+10717,OpenTelemetry vs. Prometheus: Key Differences & Use Cases,https://www.groundcover.com/blog/opentelemetry-vs-prometheus,Groundcover,"Sat, 13 Jun 2026 17:39:56 GMT",50
+10545,Top 8 Observability Tools for 2026: Go from Data to Action,https://www.groundcover.com/blog/observability-tools,Groundcover,"Sat, 13 Jun 2026 17:39:28 GMT",56
+10523,Node.js Performance Monitoring | Your APM is Bluffing,https://www.groundcover.com/blog/nodejs-monitoring,Groundcover,"Sat, 13 Jun 2026 17:39:12 GMT",57
+11014,Axios to WHATWG Fetch,https://nodejs.org/en/blog/migrations/axios-to-fetch,Node.js,"Sat, 09 May 2026 00:00:00 GMT",44
+10804,Redis vs Memorystore: key differences in 2026,https://redis.io/blog/redis-vs-memorystore/,Redis,"Sat, 06 Jun 2026 00:00:00 GMT",47
+11149,What’s new in Svelte: November 2025,https://svelte.dev/blog/whats-new-in-svelte-november-2025,Svelte,"Sat, 01 Nov 2025 00:00:00 GMT",40
+10785,Helm @ KubeCon + CloudNativeCon EU '25,https://helm.sh/blog/helm-at-kubecon-eu-25,Helm,"Mon, 31 Mar 2025 00:00:00 GMT",48
+11165,Nuxt 3.18,https://nuxt.com/blog/v3-18,Nuxt,"Mon, 28 Jul 2025 00:00:00 GMT",40
+10799,GitHub for Beginners: Getting started with Git and GitHub in VS Code,https://github.blog/developer-skills/github/github-for-beginners-getting-started-with-git-and-github-in-vs-code/,GitHub,"Mon, 25 May 2026 16:00:00 +0000",47
+10866,Running TidesDB as a MySQL 9.7 storage engine,https://www.percona.com/blog/running-tidesdb-as-a-mysql-9-7-storage-engine/,Percona,"Mon, 25 May 2026 10:51:55 +0000",47
+10604,Migrate from Crunchy Data PostgreSQL Operator to Percona PostgreSQL Operator: Standby Cluster Method,https://www.percona.com/blog/migrate-from-crunchy-data-to-percona-postgresql-operator-standby-cluster/,Percona,"Mon, 25 May 2026 07:49:01 +0000",53
+10264,Composio vs Nango: a developer's comparison for production AI agent integrations (2026),https://nango.dev/blog/composio-vs-nango/,Nango,"Mon, 25 May 2026 00:00:00 GMT",71
+10496,Route Claude Code Through MLflow AI Gateway,https://mlflow.org/blog/gateway-claude-code/,MLflow,"Mon, 25 May 2026 00:00:00 GMT",59
+10468,Best AI Infrastructure Tools in 2026,https://www.pulumi.com/blog/ai-infrastructure-tools/,Pulumi,"Mon, 25 May 2026 00:00:00 +0000",59
+11025,Announcing TypeScript 6.0,https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/,TypeScript,"Mon, 23 Mar 2026 16:34:10 +0000",44
+10704,Why Zalando Built Their Internal Developer Platform‍  | Humanitec,https://humanitec.com/blog/why-zalando-builds-an-own-developer-platform,Humanitec,"Mon, 23 Mar 2026 08:09:27 GMT",50
+11005,Humanitec vs Port: how can they work together  | Humanitec,https://humanitec.com/blog/humanitec-vs-port-how-can-they-work-together,Humanitec,"Mon, 23 Mar 2026 08:09:17 GMT",44
+11006,Simplify change promotion with our new cloning UI  | Humanitec,https://humanitec.com/blog/simplify-change-promotion-with-our-new-cloning-ui,Humanitec,"Mon, 23 Mar 2026 08:09:07 GMT",44
+11007,Humanitec vs. Backstage: friends or foes?  | Humanitec,https://humanitec.com/blog/humanitec-vs-backstage-friends-or-foes,Humanitec,"Mon, 23 Mar 2026 08:09:01 GMT",44
+11008,Feature Announcement: New Service User UI  | Humanitec,https://humanitec.com/blog/feature-announcement-new-service-user-ui,Humanitec,"Mon, 23 Mar 2026 08:08:54 GMT",44
+11163,Nuxt UI v4,https://nuxt.com/blog/nuxt-ui-v4,Nuxt,"Mon, 22 Sep 2025 00:00:00 GMT",40
+11151,Remix Jam 2025 Recap,https://remix.run/blog/remix-jam-2025-recap,Remix,"Mon, 20 Oct 2025 00:00:00 GMT",40
+10676,Databricks Cross-Workspace Orchestration with Dagster,https://dagster.io/blog/how-to-orchestrate-across-multiple-databricks-workspaces-without-losing-your-mind,Dagster,"Mon, 20 Apr 2026 19:45:25 GMT",50
+10285,Navigating the Agentic AI Guardrails: Why Open Source is the Key to AI in Regulated Industries,https://www.linuxfoundation.org/blog/navigating-the-agentic-ai-guardrails-why-open-source-is-the-key-to-ai-in-regulated-industries,Linux Foundation,"Mon, 20 Apr 2026 17:39:33 GMT",68
+10624,ISTIO-SECURITY-2026-003,https://istio.io/latest/news/security/istio-security-2026-003/,Istio,"Mon, 20 Apr 2026 00:00:00 +0000",52
+10783,Elastic: Distributed by design,https://www.elastic.co/blog/culture-elastic-distributed-by-design,Elastic,"Mon, 20 Apr 2020 00:00:00 GMT",48
+10461,MariaDB Community Server Q2 2026 maintenance releases,https://mariadb.com/resources/blog/mariadb-community-server-q2-2026-maintenance-releases/,MariaDB,"Mon, 18 May 2026 21:10:41 +0000",59
+10898,NuGet Package Pruning: Cleaner Dependencies and Actionable Vulnerability Reports,https://devblogs.microsoft.com/dotnet/nuget-package-pruning-in-dotnet-10/,.NET Blog,"Mon, 18 May 2026 17:00:00 +0000",47
+10420,"Better Experiments with LLM Evals — A funnel, not a fork",https://engineering.atspotify.com/2026/5/better-experiments-with-llm-evals-a-funnel-not-a-fork/,Spotify Engineering,"Mon, 18 May 2026 13:27:23 +0000",59
+10261,Real-time data platforms explained: components & benefits,https://www.tinybird.co/blog/real-time-data-platforms,Tinybird,"Mon, 18 May 2026 00:00:00 GMT",71
+10410,Event-driven architecture best practices for databases and files,https://www.tinybird.co/blog/event-driven-architecture-best-practices-for-databases-and-files,Tinybird,"Mon, 18 May 2026 00:00:00 GMT",61
+10411,Real-time streaming data architectures: how to build & scale,https://www.tinybird.co/blog/real-time-streaming-data-architectures-that-scale,Tinybird,"Mon, 18 May 2026 00:00:00 GMT",61
+10611,"When to use columnar databases over Postgres, MySQL, or MongoDB",https://www.tinybird.co/blog/when-to-use-columnar-database,Tinybird,"Mon, 18 May 2026 00:00:00 GMT",53
+10795,Every Voice and Video Call on Discord Is Now End-to-End Encrypted,https://discord.com/blog/every-voice-and-video-call-on-discord-is-now-end-to-end-encrypted,Discord,"Mon, 18 May 2026 00:00:00 GMT",47
+10931,Open-source Google Analytics alternative? Set it up in 3 minutes,https://www.tinybird.co/blog/google-analytics-alternative-in-3-minutes,Tinybird,"Mon, 18 May 2026 00:00:00 GMT",47
+10932,Tinybird: A ksqlDB alternative for stateful stream processing,https://www.tinybird.co/blog/ksqldb-alternative,Tinybird,"Mon, 18 May 2026 00:00:00 GMT",47
+10858,Announcing Istio 1.30.0,https://istio.io/latest/news/releases/1.30.x/announcing-1.30/,Istio,"Mon, 18 May 2026 00:00:00 +0000",47
+10859,Announcing Istio 1.29.3,https://istio.io/latest/news/releases/1.29.x/announcing-1.29.3/,Istio,"Mon, 18 May 2026 00:00:00 +0000",47
+10860,Announcing Istio 1.28.7,https://istio.io/latest/news/releases/1.28.x/announcing-1.28.7/,Istio,"Mon, 18 May 2026 00:00:00 +0000",47
+10861,Istio 1.30.0 Change Notes,https://istio.io/latest/news/releases/1.30.x/announcing-1.30/change-notes/,Istio,"Mon, 18 May 2026 00:00:00 +0000",47
+11085,Helm 4 Released,https://helm.sh/blog/helm-4-released,Helm,"Mon, 17 Nov 2025 00:00:00 GMT",40
+11069,StarRocks Monitor & Alert Guide_Part 1: Resource Saturation,https://www.starrocks.io/blog/starrocks-monitor-alert-guide_part-1-resource-saturation,StarRocks,"Mon, 16 Mar 2026 15:30:00 GMT",44
+10764,Introducing neon.ts: infrastructure as code for your Neon projects,https://neon.com/blog/introducing-neon-ts,Neon,"Mon, 15 Jun 2026 12:00:00 GMT",50
+10697,Group Replication VS Percona XtraDB Cluster: The True Cost of Consistency,https://www.percona.com/blog/group-replication-vs-percona-xtradb-cluster-the-true-cost-of-consistency/,Percona,"Mon, 15 Jun 2026 06:58:17 +0000",50
+10380,The Failover Brownout: Rethinking High Availability in MySQL Group Replication,https://www.percona.com/blog/the-failover-brownout-rethinking-high-availability-in-mysql-group-replication/,Percona,"Mon, 15 Jun 2026 06:57:24 +0000",62
+10696,Spotlight on SIG Storage,https://kubernetes.io/blog/2026/06/15/sig-storage-spotlight-2026/,Kubernetes,"Mon, 15 Jun 2026 00:00:00 +0000",50
+10951,How to choose a vector database,https://www.elastic.co/blog/how-to-choose-a-vector-database,Elastic,"Mon, 15 Jul 2024 00:00:00 GMT",46
+10527,Managing context in long-run agentic applications,https://slack.engineering/managing-context-in-long-run-agentic-applications/,Slack Engineering,"Mon, 13 Apr 2026 17:17:16 +0000",56
+11170,SeaORM 2.0 Migration Guide,https://www.sea-ql.org/blog/2026-01-12-sea-orm-2.0/,SeaQL,"Mon, 12 Jan 2026 00:00:00 GMT",40
+10279,SocialReasoning-Bench: Measuring whether AI agents act in users’ best interests,https://www.microsoft.com/en-us/research/blog/socialreasoning-bench-measuring-whether-ai-agents-act-in-users-best-interests/,Microsoft Research,"Mon, 11 May 2026 17:19:28 +0000",68
+11045,WebKit Features for Safari 26.5,https://webkit.org/blog/17938/webkit-features-for-safari-26-5/,WebKit,"Mon, 11 May 2026 17:00:05 +0000",44
+10529,Fighting Tool Sprawl: The Case for AI Tool Registries,https://www.mongodb.com/company/blog/technical/fighting-tool-sprawl-case-for-ai-tool-registries,MongoDB,"Mon, 11 May 2026 14:35:00 GMT",56
+10967,From vibe code to production-ready: observability for Next.js and Supabase apps,https://blog.sentry.io/nextjs-supabase-observability/,Sentry,"Mon, 11 May 2026 09:00:00 GMT",44
+10708,Multi-Site Data Center Audit and Compliance Best Practices,https://goteleport.com/blog/data-center-compliance/,Teleport,"Mon, 11 May 2026 00:00:00 GMT",50
+10960,Nitro Now Comes with Xbox Game Pass and New Benefits. Welcome to Nitro Rewards.,https://discord.com/blog/nitro-rewards,Discord,"Mon, 11 May 2026 00:00:00 GMT",44
+10982,Serving DeepSeek-V4: why million-token context is an inference systems problem,https://www.together.ai/blog/serving-deepseek-v4-why-million-token-context-is-an-inference-systems-problem,Together AI,"Mon, 11 May 2026 00:00:00 GMT",44
+10995,Five vertical SaaS insights from Sessions 2026,https://stripe.com/blog/vertical-saas-insights-sessions-2026,Stripe Engineering,"Mon, 11 May 2026 00:00:00 +0000",44
+11089,"What Is eBPF? Use Cases, Benefits, and Key Differences",https://isovalent.com/blog/post/what-is-ebpf/,Cilium,"Mon, 09 Feb 2026 10:06:00 GMT",40
+11182,Bazel 8.0 LTS,/2024/12/09/bazel-8-release.html,Bazel,"Mon, 09 Dec 2024 00:00:00 +0000",40
+10739,Release Notes for Safari Technology Preview 245,https://webkit.org/blog/17970/release-notes-for-safari-technology-preview-245/,WebKit,"Mon, 08 Jun 2026 22:19:58 +0000",50
+10636,"AWS Weekly Roundup: BYOM for Amazon RDS for SQL Server, AWS IoT Device SDK for Swift, and more (June 8, 2026)",https://aws.amazon.com/blogs/aws/aws-weekly-roundup-byom-for-amazon-rds-for-sql-server-aws-iot-device-sdk-for-swift-and-more-june-8-2026/,AWS,"Mon, 08 Jun 2026 21:27:12 +0000",50
+10757,Announcing Amazon RDS for Db2 12.1 with additional community edition,https://aws.amazon.com/blogs/database/announcing-amazon-rds-for-db2-12-1-with-additional-community-edition/,AWS Database Blog,"Mon, 08 Jun 2026 20:22:23 +0000",50
+10404,Automate Oracle PL/SQL to PostgreSQL migration with Amazon Bedrock and Strands Agents,https://aws.amazon.com/blogs/database/automate-oracle-pl-sql-to-postgresql-migration-with-amazon-bedrock-and-strands-agents/,AWS Database Blog,"Mon, 08 Jun 2026 20:11:48 +0000",62
+10758,Building Python applications with SQLAlchemy and Aurora DSQL,https://aws.amazon.com/blogs/database/building-python-applications-with-sqlalchemy-and-aurora-dsql/,AWS Database Blog,"Mon, 08 Jun 2026 20:10:39 +0000",50
+10554,Oracle Database@AWS decoded: Determining the right fit for your Oracle workloads,https://aws.amazon.com/blogs/database/oracle-databaseaws-decoded-determining-the-right-fit-for-your-oracle-workloads/,AWS Database Blog,"Mon, 08 Jun 2026 20:09:36 +0000",56
+10267,5 Software Supply Chain Security Best Practices for Development Teams,https://www.docker.com/blog/software-supply-chain-security-best-practices/,Docker,"Mon, 08 Jun 2026 19:54:40 +0000",70
+10740,Web Technology Sessions at WWDC26,https://webkit.org/blog/17974/web-technology-sessions-at-wwdc26/,WebKit,"Mon, 08 Jun 2026 19:38:28 +0000",50
+10741,News from WWDC26: WebKit in Safari 27 beta,https://webkit.org/blog/17967/news-from-wwdc26-webkit-in-safari-27-beta/,WebKit,"Mon, 08 Jun 2026 19:00:34 +0000",50
+10763,Unlock cost savings with incremental snapshot billing for Amazon Redshift Serverless and Amazon Redshift RG,https://aws.amazon.com/blogs/big-data/unlock-cost-savings-with-incremental-snapshot-billing-for-amazon-redshift-serverless-and-amazon-redshift-rg/,AWS Big Data,"Mon, 08 Jun 2026 17:24:53 +0000",50
+10732,.NET at Microsoft Build 2026: Must watch sessions,https://devblogs.microsoft.com/dotnet/dotnet-at-microsoft-build-2026/,.NET Blog,"Mon, 08 Jun 2026 17:15:00 +0000",50
+10675,How to Orchestrate dbt with Dagster,https://dagster.io/blog/orchestrating-dbt-with-dagster,Dagster,"Mon, 08 Jun 2026 17:04:46 GMT",50
+10643,GitHub for Beginners: Answers to some common questions,https://github.blog/developer-skills/github/github-for-beginners-answers-to-some-common-questions/,GitHub,"Mon, 08 Jun 2026 16:00:00 +0000",50
+10354,How Postman Agent Mode hacks for me,https://blog.postman.com/how-postman-agent-mode-hacks-for-me/,Postman,"Mon, 08 Jun 2026 15:00:27 +0000",62
+10500,Turning Cloudflare’s threat indicators into real-time WAF rules,https://blog.cloudflare.com/realtime-threat-intel-waf-rules/,Cloudflare,"Mon, 08 Jun 2026 13:00:00 GMT",58
+10209,Breaking free of a single datacenter: Practical geo-distributed AI operations with the k0smos platforms ,https://www.cncf.io/blog/2026/06/08/breaking-free-of-a-single-datacenter-practical-geo-distributed-ai-operations-with-the-k0smos-platforms/,CNCF,"Mon, 08 Jun 2026 11:00:00 +0000",82
+10525,Benchmarking KubeVirt performance with virtbench,https://www.cncf.io/blog/2026/06/08/benchmarking-kubevirt-performance-with-virtbench/,CNCF,"Mon, 08 Jun 2026 11:00:00 +0000",57
+10341,Works on my machine: how we use AI to reproduce reported bugs,https://blog.sentry.io/ai-bug-reproduction/,Sentry,"Mon, 08 Jun 2026 09:00:00 GMT",62
+10689,Your Origin Server Might Be Your Most Expensive Decision,https://www.akamai.com/blog/cloud/2026/jun/origin-server-most-expensive-decision,Linode,"Mon, 08 Jun 2026 07:00:00 UTC",50
+10345,How the UK Is Turning Sovereign AI Ambition Into Action With NVIDIA Technologies,https://blogs.nvidia.com/blog/uk-sovereign-ai-advancements/,NVIDIA,"Mon, 08 Jun 2026 06:00:57 +0000",62
+10346,"NVIDIA and LG Group Build an AI Factory to Advance Physical AI, Mobility and AI Infrastructure",https://blogs.nvidia.com/blog/nvidia-and-lg-group-ai-factory/,NVIDIA,"Mon, 08 Jun 2026 03:00:50 +0000",62
+10320,Redis Data Integration in Redis Cloud is now GA in AWS,https://redis.io/blog/redis-data-integration-in-redis-cloud-is-now-ga-in-aws/,Redis,"Mon, 08 Jun 2026 00:00:00 GMT",64
+10348,The Open Source Community is backing OpenEnv for Agentic RL,https://huggingface.co/blog/openenv-agentic-rl,Hugging Face,"Mon, 08 Jun 2026 00:00:00 GMT",62
+10557,Best database for real time analytics in 2026 and how to choose,https://www.tinybird.co/blog/best-database-for-real-time-analytics,Tinybird,"Mon, 08 Jun 2026 00:00:00 GMT",56
+10639,Introducing: You Bar,https://discord.com/blog/you-bar,Discord,"Mon, 08 Jun 2026 00:00:00 GMT",50
+10775,Launching Prisma Compute in Public Beta,https://www.prisma.io/blog/launching-prisma-compute-public-beta,Prisma,"Mon, 08 Jun 2026 00:00:00 GMT",50
+10779,How Nango runs untrusted customer code at scale,https://nango.dev/blog/how-nango-runs-untrusted-customer-code-at-scale/,Nango,"Mon, 08 Jun 2026 00:00:00 GMT",50
+11150,Open Sourcing the Remix Store,https://remix.run/blog/oss-remix-store,Remix,"Mon, 08 Dec 2025 00:00:00 GMT",40
+11178,BazelCon 2025 Recap: Recordings and Birds of a Feather Session Notes,/2025/12/08/bazelcon-recap.html,Bazel,"Mon, 08 Dec 2025 00:00:00 +0000",40
+11190,Release 0.5.0,/news/2018/02/05/release-0.5.0/,Apache Livy,"Mon, 05 Feb 2018 06:00:00 -0600",40
+10324,"Lessons on UX, security, and scale when building an enterprise-grade Slack agent",http://localhost:5174/blog/deep-search-slack-agent-lessons,Sourcegraph,"Mon, 04 May 2026 00:00:00 GMT",64
+10984,Foundational research powering efficient inference at scale,https://www.together.ai/blog/foundational-research-powering-efficient-inference-at-scale,Together AI,"Mon, 04 May 2026 00:00:00 GMT",44
+10595,Digital twins that learn: connected asset intelligence with Neo4j and Databricks,https://neo4j.com/blog/graph-database/digital-twins-that-learn-connected-asset-intelligence-with-neo4j-and-databricks/,Neo4j,"Mon, 01 Jun 2026 22:00:47 +0000",53
+10313,Building retail assistants customers can trust with Databricks and Neo4j,https://neo4j.com/blog/graph-database/building-retail-assistants-customers-can-trust-with-databricks-and-neo4j/,Neo4j,"Mon, 01 Jun 2026 21:59:39 +0000",65
+10596,Fraud rings hide in the connections: Graph-Enriched Detection for Databricks Genie with Neo4j,https://neo4j.com/blog/graph-database/fraud-rings-hide-in-the-connections-graph-enriched-detection-for-databricks-genie-with-neo4j/,Neo4j,"Mon, 01 Jun 2026 21:59:08 +0000",53
+10446,Supply chains don’t fail at the node. They fail at the connection.,https://neo4j.com/blog/graph-database/supply-chains-dont-fail-at-the-node-they-fail-at-the-connection/,Neo4j,"Mon, 01 Jun 2026 21:57:30 +0000",59
+10415,"Get started with OpenAI GPT-5.5, GPT-5.4 models, and Codex on Amazon Bedrock",https://aws.amazon.com/blogs/aws/get-started-with-openai-gpt-5-5-gpt-5-4-models-and-codex-on-amazon-bedrock/,AWS,"Mon, 01 Jun 2026 21:33:28 +0000",59
+10797,How we reduced core unit boot time from hours to minutes,https://blog.cloudflare.com/optimizing-core-unit-boot-time/,Cloudflare,"Mon, 01 Jun 2026 16:53:39 GMT",47
+10460,Now available: SonarQube plugin for GitHub Copilot CLI,https://www.sonarsource.com/blog/now-available-sonarqube-plugin-for-github-copilot-cli/,SonarSource,"Mon, 01 Jun 2026 16:00:00 GMT",59
+10807,How we used Gemini to build Google I/O 2026,https://blog.google/innovation-and-ai/technology/ai/io-2026-google-ai/,Google AI,"Mon, 01 Jun 2026 16:00:00 +0000",47
+10826,"Introducing Document Intelligence: From documents to a knowledge graph, right inside Aura",https://neo4j.com/blog/genai/introducing-document-intelligence-from-documents-to-a-knowledge-graph-right-inside-aura/,Neo4j,"Mon, 01 Jun 2026 16:00:00 +0000",47
+10835,What Happens When Something Goes Wrong,https://www.singlestore.com/blog/cloud-database-disaster-recovery-rpo-rto,SingleStore,"Mon, 01 Jun 2026 14:55:21 GMT",47
+10791,"AWS Weekly Roundup: Claude Opus 4.8 on AWS, Aurora MySQL with Kiro Powers, and more (June 1, 2026)",https://aws.amazon.com/blogs/aws/aws-weekly-roundup-claude-opus-4-8-on-aws-aurora-mysql-with-kiro-powers-and-more-june-1-2026/,AWS,"Mon, 01 Jun 2026 14:25:33 +0000",47
+10599,How Brooklyn Data Uses Compass for Self-Service Analytics in Slack,https://dagster.io/blog/how-dagster-compass-powers-brooklyn-datas-self-service-analytics,Dagster,"Mon, 01 Jun 2026 14:06:54 GMT",53
+10886,Node.js 26.3.0 (Current),https://nodejs.org/en/blog/release/v26.3.0,Node.js,"Mon, 01 Jun 2026 13:11:48 GMT",47
+10942,Build a headless table engine in Vue 3,https://blog.logrocket.com/build-headless-table-engine-vue-3/,LogRocket,"Mon, 01 Jun 2026 13:00:39 +0000",47
+10439,Coding Agent Horror Stories: The rm -rf ~/ Incident,https://www.docker.com/blog/coding-agent-horror-stories-the-rm-rf-incident/,Docker,"Mon, 01 Jun 2026 13:00:00 +0000",59
+10592,"Best React chart libraries in 2026: Features, performance, and use cases",https://blog.logrocket.com/best-react-chart-libraries-2026/,LogRocket,"Mon, 01 Jun 2026 12:00:52 +0000",54
+10316,We're including 5x more data transfer in all paid plans,https://neon.com/blog/more-data-transfer-on-paid-plans,Neon,"Mon, 01 Jun 2026 12:00:00 GMT",65
+10930,Why we moved our growth analytics back into Tinybird,https://www.tinybird.co/blog/why-we-moved-our-growth-analytics-back-into-tinybird,Tinybird,"Mon, 01 Jun 2026 10:00:00 GMT",47
+10570,From Kubernetes Dashboard to Headlamp: Understanding the Transition,https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/,Kubernetes,"Mon, 01 Jun 2026 10:00:00 -0800",55
+10829,6 Signs Your Historian Renewal Should Be a Modernization Conversation,https://www.influxdata.com/blog/modernize-your-historian-6-signs/,InfluxData,"Mon, 01 Jun 2026 08:00:00 +0000",47
+10259,Why AI Agents Need Their Own Permission Model,https://auth0.com/blog/why-ai-agents-need-their-own-permission-model/,Auth0,"Mon, 01 Jun 2026 00:00:00 GMT",71
+10307,Miasma supply chain attack: malicious code found in @redhat-cloud-services npm packages,https://snyk.io/blog/miasma-supply-chain-attack-malicious-code-redhat-cloud-services-npm-packages/,Snyk,"Mon, 01 Jun 2026 00:00:00 GMT",67
+10463,Mirantis Powering the Next Generation of AI Factories with NVIDIA DSX OS,https://www.mirantis.com/blog/mirantis-and-nvidia-dsx-os-powering-the-next-generation-of-ai-factories,Mirantis,"Mon, 01 Jun 2026 00:00:00 GMT",59
+10467,Harness MCP Server Available in Claude Connectors Directory,https://www.harness.io/blog/harness-claude-connector,Harness,"Mon, 01 Jun 2026 00:00:00 GMT",59
+10492,Real-time streaming for the agentic era with NVIDIA,https://www.redpanda.com/blog/nvidia-ai-ecosystem,Redpanda,"Mon, 01 Jun 2026 00:00:00 GMT",59
+10585,Going multi-cloud with an in-housed status page,https://blog.railway.com/p/multi-cloud-status-page,Railway,"Mon, 01 Jun 2026 00:00:00 GMT",55
+10833,"dbt Core v2 is here: still open source, now rebuilt for what's next",https://docs.getdbt.com/blog/dbt-core-v2-is-here,dbt Labs,"Mon, 01 Jun 2026 00:00:00 GMT",47
+10924,Claude Opus 4.8 tops Appwrite Arena: the June 2026 leaderboard update,https://appwrite.io/blog/post/arena-june-2026-update,Appwrite,"Mon, 01 Jun 2026 00:00:00 GMT",47
+10933,What’s new in Svelte: June 2026,https://svelte.dev/blog/whats-new-in-svelte-june-2026,Svelte,"Mon, 01 Jun 2026 00:00:00 GMT",47
+10412,Streamlining Security Investigations with Agents,https://slack.engineering/streamlining-security-investigations-with-agents/,Slack Engineering,"Mon, 01 Dec 2025 16:00:42 +0000",60
+11147,What’s new in Svelte: December 2025,https://svelte.dev/blog/whats-new-in-svelte-december-2025,Svelte,"Mon, 01 Dec 2025 00:00:00 GMT",40
+11148,Advent of Svelte is back,https://svelte.dev/blog/advent-of-svelte-is-back,Svelte,"Mon, 01 Dec 2025 00:00:00 GMT",40
+10427,"Take our I/O 2026 quiz, vibe coded in Google AI Studio.",https://blog.google/innovation-and-ai/technology/ai/io-2026-vibe-coded-quiz/,Google AI,"Fri, 29 May 2026 19:00:00 +0000",59
+10600,Snowflake Runs Your Data. Dagster Runs Everything Else,https://dagster.io/blog/snowflake-runs-your-data-dagster-runs-everything-else,Dagster,"Fri, 29 May 2026 17:45:52 GMT",53
+10808,9 demos of Gemini Omni and Gemini 3.5 in action,https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-omni-3-5-videos/,Google AI,"Fri, 29 May 2026 17:30:00 +0000",47
+10444,MCP Night: Agent Mode — Not Just Another Tech Event,https://blog.postman.com/mcp-night-agent-mode-not-just-another-tech-event/,Postman,"Fri, 29 May 2026 15:16:24 +0000",59
+10484,Claude Opus 4.8 is now available in Microsoft Foundry,https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/claude-opus-4-8-is-now-available-in-microsoft-foundry/4523367,Azure Blog,"Fri, 29 May 2026 14:46:32 +0000",59
+10428,Check out real-life AI prototypes from the Futures Lab.,https://blog.google/innovation-and-ai/technology/ai/university-waterloo-labs/,Google AI,"Fri, 29 May 2026 12:00:00 +0000",59
+10258,How Relay Network Adopted AI Coding Securely and Built the Foundation for Agentic Development,https://snyk.io/blog/relay-network-ai-coding-securely-coagentic-development/,Snyk,"Fri, 29 May 2026 04:00:00 GMT",71
+10477,Fix SCA issues at scale in your terminal with Snyk Remediation Agent in the CLI,https://snyk.io/blog/snyk-remediation-agent-in-the-cli/,Snyk,"Fri, 29 May 2026 04:00:00 GMT",59
+10300,Security Notice: Former Helm APT Mirror Domain `baltocdn.com` Statement,https://helm.sh/blog/security-notice-baltocdn,Helm,"Fri, 29 May 2026 00:00:00 GMT",67
+10301,Key Principles in Designing Agents for Production – Part I: Camunda's Agent Architecture Fundamentals,https://camunda.com/blog/2026/05/key-principles-in-designing-agents-for-production-part-1/,Camunda,"Fri, 29 May 2026 00:00:00 GMT",67
+10495,How to build a Gmail API integration with Nango and Claude,https://nango.dev/blog/how-to-build-a-gmail-api-integration-with-nango-and-claude/,Nango,"Fri, 29 May 2026 00:00:00 GMT",59
+10605,BigQuery CI/CD with Harness Database DevOps,https://www.harness.io/blog/bigquery-ci-cd-and-database-devops-with-harness,Harness,"Fri, 29 May 2026 00:00:00 GMT",53
+10871,What SPIFFE Answers for Workload Identity and What It Doesn’t,https://goteleport.com/blog/spiffe-workload-identity/,Teleport,"Fri, 29 May 2026 00:00:00 GMT",47
+10925,Announcing Git deployment triggers for Appwrite Functions and Sites,https://appwrite.io/blog/post/announcing-git-deployment-triggers,Appwrite,"Fri, 29 May 2026 00:00:00 GMT",47
+10926,Anthropic just launched Claude Opus 4.8 with fast mode and dynamic workflows,https://appwrite.io/blog/post/anthropic-just-launched-claude-opus-48-with-fast-mode-and-dynamic-workflows,Appwrite,"Fri, 29 May 2026 00:00:00 GMT",47
+10459,Stop pushing broken code to CI: Wire Chunk sidecars into agent hooks,https://circleci.com/blog/chunk-sidecar-agent-hooks/,CircleCI,"Fri, 29 May 2026 00:00:00 -0700",59
+10857,"Support for Istio 1.28 ends on the 28th of June, 2026",https://istio.io/latest/news/support/announcing-1.28-eol/,Istio,"Fri, 29 May 2026 00:00:00 +0000",47
+11073,Inside MongoDB Dublin: The Heart of Our International Growth,https://www.mongodb.com/company/blog/culture/inside-mongodb-dublin-the-heart-of-our-international-growth,MongoDB,"Fri, 27 Feb 2026 16:30:00 GMT",40
+11118,Announcing TypeScript 5.9 RC,https://devblogs.microsoft.com/typescript/announcing-typescript-5-9-rc/,TypeScript,"Fri, 25 Jul 2025 16:53:10 +0000",40
+10548,Azure MCP Server now available as an MCP Bundle (.mcpb),https://devblogs.microsoft.com/azure-sdk/azure-mcp-server-mcpb-support/,Azure SDK,"Fri, 24 Apr 2026 20:32:49 +0000",56
+11050,Introducing Organization Spending Limits,https://neon.com/blog/introducing-organization-spending-limits,Neon,"Fri, 24 Apr 2026 15:24:44 GMT",44
+10998,Shipping trustworthy code with Chunk CLI,https://circleci.com/blog/shipping-trustworthy-code-with-chunk-cli/,CircleCI,"Fri, 24 Apr 2026 08:00:00 -0700",44
+10291,AI observability for production: Seeing Inside Your Multi-Agent System with MLflow,https://mlflow.org/blog/observability-multi-agent-part-1/,MLflow,"Fri, 24 Apr 2026 00:00:00 GMT",68
+11017,Trip report: Node.js collaboration summit (2026 London),https://nodejs.org/en/blog/events/collab-summit-2026-london,Node.js,"Fri, 24 Apr 2026 00:00:00 GMT",44
+10810,Catch up on the Dialogues stage at Google I/O 2026.,https://blog.google/innovation-and-ai/technology/ai/io-2026-dialogues-recap/,Google AI,"Fri, 22 May 2026 18:00:00 +0000",47
+10584,Powering multi-cluster workloads with seamless cross‑cluster networking for Azure Kubernetes Fleet Manager,https://azure.microsoft.com/en-us/blog/powering-multi-cluster-workloads-with-seamless-cross-cluster-networking-for-azure-kubernetes-fleet-manager/,Azure Blog,"Fri, 22 May 2026 17:00:00 +0000",55
+10910,Azure NetApp Files for EDA workloads: From revolution to breakthrough at scale,https://azure.microsoft.com/en-us/blog/azure-netapp-files-for-eda-workloads-from-revolution-to-breakthrough-at-scale/,Azure Blog,"Fri, 22 May 2026 15:00:00 +0000",47
+10217,Neon for Agent Platforms: A Companion Skill for the AI Agent Program,https://neon.com/blog/neon-for-agent-platforms,Neon,"Fri, 22 May 2026 09:00:00 GMT",77
+10566,A Runnable Reference Architecture for Industrial IoT on InfluxDB 3,https://www.influxdata.com/blog/iiot-reference-architecture-influxdb3/,InfluxData,"Fri, 22 May 2026 08:00:00 +0000",55
+10475,Dependency prefixes are a supply chain risk: let's fix them,http://localhost:5174/blog/dependency-prefix-supply-chain-risk,Sourcegraph,"Fri, 22 May 2026 00:00:00 GMT",59
+10490,"Prisma Next Early Access: Write Your Contract, Prompt Your Agent, Ship Your App",https://www.prisma.io/blog/prisma-next-early-access-write-your-contract-prompt-your-agent-ship-your-app,Prisma,"Fri, 22 May 2026 00:00:00 GMT",59
+10920,"Welcoming Manoel do Amaral, our new Brand Designer",https://resend.com/blog/welcoming-manoel-doamaral,Resend,"Fri, 22 May 2026 00:00:00 GMT",47
+10575,Introducing pulumi do: Direct Resource Operations for Any Cloud,https://www.pulumi.com/blog/pulumi-do-direct-resource-operations/,Pulumi,"Fri, 22 May 2026 00:00:00 +0000",55
+11174,What's new in SeaORM Pro 2.0,https://www.sea-ql.org/blog/2025-11-21-whats-new-in-seaormpro-2.0/,SeaQL,"Fri, 21 Nov 2025 00:00:00 GMT",40
+11175,Dependabot Now Supports Bazel Version Updates,/2026/02/20/dependabot.html,Bazel,"Fri, 20 Feb 2026 00:00:00 +0000",40
+11000,How to set up rolling deployments with CircleCI,https://circleci.com/blog/how-to-set-up-rolling-deployments-with-circleci/,CircleCI,"Fri, 17 Apr 2026 15:00:00 -0700",44
+11177,Postmortem for *.bazel.build SSL certificate expiry,/2026/01/16/ssl-cert-expiry.html,Bazel,"Fri, 16 Jan 2026 00:00:00 +0000",40
+10431,Further Notes on Our Recent Research on AI Delegation and Long-Horizon Reliability,https://www.microsoft.com/en-us/research/blog/further-notes-on-our-recent-research-on-ai-delegation-and-long-horizon-reliability/,Microsoft Research,"Fri, 15 May 2026 18:06:57 +0000",59
+10830,Building Real-Time Telemetry Pipelines for IRIG 106 compliance,https://www.influxdata.com/blog/real-time-telemetry-pipelines/,InfluxData,"Fri, 15 May 2026 12:00:00 +0000",47
+10326,Kubernetes v1.36: New Metric for Route Sync in the Cloud Controller Manager,https://kubernetes.io/blog/2026/05/15/ccm-new-metric-route-sync-total/,Kubernetes,"Fri, 15 May 2026 10:35:00 -0800",63
+10572,Kubernetes v1.36: Mixed Version Proxy Graduates to Beta,https://kubernetes.io/blog/2026/05/15/kubernetes-1-36-feature-mixed-version-proxy-beta/,Kubernetes,"Fri, 15 May 2026 10:00:00 -0800",55
+10533,Together AI and Pearl Research Labs Team Up to Reduce the Cost of AI Inference,https://www.together.ai/blog/together-ai-partners-with-pearl-research-labs,Together AI,"Fri, 15 May 2026 00:00:00 GMT",56
+10992,The devil is in the docs,https://docs.getdbt.com/blog/the-devil-in-the-docs,dbt Labs,"Fri, 15 May 2026 00:00:00 GMT",44
+11074,Decemberfest is here! How we celebrate the holidays at Elastic,https://www.elastic.co/blog/culture-decemberfest-elastic-holiday-celebration,Elastic,"Fri, 15 Dec 2023 05:00:00 GMT",40
+11104,Sunsetting Create React App,https://react.dev/blog/2025/02/14/sunsetting-create-react-app,React,"Fri, 14 Feb 2025 00:00:00 GMT",40
+10319,Building AI-Powered Observability with Heroku Managed Inference and Agents,https://www.heroku.com/blog/building-ai-powered-observability-with-managed-inference-and-agents/,Heroku,"Fri, 13 Feb 2026 19:36:30 +0000",64
+10640,How we made GitHub Copilot CLI more selective about delegation,https://github.blog/ai-and-ml/how-we-made-github-copilot-cli-more-selective-about-delegation/,GitHub,"Fri, 12 Jun 2026 22:26:23 +0000",50
+10223,NVIDIA Blackwell Leads on First Agentic AI Infrastructure Benchmark,https://blogs.nvidia.com/blog/nvidia-blackwell-agentperf-artificial-analysis/,NVIDIA,"Fri, 12 Jun 2026 21:00:08 +0000",74
+10234,Building Supercharger: How Rocket Close optimized title operations with agentic AI,https://aws.amazon.com/blogs/machine-learning/building-supercharger-how-rocket-close-optimized-title-operations-with-agentic-ai/,AWS Machine Learning,"Fri, 12 Jun 2026 20:43:56 +0000",74
+10655,Ire identifies another LOTUSLITE specimen,https://www.microsoft.com/en-us/research/blog/ire-identifies-another-lotuslite-specimen/,Microsoft Research,"Fri, 12 Jun 2026 20:30:48 +0000",50
+10269,Deloitte Japan Advances Security Operations with Cisco Foundation AI’s Open-Source Model,https://blogs.cisco.com/ai/deloitte-japan-advances-security-operations-with-cisco-foundation-ai-open-source-model,Cisco,"Fri, 12 Jun 2026 18:59:50 +0000",70
+10683,Modernize with Virtualized Storage,https://blogs.vmware.com/cloud-foundation/2026/06/12/modernize-with-virtualized-storage/,VMware,"Fri, 12 Jun 2026 17:15:00 +0000",50
+10555,Access Amazon S3 data files directly using AWS Lake Formation permissions,https://aws.amazon.com/blogs/big-data/access-amazon-s3-data-files-directly-using-aws-lake-formation-permissions/,AWS Big Data,"Fri, 12 Jun 2026 16:32:19 +0000",56
+10656,olmo-eval: An evaluation workbench for the model development loop,https://huggingface.co/blog/allenai/olmo-eval,Hugging Face,"Fri, 12 Jun 2026 15:56:10 GMT",50
+10751,Build a meeting prep and follow-up assistant with Amazon Quick and Cisco Webex MCP servers,https://aws.amazon.com/blogs/machine-learning/build-a-meeting-prep-and-follow-up-assistant-with-amazon-quick-and-cisco-webex-mcp-servers/,AWS Machine Learning,"Fri, 12 Jun 2026 14:49:40 +0000",50
+10402,From PDFs to insights: Architecting an intelligent document processing pipeline with AWS generative AI services,https://aws.amazon.com/blogs/machine-learning/from-pdfs-to-insights-architecting-an-intelligent-document-processing-pipeline-with-aws-generative-ai-services/,AWS Machine Learning,"Fri, 12 Jun 2026 14:43:11 +0000",62
+10690,Inside EveryOps APAC: What India and Australia’s Tech Leaders Are Focused On,https://jfrog.com/blog/inside-everyops-apac/,JFrog,"Fri, 12 Jun 2026 14:11:52 +0000",50
+10752,Built from the inside out: How AWS Professional Services became a frontier team first,https://aws.amazon.com/blogs/machine-learning/built-from-the-inside-out-how-aws-professional-services-became-a-frontier-team-first/,AWS Machine Learning,"Fri, 12 Jun 2026 13:00:10 +0000",50
+10308,Scaling Security Insights: how we achieved a 10x increase in global scanning capacity,https://blog.cloudflare.com/scaling-security-scans/,Cloudflare,"Fri, 12 Jun 2026 13:00:00 GMT",66
+10699,Slash your deployment times with incremental deployments  | Humanitec,https://humanitec.com/blog/incremental-deployments,Humanitec,"Fri, 12 Jun 2026 12:17:52 GMT",50
+10700,Tip of the month: The base-env is your friend  | Humanitec,https://humanitec.com/blog/the-base-env-is-your-friend,Humanitec,"Fri, 12 Jun 2026 12:17:52 GMT",50
+10701,How to buy Humanitec  | Humanitec,https://humanitec.com/blog/how-to-buy-humanitec,Humanitec,"Fri, 12 Jun 2026 12:17:52 GMT",50
+10660,dotInsights | June 2026,https://blog.jetbrains.com/dotnet/2026/06/12/dotinsights-june-2026/,JetBrains,"Fri, 12 Jun 2026 11:43:07 +0000",50
+10497,How Dropbox uses MCP and Dash to close the design-to-code security gap,https://dropbox.tech/security/dropbox-mcp-dash-design-code-security,Dropbox,"Fri, 12 Jun 2026 11:00:00 -0700",58
+10725,Securing CI/CD for an open source project: Locking down dependencies,https://www.cncf.io/blog/2026/06/12/securing-ci-cd-for-an-open-source-project-locking-down-dependencies/,CNCF,"Fri, 12 Jun 2026 11:00:00 +0000",50
+10765,Shipping psql without psql: a pure-TypeScript Postgres client in neonctl,https://neon.com/blog/shipping-psql-without-psql,Neon,"Fri, 12 Jun 2026 10:30:00 GMT",50
+10329,New OpenAI Academy courses for the next era of work,https://openai.com/index/academy-courses-applying-ai-at-work,OpenAI,"Fri, 12 Jun 2026 10:00:00 GMT",62
+10644,"Better, faster, less wrong: Enhancing issue grouping",https://blog.sentry.io/enhancing-issue-grouping/,Sentry,"Fri, 12 Jun 2026 09:00:00 GMT",50
+10733,Implementing the Device Authorization Flow in a C# Console App,https://auth0.com/blog/implementing-the-device-authorization-flow-in-a-csharp-console-app/,Auth0,"Fri, 12 Jun 2026 08:46:00 GMT",50
+10535,Generate Synthetic Time Series Data in InfluxDB 3,https://www.influxdata.com/blog/generate-synthetic-data/,InfluxData,"Fri, 12 Jun 2026 08:00:00 +0000",56
+10355,Inside JetPride: How JetBrains Employees Built an LGBTQIA+ Community,https://blog.jetbrains.com/life-at-jetbrains/2026/06/inside-jetpride-how-jetbrains-employees-built-an-lgbtqia-community/,JetBrains,"Fri, 12 Jun 2026 07:59:58 +0000",62
+10387,SUSE at GITEX AI Europe 2026: Empowering Sovereign Digital Transformation and Enterprise AI,https://www.suse.com/c/suse-at-gitex-ai-europe-2026-empowering-sovereign-digital-transformation-and-enterprise-ai/,SUSE,"Fri, 12 Jun 2026 07:09:17 +0000",62
+10330,How Preply combines AI and human tutors to personalize learning,https://openai.com/index/preply,OpenAI,"Fri, 12 Jun 2026 00:00:00 GMT",62
+10398,"Spring AI 1.0.9, 1.1.8 Available Now",https://spring.io/blog/2026/06/12/spring-ai-1-1-8-1-0-9-avaialble-now,Spring,"Fri, 12 Jun 2026 00:00:00 GMT",62
+10399,Spring AI 2.0.0 GA Available Now,https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now,Spring,"Fri, 12 Jun 2026 00:00:00 GMT",62
+10407,We Launched Prisma Compute with Custom Domains,https://www.prisma.io/blog/prisma-compute-custom-domains,Prisma,"Fri, 12 Jun 2026 00:00:00 GMT",62
+10502,Monitor Claude activity in Elastic Security ,https://www.elastic.co/blog/monitor-claude-activity-in-elastic-security,Elastic,"Fri, 12 Jun 2026 00:00:00 GMT",58
+10778,How to build a Google Sheets API integration with Nango and Codex,https://nango.dev/blog/how-to-build-a-google-sheets-api-integration-with-nango-and-codex/,Nango,"Fri, 12 Jun 2026 00:00:00 GMT",50
+10540,Ansible Automation Platform 2.7: Visual Execution Environment Builder and Content Discovery Guide,https://www.redhat.com/en/blog/ansible-automation-platform-27-visual-execution-environment-builder-and-content-discovery-guide,Red Hat,"Fri, 12 Jun 2026 00:00:00 +0000",56
+10685,Red Hat has updated the RISC-V Developer Preview,https://www.redhat.com/en/blog/red-hat-has-updated-risc-v-developer-preview,Red Hat,"Fri, 12 Jun 2026 00:00:00 +0000",50
+10686,"Friday Five — June 12, 2026",https://www.redhat.com/en/blog/friday-five-june-12-2026-red-hat,Red Hat,"Fri, 12 Jun 2026 00:00:00 +0000",50
+10687,Architecting true autonomy with a level 4/5 network,https://www.redhat.com/en/blog/architecting-true-autonomy-level-45-network,Red Hat,"Fri, 12 Jun 2026 00:00:00 +0000",50
+11171,How we made SeaORM synchronous,https://www.sea-ql.org/blog/2025-12-12-sea-orm-2.0/,SeaQL,"Fri, 12 Dec 2025 00:00:00 GMT",40
+10618,How to train a linear regression model with dbt and BigFrames,https://docs.getdbt.com/blog/train-linear-dbt-bigframes,dbt Labs,"Fri, 11 Jul 2025 00:00:00 GMT",52
+10786,Experience a Helm Release: Live at KubeCon + CloudNativeCon North America 2024!,https://helm.sh/blog/experience-helm-release-kubecon-na-24,Helm,"Fri, 08 Nov 2024 00:00:00 GMT",48
+10623,Kubernetes v1.36: Moving Volume Group Snapshots to GA,https://kubernetes.io/blog/2026/05/08/kubernetes-v1-36-volume-group-snapshot-ga/,Kubernetes,"Fri, 08 May 2026 10:35:00 -0800",52
+11001,CouchDB Digest — April 2026,https://blog.couchdb.org/2026/05/08/couchdb-digest-april-2026/,CouchDB,"Fri, 08 May 2026 09:01:49 +0000",44
+10289,Why coding agents fail in large codebases (and what to do about it),http://localhost:5174/blog/why-coding-agents-fail-large-codebases,Sourcegraph,"Fri, 08 May 2026 00:00:00 GMT",68
+10983,Deploy and inference any model from HuggingFace,https://www.together.ai/blog/deploy-and-inference-any-model-from-huggingface,Together AI,"Fri, 08 May 2026 00:00:00 GMT",44
+11114,Announcing TypeScript 6.0 RC,https://devblogs.microsoft.com/typescript/announcing-typescript-6-0-rc/,TypeScript,"Fri, 06 Mar 2026 19:13:14 +0000",40
+11071,Preparing for Shorter SSL/TLS Certificate Lifetimes,https://www.heroku.com/blog/preparing-for-shorter-ssl-tls-certificate-lifetimes/,Heroku,"Fri, 06 Mar 2026 16:50:10 +0000",40
+10414,"Try the new console experience in Amazon Bedrock, optimized for Anthropic- and OpenAI-compatible APIs",https://aws.amazon.com/blogs/aws/try-the-new-console-experience-in-amazon-bedrock-optimized-for-anthropic-and-openai-compatible-apis/,AWS,"Fri, 05 Jun 2026 19:15:11 +0000",59
+10437,"What is AI Governance? Frameworks, Principles, and Best Practices",https://www.docker.com/blog/what-is-ai-governance/,Docker,"Fri, 05 Jun 2026 18:39:35 +0000",59
+10295,Your AI bill is out of control. Cloudflare can fix it now. ,https://blog.cloudflare.com/ai-gateway-spend-limits/,Cloudflare,"Fri, 05 Jun 2026 13:00:00 GMT",67
+10846,How to set up blue-green deployments with CircleCI,https://circleci.com/blog/how-to-set-up-blue-green-deployments-with-circleci/,CircleCI,"Fri, 05 Jun 2026 10:00:00 -0700",47
+10800,"Errors, traces, logs, metrics: when to reach for what",https://blog.sentry.io/errors-traces-logs-metrics-when-to-reach-for-what/,Sentry,"Fri, 05 Jun 2026 09:00:00 GMT",47
+10253,"Launch AI Agents Faster, Expose Processes as MCP Tools, and Configure Faster with Camunda 8.10.0-alpha1",https://camunda.com/blog/2026/06/debug-faster-configure-smarter-and-launch-ai-agents-instantly-with-camunda-8/,Camunda,"Fri, 05 Jun 2026 08:00:00 GMT",71
+10425,Seoul Purpose: How NVIDIA and South Korea Are Building the Future of AI,https://blogs.nvidia.com/blog/korea-ecosystem-2026/,NVIDIA,"Fri, 05 Jun 2026 05:38:37 +0000",59
+10466,Shai-Hulud Miasma: Inside the Compromise of Red Hat Packages,https://www.harness.io/blog/shai-hulud-miasma-inside-the-compromise-of-red-hats-packages,Harness,"Fri, 05 Jun 2026 00:00:00 GMT",59
+10581,Automating Security Triage with HackerOne and Deep Search,http://localhost:5174/blog/automating-security-triage-hackerone-deep-search,Sourcegraph,"Fri, 05 Jun 2026 00:00:00 GMT",55
+10606,"How to Eliminate Shared Database Passwords: MySQL, PostgreSQL, and More",https://goteleport.com/blog/eliminate-shared-database-passwords/,Teleport,"Fri, 05 Jun 2026 00:00:00 GMT",53
+10916,"Welcoming Sophia Faria, our new GTM Engineer",https://resend.com/blog/welcoming-sophia-faria,Resend,"Fri, 05 Jun 2026 00:00:00 GMT",47
+10458,Agentic validation needs different infrastructure,https://circleci.com/blog/agentic-validation-needs-different-infrastructure/,CircleCI,"Fri, 05 Jun 2026 00:00:00 -0700",59
+10875,Trigger Deployments on Git Tags,https://www.pulumi.com/blog/trigger-deployments-on-git-tags/,Pulumi,"Fri, 05 Jun 2026 00:00:00 +0000",47
+11172,A walk-through of SeaORM 2.0,https://www.sea-ql.org/blog/2025-12-05-sea-orm-2.0/,SeaQL,"Fri, 05 Dec 2025 00:00:00 GMT",40
+11180,Bazel Q2 2025 Community Update,/2025/07/04/bazel-q2-2025-community-update.html,Bazel,"Fri, 04 Jul 2025 00:00:00 +0000",40
+11191,Release 0.4.0,/news/2017/09/01/release-0.4.0/,Apache Livy,"Fri, 01 Sep 2017 07:00:00 -0500",40
+10966,Building a Natural Language Interface to the Spotify Ads API with Claude Code Plugins,https://engineering.atspotify.com/2026/5/spotify-ads-api-claude-plugins/,Spotify Engineering,"Fri, 01 May 2026 16:00:02 +0000",44
+11033,Azure Developer CLI (azd) – April 2026,https://devblogs.microsoft.com/azure-sdk/azure-developer-cli-azd-april-2026/,Azure SDK,"Fri, 01 May 2026 00:53:08 +0000",44
+11051,"Welcoming Pedro Ivo Hudson, our new Design Engineer",https://resend.com/blog/welcoming-pedro-ivo-hudson,Resend,"Fri, 01 May 2026 00:00:00 GMT",44
+11052,What’s new in Svelte: May 2026,https://svelte.dev/blog/whats-new-in-svelte-may-2026,Svelte,"Fri, 01 May 2026 00:00:00 GMT",44
+11117,Announcing TypeScript 5.9,https://devblogs.microsoft.com/typescript/announcing-typescript-5-9/,TypeScript,"Fri, 01 Aug 2025 16:19:25 +0000",40
+10729,Visual Studio Code 1.125,https://code.visualstudio.com/updates/v1_125,Visual Studio Code,2026-06-17T17:00:00.000Z,50
+10232,"Bringing Gemma 4 12B to your Laptop: Unlocking Local, Agentic Workflows with Google AI Edge",https://developers.googleblog.com/bringing-gemma-4-12b-to-your-laptop-unlocking-local-agentic-workflows-with-google-ai-edge/,Google Developers,2026-06-15T10:00:57.606Z,74
+10233,Announcing ADK for Kotlin and ADK for Android 0.1.0: Building AI Agents on Android and Beyond,https://developers.googleblog.com/adk-kotlin-android-building-ai-agents/,Google Developers,2026-06-15T10:00:57.606Z,74
+10401,"How the community trained Gemma to ""Think"" with Tunix and TPUs",https://developers.googleblog.com/how-the-community-trained-gemma-to-think-with-tunix-and-tpus/,Google Developers,2026-06-15T10:00:57.606Z,62
+10744,DiffusionGemma: The Developer Guide,https://developers.googleblog.com/diffusiongemma-the-developer-guide/,Google Developers,2026-06-15T10:00:57.606Z,50
+10745,Introducing the Google Colab CLI,https://developers.googleblog.com/introducing-the-google-colab-cli/,Google Developers,2026-06-15T10:00:57.606Z,50
+10746,Gemma 4 12B: The Developer Guide,https://developers.googleblog.com/gemma-4-12b-the-developer-guide/,Google Developers,2026-06-15T10:00:57.606Z,50
+10747,Supercharge your integration workflow with the Google Pay & Wallet Developer MCP server,https://developers.googleblog.com/supercharge-your-integration-workflow-with-the-google-pay-wallet-developer-mcp-server/,Google Developers,2026-06-15T10:00:57.606Z,50
+10749,Enhancing Android Checkout with Dynamic Callbacks in Google Pay,https://developers.googleblog.com/enhancing-android-checkout-with-dynamic-callbacks-in-google-pay/,Google Developers,2026-06-15T10:00:57.606Z,50
+10750,Empowering Service Providers and Hardware Partners with Gemini for Home,https://developers.googleblog.com/empowering-service-providers-and-hardware-partners-with-gemini-for-home/,Google Developers,2026-06-15T10:00:57.606Z,50
+10666,Auth0 joins the Vercel Marketplace,https://vercel.com/changelog/auth0-joins-the-vercel-marketplace,Vercel,2026-06-15T04:00:00.000Z,50
+10667,Increased Blob store limit for Hobby users,https://vercel.com/changelog/increased-blob-store-limit-for-hobby-users,Vercel,2026-06-15T00:00:00.000Z,50
+10668,Workflow SDK now runs natively in Nitro v3,https://vercel.com/changelog/workflow-sdk-now-runs-natively-in-nitro-v3,Vercel,2026-06-13T00:00:00.000Z,50
+10358,Claude Fable 5 access suspended on AI Gateway,https://vercel.com/changelog/claude-fable-5-access-suspended-on-ai-gateway,Vercel,2026-06-12T07:01:00.000Z,62
+10227,"Program Claude Code, Codex, Pi and other agent harnesses with AI SDK",https://vercel.com/changelog/program-agent-harnesses-with-ai-sdk,Vercel,2026-06-12T00:00:00.000Z,74
+10359,Kimi K2.7 Code now available on AI Gateway,https://vercel.com/changelog/kimi-k2-7-code-now-available-on-ai-gateway,Vercel,2026-06-12T00:00:00.000Z,62
+10669,Introducing Vercel Drop,https://vercel.com/changelog/vercel-drop,Vercel,2026-06-12T00:00:00.000Z,50
+10780,"scikit-learn release 1.9: better numerics, new core functionality",https://blog.scikit-learn.org/updates/release-1-9/,Scikit Learn,2026-06-12T00:00:00.000Z,50
+10351,Terraform MCP server is now generally available,https://www.hashicorp.com/blog/terraform-mcp-server-is-now-generally-available,HashiCorp,2026-06-11T18:00:00.000Z,62
+10360,"How Okara runs CMO agents for 120,000 companies on Vercel",https://vercel.com/blog/how-okara-runs-cmo-agents-for-120000-companies-on-vercel,Vercel,2026-06-11T04:00:00.000Z,62
+10361,Vercel plugin is now available in Grok Build,https://vercel.com/changelog/vercel-plugin-is-now-available-in-grok-build,Vercel,2026-06-11T00:00:00.000Z,62
+10362,DeepSeek models now available via Azure on AI Gateway,https://vercel.com/changelog/deepseek-models-now-available-via-azure-on-ai-gateway,Vercel,2026-06-11T00:00:00.000Z,62
+10650,The only scalable delete in Postgres is DROP TABLE,https://planetscale.com/blog/the-only-scalable-delete,Planetscale Docs,2026-06-11T00:00:00.000Z,50
+10727,"GitLab Patch Release: 19.0.2, 18.11.5, 18.10.8",https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-0-2-released/,GitLab,2026-06-11T00:00:00.000Z,50
+10730,Visual Studio Code 1.124,https://code.visualstudio.com/updates/v1_124,Visual Studio Code,2026-06-10T17:00:00.000Z,50
+10275,"GitLab on Google Cloud: Fully managed, compliant, and AI-ready",https://about.gitlab.com/blog/gitlab-expands-google-model-support/,GitLab,2026-06-10T00:00:00.000Z,70
+10286,GitLab: Built for the agentic engineering era,https://about.gitlab.com/blog/gitlab-transcend-announcements/,GitLab,2026-06-10T00:00:00.000Z,68
+10394,"GitLab Flex: Commit once, reshape your seats and AI spend",https://about.gitlab.com/blog/introducing-gitlab-flex/,GitLab,2026-06-10T00:00:00.000Z,62
+10728,"Introducing GitLab Orbit: Full code and lifecycle context, in one query",https://about.gitlab.com/blog/introducing-gitlab-orbit/,GitLab,2026-06-10T00:00:00.000Z,50
+10659,HCP Packer adds enforced provisioners ,https://www.hashicorp.com/blog/hcp-packer-adds-enforced-provisioners,HashiCorp,2026-06-09T16:00:00.000Z,50
+10743,Top 3 updates for Android developer productivity,https://android-developers.googleblog.com/2026/06/android-developer-productivity-updates.html,Android Developers,2026-06-09T13:00:00.000Z,50
+10352,With great AI power comes the need for zero trust responsibility,https://www.hashicorp.com/blog/with-great-ai-power-comes-the-need-for-zero-trust-responsibility,HashiCorp,2026-06-09T07:09:00.000Z,62
+10287,Mythos-class Claude Fable 5 arrives on GitLab Duo Agent Platform,https://about.gitlab.com/blog/mythos-class-claude-fable-5-on-gitlab/,GitLab,2026-06-09T00:00:00.000Z,68
+10395,Shai-Hulud copycat campaign targets Python developers through PyPI typosquatting,https://about.gitlab.com/blog/shai-hulud-copycat-campaign-targets-python-developers/,GitLab,2026-06-09T00:00:00.000Z,62
+10327,Datadog delivers millions of in-depth performance insights with ProfilingManager,https://android-developers.googleblog.com/2026/06/datadog-profilingmanager-performance-insights.html,Android Developers,2026-06-08T13:00:00.000Z,63
+10247,Rethinking infrastructure access in the age of agentic AI,https://www.hashicorp.com/blog/rethinking-infrastructure-access-in-the-age-of-agentic-ai,HashiCorp,2026-06-04T07:09:00.000Z,71
+10892,Visual Studio Code 1.123,https://code.visualstudio.com/updates/v1_123,Visual Studio Code,2026-06-03T17:00:00.000Z,47
+10904,Prioritizing Memory Efficiency: Essential Steps for Android 17,https://android-developers.googleblog.com/2026/06/prioritizing-memory-efficiency-steps-for-android-17.html,Android Developers,2026-06-02T19:00:00.000Z,47
+10905,Building Premium Android Experiences at Google I/O ‘26,https://android-developers.googleblog.com/2026/06/building-premium-android-experiences-google-io-26.html,Android Developers,2026-06-02T17:00:00.000Z,47
+10815,HCP Terraform adds project-level run tasks,https://www.hashicorp.com/blog/hcp-terraform-adds-project-level-run-tasks,HashiCorp,2026-06-02T16:00:00.000Z,47
+10472,Launching the Rust Foundation Maintainers Fund,https://blog.rust-lang.org/2026/06/02/launching-the-rust-foundation-maintainers-fund/,Rust,2026-06-02T00:00:00.000Z,59
+10821,New DuckDB-Iceberg Features in v1.5.3,https://duckdb.org/2026/05/29/new-iceberg-features.html,DuckDB,2026-05-29T00:00:00.000Z,47
+10594,SCIM in HashiCorp Vault standardizes provisioning in platforms,https://www.hashicorp.com/blog/scim-in-vault-standardizes-provisioning-in-platforms,HashiCorp,2026-05-28T17:00:00.000Z,53
+10893,Visual Studio Code 1.122,https://code.visualstudio.com/updates/v1_122,Visual Studio Code,2026-05-28T17:00:00.000Z,47
+10470,"Claude Opus 4.8 on GitLab: Complex agentic work, less disruption",https://about.gitlab.com/blog/claude-opus-4-8-on-gitlab/,GitLab,2026-05-28T00:00:00.000Z,59
+10471,Agentic coding is only as good as its context,https://about.gitlab.com/blog/agentic-coding-only-as-good-as-context/,GitLab,2026-05-28T00:00:00.000Z,59
+10885,"GitLab Patch Release: 19.0.1, 18.11.4, 18.10.7",https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-0-1-released/,GitLab,2026-05-28T00:00:00.000Z,47
+10890,Announcing Rust 1.96.0,https://blog.rust-lang.org/2026/05/28/Rust-1.96.0/,Rust,2026-05-28T00:00:00.000Z,47
+10816,"Consul 2.0 improves flexibility, control, and scalability",https://www.hashicorp.com/blog/consul-20-improves-flexibility-control-and-scalability,HashiCorp,2026-05-27T07:00:00.000Z,47
+10478,Top AI on Android updates for building intelligent experiences from Google I/O ‘26 ,https://android-developers.googleblog.com/2026/05/android-ai-intelligence-system.html,Android Developers,2026-05-26T17:30:00.000Z,59
+10579,Security Advisory for Cargo (CVE-2026-5223),https://blog.rust-lang.org/2026/05/25/cve-2026-5223/,Rust,2026-05-25T00:00:00.000Z,55
+10580,Security Advisory for Cargo (CVE-2026-5222),https://blog.rust-lang.org/2026/05/25/cve-2026-5222/,Rust,2026-05-25T00:00:00.000Z,55
+10889,Introducing the pkg.go.dev API,https://go.dev/blog/pkgsite-api,Go,2026-05-21T00:00:00.000Z,47
+10817,Encrypting large artifacts and streaming workloads with Vault ,https://www.hashicorp.com/blog/encrypting-large-artifacts-and-streaming-workloads-with-vault,HashiCorp,2026-05-20T17:00:00.000Z,47
+10894,Visual Studio Code 1.121,https://code.visualstudio.com/updates/v1_121,Visual Studio Code,2026-05-20T17:00:00.000Z,47
+10823,DuckDB 1.5.3: Not an Ordinary Patch Release,https://duckdb.org/2026/05/20/announcing-duckdb-153.html,DuckDB,2026-05-20T00:00:00.000Z,47
+10441,Azure hub-and-spoke generally available for HCP Vault Dedicated ,https://www.hashicorp.com/blog/azure-hub-and-spoke-generally-available-for-hcp-vault-dedicated,HashiCorp,2026-05-19T17:00:00.000Z,59
+10906,17 Things to know for Android developers at Google I/O,https://android-developers.googleblog.com/2026/05/17-things-android-developers-google-io.html,Android Developers,2026-05-19T13:00:00.000Z,47
+10479,Build native Android apps in Google AI Studio ,https://android-developers.googleblog.com/2026/05/build-android-apps-google-ai-studio.html,Android Developers,2026-05-19T12:45:00.000Z,59
+10907, Increasing app discovery and engagement on Google TV,https://android-developers.googleblog.com/2026/05/increase-google-tv-app-discovery.html,Android Developers,2026-05-19T12:00:00.000Z,47
+10480,Android CLI Now Stable 1.0: Accelerate developing for Android using any agent,https://android-developers.googleblog.com/2026/05/android-cli-stable-1-0-agent-development.html,Android Developers,2026-05-19T11:45:00.000Z,59
+10908,Build for the future with the Android XR Developer Catalyst Program — Apply now!,https://android-developers.googleblog.com/2026/05/apply-android-xr-developer-catalyst.html,Android Developers,2026-05-19T11:15:00.000Z,47
+10891,Project goals update — April 2026 (end of 2025H2),https://blog.rust-lang.org/2026/05/18/project-goals-2026-04/,Rust,2026-05-18T00:00:00.000Z,47
+11026,The Coding Harness Behind GitHub Copilot in VS Code,https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode,Visual Studio Code,2026-05-15T00:00:00.000Z,44
+10534,The great AI divide: Why early leaders embrace an AI operating model,https://www.hashicorp.com/blog/the-great-ai-divide-why-early-leaders-embrace-an-ai-operating-model,HashiCorp,2026-05-14T16:00:00.000Z,56
+10970,Egress problems and where to find them,https://planetscale.com/blog/database-egress,Planetscale Docs,2026-05-14T00:00:00.000Z,44
+11027,Visual Studio Code 1.120,https://code.visualstudio.com/updates/v1_120,Visual Studio Code,2026-05-13T17:00:00.000Z,44
+10985,Quack: The DuckDB Client-Server Protocol,https://duckdb.org/2026/05/12/quack-remote-protocol.html,DuckDB,2026-05-12T00:00:00.000Z,44
+10986,Announcing the Program of DuckCon #7 Amsterdam,https://duckdb.org/2026/05/08/announcing-duckcon7.html,DuckDB,2026-05-08T00:00:00.000Z,44
+10971,Problem solving with PlanetScale Insights,https://planetscale.com/blog/problem-solving-with-insights,Planetscale Docs,2026-05-07T00:00:00.000Z,44
+10987,"Delta Grows Up: Writes, Unity Catalog and Time Travel",https://duckdb.org/2026/05/07/delta-uc-updates.html,DuckDB,2026-05-07T00:00:00.000Z,44
+11028,Visual Studio Code 1.119,https://code.visualstudio.com/updates/v1_119,Visual Studio Code,2026-05-06T17:00:00.000Z,44
+10972,On benchmarking,https://planetscale.com/blog/on-benchmarking,Planetscale Docs,2026-05-05T00:00:00.000Z,44
+10973,Transparency in benchmarking,https://planetscale.com/blog/transparency-in-benchmarking,Planetscale Docs,2026-05-05T00:00:00.000Z,44
+10670,"The DuckLake Spec Is so Simple, Even a Clanker Can Build One for Dataframes",https://duckdb.org/2026/05/04/ducklake-dataframe.html,DuckDB,2026-05-04T00:00:00.000Z,50
+11020,Rust is participating in Outreachy,https://blog.rust-lang.org/2026/05/04/outreachy-2026-may/,Rust,2026-05-04T00:00:00.000Z,44
+10547,Raising the baseline for the `nvptx64-nvidia-cuda` target,https://blog.rust-lang.org/2026/05/01/nvptx-baseline-update/,Rust,2026-05-01T00:00:00.000Z,56
+10974,RLS sounds great until it isn't,https://planetscale.com/blog/rls-sounds-great-until-it-isnt,Planetscale Docs,2026-04-30T00:00:00.000Z,44
+11021,Announcing Google Summer of Code 2026 selected projects,https://blog.rust-lang.org/2026/04/30/gsoc-2026-selected-projects/,Rust,2026-04-30T00:00:00.000Z,44
+11029,Visual Studio Code 1.118,https://code.visualstudio.com/updates/v1_118,Visual Studio Code,2026-04-29T17:00:00.000Z,44
+11030,Visual Studio Code 1.117,https://code.visualstudio.com/updates/v1_117,Visual Studio Code,2026-04-22T17:00:00.000Z,44
+10975,Approaches to tenancy in Postgres,https://planetscale.com/blog/approaches-to-tenancy-in-postgres,Planetscale Docs,2026-04-21T00:00:00.000Z,44
+11022,Announcing Rust 1.95.0,https://blog.rust-lang.org/2026/04/16/Rust-1.95.0/,Rust,2026-04-16T00:00:00.000Z,44
+10988,Announcing DuckDB 1.5.2,https://duckdb.org/2026/04/13/announcing-duckdb-152.html,DuckDB,2026-04-13T00:00:00.000Z,44
+10989,DuckLake v1.0: The Lakehouse Format Built on SQL Reaches Production-Readiness,https://duckdb.org/2026/04/13/ducklake-10.html,DuckDB,2026-04-13T00:00:00.000Z,44
+10976,Keeping a Postgres queue healthy,https://planetscale.com/blog/keeping-a-postgres-queue-healthy,Planetscale Docs,2026-04-10T00:00:00.000Z,44
+11023,docs.rs: building fewer targets by default,https://blog.rust-lang.org/2026/04/04/docsrs-only-default-targets/,Rust,2026-04-04T00:00:00.000Z,44
+10671,Data Inlining in DuckLake: Unlocking Streaming for Data Lakes,https://duckdb.org/2026/04/02/data-inlining-in-ducklake.html,DuckDB,2026-04-02T00:00:00.000Z,50
+10977,Patterns for Postgres Traffic Control,https://planetscale.com/blog/patterns-for-postgres-traffic-control,Planetscale Docs,2026-04-02T00:00:00.000Z,44
+10633,"JetStream 3: A modern benchmark for high-performance, compute-intensive Web applications",https://blog.chromium.org/2026/03/jetstream-3-a-modern-benchmark.html,Chromium,2026-03-31T18:25:00.000Z,51
+10978,Graceful degradation in Postgres,https://planetscale.com/blog/graceful-degradation-in-postgres,Planetscale Docs,2026-03-31T00:00:00.000Z,44
+10634,Android Sets New Record for Mobile Web Performance,https://blog.chromium.org/2026/03/android-sets-new-record-for-mobile-web.html,Chromium,2026-03-25T17:01:00.000Z,51
+10781,Introducing the NUMBER data type,https://trino.io/blog/2026/03/25/number-data-type.html,Trino,2026-03-25T00:00:00.000Z,50
+11019,Type Construction and Cycle Detection,https://go.dev/blog/type-construction-and-cycle-detection,Go,2026-03-24T00:00:00.000Z,44
+11128,Bringing Chrome to ARM64 Linux Devices,https://blog.chromium.org/2026/03/bringing-chrome-to-arm64-linux-devices.html,Chromium,2026-03-12T20:01:00.000Z,40
+11106,//go:fix inline and the source-level inliner,https://go.dev/blog/inliner,Go,2026-03-10T00:00:00.000Z,40
+11135,"Unfortunately, Sprites Now Speak MCP",https://fly.io/blog/unfortunately-mcp/,Fly.io,2026-03-10T00:00:00.000Z,40
+11183,Update on array API adoption in scikit-learn,https://blog.scikit-learn.org/updates/update-array-api/,Scikit Learn,2026-03-05T00:00:00.000Z,40
+11107,Allocating on the Stack,https://go.dev/blog/allocation-optimizations,Go,2026-02-27T00:00:00.000Z,40
+11108,Using go fix to modernize Go code,https://go.dev/blog/gofix,Go,2026-02-17T00:00:00.000Z,40
+11109,Go 1.26 is released,https://go.dev/blog/go1.26,Go,2026-02-10T00:00:00.000Z,40
+11110,Results from the 2025 Go Developer Survey,https://go.dev/blog/survey2025,Go,2026-01-21T00:00:00.000Z,40
+11137,The Design & Implementation of Sprites,https://fly.io/blog/design-and-implementation/,Fly.io,2026-01-14T00:00:00.000Z,40
+11138,Code And Let Live,https://fly.io/blog/code-and-let-live/,Fly.io,2026-01-09T00:00:00.000Z,40
+11184,Enhancing user experience through interactive inspection,https://blog.scikit-learn.org/updates/enhancing-user-experience/,Scikit Learn,2026-01-06T00:00:00.000Z,40
+11185,"Interview with Virgil Chan, scikit-learn Team Member",https://blog.scikit-learn.org/team/virgil-chan-interview/,Scikit Learn,2025-11-26T00:00:00.000Z,40
+11111,Go’s Sweet 16,https://go.dev/blog/16years,Go,2025-11-14T00:00:00.000Z,40
+10629,You Should Write An Agent,https://fly.io/blog/everyone-write-an-agent/,Fly.io,2025-11-06T00:00:00.000Z,52
+11112,The Green Tea Garbage Collector,https://go.dev/blog/greenteagc,Go,2025-10-29T00:00:00.000Z,40
+11140,Corrosion,https://fly.io/blog/corrosion/,Fly.io,2025-10-22T00:00:00.000Z,40
+11129,Reducing notification overload for a quieter browsing experience in Chrome,https://blog.chromium.org/2025/10/automatic-notification-permission.html,Chromium,2025-10-10T17:04:00.000Z,40
+11141,Kurt Got Got,https://fly.io/blog/kurt-got-got/,Fly.io,2025-10-08T00:00:00.000Z,40
+11113,Flight Recorder in Go 1.25,https://go.dev/blog/flight-recorder,Go,2025-09-26T00:00:00.000Z,40
+10325,Build Better Agents With MorphLLM,https://fly.io/blog/build-better-agents-with-morphllm/,Fly.io,2025-08-25T00:00:00.000Z,64
+11077,What's new in TensorFlow 2.20,https://blog.tensorflow.org/2025/08/whats-new-in-tensorflow-2-20.html,TensorFlow Blog,2025-08-19T16:00:00.000Z,40
+10631,scikit-learn Completes the GitHub Secure Open Source Training,https://blog.scikit-learn.org/press/gh-sosf/,Scikit Learn,2025-08-16T00:00:00.000Z,52
+11130,Introducing Skia Graphite: Chrome's rasterization backend for the future,https://blog.chromium.org/2025/07/introducing-skia-graphite-chromes.html,Chromium,2025-07-08T17:46:00.000Z,40
+10954,Skolar: an open-source initiative to democratize open data science,https://blog.scikit-learn.org/updates/probabl-skolar/,Scikit Learn,2025-06-30T00:00:00.000Z,46
+11131,"Chrome achieves highest score ever on Speedometer 3.1, saving users millions of hours",https://blog.chromium.org/2025/06/chrome-achieves-highest-score-ever-on.html,Chromium,2025-06-05T17:00:00.000Z,40
+10742,Fighting Unwanted Notifications with Machine Learning in Chrome ,https://blog.chromium.org/2025/05/fighting-unwanted-notifications-with.html,Chromium,2025-05-08T16:59:00.000Z,50
+11192,Core Principles and Design Practices of OLAP Engines,https://trino.io/blog/2025/03/27/olap-principles-book.html,Trino,2025-03-27T00:00:00.000Z,40
+11078,What's new in TensorFlow 2.19,https://blog.tensorflow.org/2025/03/whats-new-in-tensorflow-2-19.html,TensorFlow Blog,2025-03-13T16:00:00.000Z,40
+11193,Twenty four,https://trino.io/blog/2025/03/03/java-24.html,Trino,2025-03-03T00:00:00.000Z,40
+11090,Introducing Minimal Application Runtimes in Tanzu Application Catalog and Bitnami Premium,http://blog.bitnami.com/2025/02/introducing-minimal-application.html,Bitnami,2025-02-19T10:50:00.000Z,40
+11194,Out with the old file system,https://trino.io/blog/2025/02/10/old-file-system.html,Trino,2025-02-10T00:00:00.000Z,40
+11132,Announcing Supporters of Chromium-based Browsers,https://blog.chromium.org/2025/01/announcing-supporters-of-chromium-based.html,Chromium,2025-01-09T17:01:00.000Z,40
+11195,Trino in 2024 and beyond,https://trino.io/blog/2025/01/07/2024-and-beyond.html,Trino,2025-01-07T00:00:00.000Z,40
+11196,Trino Summit 2024 resources,https://trino.io/blog/2024/12/18/trino-summit-2024-quick-recap.html,Trino,2024-12-18T00:00:00.000Z,40
+11133,Making Chrome QUICer,https://blog.chromium.org/2024/12/making-chrome-quicer.html,Chromium,2024-12-17T18:09:00.000Z,40
+11186,Changes and development of scikit-learn’s developer API,https://blog.scikit-learn.org/updates/dev-api/,Scikit Learn,2024-12-12T00:00:00.000Z,40
+10626,Announcing General Availability of Bitnami Premium,http://blog.bitnami.com/2024/11/bitnami-premium.html,Bitnami,2024-12-10T14:02:00.002Z,52
+10952,"Introducing Wake Vision: A High-Quality, Large-Scale Dataset for TinyML Computer Vision Applications",https://blog.tensorflow.org/2024/12/introducing-wake-vision-new-dataset-for-person-detection-in-tinyml.html,TensorFlow Blog,2024-12-05T17:00:00.000Z,46
+11134,How Chrome doubled its Speedometer scores on Android,https://blog.chromium.org/2024/12/doubling-speedometer-scores-android.html,Chromium,2024-12-04T14:00:00.000Z,40
+11197,The long journey to Apache Ranger,https://trino.io/blog/2024/12/02/ranger.html,Trino,2024-12-02T00:00:00.000Z,40
+11198,The glorious lineup for Trino Summit 2024,https://trino.io/blog/2024/11/22/trino-summit-2024-lineup.html,Trino,2024-11-22T00:00:00.000Z,40
+11199,View the SQL basecamps before Trino Summit,https://trino.io/blog/2024/11/21/sql-basecamps-view.html,Trino,2024-11-21T00:00:00.000Z,40
+10283,MLSysBook.AI: Principles and Practices of Machine Learning Systems Engineering,https://blog.tensorflow.org/2024/11/mlsysbookai-principles-and-practices-of-machine-learning-systems-engineering.html,TensorFlow Blog,2024-11-19T17:00:00.000Z,68
+11200,Trino and Javascript?! YES!,https://trino.io/blog/2024/11/18/javascript.html,Trino,2024-11-18T00:00:00.000Z,40
+11079,What's new in TensorFlow 2.18,https://blog.tensorflow.org/2024/10/whats-new-in-tensorflow-218.html,TensorFlow Blog,2024-10-28T19:00:00.000Z,40
+11091,Bitnami Helm charts moving to OCI,http://blog.bitnami.com/2024/10/bitnami-helm-charts-moving-to-oci.html,Bitnami,2024-10-28T07:51:00.004Z,40
+11092,Bitnami applications unaffected by recently announced CUPS server vulnerabilities,http://blog.bitnami.com/2024/09/bitnami-applications-unaffected-by.html,Bitnami,2024-09-26T21:03:00.000Z,40
+11187,Announcing the launch of the scikit-learn user survey,https://blog.scikit-learn.org/updates/survey-announcement/,Scikit Learn,2024-09-02T00:00:00.000Z,40
+11188,Chan Zuckerberg Initiative considers scikit-learn an Essential Open Source Software,https://blog.scikit-learn.org/funding/czi-eoss6-announcement/,Scikit Learn,2024-08-06T00:00:00.000Z,40
+11189,"Interview with Adam Li, scikit-learn Team Member",https://blog.scikit-learn.org/team/adam-li-interview/,Scikit Learn,2024-07-24T00:00:00.000Z,40
+11080,What's new in TensorFlow 2.17,https://blog.tensorflow.org/2024/07/whats-new-in-tensorflow-217.html,TensorFlow Blog,2024-07-18T16:00:00.000Z,40
+11093,regreSSHion: Code Execution Vulnerability in OpenSSH server (CVE-2024-6387),http://blog.bitnami.com/2024/07/regresshion-code-execution.html,Bitnami,2024-07-01T17:34:00.000Z,40
+11094,"Enhancing the Bitnami Helm Charts Experience: Changelog, tags, and validation images",http://blog.bitnami.com/2024/05/enhancing-bitnami-helm-charts.html,Bitnami,2024-05-22T09:53:00.000Z,40
+11095,Bitnami Helm Charts are Now More Secure Than Ever,http://blog.bitnami.com/2024/04/bitnami-helm-charts-are-now-more-secure.html,Bitnami,2024-04-17T08:17:00.000Z,40
+11081,Faster Dynamically Quantized Inference with XNNPack,https://blog.tensorflow.org/2024/04/faster-dynamically-quantized-inference-with-xnnpack.html,TensorFlow Blog,2024-04-09T16:00:00.000Z,40
+10627,Bitnami-packaged containers and Helm charts in DockerHub are now signed by Notation,http://blog.bitnami.com/2024/03/bitnami-packaged-containers-and-helm.html,Bitnami,2024-03-18T07:32:00.000Z,52
+11082,What's new in TensorFlow 2.16,https://blog.tensorflow.org/2024/03/whats-new-in-tensorflow-216.html,TensorFlow Blog,2024-03-13T20:11:00.000Z,40
+10628,Spring Boot 3.3.0-M2’s Support for Bitnami Container Images: Developer’s Guide,http://blog.bitnami.com/2024/03/spring-boot-330-m2s-support-for-bitnami.html,Bitnami,2024-03-06T12:33:00.000Z,52
+11096,What’s new with Bitnami Application Catalog - Feb 2024 Edition,http://blog.bitnami.com/2024/02/whats-new-with-bitnami-application.html,Bitnami,2024-02-29T11:22:00.000Z,40
+11083,Graph neural networks in TensorFlow,https://blog.tensorflow.org/2024/02/graph-neural-networks-in-tensorflow.html,TensorFlow Blog,2024-02-06T19:00:00.000Z,40
+11084,TensorFlow 2.15 update: hot-fix for Linux installation issue,https://blog.tensorflow.org/2023/12/tensorflow-215-update-hot-fix-linux-installation-issue.html,TensorFlow Blog,2023-12-05T22:00:00.000Z,40
+10370,"
+From Idea to Index: How Twilio Voice and AI Helped Bring the Guinness Price Index to Life
+","
+https://www.twilio.com/en-us/blog/events/matt-cortland-guinness-price-index-signal-berlin-2026
+",Twilio,"
+Wed, 10 Jun 2026 20:00:00 -0400
+",62
+10678,"
+The rise of passwordless authentication in 2026
+","
+https://www.twilio.com/en-us/blog/insights/trends/rise-of-passwordless-authentication
+",Twilio,"
+Wed, 10 Jun 2026 20:00:00 -0400
+",50
+10679,"
+Passkeys vs. other authentication methods: what’s the difference?
+","
+https://www.twilio.com/en-us/blog/insights/best-practices/passkeys
+",Twilio,"
+Wed, 10 Jun 2026 20:00:00 -0400
+",50
+10680,"
+What Is IVR (Interactive Voice Response) for Call Centers?
+","
+https://www.twilio.com/en-us/blog/ivr-what-it-is-and-how-it-benefits-contact-center
+",Twilio,"
+Wed, 10 Jun 2026 20:00:00 -0400
+",50
+10538,"
+Announcing Data Residency for SMS (EU): Local control, global trust
+","
+https://www.twilio.com/en-us/blog/products/launches/data-residency-for-SMS-eu
+",Twilio,"
+Tue, 09 Jun 2026 20:00:00 -0400
+",56
+10681,"
+5+ reasons to use VoIP call centers in 2026 (and beyond)
+","
+https://www.twilio.com/en-us/blog/insights/cloud-comms/reasons-to-have-voip-call-center
+",Twilio,"
+Tue, 09 Jun 2026 20:00:00 -0400
+",50
+10682,"
+Call Queue: What It Is, How It Works & How to Get Started
+","
+https://www.twilio.com/en-us/blog/insights/best-practices/call-queuing
+",Twilio,"
+Tue, 09 Jun 2026 20:00:00 -0400
+",50
+10368,"
+What is voice AI and how does it work in 2026?
+","
+https://www.twilio.com/en-us/blog/insights/what-is-voice-ai
+",Twilio,"
+Thu, 11 Jun 2026 20:00:00 -0400
+",62
+10369,"
+13 contact center technologies and trends to support your agents and customers
+","
+https://www.twilio.com/en-us/blog/contact-center-technologies-to-know
+",Twilio,"
+Thu, 11 Jun 2026 20:00:00 -0400
+",62
+10677,"
+Top user authentication trends for 2026
+","
+https://www.twilio.com/en-us/blog/insights/trends/user-authentication-trends
+",Twilio,"
+Thu, 11 Jun 2026 20:00:00 -0400
+",50

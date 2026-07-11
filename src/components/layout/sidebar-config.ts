@@ -6,6 +6,7 @@ import {
   Cloud,
   Folder,
   ClipboardCheck,
+  GraduationCap,
 } from "lucide-react"
 import { ROUTES } from "@/shared/config/constants"
 import React from "react"
@@ -62,5 +63,10 @@ export const sidebarItems: NavItem[] = [
         icon: Folder,
       },
     ],
+  },
+  {
+    title: "Development Plan",
+    href: ROUTES.DEVELOPMENT_PLAN,
+    icon: GraduationCap,
   },
 ]

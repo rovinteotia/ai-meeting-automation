@@ -23,6 +23,7 @@ export const ROUTES = {
   ONEDRIVE: "/onedrive",
   ONEDRIVE_FOLDER: "/onedrive/folder",
   EVALUATION: "/evaluation",
+  DEVELOPMENT_PLAN: "/development-plan",
   LOGIN: "/login",
   AUTH_SIGN_IN: "/api/auth/signin",
 } as const;
