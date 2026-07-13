@@ -18,8 +18,8 @@ export function TasksView({ userTasks, userRiskItems }: TasksViewProps) {
         <h1 className="text-4xl font-bold tracking-tight text-foreground">
           Tasks & Risk Items
         </h1>
-        <p className="max-w-2xl text-lg text-muted-foreground">
-          Review and manage meeting action items and risk items assigned to you.
+        <p className="text-lg text-muted-foreground whitespace-nowrap">
+          Review and manage tasks and risks that arose during meetings.
         </p>
       </div>
 

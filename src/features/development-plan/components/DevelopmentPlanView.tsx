@@ -162,7 +162,7 @@ export function DevelopmentPlanView({ strengths, weaknesses, initialSavedCourses
                       </div>
                       <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{c.description}</p>
                       <div className="flex items-center gap-2">
-                        <Button size="sm" variant="secondary" className="w-full" asChild>
+                        <Button size="sm" variant="secondary" className="w-full text-white" asChild>
                           <a href={getCourseSearchUrl(c.platform, c.title)} target="_blank" rel="noopener noreferrer">
                             <ExternalLink className="w-4 h-4 mr-2" /> Go to Course
                           </a>
@@ -212,7 +212,7 @@ export function DevelopmentPlanView({ strengths, weaknesses, initialSavedCourses
                     </Button>
                     <Button 
                       variant={isSaved ? "secondary" : "default"} 
-                      className="flex-1"
+                      className={isSaved ? "flex-1 text-white" : "flex-1"}
                       onClick={() => !isSaved && handleSaveCourse(course)}
                       disabled={isSaved || isSavingThis}
                     >

@@ -5,7 +5,7 @@ import { createPageMetadata } from "@/shared/metadata/create-page-metadata";
 
 export const metadata = createPageMetadata({
   title: "Tasks & Risk Items",
-  description: "Review and manage meeting action items and risk items assigned to you.",
+  description: "Review and manage tasks and risks that arose during meetings.",
 });
 
 export default async function TasksPage() {

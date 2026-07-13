@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 import Parser from 'rss-parser';
 import * as cheerio from 'cheerio';
-import OpenAI from 'openai';
 import { createClient } from '@supabase/supabase-js';
-import { getFeedAnalysisPrompt } from '@/lib/prompts/feedsPrompt';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -12,10 +10,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey, {
   auth: { persistSession: false },
 });
 
-const openai = new OpenAI({
-  baseURL: process.env.LLM_BASE_URL,
-  apiKey: process.env.LLM_API_KEY,
-});
+
 
 const RSS_FEEDS = [
   { url: 'https://blog.cloudflare.com/rss/', company: 'Cloudflare' },
@@ -80,34 +75,12 @@ export async function GET(request: Request) {
             if (img) imageUrl = img;
           }
 
-          // Use AI to generate summary, skills, and reviewer
-          const prompt = getFeedAnalysisPrompt(item.title, item.contentSnippet || item.content || '');
-
           const aiData = {
-            summary: item.contentSnippet?.substring(0, 200) + '...',
+            summary: null,
             skills: ['Engineering'],
             reviewer: 'Engineers',
             ai_score: 75
           };
-
-          try {
-            const completion = await openai.chat.completions.create({
-              model: process.env.LLM_MODEL_NAME || 'gpt-oss-120b',
-              messages: [{ role: 'user', content: prompt }],
-              temperature: 0.3,
-            });
-
-            const content = completion.choices[0]?.message?.content?.trim() || '';
-            // Clean up possible markdown fences
-            const jsonStr = content.replace(/^```json/i, '').replace(/^```/i, '').replace(/```$/i, '').trim();
-            const parsed = JSON.parse(jsonStr);
-            if (parsed.summary) aiData.summary = parsed.summary;
-            if (parsed.skills && Array.isArray(parsed.skills)) aiData.skills = parsed.skills.slice(0, 3);
-            if (parsed.reviewer) aiData.reviewer = parsed.reviewer;
-            if (parsed.ai_score) aiData.ai_score = parsed.ai_score;
-          } catch (aiError) {
-            console.error(`AI extraction failed for ${item.title}:`, aiError);
-          }
 
           // Insert into Supabase
           const { data, error } = await supabase.from('tech_blogs_feed').insert({

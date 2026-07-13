@@ -110,7 +110,7 @@ export const authOptions: NextAuthOptions = {
       authorization: {
         params: {
           scope:
-            "openid profile email offline_access User.Read Chat.Read OnlineMeetings.Read OnlineMeetingTranscript.Read.All Calendars.Read Notes.ReadWrite",
+            "openid profile email offline_access User.Read Chat.Read OnlineMeetings.Read OnlineMeetingTranscript.Read.All Calendars.Read",
         },
       },
     }),

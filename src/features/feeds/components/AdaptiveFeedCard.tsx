@@ -37,15 +37,26 @@ export function AdaptiveFeedCard({ blog }: AdaptiveFeedCardProps) {
         {/* Company & Skills */}
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted-foreground font-medium">{blog.company}</span>
-          {blog.skills && blog.skills.map((skill, i) => (
-            <Badge 
-              key={i} 
-              variant="secondary" 
-              className="font-normal text-xs bg-sidebar-primary/10 text-sidebar-primary hover:bg-sidebar-primary/20"
-            >
-              {skill}
-            </Badge>
-          ))}
+          {blog.skills && blog.skills.map((skill, i) => {
+            const BADGE_COLORS = [
+              "bg-blue-100 text-blue-700 hover:bg-blue-200",
+              "bg-emerald-100 text-emerald-700 hover:bg-emerald-200",
+              "bg-violet-100 text-violet-700 hover:bg-violet-200",
+              "bg-amber-100 text-amber-700 hover:bg-amber-200",
+              "bg-pink-100 text-pink-700 hover:bg-pink-200",
+              "bg-cyan-100 text-cyan-700 hover:bg-cyan-200"
+            ];
+            const colorClass = BADGE_COLORS[i % BADGE_COLORS.length];
+            return (
+              <Badge 
+                key={i} 
+                variant="secondary" 
+                className={`font-normal text-xs ${colorClass}`}
+              >
+                {skill}
+              </Badge>
+            );
+          })}
         </div>
         
         {/* Reviewer / Target Audience */}
@@ -55,13 +66,7 @@ export function AdaptiveFeedCard({ blog }: AdaptiveFeedCardProps) {
           </div>
         )}
         
-        {/* Summary */}
-        <div className="space-y-1 mt-auto pt-4">
-          <h4 className="text-xs font-bold uppercase tracking-wide">SUMMARY</h4>
-          <p className="text-sm text-muted-foreground">
-            {blog.summary}
-          </p>
-        </div>
+
       </CardContent>
       
       <CardFooter className="p-5">

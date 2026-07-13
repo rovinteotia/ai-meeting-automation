@@ -39,11 +39,11 @@ export function TaskRow({
         <h2 className="text-sm font-semibold leading-6 text-foreground md:text-base">
           {task.task}
         </h2>
-        {task.notes && (
+        <div className="flex flex-col gap-1">
           <p className="line-clamp-2 text-sm leading-5 text-muted-foreground">
-            {task.notes}
+            {task.notes || "No additional notes"}
           </p>
-        )}
+        </div>
       </div>
 
       <div className="min-w-0">
@@ -52,10 +52,10 @@ export function TaskRow({
         </span>
         <Badge
           variant="secondary"
-          className="max-w-full justify-start truncate bg-secondary/50 px-2 font-semibold uppercase"
+          className="h-auto max-w-full justify-center whitespace-normal break-words text-center bg-secondary/50 px-2 py-1 font-semibold uppercase text-white"
           title={task.meetingSubject}
         >
-          <span className="truncate">{task.meetingSubject}</span>
+          <span>{task.meetingSubject}</span>
         </Badge>
       </div>
 

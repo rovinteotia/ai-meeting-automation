@@ -64,14 +64,18 @@ export function NotebookCard({ notebook, onRename, onDelete }: NotebookCardProps
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-40">
-                <DropdownMenuItem className="gap-2" onClick={() => onRename(notebook)}>
+                <DropdownMenuItem 
+                  className="gap-2" 
+                  onClick={() => onRename(notebook)}
+                  disabled={notebook.id === "db-backed-transcripts"}
+                >
                   <Edit3 className="h-4 w-4" />
                   Rename
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="gap-2 text-destructive focus:text-destructive"
                   onClick={() => onDelete(notebook)}
-                  disabled={notebook.isDefault}
+                  disabled={notebook.isDefault || notebook.id === "db-backed-transcripts"}
                 >
                   <Trash2 className="h-4 w-4" />
                   Delete

@@ -28,13 +28,14 @@ export async function POST(req: Request): Promise<Response> {
 
   const prompts = await getCourseSuggestionPrompt();
 
-  const userMessage = `My strengths are: ${strengths.join(", ")}. My weaknesses are: ${weaknesses.join(", ")}. Please suggest courses for me to improve.`;
+  const userMessage = `My strengths are: ${strengths.join(", ")}. My weaknesses are: ${weaknesses.join(", ")}. Please suggest 3-5 unique and varied courses for me to improve. Make sure to provide different recommendations than usual to give me a wide variety of options. (Request ID: ${Math.random().toString(36).substring(7)})`;
 
   try {
     const result = await generateText({
       model: cerebras(process.env.LLM_MODEL_NAME ?? "llama3.1-8b"),
       system: prompts.system_prompt,
       messages: [{ role: "user", content: userMessage }],
+      temperature: 0.9,
     });
 
     const jsonMatch = result.text.match(/\[[\s\S]*\]/);

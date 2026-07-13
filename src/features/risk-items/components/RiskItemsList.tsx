@@ -103,8 +103,8 @@ function RiskRow({ risk, onRiskChange }: { risk: RiskItem; onRiskChange: (r: Ris
 
       <div className="min-w-0">
         <span className="mb-1 block text-xs font-medium uppercase text-muted-foreground md:hidden">Meeting</span>
-        <Badge variant="secondary" className="max-w-full justify-start truncate bg-secondary/50 px-2 font-semibold uppercase" title={risk.meetingSubject}>
-          <span className="truncate">{risk.meetingSubject}</span>
+        <Badge variant="secondary" className="h-auto max-w-full justify-center whitespace-normal break-words text-center bg-secondary/50 px-2 py-1 font-semibold uppercase text-white" title={risk.meetingSubject}>
+          <span>{risk.meetingSubject}</span>
         </Badge>
       </div>
 

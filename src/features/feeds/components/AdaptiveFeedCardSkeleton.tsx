@@ -28,13 +28,7 @@ export function AdaptiveFeedCardSkeleton() {
         {/* Reviewer / Target Audience Skeleton */}
         <Skeleton className="h-4 w-48 bg-slate-200" />
         
-        {/* Summary Skeleton */}
-        <div className="space-y-2 mt-auto pt-4">
-          <Skeleton className="h-3 w-20 bg-slate-200" />
-          <Skeleton className="h-3 w-full bg-slate-200" />
-          <Skeleton className="h-3 w-full bg-slate-200" />
-          <Skeleton className="h-3 w-2/3 bg-slate-200" />
-        </div>
+
       </CardContent>
       
       <CardFooter className="p-5">
