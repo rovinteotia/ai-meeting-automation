@@ -38,7 +38,7 @@ export const sidebarItems: NavItem[] = [
     icon: FolderKanban,
   },
   {
-    title: "Tasks",
+    title: "Work Items",
     href: ROUTES.TASKS,
     icon: CheckSquare,
   },

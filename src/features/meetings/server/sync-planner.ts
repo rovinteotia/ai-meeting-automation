@@ -75,7 +75,7 @@ export async function planWeeklySyncWorkItems(
     segmentCount: segments.length,
   });
 
-  const segmentsLabel = workItems.map((item) => item.segment.pageTitle).join(", ");
+  const segmentsLabel = Array.from(new Set(workItems.map((item) => item.segment.pageTitle))).join(", ");
 
   return { workItems, segmentsLabel };
 }
