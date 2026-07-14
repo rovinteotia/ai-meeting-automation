@@ -65,8 +65,11 @@ function buildSignalWithTimeout(
   const callerSignal = options.signal instanceof AbortSignal ? options.signal : null;
 
   // AbortSignal.any() merges multiple signals (Node 18.17+ / modern browsers).
-  if (callerSignal && typeof AbortSignal.any === "function") {
-    return { signal: AbortSignal.any([controller.signal, callerSignal]), cleanup };
+  // Cast to `any` because TypeScript's lib.dom.d.ts doesn't include AbortSignal.any yet.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  if (callerSignal && typeof (AbortSignal as any).any === "function") {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return { signal: (AbortSignal as any).any([controller.signal, callerSignal]) as AbortSignal, cleanup };
   }
 
   // Fallback: propagate caller abort into our controller.
