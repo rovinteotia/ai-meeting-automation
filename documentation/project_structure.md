@@ -37,7 +37,6 @@ Workspace.AI/
 |   `-- logo.png
 |-- scripts/                     # Local cron and cron setup helpers
 |-- src/                         # Next.js 16 App Router application
-|-- supabase/                    # Local Supabase config and migrations
 |-- teams-app/                   # Microsoft Teams app manifest, icons, and zip
 |-- vitest-mocks/                # Vitest module mocks
 |   `-- server-only.js
@@ -433,6 +432,7 @@ src/features/meetings/
 |   |-- week-sync-pipeline.ts
 |   |-- week-sync-pipeline.test.ts
 |   |-- weekly-calendar-service.ts
+|   |-- weekly-meeting-sources.ts
 |   |-- weekly-meeting-summaries.ts
 |   |-- weekly-sync-diagnostics.ts
 |   |-- weekly-sync-log.ts
@@ -443,6 +443,7 @@ src/features/meetings/
 |   |-- weekly-transcript-fetcher.ts
 |   |-- weekly-transcript-graph.ts
 |   |-- weekly-transcript-prompts.ts
+|   |-- weekly-transcript-query.ts
 |   |-- weekly-transcript-store.ts
 |   `-- weekly-transcript-store.test.ts
 `-- types.ts
@@ -535,18 +536,25 @@ Tasks and risk items are loaded together by the `/tasks` route.
 
 ```text
 src/server/
-`-- clients/
-    |-- graph-client.ts
-    |-- graph-errors.ts
-    |-- graph-utils.ts
-    |-- openai-client.ts
-    `-- supabase-admin.ts
+|-- clients/
+|   |-- graph-client.ts
+|   |-- graph-errors.ts
+|   |-- graph-utils.ts
+|   `-- openai-client.ts
+`-- models/
+    |-- MeetingTranscriptInsight.ts
+    |-- Notification.ts
+    |-- RiskItem.ts
+    |-- SyncJob.ts
+    |-- Task.ts
+    |-- TechBlogFeed.ts
+    `-- WeeklyTranscriptSummary.ts
 ```
 
 - `graph-client.ts` centralizes Microsoft Graph access.
 - `graph-errors.ts` and `graph-utils.ts` isolate Graph error and helper behavior.
 - `openai-client.ts` configures AI provider access.
-- `supabase-admin.ts` provides privileged database access for server-side workflows.
+- Mongoose models under `models/` define MongoDB collections replacing legacy Supabase tables.
 
 ## Shared Cross-Cutting Code
 
@@ -586,37 +594,17 @@ src/types/
 `-- next-auth.d.ts
 ```
 
-## Supabase Structure
+## MongoDB Integration
 
-```text
-supabase/
-|-- migrations/
-|   |-- 20260505190000_init_project_and_transcript_tables.sql
-|   |-- 20260505194500_add_transcript_speaker_points_and_risks.sql
-|   |-- 20260506113945_normalize_transcript_insights.sql
-|   |-- 20260506115705_convert_ids_to_sequences.sql
-|   |-- 20260506121614_reorder_columns.sql
-|   |-- 20260602120000_add_meeting_analysis_status.sql
-|   |-- 20260602123000_add_task_workflow_status.sql
-|   |-- 20260602124500_add_risk_items_workflow.sql
-|   |-- 20260602130000_add_onedrive_sync_runs.sql
-|   |-- 20260629000000_add_user_email_to_insights.sql
-|   |-- 20260702120000_setup_nextauth_adapter.sql
-|   |-- 20260702130000_grant_permissions.sql
-|   |-- 20260704000000_create_chat_sessions.sql
-|   |-- 20260705000000_create_tech_blogs_feed.sql
-|   |-- 20260705000001_grant_tech_blogs_permissions.sql
-|   |-- 20260705035721_create_notifications_table.sql
-|   |-- 20260705040826_grant_notifications_permissions.sql
-|   |-- 20260708000001_create_sync_jobs_table.sql
-|   |-- 20260708000002_sync_jobs_atomic_claim_and_cleanup.sql
-|   `-- 20260708153000_weekly_transcript_summaries.sql
-|-- snippets/
-|-- .gitignore
-`-- config.toml
-```
+All data has been migrated from Supabase tables to a MongoDB instance. The active collections correspond to the models defined under `src/server/models/`. Mongoose is utilized for Schema definition, validation, indexing, and connection management.
 
-The migration history covers transcript insight normalization, task/risk workflows, OneDrive sync runs, NextAuth adapter tables, chat sessions, tech blog feeds, notifications, sync job orchestration, and weekly transcript summaries.
+The primary database collections are:
+- `meeting_transcript_insights`: Stores raw meeting summaries, speaker key points, action items, risks, and analysis status for individual meetings.
+- `weekly_transcript_summaries`: Aggregated weekly insight rollups for specific meeting series, tracking published state and processing attempts.
+- `sync_jobs`: Background sync job queue tracking pending, processing, completed, or failed runs.
+- `tasks` and `risk_items`: Actionable tasks and risks parsed from meetings.
+- `tech_blog_feeds`: Subscribed RSS blogs for feeds page.
+- `notifications`: User notifications for sync completions or alerts.
 
 ## Scripts
 
@@ -645,4 +633,4 @@ scripts/
 - Weekly meeting sync is orchestrated through `src/features/meetings/server/weekly-sync-service.ts` and exposed through `src/app/api/cron/weekly/route.ts`.
 - Shared infrastructure is intentionally small: most domain behavior lives under `src/features`.
 
-*Updated: 2026-07-08*
+*Updated: 2026-07-14*
