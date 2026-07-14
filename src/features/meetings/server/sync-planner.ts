@@ -54,12 +54,18 @@ export async function planWeeklySyncWorkItems(
 
   const workItems: SeriesWeekWorkItem[] = [];
   
-  // Idempotency check:
-  // // Old OneNote-based check (if any existed here) would have queried graph API for page existence
-  // // We now use the DB as the source of truth for idempotency.
-  const { getWeeklyTranscriptSummaryByKey } = await import("@/features/meetings/server/weekly-transcript-store");
+  const { getWeeklyTranscriptSummariesByKeys } = await import("@/features/meetings/server/weekly-transcript-store");
+  const keys = rawWorkItems.map((item) => ({
+    seriesKey: item.seriesKey,
+    pageTitle: item.segment.pageTitle,
+  }));
+  const existingSummaries = await getWeeklyTranscriptSummariesByKeys(userEmail, keys);
+  const existingMap = new Map(
+    existingSummaries.map((s) => [`${s.series_key}:${s.page_title}`, s])
+  );
+
   for (const item of rawWorkItems) {
-    const existing = await getWeeklyTranscriptSummaryByKey(userEmail, item.seriesKey, item.segment.pageTitle);
+    const existing = existingMap.get(`${item.seriesKey}:${item.segment.pageTitle}`);
     if (existing?.status === "published") {
       continue; // Skip, already published
     }

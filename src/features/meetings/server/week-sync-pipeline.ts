@@ -15,7 +15,7 @@ const INTER_WEEK_DELAY_CACHED_MS = 500;
 export async function processAndPublishWeek(
   input: WeekPipelineInput
 ): Promise<WeekPipelineResult> {
-  const { accessToken, userEmail, sectionName, seriesKey, segment, meetings, insightByKey } = input;
+  const { accessToken, userEmail, sectionName, seriesKey, segment, meetings, insightByKey, signal } = input;
 
   const pageState = await pageNeedsRegeneration(input);
 
@@ -56,6 +56,7 @@ export async function processAndPublishWeek(
     segmentTitle: `${sectionName} / ${segment.pageTitle}`,
     seriesKey,
     sectionName,
+    signal,
   });
 
   const weeklyInsight = isPlaceholder

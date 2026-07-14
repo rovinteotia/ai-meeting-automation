@@ -42,7 +42,8 @@ export type DetailedTranscriptResult =
 
 async function getOnlineMeeting(
   accessToken: string,
-  joinUrl: string
+  joinUrl: string,
+  signal?: AbortSignal
 ): Promise<OnlineMeeting | null | "forbidden"> {
   const params = new URLSearchParams({
     "$filter": `joinWebUrl eq '${joinUrl.replaceAll("'", "''")}'`,
@@ -57,7 +58,8 @@ async function getOnlineMeeting(
         message: "Weekly online meeting raw API response",
         metadata: { joinUrl },
       },
-      true
+      true,
+      signal
     );
     return data.value?.[0] ?? null;
   } catch (error: unknown) {
@@ -71,7 +73,8 @@ async function getOnlineMeeting(
 async function getMeetingTranscripts(
   accessToken: string,
   meetingId: string,
-  joinUrl: string
+  joinUrl: string,
+  signal?: AbortSignal
 ): Promise<MeetingTranscript[] | "forbidden"> {
   try {
     let url = `${API.GRAPH_BASE_URL}/me/onlineMeetings/${meetingId}/transcripts`;
@@ -87,7 +90,8 @@ async function getMeetingTranscripts(
           message: "Weekly transcript list raw API response",
           metadata: { meetingId, joinUrl },
         },
-        true
+        true,
+        signal
       );
       
       if (data.value) {
@@ -129,9 +133,10 @@ function findBestTranscript(transcripts: MeetingTranscript[], endTime: string) {
 export async function fetchWeeklyMeetingTranscript(
   accessToken: string,
   joinUrl: string,
-  endTime: string
+  endTime: string,
+  signal?: AbortSignal
 ): Promise<DetailedTranscriptResult> {
-  const onlineMeeting = await getOnlineMeeting(accessToken, joinUrl);
+  const onlineMeeting = await getOnlineMeeting(accessToken, joinUrl, signal);
   if (onlineMeeting === "forbidden") {
     logWeeklySyncEvent("No delegated access to lookup meeting", { joinUrl });
     return { status: "missing", reason: "no_delegated_access" };
@@ -141,7 +146,7 @@ export async function fetchWeeklyMeetingTranscript(
   }
 
   const meetingId = String(onlineMeeting.id);
-  const transcriptsResult = await getMeetingTranscripts(accessToken, meetingId, joinUrl);
+  const transcriptsResult = await getMeetingTranscripts(accessToken, meetingId, joinUrl, signal);
   if (transcriptsResult === "forbidden") {
     logWeeklySyncEvent("No delegated access to lookup meeting transcripts", { meetingId, joinUrl });
     return { status: "missing", reason: "no_delegated_access", meetingId };
@@ -166,7 +171,8 @@ export async function fetchWeeklyMeetingTranscript(
     accessToken,
     meetingId,
     String(bestMatch.id),
-    joinUrl
+    joinUrl,
+    signal
   );
   if (!rawVtt) {
     return { status: "missing", reason: "empty_transcript_content", meetingId, transcriptId: bestMatch.id };

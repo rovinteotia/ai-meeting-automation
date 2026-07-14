@@ -27,7 +27,8 @@ export type WeeklyTranscriptSummaryRecord = {
   meetings_with_transcript: number;
   meetings_without_transcript: number;
   transcript_status_breakdown: TranscriptStatusEntry[];
-  status: "published" | "placeholder";
+  status: "published" | "placeholder" | "no_transcripts";
+  processing_attempts: number;
   created_at: string;
   updated_at: string;
 };
@@ -47,7 +48,7 @@ export type UpsertWeeklyTranscriptInput = {
   meetingsWithoutTranscript: number;
   transcriptStatusBreakdown: TranscriptStatusEntry[];
   insight: MeetingTranscriptInsight | null;
-  status: "published" | "placeholder";
+  status: "published" | "placeholder" | "no_transcripts";
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -103,7 +104,10 @@ export async function upsertWeeklyTranscriptSummary(
         series_key: input.seriesKey,
         page_title: input.pageTitle,
       },
-      { $set: data },
+      {
+        $set: data,
+        $inc: { processing_attempts: 1 }
+      },
       { new: true, upsert: true }
     ).lean();
 
@@ -114,93 +118,13 @@ export async function upsertWeeklyTranscriptSummary(
   }
 }
 
-export async function getWeeklyTranscriptSummaries(
-  userEmail: string,
-  seriesKey: string
-): Promise<WeeklyTranscriptSummaryRecord[]> {
-  await connectToDatabase();
-
-  try {
-    const data = await WeeklyTranscriptSummaryModel.find({
-      user_email: userEmail,
-      series_key: seriesKey,
-      status: "published",
-    })
-      .sort({ segment_start_date: -1 })
-      .lean();
-
-    return data.map(mapToRecord);
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to fetch weekly transcript summaries: ${msg}`);
-  }
-}
-
-export async function getWeeklyTranscriptSummaryByKey(
-  userEmail: string,
-  seriesKey: string,
-  pageTitle: string
-): Promise<WeeklyTranscriptSummaryRecord | null> {
-  await connectToDatabase();
-
-  try {
-    const data = await WeeklyTranscriptSummaryModel.findOne({
-      user_email: userEmail,
-      series_key: seriesKey,
-      page_title: pageTitle,
-    }).lean();
-
-    return data ? mapToRecord(data) : null;
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to fetch weekly transcript summary by key: ${msg}`);
-  }
-}
-
-export async function getWeeklyTranscriptSummaryById(
-  id: string
-): Promise<WeeklyTranscriptSummaryRecord | null> {
-  await connectToDatabase();
-
-  try {
-    const data = await WeeklyTranscriptSummaryModel.findById(id).lean();
-    return data ? mapToRecord(data) : null;
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to fetch weekly transcript summary by id: ${msg}`);
-  }
-}
-
-export async function listDistinctSeries(
-  userEmail: string
-): Promise<Array<{ series_key: string; section_name: string }>> {
-  await connectToDatabase();
-
-  try {
-    const data = await WeeklyTranscriptSummaryModel.find({ 
-      user_email: userEmail,
-      status: "published",
-    })
-      .select("series_key section_name created_at")
-      .sort({ created_at: -1 })
-      .lean();
-
-    const seen = new Set<string>();
-    const result: Array<{ series_key: string; section_name: string }> = [];
-
-    for (const row of data) {
-      if (!seen.has(row.series_key)) {
-        seen.add(row.series_key);
-        result.push({ series_key: row.series_key, section_name: row.section_name });
-      }
-    }
-
-    return result.sort((a, b) => a.section_name.localeCompare(b.section_name));
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to fetch distinct series: ${msg}`);
-  }
-}
+export {
+  getWeeklyTranscriptSummaries,
+  getWeeklyTranscriptSummaryByKey,
+  getWeeklyTranscriptSummaryById,
+  getWeeklyTranscriptSummariesByKeys,
+  listDistinctSeries,
+} from "./weekly-transcript-query";
 
 export async function deleteWeeklyTranscriptSummariesBySeries(
   userEmail: string,

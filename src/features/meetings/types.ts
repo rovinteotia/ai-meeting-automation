@@ -102,6 +102,7 @@ export type WeekPipelineInput = {
   segment: WeekSegment;
   meetings: OutlookEvent[];
   insightByKey: Map<string, TranscriptInsightRecord>;
+  signal?: AbortSignal;
 };
 
 export type WeekPipelineResult = {

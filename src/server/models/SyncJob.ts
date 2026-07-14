@@ -17,6 +17,7 @@ export interface ISyncJob extends Document {
   status: SyncJobStatus;
   error_message: string | null;
   retry_count: number;
+  timeout_count: number;
   started_at: Date | null;
   completed_at: Date | null;
   created_at: Date;
@@ -37,6 +38,7 @@ const SyncJobSchema: Schema = new Schema({
   status: { type: String, enum: ["pending", "processing", "completed", "failed"], default: "pending" },
   error_message: { type: String, default: null },
   retry_count: { type: Number, default: 0 },
+  timeout_count: { type: Number, default: 0 },
   started_at: { type: Date, default: null },
   completed_at: { type: Date, default: null },
   created_at: { type: Date, default: getISTDate },

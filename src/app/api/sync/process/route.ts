@@ -7,7 +7,7 @@ import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
 
 export const maxDuration = 60;
 const MAX_CHAIN_DEPTH = 50;
-const BATCH_SIZE = 1;
+const BATCH_SIZE = 2;
 const MAX_BUDGET_MS = 45_000;
 
 export async function POST() {
@@ -39,8 +39,12 @@ export async function POST() {
   }
 
   const startTime = Date.now();
+  const controller = new AbortController();
   const timeoutPromise = new Promise<never>((_, reject) => {
-    setTimeout(() => reject(new Error("Internal safety timeout exceeded")), MAX_BUDGET_MS);
+    setTimeout(() => {
+      controller.abort(new DOMException("Internal safety timeout exceeded", "TimeoutError"));
+      reject(new Error("Internal safety timeout exceeded"));
+    }, MAX_BUDGET_MS);
   });
 
   let results: Array<{ jobId: string; pageTitle: string; status: string }> = [];
@@ -55,7 +59,7 @@ export async function POST() {
             return { jobId: job.id, pageTitle: job.page_title, status: "failed_no_token" };
           }
 
-          const result = await processQueueJob(job.access_token, job);
+          const result = await processQueueJob(job.access_token, job, controller.signal);
           return { jobId: job.id, pageTitle: job.page_title, status: result.status };
         })
       ),

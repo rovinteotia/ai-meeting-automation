@@ -26,7 +26,8 @@ export interface IWeeklyTranscriptSummary extends Document {
   meetings_with_transcript: number;
   meetings_without_transcript: number;
   transcript_status_breakdown: TranscriptStatusEntry[];
-  status: "published" | "placeholder";
+  status: "published" | "placeholder" | "no_transcripts";
+  processing_attempts: number;
   created_at: Date;
   updated_at: Date;
 }
@@ -50,7 +51,8 @@ const WeeklyTranscriptSummarySchema: Schema = new Schema({
   meetings_with_transcript: { type: Number, default: 0 },
   meetings_without_transcript: { type: Number, default: 0 },
   transcript_status_breakdown: { type: [Schema.Types.Mixed], default: [] },
-  status: { type: String, enum: ["published", "placeholder"], required: true },
+  status: { type: String, enum: ["published", "placeholder", "no_transcripts"], required: true },
+  processing_attempts: { type: Number, default: 0 },
   created_at: { type: Date, default: getISTDate },
   updated_at: { type: Date, default: getISTDate },
 });

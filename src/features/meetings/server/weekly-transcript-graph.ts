@@ -21,12 +21,14 @@ export async function getTranscriptGraphJson<T>(
   context: string,
   action: string,
   rawLog: RawLogInput,
-  allow403?: boolean
+  allow403?: boolean,
+  signal?: AbortSignal
 ): Promise<T> {
   try {
     const res = await fetchGraphTranscriptWithRetry(url, {
       headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
       cache: "no-store",
+      signal,
     });
 
     await assertGraphAuth(res);
@@ -58,7 +60,8 @@ export async function getTranscriptVtt(
   accessToken: string,
   meetingId: string,
   transcriptId: string,
-  joinUrl: string
+  joinUrl: string,
+  signal?: AbortSignal
 ): Promise<string> {
   const url =
     `${API.GRAPH_BASE_URL}/me/onlineMeetings/${meetingId}` +
@@ -68,6 +71,7 @@ export async function getTranscriptVtt(
     const res = await fetchGraphTranscriptWithRetry(url, {
       headers: { Authorization: `Bearer ${accessToken}` },
       cache: "no-store",
+      signal,
     });
 
     await assertGraphAuth(res);

@@ -12,7 +12,8 @@ import { parseAnchorDate } from "@/features/meetings/lib/weekly-sync-range";
 
 export async function processQueueJob(
   accessToken: string,
-  job: SyncJobClaim
+  job: SyncJobClaim,
+  signal?: AbortSignal
 ): Promise<WeekPipelineResult> {
   const { user_email, series_key, section_name, month_label, week_number, page_title, segment_start_date, segment_end_date, meetings } = job;
 
@@ -49,6 +50,7 @@ export async function processQueueJob(
       segment,
       meetings,
       insightByKey,
+      signal,
     });
 
     await completeSyncJob(job.id);

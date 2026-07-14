@@ -160,6 +160,14 @@ export async function retrySyncJob(id: unknown, errorMessage: string, maxRetries
   if (!doc) return false;
   
   const currentRetries = (doc.retry_count as number) || 0;
+  const currentTimeouts = (doc.timeout_count as number) || 0;
+  const isTimeout = errorMessage.toLowerCase().includes("timeout");
+  const nextTimeouts = isTimeout ? currentTimeouts + 1 : currentTimeouts;
+  
+  if (nextTimeouts >= 3) {
+    await failSyncJob(id, `${errorMessage} (Circuit breaker triggered: 3 consecutive timeouts)`);
+    return false;
+  }
   
   if (currentRetries >= maxRetries) {
     await failSyncJob(id, `${errorMessage} (Max retries of ${maxRetries} exceeded)`);
@@ -168,7 +176,10 @@ export async function retrySyncJob(id: unknown, errorMessage: string, maxRetries
   
   await SyncJobModel.findByIdAndUpdate(id, {
     $set: { status: "pending", updated_at: getISTDate() },
-    $inc: { retry_count: 1 }
+    $inc: {
+      retry_count: 1,
+      timeout_count: isTimeout ? 1 : 0
+    }
   });
   
   return true;
