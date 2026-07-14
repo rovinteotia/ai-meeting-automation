@@ -169,13 +169,23 @@ export function buildFallbackWeeklyInsight(
   };
 }
 
+function parseUtcTimestamp(time: string | Date): number {
+  if (time instanceof Date) return time.getTime();
+  const timeStr = String(time).trim();
+  // If the Microsoft Graph API omitted the timezone, forcefully append Z so it parses as UTC locally
+  const normalizedTimeStr = (timeStr.includes("T") && !timeStr.includes("Z") && !timeStr.match(/[+-]\d\d:\d\d$/)) 
+    ? `${timeStr}Z` 
+    : timeStr;
+  return new Date(normalizedTimeStr).getTime();
+}
+
 export function getWeeklyInsightKey(joinUrl: string, startTime: string, endTime: string): string {
   // Normalize timestamps to epoch-ms to eliminate format mismatches:
   // Graph API returns  "2026-06-01T05:00:00.0000000"  (no tz suffix)
   // Supabase returns   "2026-06-01T05:00:00+00:00"    (UTC offset)
   // Both represent the same instant but produce different raw strings.
-  const startMs = new Date(startTime).getTime();
-  const endMs   = new Date(endTime).getTime();
+  const startMs = parseUtcTimestamp(startTime);
+  const endMs   = parseUtcTimestamp(endTime);
   const s = isNaN(startMs) ? startTime.trim() : String(startMs);
   const e = isNaN(endMs)   ? endTime.trim()   : String(endMs);
   return normalizeText(`${joinUrl.trim()}|${s}|${e}`);
