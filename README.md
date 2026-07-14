@@ -1,6 +1,6 @@
 # Workspace.AI
 
-Workspace.AI is a Microsoft 365-focused workspace built with Next.js. It brings AI-assisted meeting analysis, task and risk tracking, OneDrive sync, OneNote workspace management, tech feeds, and self-evaluation chat into a single app backed by Supabase and Microsoft Graph.
+Workspace.AI is a Microsoft 365-focused workspace built with Next.js. It brings AI-assisted meeting analysis, task and risk tracking, OneDrive sync, OneNote workspace management, tech feeds, and self-evaluation chat into a single app backed by MongoDB and Microsoft Graph.
 
 ## Current Status
 
@@ -8,13 +8,13 @@ Workspace.AI is a Microsoft 365-focused workspace built with Next.js. It brings 
 - Protected product routes currently available in the App Router are `feeds`, `projects`, `tasks`, `notebook`, `notebook/[notebookId]`, `onedrive/folder`, and `evaluation`.
 - The root route sends authenticated users to `/feeds` and unauthenticated users to `/login`.
 - Tech Blog Feeds support adaptive cards, feed fetching, and scheduled synchronization.
-- Self-Evaluation includes an AI chatbot with Supabase-backed chat sessions and history.
+- Self-Evaluation includes an AI chatbot with MongoDB-backed chat sessions and history.
 - Authentication supports Microsoft Teams SSO through the Teams app callback flow.
 - OneNote support includes notebook listing, notebook detail pages, section/page browsing, notebook/page/section operations, in-app page editing, runtime caching, and automated weekly transcript synchronization.
 - OneDrive support includes folder views, file content preview/editing, rename/delete actions, and sync workflows for meetings and tasks.
 - Tasks and risk items are managed together from `/tasks`.
-- Weekly meeting sync fetches Microsoft Graph calendar events, groups eligible meetings, summarizes transcripts with an LLM, stores weekly summaries in OneNote, and can run through `/api/cron/weekly`.
-- Supabase is configured locally through the `supabase/` folder and SQL migrations.
+- Weekly meeting sync fetches Microsoft Graph calendar events, groups eligible meetings, summarizes transcripts with an LLM, stores weekly summaries in MongoDB (and syncs to OneNote), and can run through `/api/cron/weekly`.
+- MongoDB is the primary database with Mongoose schemas and models located under `src/server/models/`.
 
 ## Tech Stack
 
@@ -24,7 +24,7 @@ Workspace.AI is a Microsoft 365-focused workspace built with Next.js. It brings 
 - Tailwind CSS `4`
 - shadcn/ui + Radix UI
 - NextAuth.js
-- Supabase
+- MongoDB + Mongoose
 - Microsoft Graph
 - OpenAI / AI SDK
 - Vitest
@@ -43,10 +43,9 @@ Workspace.AI/
 |   |-- features/             # Feature modules: auth, evaluation, feeds, meetings, onedrive, onenote, projects, risk-items, tasks
 |   |-- hooks/                # Shared client hooks
 |   |-- lib/                  # Shared helpers, prompt constants, and utilities
-|   |-- server/               # Shared Graph, OpenAI, and Supabase clients
+|   |-- server/               # Shared Graph, OpenAI clients, Mongoose models
 |   |-- shared/               # Cross-cutting config, metadata, observability, store, utilities
 |   `-- types/                # Global type declarations
-|-- supabase/                 # Supabase config and SQL migrations
 |-- teams-app/                # Microsoft Teams app manifest and icons
 |-- vitest-mocks/             # Vitest module mocks
 |-- package.json
@@ -60,7 +59,8 @@ Workspace.AI/
 - Node.js 20+
 - npm
 - Docker Desktop
-- Supabase CLI
+- Docker Desktop (optional, for local MongoDB container)
+- MongoDB instance (local or MongoDB Atlas connection)
 - Azure AD app registration with Microsoft Graph permissions
 - OpenAI-compatible API key
 
@@ -84,22 +84,16 @@ NEXTAUTH_SECRET=...
 NEXTAUTH_URL=http://localhost:3000
 LLM_API_KEY=...
 LLM_BASE_URL=...
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-SUPABASE_SERVICE_ROLE_KEY=...
+MONGODB_URI=mongodb://localhost:27017/workspace-ai
 CRON_SECRET=...
 ```
 
 ### Run Locally
 
-1. Start Supabase:
-   ```bash
-   npx supabase start
-   ```
-2. Start the app:
-   ```bash
-   npm run dev
-   ```
+1. Start MongoDB:
+   - Ensure your local MongoDB daemon is running, or that your remote connection URI in `MONGODB_URI` is active.
+2. Start the Next.js app:
+   - For dev mode: `npm run dev`
 3. Open `http://localhost:3000`.
 
 ### Weekly Cron Locally
