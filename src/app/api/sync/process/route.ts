@@ -1,6 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { headers } from "next/headers";
-import { claimNextPendingJobs, completeSyncJob, failSyncJob } from "@/features/meetings/server/sync-queue";
+import { claimNextPendingJobs, completeSyncJob, failSyncJob, retrySyncJob } from "@/features/meetings/server/sync-queue";
 import { getPendingJobCount } from "@/features/meetings/server/sync-queue-status";
 import { processQueueJob } from "@/features/meetings/server/weekly-sync-queue-processor";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
@@ -63,12 +63,12 @@ export async function POST() {
     ]);
   } catch (error) {
     logWeeklySyncEvent("Sync batch timeout or error", { error: error instanceof Error ? error.message : String(error) });
-    // If we hit the internal timeout, we fail the jobs so they don't block the queue forever,
-    // and we gracefully return so the chain can continue to the next job.
+    // If we hit the internal timeout, we attempt to requeue the jobs so they can resume
+    // from the cached progress next time.
     await Promise.all(
       jobs.map(async (job) => {
-        await failSyncJob(job.id, "Internal safety timeout exceeded. The segment may contain too many meetings.");
-        results.push({ jobId: job.id, pageTitle: job.page_title, status: "timeout_failed" });
+        const requeued = await retrySyncJob(job.id, "Internal safety timeout exceeded. The segment may contain too many meetings.");
+        results.push({ jobId: job.id, pageTitle: job.page_title, status: requeued ? "timeout_requeued" : "timeout_failed" });
       })
     );
   }

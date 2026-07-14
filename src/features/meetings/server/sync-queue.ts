@@ -148,3 +148,28 @@ export async function failSyncJob(id: unknown, errorMessage: string): Promise<vo
     },
   });
 }
+
+/**
+ * Attempts to retry a timed-out job. If it has hit the retry limit, it fully fails it.
+ * @returns true if the job was successfully re-queued, false if it failed permanently.
+ */
+export async function retrySyncJob(id: unknown, errorMessage: string, maxRetries = 5): Promise<boolean> {
+  await connectToDatabase();
+  const doc = await SyncJobModel.findById(id).lean();
+  
+  if (!doc) return false;
+  
+  const currentRetries = (doc.retry_count as number) || 0;
+  
+  if (currentRetries >= maxRetries) {
+    await failSyncJob(id, `${errorMessage} (Max retries of ${maxRetries} exceeded)`);
+    return false;
+  }
+  
+  await SyncJobModel.findByIdAndUpdate(id, {
+    $set: { status: "pending", updated_at: getISTDate() },
+    $inc: { retry_count: 1 }
+  });
+  
+  return true;
+}

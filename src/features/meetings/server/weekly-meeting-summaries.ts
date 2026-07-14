@@ -72,7 +72,7 @@ async function buildGeneratedSource(
   meeting: OutlookEvent,
   joinUrl: string,
   meetingKey: string
-): Promise<{ source: WeeklyTranscriptSource | null; statusEntry: TranscriptStatusEntry }> {
+): Promise<{ source: WeeklyTranscriptSource | null; statusEntry: TranscriptStatusEntry | null }> {
   await markTranscriptInsightProcessing({
     userEmail: input.userEmail,
     joinUrl,
@@ -100,7 +100,7 @@ async function buildGeneratedSource(
 
     return {
       source: null,
-      statusEntry: { subject: meeting.subject, status: "no_transcript", reason: transcript.reason },
+      statusEntry: null, // Returning null removes it from the frontend breakdown entirely
     };
   }
 
@@ -160,12 +160,12 @@ async function buildGeneratedSource(
 async function buildMeetingSource(
   input: SummaryInput,
   meeting: OutlookEvent
-): Promise<{ source: WeeklyTranscriptSource | null; statusEntry: TranscriptStatusEntry }> {
+): Promise<{ source: WeeklyTranscriptSource | null; statusEntry: TranscriptStatusEntry | null }> {
   const joinUrl = getMeetingJoinUrl(meeting);
   if (!joinUrl) {
     return {
       source: null,
-      statusEntry: { subject: meeting.subject, status: "no_join_url" },
+      statusEntry: null, // Do not show no_join_url in UI
     };
   }
 
@@ -197,7 +197,7 @@ async function buildMeetingSource(
     });
     return {
       source: null,
-      statusEntry: { subject: meeting.subject, status: "no_transcript", reason: "exception" },
+      statusEntry: null, // Do not show exceptions in UI if there's no transcript found
     };
   }
 }
@@ -210,13 +210,14 @@ export async function getWeeklyMeetingSummarySources(
 
   await runWithConcurrency(input.meetings, LLM_CONCURRENCY, async (meeting) => {
     const { source, statusEntry } = await buildMeetingSource(input, meeting);
-    statusBreakdown.push(statusEntry);
+    if (statusEntry) statusBreakdown.push(statusEntry);
     if (source) sources.push(source);
   });
 
-  const meetingsAnalyzed = input.meetings.length;
+  // We only count meetings that actually had transcripts, to keep the UI clean
   const meetingsWithTranscript = statusBreakdown.filter((e) => e.status === "found" || e.status === "cached").length;
-  const meetingsWithoutTranscript = meetingsAnalyzed - meetingsWithTranscript;
+  const meetingsAnalyzed = meetingsWithTranscript;
+  const meetingsWithoutTranscript = 0;
 
   return {
     sources: sources.sort((a, b) => a.startTime.localeCompare(b.startTime)),
