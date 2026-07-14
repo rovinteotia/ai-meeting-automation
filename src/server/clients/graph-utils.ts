@@ -43,6 +43,14 @@ function getRetryDelayMs(res: Response | null, backoff: number): number {
 const GRAPH_REQUEST_TIMEOUT_MS = 15_000;
 
 /**
+ * Tighter timeout for transcript-specific Graph API calls.
+ * Transcript endpoints either respond quickly or not at all (e.g. when the
+ * calling user is not the organizer). A 5s ceiling lets us fail fast and
+ * preserve Vercel function budget instead of burning 4 × 15s = 60s in retries.
+ */
+const GRAPH_TRANSCRIPT_TIMEOUT_MS = 5_000;
+
+/**
  * Merges a per-attempt timeout signal with any signal already present in
  * `options`, so both the caller's cancellation and the timeout are respected.
  */
@@ -114,6 +122,7 @@ export {
   isRetriableFetchError,
   getRetryDelayMs,
   GRAPH_REQUEST_TIMEOUT_MS,
+  GRAPH_TRANSCRIPT_TIMEOUT_MS,
   buildSignalWithTimeout,
   cleanGraphErrorMessage,
   buildGraphFallbackMessage,

@@ -10,6 +10,7 @@ import {
   isRetriableFetchError,
   getRetryDelayMs,
   GRAPH_REQUEST_TIMEOUT_MS,
+  GRAPH_TRANSCRIPT_TIMEOUT_MS,
   buildSignalWithTimeout,
   cleanGraphErrorMessage,
   buildGraphFallbackMessage,
@@ -19,6 +20,7 @@ import {
 
 export { GraphAuthError, GraphApiError };
 export type { GraphApiFailureDetails };
+export { GRAPH_TRANSCRIPT_TIMEOUT_MS };
 
 function getRequiredScopeHint(context: string): string | undefined {
   const normalizedContext = context.toLowerCase();
@@ -91,6 +93,58 @@ export async function fetchGraphWithRetry(
     }
     await new Promise((resolve) => setTimeout(resolve, delay));
     return fetchGraphWithRetry(url, options, retries - 1, backoff * 1.5);
+  }
+}
+
+/**
+ * Optimised variant for transcript-specific Graph API calls.
+ *
+ * Key differences from fetchGraphWithRetry:
+ * - Uses GRAPH_TRANSCRIPT_TIMEOUT_MS (5s) instead of 15s per attempt.
+ * - Maximum 1 retry instead of 3, because a timeout on transcript endpoints
+ *   almost always means the caller is not the meeting organizer — not a
+ *   transient blip — so more retries just burn Vercel function budget.
+ * - On timeout, does NOT retry at all (throws immediately) so the pipeline
+ *   can mark the meeting as failed and move on quickly.
+ */
+export async function fetchGraphTranscriptWithRetry(
+  url: string,
+  options: RequestInit,
+  retries = 1
+): Promise<Response> {
+  const { signal, cleanup } = buildSignalWithTimeout(options, GRAPH_TRANSCRIPT_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(url, { ...options, signal });
+    cleanup();
+
+    // Only retry on 503/429 transient failures — not on 403/404 (organizer issues)
+    if ((res.status === 503 || res.status === 429) && retries > 0) {
+      const delay = getRetryDelayMs(res, 1000);
+      console.warn(
+        `${APP_LOG_PREFIX} Graph transcript API ${res.status} transient. Retrying in ${Math.round(delay)}ms... (${retries} left)`
+      );
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      return fetchGraphTranscriptWithRetry(url, options, retries - 1);
+    }
+
+    return res;
+  } catch (error) {
+    cleanup();
+
+    const isTimeout =
+      error instanceof DOMException &&
+      (error.name === "TimeoutError" || error.name === "AbortError") &&
+      error.message.includes("timed out");
+
+    if (isTimeout) {
+      console.warn(
+        `${APP_LOG_PREFIX} Graph transcript API timed out after ${GRAPH_TRANSCRIPT_TIMEOUT_MS}ms — failing fast (not retrying).`
+      );
+    }
+
+    // Always throw on timeout or any other error — no further retries
+    throw error;
   }
 }
 

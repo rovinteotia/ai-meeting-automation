@@ -4,7 +4,7 @@ import { API } from "@/shared/config/constants";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import {
   assertGraphAuth,
-  fetchGraphWithRetry,
+  fetchGraphTranscriptWithRetry,
   GraphApiError,
   throwGraphApiFailure,
 } from "@/server/clients/graph-client";
@@ -24,7 +24,7 @@ export async function getTranscriptGraphJson<T>(
   allow403?: boolean
 ): Promise<T> {
   try {
-    const res = await fetchGraphWithRetry(url, {
+    const res = await fetchGraphTranscriptWithRetry(url, {
       headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
       cache: "no-store",
     });
@@ -65,7 +65,7 @@ export async function getTranscriptVtt(
     `/transcripts/${transcriptId}/content?$format=text/vtt`;
 
   try {
-    const res = await fetchGraphWithRetry(url, {
+    const res = await fetchGraphTranscriptWithRetry(url, {
       headers: { Authorization: `Bearer ${accessToken}` },
       cache: "no-store",
     });
