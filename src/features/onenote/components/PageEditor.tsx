@@ -1,11 +1,8 @@
-
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
-import { Badge, Button, Separator } from "@/components/ui";
+import { Badge, Separator } from "@/components/ui";
 import { useRelativeTimeTicker } from "@/hooks/useRelativeTimeTicker";
 import { formatRelativeTime } from "@/features/onenote/components/notebook-details.utils";
-import { PageEditorTitle } from "@/features/onenote/components/PageEditorTitle";
 import { PageEditorContent } from "@/features/onenote/components/PageEditorContent";
 import type { OneNotePageContent, OneNotePageSummary } from "@/features/onenote/types";
 
@@ -14,19 +11,11 @@ interface PageEditorProps {
   page: OneNotePageSummary;
   pageContent: OneNotePageContent | null;
   pageError: string | null;
-  onPageUpdated?: (pageId: string, updates: Partial<OneNotePageContent>) => void;
 }
 
-export function PageEditor({
-  sectionName,
-  page,
-  pageContent,
-  pageError,
-  onPageUpdated,
-}: PageEditorProps) {
+export function PageEditor({ sectionName, page, pageContent, pageError }: PageEditorProps) {
   const now = useRelativeTimeTicker();
-  const effectiveUpdatedAt = pageContent?.lastModifiedDateTime
-    ?? page.lastModifiedDateTime;
+  const effectiveUpdatedAt = pageContent?.lastModifiedDateTime ?? page.lastModifiedDateTime;
 
   return (
     <div className="flex h-full flex-col space-y-6 overflow-hidden">
@@ -43,23 +32,8 @@ export function PageEditor({
           </Badge>
         </div>
 
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <PageEditorTitle
-              pageId={page.id}
-              title={page.title}
-              onPageUpdated={onPageUpdated}
-            />
-          </div>
-
-          {page.webUrl ? (
-            <Button asChild variant="outline" className="rounded-full px-4">
-              <a href={page.webUrl} target="_blank" rel="noreferrer">
-                <ArrowUpRight className="h-4 w-4" />
-                Open in OneNote Web
-              </a>
-            </Button>
-          ) : null}
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{page.title}</h1>
         </div>
 
         <Separator />
@@ -71,7 +45,6 @@ export function PageEditor({
           pageTitle={page.title}
           pageContent={pageContent}
           pageError={pageError}
-          onPageUpdated={onPageUpdated}
         />
       </div>
     </div>

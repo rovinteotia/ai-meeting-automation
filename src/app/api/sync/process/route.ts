@@ -1,15 +1,14 @@
 import { NextResponse, after } from "next/server";
 import { headers } from "next/headers";
-import { claimNextPendingJobs } from "@/features/meetings/server/sync-queue";
+import { claimNextPendingJobs, completeSyncJob, failSyncJob } from "@/features/meetings/server/sync-queue";
 import { getPendingJobCount } from "@/features/meetings/server/sync-queue-status";
 import { processQueueJob } from "@/features/meetings/server/weekly-sync-queue-processor";
-import { getCronSyncTargets } from "@/features/auth/server/cron-sync-users";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
 
-export const maxDuration = 300; // Allow up to 5 minutes on Vercel Pro (or max Hobby duration)
+export const maxDuration = 300;
 const MAX_CHAIN_DEPTH = 50;
 const BATCH_SIZE = 5;
-const MAX_BUDGET_MS = 240_000; // 4 minutes of processing budget
+const MAX_BUDGET_MS = 240_000;
 
 export async function POST() {
   const headersList = await headers();
@@ -29,27 +28,18 @@ export async function POST() {
   const chainDepth = parseInt(chainDepthStr, 10);
   if (chainDepth >= MAX_CHAIN_DEPTH) {
     logWeeklySyncEvent("Sync chain terminated at max depth", { chainDepth: MAX_CHAIN_DEPTH });
-    return NextResponse.json({
-      success: true,
-      message: "Chain terminated at max depth",
-      chainDepth,
-    });
+    return NextResponse.json({ success: true, message: "Chain terminated at max depth", chainDepth });
   }
 
   const jobs = await claimNextPendingJobs(BATCH_SIZE);
 
   if (jobs.length === 0) {
     logWeeklySyncEvent("Sync chain completed — no pending jobs", { chainDepth });
-    return NextResponse.json({
-      success: true,
-      message: "All pending sync jobs processed",
-      chainDepth,
-      processed: 0,
-    });
+    return NextResponse.json({ success: true, message: "All pending sync jobs processed", chainDepth, processed: 0 });
   }
 
   const startTime = Date.now();
-  const results: Array<{ jobId: number; pageTitle: string; status: string }> = [];
+  const results: Array<{ jobId: string; pageTitle: string; status: string }> = [];
 
   for (const job of jobs) {
     if (Date.now() - startTime > MAX_BUDGET_MS) {
@@ -61,18 +51,15 @@ export async function POST() {
       break;
     }
 
-    const target = await resolveAccessToken(job.user_email);
-    if (!target) {
-      results.push({ jobId: job.id, pageTitle: job.page_title, status: "skipped_no_token" });
+    // Use the access token stored at enqueue time — no Supabase account lookup needed.
+    if (!job.access_token) {
+      await failSyncJob(job.id, "No access token was stored with this job. Re-trigger sync from the browser.");
+      results.push({ jobId: job.id, pageTitle: job.page_title, status: "failed_no_token" });
       continue;
     }
 
-    const result = await processQueueJob(target.accessToken, job);
-    results.push({
-      jobId: job.id,
-      pageTitle: job.page_title,
-      status: result.status,
-    });
+    const result = await processQueueJob(job.access_token, job);
+    results.push({ jobId: job.id, pageTitle: job.page_title, status: result.status });
   }
 
   const remaining = await getPendingJobCount();
@@ -87,20 +74,20 @@ export async function POST() {
 
   if (remaining > 0 && baseUrl) {
     const nextDepth = chainDepth + 1;
-    const nextUrl = `${baseUrl}/api/sync/process`;
-
-    after(fetch(nextUrl, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${cronSecret ?? ""}`,
-        "x-chain-depth": String(nextDepth),
-      },
-    }).catch((error) => {
-      logWeeklySyncEvent("Sync chain continuation failed", {
-        error: error instanceof Error ? error.message : String(error),
-        nextDepth,
-      });
-    }));
+    after(
+      fetch(`${baseUrl}/api/sync/process`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${cronSecret ?? ""}`,
+          "x-chain-depth": String(nextDepth),
+        },
+      }).catch((error) => {
+        logWeeklySyncEvent("Sync chain continuation failed", {
+          error: error instanceof Error ? error.message : String(error),
+          nextDepth,
+        });
+      })
+    );
   }
 
   return NextResponse.json({
@@ -114,35 +101,17 @@ export async function POST() {
 }
 
 function getBaseUrl(headersList: Headers): string {
-  // 1. Try to get the actual host the request arrived on
   const host = headersList.get("x-forwarded-host") ?? headersList.get("host");
   if (host) {
     const isLocal = host.startsWith("localhost:") || host.startsWith("127.0.0.1:");
     return `${isLocal ? "http" : "https"}://${host}`;
   }
-  
-  // 2. Fallbacks
   const appBaseUrl = process.env.APP_BASE_URL;
   if (appBaseUrl && !appBaseUrl.includes("localhost")) {
-    return appBaseUrl.endsWith('/') ? appBaseUrl.slice(0, -1) : appBaseUrl;
+    return appBaseUrl.endsWith("/") ? appBaseUrl.slice(0, -1) : appBaseUrl;
   }
-  const vercelUrl = process.env.VERCEL_URL;
-  if (vercelUrl) {
-    return `https://${vercelUrl}`;
-  }
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
   const nextAuthUrl = process.env.NEXTAUTH_URL;
-  if (nextAuthUrl) {
-    return nextAuthUrl.endsWith('/') ? nextAuthUrl.slice(0, -1) : nextAuthUrl;
-  }
+  if (nextAuthUrl) return nextAuthUrl.endsWith("/") ? nextAuthUrl.slice(0, -1) : nextAuthUrl;
   return "";
-}
-
-async function resolveAccessToken(userEmail: string): Promise<{ accessToken: string } | null> {
-  try {
-    const targets = await getCronSyncTargets();
-    const target = targets.find((t) => t.email === userEmail);
-    return target ? { accessToken: target.accessToken } : null;
-  } catch {
-    return null;
-  }
 }

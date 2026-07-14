@@ -81,7 +81,8 @@ export interface OneNotePageContent {
   createdDateTime: string | null;
   lastModifiedDateTime: string | null;
   contentText: string;
-  dbRecord?: Record<string, unknown>; // For Supabase DB-backed pages
+  /** Populated when the page content comes from the MongoDB DB (no OneNote Graph call). */
+  dbRecord?: import("@/features/meetings/server/weekly-transcript-store").WeeklyTranscriptSummaryRecord;
 }
 
 export interface NotebookDetailsPageData {

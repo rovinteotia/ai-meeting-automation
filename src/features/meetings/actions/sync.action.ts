@@ -35,7 +35,7 @@ export async function triggerPendingWeeklySyncAction() {
       };
     }
 
-    const queueCount = await enqueueSyncJobs(workItems, session.user.email);
+    const queueCount = await enqueueSyncJobs(workItems, session.user.email, session.accessToken);
     const alreadyInQueue = workItems.length - queueCount;
 
     // Trigger the background processing chain so jobs don't sit pending forever

@@ -1,55 +1,68 @@
 "use client";
 
 import * as React from "react";
-import { Pencil } from "lucide-react";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
-
-import { Button, Card } from "@/components/ui";
-import { updateOneNotePageContentAction } from "@/features/onenote/actions/onenote.action";
+import { CheckCircle2, XCircle, BarChart3 } from "lucide-react";
+import { Card } from "@/components/ui";
 import type { OneNotePageContent } from "@/features/onenote/types";
 import { TranscriptSummaryTab } from "@/features/meetings/components/TranscriptSummaryTab";
 import type { MeetingTranscriptInsight } from "@/features/meetings/types";
+import type { TranscriptStatusEntry } from "@/server/models/WeeklyTranscriptSummary";
 
 interface PageEditorContentProps {
   pageId: string;
   pageTitle: string;
   pageContent: OneNotePageContent | null;
   pageError: string | null;
-  onPageUpdated?: (pageId: string, updates: Partial<OneNotePageContent>) => void;
+}
+
+function TranscriptCoverageBar({ breakdown }: { breakdown: TranscriptStatusEntry[] }) {
+  if (!breakdown || breakdown.length === 0) return null;
+
+  const withTranscript = breakdown.filter((e) => e.status === "found" || e.status === "cached");
+  const withoutTranscript = breakdown.filter((e) => e.status === "no_transcript");
+  const noJoinUrl = breakdown.filter((e) => e.status === "no_join_url");
+
+  return (
+    <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+        <BarChart3 className="h-3.5 w-3.5" />
+        Transcript Coverage
+      </div>
+      <div className="space-y-2">
+        {withTranscript.map((e, index) => (
+          <div key={`${e.subject}-${index}`} className="flex items-center gap-2 text-sm">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+            <span className="text-slate-700">{e.subject}</span>
+            {e.status === "cached" && (
+              <span className="ml-auto rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700">cached</span>
+            )}
+          </div>
+        ))}
+        {withoutTranscript.map((e, index) => (
+          <div key={`${e.subject}-${index}`} className="flex items-center gap-2 text-sm">
+            <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
+            <span className="text-slate-500">{e.subject}</span>
+            <span className="ml-auto rounded-full bg-rose-50 px-2 py-0.5 text-xs text-rose-600">
+              {e.reason ?? "no transcript"}
+            </span>
+          </div>
+        ))}
+        {noJoinUrl.map((e, index) => (
+          <div key={`${e.subject}-${index}`} className="flex items-center gap-2 text-sm">
+            <XCircle className="h-4 w-4 shrink-0 text-slate-300" />
+            <span className="text-slate-400 line-through">{e.subject}</span>
+            <span className="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">non-Teams</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function PageEditorContent({
-  pageId,
-  pageTitle,
   pageContent,
   pageError,
-  onPageUpdated,
 }: PageEditorContentProps) {
-  const router = useRouter();
-  const [isEditing, setIsEditing] = React.useState(false);
-  const [draftContent, setDraftContent] = React.useState(pageContent?.contentText ?? "");
-  const [isSaving, startSaving] = React.useTransition();
-
-  const handleSave = () => {
-    if (isSaving || draftContent === (pageContent?.contentText ?? "")) {
-      setIsEditing(false);
-      return;
-    }
-
-    startSaving(async () => {
-      const result = await updateOneNotePageContentAction({ pageId, content: draftContent });
-      if (!result.success) {
-        toast.error(result.error ?? "Failed to update page content.");
-        return;
-      }
-      onPageUpdated?.(pageId, { lastModifiedDateTime: new Date().toISOString(), contentText: draftContent });
-      setIsEditing(false);
-      toast.success("Page content updated.");
-      router.refresh();
-    });
-  };
-
   if (pageError) {
     return (
       <Card className="border border-destructive/20 bg-destructive/10 p-5 text-sm text-destructive shadow-none">
@@ -58,85 +71,37 @@ export function PageEditorContent({
     );
   }
 
-  if (pageContent?.dbRecord) {
-    const { dbRecord } = pageContent;
-    const insight = {
-      action_items: dbRecord.action_items,
-      risk_analysis: dbRecord.risk_items,
-      key_decisions: dbRecord.decision_items,
-      follow_up_activities: dbRecord.follow_up_activities,
-      speaker_key_points: [], // Not currently stored at the weekly level
-      raw_summary: dbRecord.summary,
-      raw_transcript: "",
-    } as unknown as MeetingTranscriptInsight;
-
+  if (!pageContent?.dbRecord) {
     return (
-      <div className="space-y-4 pb-8">
-        <div className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-          Structured Weekly Summary
-        </div>
-        {dbRecord.status === "placeholder" ? (
-          <p className="text-sm leading-7 text-muted-foreground">
-            No transcript available for this period. Enable meeting recording and transcription in Microsoft Teams to generate AI summaries.
-          </p>
-        ) : (
-          <TranscriptSummaryTab insight={insight} rawSummary={(dbRecord.summary as string) ?? ""} />
-        )}
-      </div>
+      <p className="text-sm leading-7 text-muted-foreground">
+        No content available. Run a sync to generate summaries.
+      </p>
     );
   }
 
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-          Page content
-        </div>
-        {isEditing ? (
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => { setDraftContent(pageContent?.contentText ?? ""); setIsEditing(false); }}
-              disabled={isSaving}
-            >
-              Cancel
-            </Button>
-            <Button type="button" size="sm" onClick={handleSave} disabled={isSaving}>
-              {isSaving ? "Saving..." : "Save changes"}
-            </Button>
-          </div>
-        ) : (
-          <Button type="button" variant="outline" size="sm" className="gap-2" onClick={() => setIsEditing(true)}>
-            <Pencil className="h-4 w-4" />
-            Edit content
-          </Button>
-        )}
-      </div>
+  const { dbRecord } = pageContent;
 
-      {isEditing ? (
-        <div className="space-y-3">
-          <textarea
-            value={draftContent}
-            onChange={(e) => setDraftContent(e.target.value)}
-            className="min-h-[240px] w-full resize-y rounded-2xl border border-border bg-background px-4 py-3 text-sm leading-7 text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
-            placeholder={`Start writing in ${pageTitle}...`}
-            disabled={isSaving}
-          />
-          <p className="text-xs text-muted-foreground">
-            Line breaks are preserved. Rich OneNote formatting is simplified to plain text here for reliable inline editing.
-          </p>
-        </div>
-      ) : pageContent?.contentText ? (
-        <div className="whitespace-pre-wrap wrap-break-word text-sm leading-7 text-foreground/90">
-          {pageContent.contentText}
-        </div>
-      ) : (
-        <p className="text-sm leading-7 text-muted-foreground">
-          No readable content was found for {pageTitle}. The page may only contain embedded objects or formatting that OneNote does not return as plain text.
-        </p>
-      )}
+  if (dbRecord.status === "placeholder") {
+    return (
+      <p className="text-sm leading-7 text-muted-foreground">
+        No transcript available for this period. Enable meeting recording and transcription in Microsoft Teams to generate AI summaries.
+      </p>
+    );
+  }
+
+  const insight = {
+    action_items: dbRecord.action_items,
+    risk_analysis: dbRecord.risk_items,
+    key_decisions: dbRecord.decision_items,
+    follow_up_activities: dbRecord.follow_up_activities,
+    speaker_key_points: [],
+    raw_summary: dbRecord.summary,
+    raw_transcript: "",
+  } as unknown as MeetingTranscriptInsight;
+
+  return (
+    <div className="space-y-2 pb-8">
+      <TranscriptSummaryTab insight={insight} rawSummary={(dbRecord.summary as string) ?? ""} />
     </div>
   );
 }

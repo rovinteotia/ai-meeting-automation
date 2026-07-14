@@ -3,7 +3,8 @@ import "server-only";
 import type { CookiesOptions, NextAuthOptions } from "next-auth";
 import type { JWT } from "next-auth/jwt";
 import AzureADProvider from "next-auth/providers/azure-ad";
-import { SupabaseAdapter } from "@auth/supabase-adapter";
+import { MongoDBAdapter } from "@auth/mongodb-adapter";
+import clientPromise from "@/lib/mongodb/client";
 import { ROUTES } from "@/shared/config/constants";
 import { authEnv } from "@/shared/config/env";
 import { logErrorTrace } from "@/shared/observability/error-trace";
@@ -98,10 +99,7 @@ function teamsCompatibleCookies(): Partial<CookiesOptions> {
 }
 
 export const authOptions: NextAuthOptions = {
-  adapter: SupabaseAdapter({
-    url: process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    secret: process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  }),
+  adapter: MongoDBAdapter(clientPromise),
   providers: [
     AzureADProvider({
       clientId: authEnv.AZURE_CLIENT_ID,

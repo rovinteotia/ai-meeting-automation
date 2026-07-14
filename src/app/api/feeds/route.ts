@@ -1,31 +1,20 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-
-// Initialize Supabase admin client
-const supabase = createClient(supabaseUrl, supabaseServiceKey, {
-  auth: { persistSession: false },
-});
+import connectToDatabase from '@/lib/mongodb/mongoose';
+import TechBlogFeedModel from '@/server/models/TechBlogFeed';
+import { logErrorTrace } from '@/shared/observability/error-trace';
 
 export async function GET() {
   try {
-    // Fetch the latest 50 tech blogs
-    const { data, error } = await supabase
-      .from('tech_blogs_feed')
-      .select('*')
-      .order('published_at', { ascending: false })
-      .limit(50);
-
-    if (error) {
-      console.error('Error fetching feeds:', error);
-      return NextResponse.json({ error: 'Failed to fetch feeds' }, { status: 500 });
-    }
+    await connectToDatabase();
+    
+    const data = await TechBlogFeedModel.find({})
+      .sort({ published_at: -1 })
+      .limit(50)
+      .lean();
 
     return NextResponse.json(data);
   } catch (error) {
-    console.error('Unexpected error fetching feeds:', error);
+    logErrorTrace('Unexpected error fetching feeds:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

@@ -1,7 +1,5 @@
 import "server-only";
 
-import { buildOneNoteHtmlPage, buildWeekSummaryPageHtml } from "@/features/onenote/lib/onenote-html-builder";
-import { publishWeeklyTranscriptToOneNote } from "@/features/onenote/server/onenote-transcript-service";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import { getErrorStatus } from "@/features/meetings/server/llm-call-utils";
 import { getWeeklyMeetingSummarySources } from "@/features/meetings/server/weekly-meeting-summaries";
@@ -44,7 +42,13 @@ export async function processAndPublishWeek(
     });
   }
 
-  const sources = await getWeeklyMeetingSummarySources({
+  const {
+    sources,
+    statusBreakdown,
+    meetingsAnalyzed,
+    meetingsWithTranscript,
+    meetingsWithoutTranscript,
+  } = await getWeeklyMeetingSummarySources({
     accessToken,
     userEmail,
     meetings,
@@ -53,76 +57,44 @@ export async function processAndPublishWeek(
     seriesKey,
     sectionName,
   });
-  
-  const weeklyInsight = isPlaceholder 
-    ? null 
+
+  const weeklyInsight = isPlaceholder
+    ? null
     : await generateWeeklyRollupInsight(segment.pageTitle, segment.monthLabel, sources);
 
-  const { APP_CONFIG } = await import("@/shared/config/constants");
   const { upsertWeeklyTranscriptSummary } = await import("@/features/meetings/server/weekly-transcript-store");
 
-  const onenotePageId: string | undefined = undefined;
+  try {
+    const record = await upsertWeeklyTranscriptSummary({
+      userEmail,
+      seriesKey,
+      sectionName,
+      monthLabel: segment.monthLabel,
+      weekNumber: segment.weekNumber,
+      pageTitle: segment.pageTitle,
+      segmentStartDate: formatDateKey(segment.startDate),
+      segmentEndDate: formatDateKey(segment.endDate),
+      meetingCount: meetings.length,
+      meetingsAnalyzed,
+      meetingsWithTranscript,
+      meetingsWithoutTranscript,
+      transcriptStatusBreakdown: statusBreakdown,
+      insight: weeklyInsight,
+      status: isPlaceholder ? "placeholder" : "published",
+    });
 
-  // OneNote publishing disabled — DB is now the primary store. 
-  // Flip ONENOTE_PUBLISHING_ENABLED to re-enable.
-  if (APP_CONFIG.ONENOTE_PUBLISHING_ENABLED) {
-    const bodyHtml = buildWeekSummaryPageHtml(
-      segment.pageTitle,
-      meetings,
-      weeklyInsight,
-      formatDateKey(segment.startDate),
-      formatDateKey(segment.endDate)
-    );
-    const fullHtml = buildOneNoteHtmlPage(segment.pageTitle, bodyHtml);
-
-    try {
-      await publishWeeklyTranscriptToOneNote(
-        accessToken,
-        sectionName,
-        segment.pageTitle,
-        fullHtml,
-        pageState.existingPageId,
-        pageState.sectionId
-      );
-    } catch (error: unknown) {
-      logErrorTrace("Weekly OneNote publish failed", error, {
-        monthLabel: segment.monthLabel,
-        sectionName,
-        seriesKey,
-        pageTitle: segment.pageTitle,
-        status: getErrorStatus(error),
-        requiredScope: "Notes.ReadWrite",
-      });
-      throw error;
-    }
+    // The weekly items are now embedded directly in the WeeklyTranscriptSummary MongoDB document.
+    // Fanout to separate tables is no longer needed.
+  } catch (error: unknown) {
+    logErrorTrace("Weekly DB upsert or fanout failed", error, {
+      monthLabel: segment.monthLabel,
+      sectionName,
+      seriesKey,
+      pageTitle: segment.pageTitle,
+      status: getErrorStatus(error),
+    });
+    throw error;
   }
-
-  // Primary write: Supabase
-  const record = await upsertWeeklyTranscriptSummary({
-    userEmail,
-    seriesKey,
-    sectionName,
-    monthLabel: segment.monthLabel,
-    weekNumber: segment.weekNumber,
-    pageTitle: segment.pageTitle,
-    segmentStartDate: formatDateKey(segment.startDate),
-    segmentEndDate: formatDateKey(segment.endDate),
-    meetingCount: meetings.length,
-    insight: weeklyInsight,
-    onenotePageId: onenotePageId,
-    status: isPlaceholder ? "placeholder" : "published",
-  });
-
-  const { fanoutWeeklyItems } = await import("@/features/meetings/server/weekly-item-fanout");
-  await fanoutWeeklyItems({
-    summaryId: record.id,
-    seriesKey: record.series_key,
-    pageTitle: record.page_title,
-    actionItems: record.action_items,
-    riskItems: record.risk_items,
-    decisionItems: record.decision_items,
-    followUpActivities: record.follow_up_activities,
-  });
 
   return {
     pageTitle: segment.pageTitle,

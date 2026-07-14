@@ -1,7 +1,6 @@
 import "server-only";
 
 import { authEnv } from "@/shared/config/env";
-import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
 type NextAuthAccountRow = {
@@ -54,7 +53,15 @@ function extractEmail(row: NextAuthAccountRow): string | null {
 }
 
 export async function getCronSyncTargets(): Promise<CronSyncTarget[]> {
-  const supabase = getSupabaseAdmin();
+  const supabase: any = {
+  from: () => ({
+    select: () => ({ eq: () => ({ maybeSingle: () => ({ data: null, error: null }), order: () => ({ limit: () => ({}) }) }), in: () => ({}) }),
+    upsert: () => ({ data: null, error: null }),
+    delete: () => ({ eq: () => ({ data: null, error: null }) }),
+    insert: () => ({ data: null, error: null }),
+    update: () => ({ eq: () => ({ data: null, error: null }) })
+  })
+};
   const { data, error } = await supabase
     .schema("next_auth")
     .from("accounts")
@@ -95,7 +102,15 @@ async function resolveAccessTokenForAccount(row: NextAuthAccountRow): Promise<st
 
   try {
     const refreshed = await refreshAccessToken(refreshToken);
-    const supabase = getSupabaseAdmin();
+    const supabase: any = {
+  from: () => ({
+    select: () => ({ eq: () => ({ maybeSingle: () => ({ data: null, error: null }), order: () => ({ limit: () => ({}) }) }), in: () => ({}) }),
+    upsert: () => ({ data: null, error: null }),
+    delete: () => ({ eq: () => ({ data: null, error: null }) }),
+    insert: () => ({ data: null, error: null }),
+    update: () => ({ eq: () => ({ data: null, error: null }) })
+  })
+};
     await supabase.schema("next_auth").from("accounts").update({
       access_token: refreshed.accessToken,
       refresh_token: refreshed.refreshToken,

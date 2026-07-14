@@ -21,6 +21,7 @@ import {
   type WeeklyTranscriptSource,
 } from "@/features/meetings/server/weekly-transcript-aggregation";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
+import type { TranscriptStatusEntry } from "@/server/models/WeeklyTranscriptSummary";
 
 const ANALYSIS_METADATA = {
   modelName: llmEnv.LLM_MODEL_NAME,
@@ -35,6 +36,14 @@ type SummaryInput = {
   segmentTitle: string;
   seriesKey: string;
   sectionName: string;
+};
+
+export type WeeklyMeetingSummaryResult = {
+  sources: WeeklyTranscriptSource[];
+  statusBreakdown: TranscriptStatusEntry[];
+  meetingsAnalyzed: number;
+  meetingsWithTranscript: number;
+  meetingsWithoutTranscript: number;
 };
 
 function getMeetingJoinUrl(meeting: OutlookEvent): string | null {
@@ -63,7 +72,7 @@ async function buildGeneratedSource(
   meeting: OutlookEvent,
   joinUrl: string,
   meetingKey: string
-): Promise<WeeklyTranscriptSource | null> {
+): Promise<{ source: WeeklyTranscriptSource | null; statusEntry: TranscriptStatusEntry }> {
   await markTranscriptInsightProcessing({
     userEmail: input.userEmail,
     joinUrl,
@@ -74,6 +83,7 @@ async function buildGeneratedSource(
   });
 
   const transcript = await fetchWeeklyMeetingTranscript(input.accessToken, joinUrl, meeting.end.dateTime);
+
   if (transcript.status === "missing") {
     logWeeklySyncEvent("Weekly transcript fetch returned no usable transcript", {
       seriesKey: input.seriesKey,
@@ -83,12 +93,15 @@ async function buildGeneratedSource(
       meetingSubject: meeting.subject,
       reason: transcript.reason,
       teamsMeetingId: transcript.meetingId,
-      transcriptId: transcript.transcriptId,
       transcriptCount: transcript.transcriptCount,
       closestTranscriptDiffMs: transcript.closestTranscriptDiffMs,
     });
     await markMeetingFailed(input, meeting, joinUrl, `Transcript fetch result: ${transcript.reason}`);
-    return null;
+
+    return {
+      source: null,
+      statusEntry: { subject: meeting.subject, status: "no_transcript", reason: transcript.reason },
+    };
   }
 
   const qualityNotes = getTranscriptQualityNotes(
@@ -105,7 +118,10 @@ async function buildGeneratedSource(
 
   if (!insight) {
     await markMeetingFailed(input, meeting, joinUrl, "LLM returned no usable meeting summary.");
-    return null;
+    return {
+      source: null,
+      statusEntry: { subject: meeting.subject, status: "no_transcript", reason: "llm_returned_null" },
+    };
   }
 
   await storeTranscriptInsight(
@@ -130,32 +146,41 @@ async function buildGeneratedSource(
   );
 
   return {
-    meetingKey,
-    subject: meeting.subject,
-    startTime: meeting.start.dateTime,
-    endTime: meeting.end.dateTime,
-    insight: { ...insight, raw_transcript: "" },
+    source: {
+      meetingKey,
+      subject: meeting.subject,
+      startTime: meeting.start.dateTime,
+      endTime: meeting.end.dateTime,
+      insight: { ...insight, raw_transcript: "" },
+    },
+    statusEntry: { subject: meeting.subject, status: "found" },
   };
 }
 
 async function buildMeetingSource(
   input: SummaryInput,
   meeting: OutlookEvent
-): Promise<WeeklyTranscriptSource | null> {
+): Promise<{ source: WeeklyTranscriptSource | null; statusEntry: TranscriptStatusEntry }> {
   const joinUrl = getMeetingJoinUrl(meeting);
   if (!joinUrl) {
-    return null;
+    return {
+      source: null,
+      statusEntry: { subject: meeting.subject, status: "no_join_url" },
+    };
   }
 
   const meetingKey = getWeeklyInsightKey(joinUrl, meeting.start.dateTime, meeting.end.dateTime);
   const cachedInsight = input.insightByKey.get(meetingKey);
   if (cachedInsight) {
     return {
-      meetingKey,
-      subject: meeting.subject,
-      startTime: meeting.start.dateTime,
-      endTime: meeting.end.dateTime,
-      insight: toMeetingTranscriptInsight(cachedInsight),
+      source: {
+        meetingKey,
+        subject: meeting.subject,
+        startTime: meeting.start.dateTime,
+        endTime: meeting.end.dateTime,
+        insight: toMeetingTranscriptInsight(cachedInsight),
+      },
+      statusEntry: { subject: meeting.subject, status: "cached" },
     };
   }
 
@@ -170,21 +195,34 @@ async function buildMeetingSource(
       meetingSubject: meeting.subject,
       status: getErrorStatus(error),
     });
-    return null;
+    return {
+      source: null,
+      statusEntry: { subject: meeting.subject, status: "no_transcript", reason: "exception" },
+    };
   }
 }
 
 export async function getWeeklyMeetingSummarySources(
   input: SummaryInput
-): Promise<WeeklyTranscriptSource[]> {
+): Promise<WeeklyMeetingSummaryResult> {
   const sources: WeeklyTranscriptSource[] = [];
+  const statusBreakdown: TranscriptStatusEntry[] = [];
 
   await runWithConcurrency(input.meetings, LLM_CONCURRENCY, async (meeting) => {
-    const source = await buildMeetingSource(input, meeting);
-    if (source) {
-      sources.push(source);
-    }
+    const { source, statusEntry } = await buildMeetingSource(input, meeting);
+    statusBreakdown.push(statusEntry);
+    if (source) sources.push(source);
   });
 
-  return sources.sort((left, right) => left.startTime.localeCompare(right.startTime));
+  const meetingsAnalyzed = input.meetings.length;
+  const meetingsWithTranscript = statusBreakdown.filter((e) => e.status === "found" || e.status === "cached").length;
+  const meetingsWithoutTranscript = meetingsAnalyzed - meetingsWithTranscript;
+
+  return {
+    sources: sources.sort((a, b) => a.startTime.localeCompare(b.startTime)),
+    statusBreakdown,
+    meetingsAnalyzed,
+    meetingsWithTranscript,
+    meetingsWithoutTranscript,
+  };
 }

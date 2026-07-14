@@ -1,31 +1,17 @@
 import "server-only";
 
-import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
+import connectToDatabase from "@/lib/mongodb/mongoose";
+import TaskModel from "@/server/models/Task";
+import InsightModel from "@/server/models/MeetingTranscriptInsight";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
 import type { Task, RawTaskRow, TaskStatus } from "@/features/tasks/types";
 
 const ACTIVE_TASK_STATUSES: TaskStatus[] = ["open", "in_progress"];
 
-const TASK_SELECT = `
-  id,
-  task,
-  owner,
-  deadline_text,
-  deadline_iso,
-  notes,
-  status,
-  updated_at,
-  completed_at,
-  dismissed_at,
-  insight:meeting_transcript_insights!inner (
-    subject,
-    start_time,
-    user_email
-  )
-`;
+// TASK_SELECT is no longer used since we map from Mongoose documents directly
 
-function mapTaskRows(data: RawTaskRow[]): Task[] {
+function mapTaskRows(data: any[]): Task[] {
   return data.map((row) => ({
     id: row.id,
     task: row.task,
@@ -33,12 +19,12 @@ function mapTaskRows(data: RawTaskRow[]): Task[] {
     deadlineText: row.deadline_text,
     deadlineIso: row.deadline_iso,
     notes: row.notes,
-    status: row.status ?? "open",
-    updatedAt: row.updated_at,
-    completedAt: row.completed_at,
-    dismissedAt: row.dismissed_at,
+    status: (row.status as TaskStatus) ?? "open",
+    updatedAt: row.updated_at ? row.updated_at.toISOString() : null,
+    completedAt: row.completed_at ? row.completed_at.toISOString() : null,
+    dismissedAt: row.dismissed_at ? row.dismissed_at.toISOString() : null,
     meetingSubject: row.insight?.subject ?? "Unknown Meeting",
-    meetingDate: row.insight?.start_time ?? "",
+    meetingDate: row.insight?.start_time ? new Date(row.insight.start_time).toISOString() : "",
   }));
 }
 
@@ -52,22 +38,30 @@ export function isActiveTaskStatus(status: TaskStatus): boolean {
  * @returns {Promise<Task[]>} A list of tasks sorted by ID descending.
  */
 export async function getTasks(userEmail: string): Promise<Task[]> {
-  const supabase = getSupabaseAdmin();
+  try {
+    await connectToDatabase();
+    
+    // Find matching insights for the user
+    const insights = await InsightModel.find({ user_email: userEmail }).select('id subject start_time').lean();
+    const insightMap = new Map();
+    insights.forEach(i => insightMap.set(i.id, i));
+    const insightIds = insights.map((i: any) => i.id);
 
-  const { data, error } = await supabase
-    .from("meeting_action_items")
-    .select(TASK_SELECT)
-    .eq("insight.user_email", userEmail)
-    .order("id", { ascending: false });
+    // Fetch tasks belonging to those insights
+    const tasks = await TaskModel.find({ insight: { $in: insightIds } })
+      .sort({ id: -1 })
+      .lean();
 
-  if (error) {
+    const data = tasks.map((task: any) => {
+      task.insight = insightMap.get(task.insight);
+      return task;
+    });
+
+    return mapTaskRows(data);
+  } catch (error) {
     logErrorTrace("Failed to fetch tasks", error);
     return [];
   }
-
-  if (!data) return [];
-
-  return mapTaskRows(data as unknown as RawTaskRow[]);
 }
 
 export async function getActiveTasks(userEmail: string): Promise<Task[]> {
@@ -76,29 +70,25 @@ export async function getActiveTasks(userEmail: string): Promise<Task[]> {
 }
 
 export async function getTaskById(taskId: number, userEmail?: string): Promise<Task | null> {
-  const supabase = getSupabaseAdmin();
+  try {
+    await connectToDatabase();
+    
+    const task: any = await TaskModel.findOne({ id: taskId }).lean();
+    if (!task) return null;
 
-  let query = supabase
-    .from("meeting_action_items")
-    .select(TASK_SELECT)
-    .eq("id", taskId);
+    const insight: any = await InsightModel.findOne({ id: task.insight }).select('id subject start_time user_email').lean();
+    if (!insight) return null;
 
-  if (userEmail) {
-    query = query.eq("insight.user_email", userEmail);
-  }
+    if (userEmail && insight.user_email !== userEmail) {
+      return null;
+    }
 
-  const { data, error } = await query.maybeSingle();
-
-  if (error) {
+    task.insight = insight;
+    return mapTaskRows([task])[0] ?? null;
+  } catch (error) {
     logErrorTrace("Failed to fetch task by id", error, { taskId });
     return null;
   }
-
-  if (!data) {
-    return null;
-  }
-
-  return mapTaskRows([data as unknown as RawTaskRow])[0] ?? null;
 }
 
 export async function updateTask(
@@ -112,19 +102,19 @@ export async function updateTask(
     status?: TaskStatus;
   }
 ): Promise<Task | null> {
-  const supabase = getSupabaseAdmin();
-  const statusPatch =
-    input.status === "done"
-      ? { completed_at: new Date().toISOString(), dismissed_at: null }
-      : input.status === "dismissed"
-        ? { dismissed_at: new Date().toISOString(), completed_at: null }
-        : input.status
-          ? { completed_at: null, dismissed_at: null }
-          : {};
+  try {
+    await connectToDatabase();
 
-  const { data, error } = await supabase
-    .from("meeting_action_items")
-    .update({
+    const statusPatch: any =
+      input.status === "done"
+        ? { completed_at: new Date(), dismissed_at: null }
+        : input.status === "dismissed"
+          ? { dismissed_at: new Date(), completed_at: null }
+          : input.status
+            ? { completed_at: null, dismissed_at: null }
+            : {};
+
+    const updatePayload = {
       ...(input.task !== undefined ? { task: input.task } : {}),
       ...(input.owner !== undefined ? { owner: input.owner } : {}),
       ...(input.deadlineText !== undefined ? { deadline_text: input.deadlineText } : {}),
@@ -132,15 +122,22 @@ export async function updateTask(
       ...(input.notes !== undefined ? { notes: input.notes } : {}),
       ...(input.status !== undefined ? { status: input.status } : {}),
       ...statusPatch,
-    })
-    .eq("id", taskId)
-    .select(TASK_SELECT)
-    .maybeSingle();
+    };
 
-  if (error) {
+    const task: any = await TaskModel.findOneAndUpdate(
+      { id: taskId },
+      { $set: updatePayload },
+      { new: true }
+    ).lean();
+
+    if (!task) return null;
+
+    const insight: any = await InsightModel.findOne({ id: task.insight }).select('subject start_time').lean();
+    task.insight = insight;
+
+    return mapTaskRows([task])[0] ?? null;
+  } catch (error) {
     logErrorTrace("Failed to update task", error, { taskId });
     throw error;
   }
-
-  return data ? mapTaskRows([data as unknown as RawTaskRow])[0] ?? null : null;
 }

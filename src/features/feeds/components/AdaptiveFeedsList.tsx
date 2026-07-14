@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AdaptiveFeedCard } from "./AdaptiveFeedCard";
 import { AdaptiveFeedCardSkeleton } from "./AdaptiveFeedCardSkeleton";
 import { BlogFeed } from "../types";
+import { logErrorTrace } from "@/shared/observability/error-trace";
 
 export function AdaptiveFeedsList() {
   const [feeds, setFeeds] = useState<BlogFeed[]>([]);
@@ -18,7 +19,7 @@ export function AdaptiveFeedsList() {
           setFeeds(data);
         }
       } catch (error) {
-        console.error("Error fetching feeds:", error);
+        logErrorTrace("Error fetching feeds", error);
       } finally {
         setLoading(false);
       }
@@ -43,7 +44,7 @@ export function AdaptiveFeedsList() {
           </>
         ) : feeds.length > 0 ? (
           feeds.map(feed => (
-            <AdaptiveFeedCard key={feed.id} blog={feed} />
+            <AdaptiveFeedCard key={feed._id || feed.id} blog={feed} />
           ))
         ) : (
           <div className="p-8 text-center border border-dashed rounded-md text-muted-foreground">

@@ -119,9 +119,6 @@ export function NotebookDetailsView(data: NotebookDetailsPageData) {
                   page={activePage}
                   pageContent={activePageContent}
                   pageError={activePageError}
-                  onPageUpdated={(pageId, updates) => {
-                    if (activeSectionId) handlePageUpdated(activeSectionId, pageId, updates);
-                  }}
                 />
               ) : (
                 <NotebookEmptyCanvas

@@ -13,7 +13,25 @@ export async function GET(
     }
 
     const pages = await withDashboardSession(async (session) => {
-      return await listOneNotePagesForSection(session.accessToken, sectionId);
+      const { APP_CONFIG } = await import("@/shared/config/constants");
+      
+      if (APP_CONFIG.ONENOTE_PUBLISHING_ENABLED) {
+        return await listOneNotePagesForSection(session.accessToken, sectionId);
+      } else {
+        const { getWeeklyTranscriptSummaries } = await import("@/features/meetings/server/weekly-transcript-store");
+        const userEmail = session.user?.email;
+        if (!userEmail) throw new Error("Unauthorized");
+        
+        const summaries = await getWeeklyTranscriptSummaries(userEmail, sectionId);
+        return summaries.map(s => ({
+          id: s.id,
+          title: s.page_title,
+          webUrl: null,
+          clientUrl: null,
+          createdDateTime: s.created_at,
+          lastModifiedDateTime: s.updated_at,
+        }));
+      }
     });
 
     return NextResponse.json({ pages });

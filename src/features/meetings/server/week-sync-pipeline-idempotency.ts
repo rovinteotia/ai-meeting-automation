@@ -23,7 +23,7 @@ export async function pageNeedsRegeneration(
           pageTitle: segment.pageTitle,
           pageId: existingRecord.id,
         });
-        return { needsRegeneration: true, existingPageId: existingRecord.onenote_page_id ?? undefined };
+        return { needsRegeneration: true };
       }
 
       logWeeklySyncEvent("Weekly transcript segment skipped because page exists", {

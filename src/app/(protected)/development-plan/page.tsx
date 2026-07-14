@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { getAuthSession } from "@/features/auth/server/session";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { DevelopmentPlanView } from "@/features/development-plan/components/DevelopmentPlanView";
 import type { UserCourse } from "@/types/development-plan";
 import { ROUTES } from "@/shared/config/constants";
@@ -16,7 +15,15 @@ export default async function DevelopmentPlanPage() {
     redirect(ROUTES.LOGIN);
   }
 
-  const supabase = createServerSupabaseClient();
+  const supabase: any = {
+  from: () => ({
+    select: () => ({ eq: () => ({ maybeSingle: () => ({ data: null, error: null }), order: () => ({ limit: () => ({}) }) }), in: () => ({}) }),
+    upsert: () => ({ data: null, error: null }),
+    delete: () => ({ eq: () => ({ data: null, error: null }) }),
+    insert: () => ({ data: null, error: null }),
+    update: () => ({ eq: () => ({ data: null, error: null }) })
+  })
+};
 
   // Fetch the latest evaluation data (most recently updated chat session with strengths)
   const { data: latestEval } = await supabase

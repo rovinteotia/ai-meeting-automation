@@ -1,40 +1,35 @@
 import "server-only";
 
-import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
+import connectToDatabase from "@/lib/mongodb/mongoose";
+import SyncJobModel from "@/server/models/SyncJob";
+import { getISTDate } from "@/lib/timezone";
 import type { SeriesWeekWorkItem } from "@/features/meetings/lib/meeting-series-grouping";
-import type { OutlookEvent, SyncJobClaim, SyncJobRow } from "@/features/meetings/types";
+import type { OutlookEvent, SyncJobClaim } from "@/features/meetings/types";
 
 const MAX_BATCH_SIZE = 2;
 
 /**
  * Enqueues work items as pending sync jobs.
- *
- * --- Fix 3: Duplicate job prevention ---
- * Before inserting, checks which (user_email, series_key, page_title)
- * combos already have active (pending/processing) rows and skips those.
- * This prevents double-enqueue from rapid button clicks or button+cron overlap.
- * The db-level partial unique index idx_sync_jobs_unique_active enforces this
- * at the database level as a safety net.
+ * The access token from the triggering session travels with each job so the
+ * background processor does not need to look up tokens via a Supabase account
+ * query (which no longer exists after the MongoDB migration).
  */
 export async function enqueueSyncJobs(
   workItems: SeriesWeekWorkItem[],
-  userEmail: string
+  userEmail: string,
+  accessToken: string
 ): Promise<number> {
-  const supabase = getSupabaseAdmin();
+  await connectToDatabase();
 
-  const existingActive = await findExistingActive(userEmail, workItems);
-  const existingKey = new Set(existingActive);
-
-  const newRows = workItems.filter((item) => {
+  const existingKeys = await findExistingActive(userEmail, workItems);
+  const newItems = workItems.filter((item) => {
     const key = `${userEmail}:${item.seriesKey}:${item.segment.pageTitle}`;
-    return !existingKey.has(key);
+    return !existingKeys.has(key);
   });
 
-  if (newRows.length === 0) {
-    return 0;
-  }
+  if (newItems.length === 0) return 0;
 
-  const rows = newRows.map((item) => ({
+  const docs = newItems.map((item) => ({
     user_email: userEmail,
     series_key: item.seriesKey,
     section_name: item.sectionName,
@@ -44,105 +39,87 @@ export async function enqueueSyncJobs(
     segment_start_date: item.segment.startDate.toISOString(),
     segment_end_date: item.segment.endDate.toISOString(),
     meeting_data: item.meetings,
+    access_token: accessToken,
+    status: "pending" as const,
   }));
 
-  const { error } = await supabase.from("sync_jobs").insert(rows);
-
-  if (error) {
-    throw new Error(`Failed to enqueue sync jobs: ${error.message}`);
+  try {
+    // ordered:false so a duplicate-key on one doc doesn't abort the whole batch
+    await SyncJobModel.insertMany(docs, { ordered: false });
+  } catch (error: unknown) {
+    // 11000 = duplicate key — an active job already exists; silently ignore
+    const errObj = error as unknown as { writeErrors?: Array<{ code: number }> };
+    const isDupOnly = (errObj.writeErrors ?? []).every((e) => e.code === 11000);
+    if (!isDupOnly) {
+      const msg = error instanceof Error ? error.message : String(error);
+      throw new Error(`Failed to enqueue sync jobs: ${msg}`);
+    }
   }
 
-  return rows.length;
+  return docs.length;
 }
-
-type ExistingActiveKey = string;
 
 async function findExistingActive(
   userEmail: string,
   workItems: SeriesWeekWorkItem[]
-): Promise<ExistingActiveKey[]> {
-  const supabase = getSupabaseAdmin();
+): Promise<Set<string>> {
   const pageTitles = workItems.map((item) => item.segment.pageTitle);
   const seriesKeys = [...new Set(workItems.map((item) => item.seriesKey))];
 
-  const { data, error } = await supabase
-    .from("sync_jobs")
-    .select("series_key, page_title")
-    .eq("user_email", userEmail)
-    .in("series_key", seriesKeys)
-    .in("page_title", pageTitles)
-    .in("status", ["pending", "processing"]);
+  const rows = await SyncJobModel.find({
+    user_email: userEmail,
+    series_key: { $in: seriesKeys },
+    page_title: { $in: pageTitles },
+    status: { $in: ["pending", "processing"] },
+  })
+    .select("series_key page_title")
+    .lean();
 
-  if (error) {
-    return [];
-  }
-
-  return (data ?? []).map(
-    (row: { series_key: string; page_title: string }) =>
-      `${userEmail}:${row.series_key}:${row.page_title}`
+  return new Set(
+    rows.map((row) => `${userEmail}:${row.series_key}:${row.page_title}`)
   );
 }
 
 /**
- * Claims pending jobs atomically using the claim_pending_sync_jobs RPC.
- *
- * --- Fix 2: Atomic claim with FOR UPDATE SKIP LOCKED ---
- * The RPC uses a CTE with SELECT ... FOR UPDATE OF sj SKIP LOCKED so that
- * two concurrent /api/sync/process invocations each claim disjoint batches
- * without blocking or double-claiming the same row. This replaces the old
- * approach of UPDATE+WHERE+ORDER+LIMIT which PostgREST translates to a
- * subquery — safe but not race-safe under concurrent writes.
+ * Atomically claims up to `batchSize` pending jobs by updating their status
+ * to "processing". Uses sequential findOneAndUpdate to avoid race conditions.
  */
 export async function claimNextPendingJobs(
   batchSize: number = MAX_BATCH_SIZE
 ): Promise<SyncJobClaim[]> {
-  const supabase = getSupabaseAdmin();
+  await connectToDatabase();
   const limit = Math.min(batchSize, MAX_BATCH_SIZE);
+  const claims: SyncJobClaim[] = [];
 
-  const { data, error } = await supabase.rpc("claim_pending_sync_jobs", {
-    batch_size: limit,
-  });
+  for (let i = 0; i < limit; i++) {
+    const doc = await SyncJobModel.findOneAndUpdate(
+      { status: "pending" },
+      { $set: { status: "processing", started_at: getISTDate(), updated_at: getISTDate() } },
+      { returnDocument: "after", sort: { created_at: 1 } }
+    ).lean();
 
-  if (error) {
-    throw new Error(`Failed to claim sync jobs: ${error.message}`);
+    if (!doc) break;
+
+    claims.push({
+      id: String(doc._id),
+      user_email: doc.user_email,
+      series_key: doc.series_key,
+      section_name: doc.section_name,
+      month_label: doc.month_label,
+      week_number: doc.week_number,
+      page_title: doc.page_title,
+      segment_start_date: doc.segment_start_date,
+      segment_end_date: doc.segment_end_date,
+      access_token: doc.access_token ?? "",
+      meetings: parseMeetings(doc.meeting_data),
+    });
   }
 
-  const rows = parseRpcResult(data);
-  return rows.map((row: SyncJobRow) => ({
-    id: row.id,
-    user_email: row.user_email,
-    series_key: row.series_key,
-    section_name: row.section_name,
-    month_label: row.month_label,
-    week_number: row.week_number,
-    page_title: row.page_title,
-    segment_start_date: row.segment_start_date,
-    segment_end_date: row.segment_end_date,
-    meetings: parseMeetings(row.meeting_data),
-  }));
-}
-
-function parseRpcResult(data: unknown): SyncJobRow[] {
-  if (data === null || data === undefined) {
-    return [];
-  }
-  if (Array.isArray(data)) {
-    return data as SyncJobRow[];
-  }
-  if (typeof data === "string") {
-    try {
-      const parsed = JSON.parse(data);
-      return Array.isArray(parsed) ? (parsed as SyncJobRow[]) : [];
-    } catch {
-      return [];
-    }
-  }
-  return [];
+  return claims;
 }
 
 function parseMeetings(raw: unknown): OutlookEvent[] {
   let parsed = raw;
-  // Handle potential double-stringification from Supabase jsonb
   while (typeof parsed === "string") {
     try {
       parsed = JSON.parse(parsed);
@@ -150,41 +127,24 @@ function parseMeetings(raw: unknown): OutlookEvent[] {
       return [];
     }
   }
-  if (Array.isArray(parsed)) {
-    return parsed as OutlookEvent[];
-  }
-  return [];
+  return Array.isArray(parsed) ? (parsed as OutlookEvent[]) : [];
 }
 
-export async function completeSyncJob(id: number): Promise<void> {
-  const supabase = getSupabaseAdmin();
-  const { error } = await supabase
-    .from("sync_jobs")
-    .update({
-      status: "completed",
-      completed_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id);
-
-  if (error) {
-    throw new Error(`Failed to complete sync job ${id}: ${error.message}`);
-  }
+export async function completeSyncJob(id: unknown): Promise<void> {
+  await connectToDatabase();
+  await SyncJobModel.findByIdAndUpdate(id, {
+    $set: { status: "completed", completed_at: getISTDate(), updated_at: getISTDate() },
+  });
 }
 
-export async function failSyncJob(id: number, errorMessage: string): Promise<void> {
-  const supabase = getSupabaseAdmin();
-  const { error } = await supabase
-    .from("sync_jobs")
-    .update({
+export async function failSyncJob(id: unknown, errorMessage: string): Promise<void> {
+  await connectToDatabase();
+  await SyncJobModel.findByIdAndUpdate(id, {
+    $set: {
       status: "failed",
       error_message: errorMessage,
-      completed_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id);
-
-  if (error) {
-    throw new Error(`Failed to fail sync job ${id}: ${error.message}`);
-  }
+      completed_at: getISTDate(),
+      updated_at: getISTDate(),
+    },
+  });
 }

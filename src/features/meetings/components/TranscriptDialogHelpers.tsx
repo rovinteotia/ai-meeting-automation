@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ClipboardList } from "lucide-react";
+import { Separator } from "@/components/ui";
 
 export function InsightSection({
   title,
@@ -14,12 +15,15 @@ export function InsightSection({
 }) {
   return (
     <section className="space-y-4">
-      <h3 className="flex items-center gap-2.5 border-b border-slate-100 pb-2 text-lg font-bold tracking-tight text-slate-900">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50/80 text-blue-600 ring-1 ring-blue-100/50">
-          <Icon className="h-4 w-4" />
-        </div>
-        {title}
-      </h3>
+      <div>
+        <h2 className="flex items-center gap-3 text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+            <Icon className="h-5 w-5" />
+          </div>
+          {title}
+        </h2>
+        <Separator className="mt-3" />
+      </div>
       {children}
     </section>
   );

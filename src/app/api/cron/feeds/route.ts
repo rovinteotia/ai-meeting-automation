@@ -1,14 +1,9 @@
 import { NextResponse } from 'next/server';
 import Parser from 'rss-parser';
 import * as cheerio from 'cheerio';
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-
-const supabase = createClient(supabaseUrl, supabaseServiceKey, {
-  auth: { persistSession: false },
-});
+import connectToDatabase from '@/lib/mongodb/mongoose';
+import TechBlogFeedModel from '@/server/models/TechBlogFeed';
+import NotificationModel from '@/server/models/Notification';
 
 
 
@@ -52,12 +47,9 @@ export async function GET(request: Request) {
         for (const item of recentItems) {
           if (!item.link || !item.title) continue;
 
+          await connectToDatabase();
           // Check if already exists in DB
-          const { data: existing } = await supabase
-            .from('tech_blogs_feed')
-            .select('id')
-            .eq('url', item.link)
-            .single();
+          const existing = await TechBlogFeedModel.findOne({ url: item.link }).lean();
 
           if (existing) continue; // Skip if already processed
 
@@ -82,23 +74,23 @@ export async function GET(request: Request) {
             ai_score: 75
           };
 
-          // Insert into Supabase
-          const { data, error } = await supabase.from('tech_blogs_feed').insert({
-            url: item.link,
-            title: item.title,
-            company: feed.company,
-            image_url: imageUrl,
-            skills: aiData.skills,
-            reviewer: aiData.reviewer,
-            summary: aiData.summary,
-            ai_score: aiData.ai_score,
-            published_at: item.pubDate ? new Date(item.pubDate).toISOString() : new Date().toISOString(),
-          }).select();
-
-          if (error) {
+          // Insert into MongoDB
+          try {
+            const feedItem = new TechBlogFeedModel({
+              url: item.link,
+              title: item.title,
+              company: feed.company,
+              image_url: imageUrl,
+              skills: aiData.skills,
+              reviewer: aiData.reviewer,
+              summary: aiData.summary,
+              ai_score: aiData.ai_score,
+              published_at: item.pubDate ? new Date(item.pubDate) : new Date(),
+            });
+            const data = await feedItem.save();
+            results.push(data);
+          } catch (error) {
             console.error('Failed to insert blog:', error);
-          } else if (data) {
-            results.push(data[0]);
           }
         }
       } catch (feedError) {
@@ -107,10 +99,10 @@ export async function GET(request: Request) {
     }
 
     if (results.length > 0) {
-      await supabase.from('notifications').insert({
-        title: 'Feeds Updated',
+      const notification = new NotificationModel({
         message: 'Feeds updated successfully'
       });
+      await notification.save();
     }
 
     return NextResponse.json({ success: true, processed: results.length, results });

@@ -1,6 +1,7 @@
 import "server-only";
 
-import { getSupabaseAdmin } from "@/server/clients/supabase-admin";
+import connectToDatabase from "@/lib/mongodb/mongoose";
+import MeetingTranscriptInsightModel from "@/server/models/MeetingTranscriptInsight";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 import { listOneDriveFiles, getOneDriveFileContent } from "@/features/onedrive/server/onedrive-service";
 import { APP_CONFIG } from "@/shared/config/constants";
@@ -35,8 +36,8 @@ type InsightRow = {
   id: number;
   raw_summary: string | null;
   subject: string;
-  start_time: string;
-  end_time: string;
+  start_time: Date;
+  end_time: Date;
   join_url: string;
   meeting_speaker_key_points: { speaker: string; point: string }[];
   meeting_action_items: {
@@ -65,36 +66,24 @@ export async function fetchInsightById(
   accessToken: string,
   insightId: number
 ): Promise<MeetingTranscriptInsight | null> {
-  const supabase = getSupabaseAdmin();
+  await connectToDatabase();
 
-  const { data, error } = await supabase
-    .from("meeting_transcript_insights")
-    .select(
-      `
-      id, raw_summary, subject, start_time, end_time, join_url,
-      meeting_action_items (task, owner, deadline_text, deadline_iso, notes),
-      meeting_key_decisions (decision),
-      meeting_follow_up_activities (activity, owner, deadline_text, deadline_iso),
-      meeting_speaker_key_points (speaker, point),
-      meeting_risk_analysis (risk, severity, owner, mitigation)
-      `
-    )
-    .eq("id", insightId)
-    .maybeSingle();
-
-  if (error) {
+  let doc;
+  try {
+    doc = await MeetingTranscriptInsightModel.findOne({ id: insightId }).lean();
+  } catch (error) {
     logErrorTrace("fetchInsightById: DB error", error);
     throw new Error("Failed to load meeting insight.");
   }
 
-  if (!data) {
+  if (!doc) {
     return null;
   }
 
-  const row = data as InsightRow;
+  const row = doc as unknown as InsightRow;
   let rawTranscript = "";
   try {
-    const expectedFilename = toFilenames(row.subject, row.start_time).transcript;
+    const expectedFilename = toFilenames(row.subject, row.start_time.toISOString()).transcript;
 
     const files = await listOneDriveFiles(accessToken, APP_CONFIG.TRANSCRIPTS_FOLDER);
     const match = files.find((f) => f.name === expectedFilename);
@@ -112,7 +101,7 @@ export async function fetchInsightById(
       const transcriptResult = await fetchMeetingTranscript(
         accessToken,
         row.join_url,
-        row.end_time
+        row.end_time.toISOString()
       );
       rawTranscript = transcriptResult?.fullTranscriptContent ?? "";
     } catch (graphErr) {

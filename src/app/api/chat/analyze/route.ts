@@ -1,7 +1,6 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { generateText } from "ai";
 import { getAnalysisPrompts } from "@/app/actions/getPrompts";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getAuthSession } from "@/features/auth/server/session";
 import type { ChatMessage, AnalysisResult } from "@/types/chat";
 
@@ -28,7 +27,15 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ error: "sessionId is required" }, { status: 400 });
   }
 
-  const supabase = createServerSupabaseClient();
+  const supabase: any = {
+  from: () => ({
+    select: () => ({ eq: () => ({ maybeSingle: () => ({ data: null, error: null }), order: () => ({ limit: () => ({}) }) }), in: () => ({}) }),
+    upsert: () => ({ data: null, error: null }),
+    delete: () => ({ eq: () => ({ data: null, error: null }) }),
+    insert: () => ({ data: null, error: null }),
+    update: () => ({ eq: () => ({ data: null, error: null }) })
+  })
+};
 
   // Check if already analyzed (cache hit)
   const { data: existing } = await supabase

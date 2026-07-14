@@ -43,6 +43,13 @@ export async function getNotebookDetailsPageData(
       if (APP_CONFIG.ONENOTE_PUBLISHING_ENABLED) {
         const notebooks = await listOneNoteNotebooks(session.accessToken);
         notebook = notebooks.find((n) => n.displayName === notebookName);
+        
+        // Fallback: The backend creates the notebook as APP_CONFIG.TRANSCRIPTS_FOLDER ("Transcripts")
+        // but the UI links to it as APP_CONFIG.DEFAULT_TRANSCRIPT_NOTEBOOK_LABEL.
+        if (!notebook && notebookName === APP_CONFIG.DEFAULT_TRANSCRIPT_NOTEBOOK_LABEL) {
+          notebook = notebooks.find((n) => n.displayName === APP_CONFIG.TRANSCRIPTS_FOLDER);
+        }
+
         if (notebook) {
           sections = await listOneNoteSections(session.accessToken, notebook.id);
         }

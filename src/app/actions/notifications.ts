@@ -1,34 +1,23 @@
 "use server"
 
-import { createClient } from '@supabase/supabase-js'
-import { logErrorTrace } from '@/shared/observability/error-trace'
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
-
-// We use service role to bypass RLS for global notifications
-const supabase = createClient(supabaseUrl, supabaseServiceKey, {
-  auth: { persistSession: false },
-})
+import connectToDatabase from '@/lib/mongodb/mongoose';
+import NotificationModel from '@/server/models/Notification';
+import { logErrorTrace } from '@/shared/observability/error-trace';
 
 export async function getNotifications() {
   try {
-    const { data, error } = await supabase
-      .from('notifications')
-      .select('*')
-      .eq('is_read', false)
-      .order('created_at', { ascending: false })
+    await connectToDatabase();
+    const data = await NotificationModel.find({ is_read: false })
+      .sort({ created_at: -1 })
       .limit(10)
+      .lean();
 
-    if (error) {
-      // PGRST205 = table not found in schema cache — treat as empty until migration runs
-      if ((error as { code?: string }).code === 'PGRST205') {
-        return []
-      }
-      logErrorTrace('getNotifications failed', error)
-      return []
-    }
-    return data || []
+    const serializedData = (data || []).map(doc => ({
+      ...doc,
+      _id: doc._id.toString()
+    }));
+
+    return serializedData;
   } catch (error) {
     logErrorTrace('getNotifications unexpected error', error)
     return []
@@ -37,13 +26,9 @@ export async function getNotifications() {
 
 export async function markNotificationAsRead(id: string) {
   try {
-    const { error } = await supabase
-      .from('notifications')
-      .update({ is_read: true })
-      .eq('id', id)
-
-    if (error) throw error
-    return { success: true }
+    await connectToDatabase();
+    await NotificationModel.updateOne({ id }, { $set: { is_read: true } });
+    return { success: true };
   } catch (error) {
     logErrorTrace('Failed to mark notification as read', error)
     return { success: false }
@@ -52,13 +37,9 @@ export async function markNotificationAsRead(id: string) {
 
 export async function clearAllNotifications() {
   try {
-    const { error } = await supabase
-      .from('notifications')
-      .update({ is_read: true })
-      .eq('is_read', false)
-
-    if (error) throw error
-    return { success: true }
+    await connectToDatabase();
+    await NotificationModel.updateMany({ is_read: false }, { $set: { is_read: true } });
+    return { success: true };
   } catch (error) {
     logErrorTrace('Failed to clear all notifications', error)
     return { success: false }

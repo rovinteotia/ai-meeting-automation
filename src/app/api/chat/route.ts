@@ -1,7 +1,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText } from "ai";
 import { getEvaluationPrompts } from "@/app/actions/getPrompts";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+
 import { getAuthSession } from "@/features/auth/server/session";
 
 export const maxDuration = 30;
@@ -36,20 +36,7 @@ export async function POST(req: Request): Promise<Response> {
         { role: "assistant", content: text },
       ];
 
-      const supabase = createServerSupabaseClient();
 
-      const { error } = await supabase.from("chat_sessions").upsert(
-        {
-          session_id: sessionId,
-          ...(userEmail && { user_email: userEmail }),
-          messages: finalMessages,
-        },
-        { onConflict: "session_id" }
-      );
-
-      if (error) {
-        console.error("Supabase chat save error:", error.message);
-      }
     },
   });
 

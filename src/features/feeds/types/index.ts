@@ -1,5 +1,6 @@
 export interface BlogFeed {
-  id: string;
+  _id: string;
+  id?: string;
   url: string;
   title: string;
   company: string;

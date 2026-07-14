@@ -53,7 +53,7 @@ export interface MeetingTranscript {
 export type SyncJobStatus = "pending" | "processing" | "completed" | "failed";
 
 export type SyncJobRow = {
-  id: number;
+  id: string;
   user_email: string;
   series_key: string;
   section_name: string;
@@ -63,6 +63,7 @@ export type SyncJobRow = {
   segment_start_date: string;
   segment_end_date: string;
   meeting_data: unknown;
+  access_token: string;
   status: SyncJobStatus;
   error_message: string | null;
   created_at: string;
@@ -80,7 +81,7 @@ export type SyncStatusSummary = {
 };
 
 export type SyncJobClaim = {
-  id: number;
+  id: string;
   user_email: string;
   series_key: string;
   section_name: string;
@@ -89,6 +90,7 @@ export type SyncJobClaim = {
   page_title: string;
   segment_start_date: string;
   segment_end_date: string;
+  access_token: string;
   meetings: OutlookEvent[];
 };
 

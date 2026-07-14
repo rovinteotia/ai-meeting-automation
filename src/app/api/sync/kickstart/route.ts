@@ -26,7 +26,8 @@ export async function POST() {
   }
 
   const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret) {
+  const isLocal = process.env.NODE_ENV !== "production";
+  if (!cronSecret && !isLocal) {
     return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });
   }
 
@@ -51,7 +52,7 @@ export async function POST() {
   after(fetch(processUrl, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${cronSecret}`,
+      Authorization: `Bearer ${cronSecret || ""}`,
       "x-chain-depth": "0",
     },
   })

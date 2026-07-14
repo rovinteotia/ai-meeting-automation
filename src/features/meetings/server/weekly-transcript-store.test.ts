@@ -2,90 +2,90 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   upsertWeeklyTranscriptSummary,
   getWeeklyTranscriptSummaryByKey,
+  type UpsertWeeklyTranscriptInput,
 } from "./weekly-transcript-store";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
-vi.mock("@/lib/supabase/server");
+// Mock Mongoose model and connectToDatabase
+vi.mock("@/lib/mongodb/mongoose", () => ({ default: vi.fn().mockResolvedValue(undefined) }));
 
-describe("weekly-transcript-store", () => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let mockSupabase: any;
+const mockRecord = {
+  _id: { toString: () => "record-1" },
+  id: "record-1",
+  user_email: "test@example.com",
+  series_key: "series-1",
+  section_name: "My Section",
+  month_label: "June",
+  week_number: 1,
+  page_title: "June - Week 1",
+  segment_start_date: "2026-06-01",
+  segment_end_date: "2026-06-07",
+  meeting_count: 2,
+  meetings_analyzed: 2,
+  meetings_with_transcript: 1,
+  meetings_without_transcript: 1,
+  transcript_status_breakdown: [],
+  summary: "A summary",
+  action_items: [],
+  risk_items: [],
+  decision_items: [],
+  follow_up_activities: [],
+  status: "published",
+  created_at: new Date("2026-06-10T00:00:00Z"),
+  updated_at: new Date("2026-06-10T00:00:00Z"),
+};
 
-  beforeEach(() => {
-    mockSupabase = {
-      from: vi.fn().mockReturnThis(),
-      upsert: vi.fn().mockReturnThis(),
-      select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockReturnThis(),
-      order: vi.fn().mockReturnThis(),
-      single: vi.fn(),
-      maybeSingle: vi.fn(),
-    };
+vi.mock("@/server/models/WeeklyTranscriptSummary", () => ({
+  default: {
+    findOneAndUpdate: vi.fn().mockReturnValue({ lean: vi.fn().mockResolvedValue(mockRecord) }),
+    findOne: vi.fn().mockReturnValue({ lean: vi.fn().mockResolvedValue(mockRecord) }),
+  },
+}));
 
-    vi.mocked(createServerSupabaseClient).mockResolvedValue(mockSupabase);
-  });
+const baseInput: UpsertWeeklyTranscriptInput = {
+  userEmail: "test@example.com",
+  seriesKey: "series-1",
+  sectionName: "My Section",
+  monthLabel: "June",
+  weekNumber: 1,
+  pageTitle: "June - Week 1",
+  segmentStartDate: "2026-06-01",
+  segmentEndDate: "2026-06-07",
+  meetingCount: 2,
+  meetingsAnalyzed: 2,
+  meetingsWithTranscript: 1,
+  meetingsWithoutTranscript: 1,
+  transcriptStatusBreakdown: [],
+  insight: {
+    raw_summary: "A summary",
+    action_items: [],
+    risk_analysis: [],
+    key_decisions: [],
+    follow_up_activities: [],
+    speaker_key_points: [],
+    raw_transcript: "",
+  },
+  status: "published",
+};
 
+describe("weekly-transcript-store (MongoDB)", () => {
   describe("upsertWeeklyTranscriptSummary", () => {
-    it("should map fields correctly to DB columns", async () => {
-      const mockRecord = { id: "record-1" };
-      mockSupabase.single.mockResolvedValue({ data: mockRecord, error: null });
-
-      const input = {
-        userEmail: "test@example.com",
-        seriesKey: "series-1",
-        sectionName: "My Section",
-        monthLabel: "June",
-        weekNumber: 1,
-        pageTitle: "June - Week 1",
-        segmentStartDate: "2026-06-01",
-        segmentEndDate: "2026-06-07",
-        meetingCount: 2,
-        insight: {
-          raw_summary: "A summary",
-          action_items: [{ task: "Do this", owner: null, deadline_text: null, notes: null }],
-          risk_analysis: [],
-          key_decisions: [],
-          follow_up_activities: [],
-          speaker_key_points: [],
-          raw_transcript: "",
-        },
-        status: "published" as const,
-      };
-
-      const result = await upsertWeeklyTranscriptSummary(input);
-
-      expect(mockSupabase.from).toHaveBeenCalledWith("weekly_transcript_summaries");
-      expect(mockSupabase.upsert).toHaveBeenCalledWith(
-        expect.objectContaining({
-          user_email: "test@example.com",
-          series_key: "series-1",
-          section_name: "My Section",
-          summary: "A summary",
-          action_items: [{ task: "Do this", owner: null, deadline_text: null, notes: null }],
-          status: "published",
-        }),
-        { onConflict: "user_email,series_key,page_title" }
-      );
-      expect(result).toEqual(mockRecord);
+    it("should return a mapped record with id", async () => {
+      const result = await upsertWeeklyTranscriptSummary(baseInput);
+      expect(result.id).toBe("record-1");
+      expect(result.user_email).toBe("test@example.com");
+      expect(result.meetings_analyzed).toBe(2);
     });
   });
 
   describe("getWeeklyTranscriptSummaryByKey", () => {
-    it("should fetch by user, series, and page title", async () => {
-      const mockRecord = { id: "record-1" };
-      mockSupabase.maybeSingle.mockResolvedValue({ data: mockRecord, error: null });
-
+    it("should fetch and map by user, series, and page title", async () => {
       const result = await getWeeklyTranscriptSummaryByKey(
         "test@example.com",
         "series-1",
         "June - Week 1"
       );
-
-      expect(mockSupabase.from).toHaveBeenCalledWith("weekly_transcript_summaries");
-      expect(mockSupabase.eq).toHaveBeenCalledWith("user_email", "test@example.com");
-      expect(mockSupabase.eq).toHaveBeenCalledWith("series_key", "series-1");
-      expect(mockSupabase.eq).toHaveBeenCalledWith("page_title", "June - Week 1");
-      expect(result).toEqual(mockRecord);
+      expect(result?.id).toBe("record-1");
+      expect(result?.page_title).toBe("June - Week 1");
     });
   });
 });
