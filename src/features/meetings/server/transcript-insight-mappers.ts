@@ -8,6 +8,7 @@ export type TranscriptInsightRecord = TranscriptInsight & {
   startTime: string;
   endTime: string;
   transcriptCreatedAt: string | null;
+  analysis_status: string | null;
 };
 
 export type TranscriptInsightRow = {
@@ -19,6 +20,7 @@ export type TranscriptInsightRow = {
   start_time: string;
   end_time: string;
   transcript_created_at: string | null;
+  analysis_status: string | null;
   meeting_speaker_key_points: TranscriptInsight["speaker_key_points"];
   meeting_action_items: TranscriptInsight["action_items"];
   meeting_key_decisions: TranscriptInsight["key_decisions"];
@@ -81,6 +83,7 @@ export function mapRowToRecord(row: TranscriptInsightRow): TranscriptInsightReco
     startTime: row.start_time,
     endTime: row.end_time,
     transcriptCreatedAt: row.transcript_created_at,
+    analysis_status: row.analysis_status ?? null,
     speaker_key_points: normalizeArray(row.meeting_speaker_key_points, (item) => {
       const speaker = typeof item.speaker === "string" ? item.speaker.trim() : "";
       const point = typeof item.point === "string" ? item.point.trim() : "";

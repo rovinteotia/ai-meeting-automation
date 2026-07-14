@@ -27,6 +27,11 @@ export interface NotebookDetailsState {
   handleSectionCleared: (sectionId: string) => void;
 }
 
+/** MongoDB ObjectIDs are exactly 24 hex characters */
+function isLikelyMongoId(value: string | null | undefined): boolean {
+  return typeof value === "string" && /^[0-9a-f]{24}$/i.test(value);
+}
+
 export function useNotebookDetailsState(data: NotebookDetailsPageData): NotebookDetailsState {
   const { sections, selectedSection, selectedPage } = data;
 
@@ -130,7 +135,17 @@ export function useNotebookDetailsState(data: NotebookDetailsPageData): Notebook
   }, [activeSectionId, cache, handleFetchPages, activePageId]);
 
   React.useEffect(() => {
-    if (activePageId && !cache.pageContentCacheRef.current[activePageId] && !cache.pageErrorsRef.current[activePageId] && !cache.isLoadingPageContent) {
+    // Only auto-fetch page content if the activePageId looks like a real MongoDB ObjectID.
+    // If the page was opened via a URL with ?page=PageTitle (a title string, not an ObjectID),
+    // we must wait for handleFetchPages to resolve the title to a real ID first, otherwise
+    // the /api/transcripts/weeks/[id] route will fail with findById("PageTitle") returning null.
+    if (
+      activePageId &&
+      isLikelyMongoId(activePageId) &&
+      !cache.pageContentCacheRef.current[activePageId] &&
+      !cache.pageErrorsRef.current[activePageId] &&
+      !cache.isLoadingPageContent
+    ) {
       cache.fetchPageContent(activePageId, activeSectionId);
     }
   }, [activePageId, cache, activeSectionId]);

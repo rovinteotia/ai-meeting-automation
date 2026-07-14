@@ -15,8 +15,12 @@ export async function pageNeedsRegeneration(
     const existingRecord = await getWeeklyTranscriptSummaryByKey(userEmail, seriesKey, segment.pageTitle);
 
     if (existingRecord) {
-      if (existingRecord.status === "placeholder") {
-        logWeeklySyncEvent("Weekly transcript segment regenerating placeholder page", {
+      if (
+        existingRecord.status === "placeholder" ||
+        existingRecord.summary === null ||
+        (existingRecord.meeting_count > 0 && existingRecord.meetings_analyzed === 0)
+      ) {
+        logWeeklySyncEvent("Weekly transcript segment regenerating incomplete or placeholder page", {
           monthLabel: segment.monthLabel,
           sectionName,
           seriesKey,

@@ -134,6 +134,7 @@ async function buildGeneratedSource(
       startTime: meeting.start.dateTime,
       endTime: meeting.end.dateTime,
       transcriptCreatedAt: transcript.transcriptCreatedAt,
+      analysis_status: "completed",
       speaker_key_points: insight.speaker_key_points,
       action_items: insight.action_items,
       key_decisions: insight.key_decisions,
@@ -172,6 +173,13 @@ async function buildMeetingSource(
   const meetingKey = getWeeklyInsightKey(joinUrl, meeting.start.dateTime, meeting.end.dateTime);
   const cachedInsight = input.insightByKey.get(meetingKey);
   if (cachedInsight) {
+    if (cachedInsight.analysis_status === "failed") {
+      return {
+        source: null,
+        statusEntry: null, // Returning null removes failed meetings from the frontend entirely
+      };
+    }
+
     return {
       source: {
         meetingKey,

@@ -160,6 +160,7 @@ export async function processTranscriptInsight(
       startTime,
       endTime,
       transcriptCreatedAt: transcriptResult.transcriptCreatedAt,
+      analysis_status: "completed",
       speaker_key_points: normalizedInsight.speaker_key_points,
       action_items: normalizedInsight.action_items,
       key_decisions: normalizedInsight.key_decisions,
