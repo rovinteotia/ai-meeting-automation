@@ -6,7 +6,7 @@ import { getISTDate } from "@/lib/timezone";
 import type { SeriesWeekWorkItem } from "@/features/meetings/lib/meeting-series-grouping";
 import type { OutlookEvent, SyncJobClaim } from "@/features/meetings/types";
 
-const MAX_BATCH_SIZE = 5;
+const MAX_BATCH_SIZE = 1;
 
 /**
  * Enqueues work items as pending sync jobs.

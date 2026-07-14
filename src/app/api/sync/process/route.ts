@@ -7,7 +7,7 @@ import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
 
 export const maxDuration = 60;
 const MAX_CHAIN_DEPTH = 50;
-const BATCH_SIZE = 5;
+const BATCH_SIZE = 1;
 const MAX_BUDGET_MS = 45_000;
 
 export async function POST() {
@@ -39,18 +39,39 @@ export async function POST() {
   }
 
   const startTime = Date.now();
-  const results: Array<{ jobId: string; pageTitle: string; status: string }> = await Promise.all(
-    jobs.map(async (job) => {
-      // Use the access token stored at enqueue time — no Supabase account lookup needed.
-      if (!job.access_token) {
-        await failSyncJob(job.id, "No access token was stored with this job. Re-trigger sync from the browser.");
-        return { jobId: job.id, pageTitle: job.page_title, status: "failed_no_token" };
-      }
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    setTimeout(() => reject(new Error("Internal safety timeout exceeded")), MAX_BUDGET_MS);
+  });
 
-      const result = await processQueueJob(job.access_token, job);
-      return { jobId: job.id, pageTitle: job.page_title, status: result.status };
-    })
-  );
+  let results: Array<{ jobId: string; pageTitle: string; status: string }> = [];
+
+  try {
+    results = await Promise.race([
+      Promise.all(
+        jobs.map(async (job) => {
+          // Use the access token stored at enqueue time — no Supabase account lookup needed.
+          if (!job.access_token) {
+            await failSyncJob(job.id, "No access token was stored with this job. Re-trigger sync from the browser.");
+            return { jobId: job.id, pageTitle: job.page_title, status: "failed_no_token" };
+          }
+
+          const result = await processQueueJob(job.access_token, job);
+          return { jobId: job.id, pageTitle: job.page_title, status: result.status };
+        })
+      ),
+      timeoutPromise
+    ]);
+  } catch (error) {
+    logWeeklySyncEvent("Sync batch timeout or error", { error: error instanceof Error ? error.message : String(error) });
+    // If we hit the internal timeout, we fail the jobs so they don't block the queue forever,
+    // and we gracefully return so the chain can continue to the next job.
+    await Promise.all(
+      jobs.map(async (job) => {
+        await failSyncJob(job.id, "Internal safety timeout exceeded. The segment may contain too many meetings.");
+        results.push({ jobId: job.id, pageTitle: job.page_title, status: "timeout_failed" });
+      })
+    );
+  }
 
   const remaining = await getPendingJobCount();
 
