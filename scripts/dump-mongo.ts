@@ -1,6 +1,7 @@
 import fs from "fs";
-import connectToDatabase from "./src/lib/mongodb/mongoose";
+import connectToDatabase from "../src/lib/mongodb/mongoose";
 import mongoose from "mongoose";
+
 
 async function run() {
   await connectToDatabase();

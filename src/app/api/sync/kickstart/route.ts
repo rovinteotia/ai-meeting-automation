@@ -19,9 +19,9 @@ export async function POST() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const staleCount = await countStaleSyncJobs(30);
+  const staleCount = await countStaleSyncJobs(2);
   if (staleCount > 0) {
-    await resetStaleSyncJobs(30);
+    await resetStaleSyncJobs(2);
     logWeeklySyncEvent("Kickstart reset stale sync jobs", { staleCount });
   }
 

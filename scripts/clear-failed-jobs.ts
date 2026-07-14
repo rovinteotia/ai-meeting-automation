@@ -1,5 +1,5 @@
-import connectToDatabase from "./src/lib/mongodb/mongoose";
-import SyncJobModel from "./src/server/models/SyncJob";
+import connectToDatabase from "../src/lib/mongodb/mongoose";
+import SyncJobModel from "../src/server/models/SyncJob";
 
 async function clearFailedJobs() {
   await connectToDatabase();

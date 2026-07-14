@@ -1,5 +1,5 @@
-import connectToDatabase from "./src/lib/mongodb/mongoose";
-import MeetingTranscriptInsightModel from "./src/server/models/MeetingTranscriptInsight";
+import connectToDatabase from "../src/lib/mongodb/mongoose";
+import MeetingTranscriptInsightModel from "../src/server/models/MeetingTranscriptInsight";
 
 async function dropLegacyIndex() {
   await connectToDatabase();

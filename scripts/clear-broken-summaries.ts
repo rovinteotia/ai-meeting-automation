@@ -1,6 +1,6 @@
-import connectToDatabase from "./src/lib/mongodb/mongoose";
-import WeeklyTranscriptSummaryModel from "./src/server/models/WeeklyTranscriptSummary";
-import MeetingTranscriptInsightModel from "./src/server/models/MeetingTranscriptInsight";
+import connectToDatabase from "../src/lib/mongodb/mongoose";
+import WeeklyTranscriptSummaryModel from "../src/server/models/WeeklyTranscriptSummary";
+import MeetingTranscriptInsightModel from "../src/server/models/MeetingTranscriptInsight";
 
 async function clearBrokenSummaries() {
   await connectToDatabase();

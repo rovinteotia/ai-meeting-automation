@@ -3,7 +3,7 @@ import "server-only";
 import { runWithConcurrency } from "@/shared/utils/run-with-concurrency";
 import { logErrorTrace } from "@/shared/observability/error-trace";
 
-const LLM_CONCURRENCY = 2;
+const LLM_CONCURRENCY = 10;
 const LLM_RETRY_COUNT = 3;
 const LLM_RETRY_BASE_MS = 2_000;
 

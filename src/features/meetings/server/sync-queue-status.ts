@@ -43,7 +43,7 @@ export async function getRecentFailedJobs(
  * Returns the count of jobs stuck in 'processing' longer than the threshold.
  * These are orphaned jobs from a broken self-chain that never completed.
  */
-export async function countStaleSyncJobs(staleThresholdMinutes: number = 30): Promise<number> {
+export async function countStaleSyncJobs(staleThresholdMinutes: number = 2): Promise<number> {
   await connectToDatabase();
   const cutoff = new Date(Date.now() - staleThresholdMinutes * 60 * 1000);
   return SyncJobModel.countDocuments({ status: "processing", started_at: { $lt: cutoff } });
@@ -53,7 +53,7 @@ export async function countStaleSyncJobs(staleThresholdMinutes: number = 30): Pr
  * Resets stale 'processing' jobs back to 'pending' so they can be re-claimed.
  * Returns the number of jobs reset.
  */
-export async function resetStaleSyncJobs(staleThresholdMinutes: number = 30): Promise<number> {
+export async function resetStaleSyncJobs(staleThresholdMinutes: number = 2): Promise<number> {
   await connectToDatabase();
   const cutoff = new Date(Date.now() - staleThresholdMinutes * 60 * 1000);
   const result = await SyncJobModel.updateMany(

@@ -15,6 +15,8 @@ const RSS_FEEDS = [
   { url: 'https://redis.io/blog/feed/', company: 'Redis' },
 ];
 
+export const maxDuration = 60; // Max allowed for Vercel Hobby
+
 export async function GET(request: Request) {
   // ── Auth check: Only allow Vercel cron or local dev ─────────────────────
   const authHeader = request.headers.get('Authorization');
@@ -35,30 +37,22 @@ export async function GET(request: Request) {
         item: ['media:content', 'media:thumbnail'],
       },
     });
-    const results = [];
+    const results: any[] = [];
 
-    for (const feed of RSS_FEEDS) {
+    const fetchFeed = async (feed: typeof RSS_FEEDS[0]) => {
       try {
         const parsedFeed = await parser.parseURL(feed.url);
-        
-        // Take top 3 recent items per feed
         const recentItems = parsedFeed.items.slice(0, 3);
         
         for (const item of recentItems) {
           if (!item.link || !item.title) continue;
 
           await connectToDatabase();
-          // Check if already exists in DB
           const existing = await TechBlogFeedModel.findOne({ url: item.link }).lean();
+          if (existing) continue;
 
-          if (existing) continue; // Skip if already processed
-
-          // Extract image from standard rss fields or content
           let imageUrl = null;
-          const itemData = item as {
-            'media:content'?: { $: { url?: string } };
-            'content:encoded'?: string;
-          };
+          const itemData = item as any;
           if (itemData['media:content']?.['$']?.url) {
             imageUrl = itemData['media:content']['$'].url;
           } else if (item.content || itemData['content:encoded']) {
@@ -74,7 +68,6 @@ export async function GET(request: Request) {
             ai_score: 75
           };
 
-          // Insert into MongoDB
           try {
             const feedItem = new TechBlogFeedModel({
               url: item.link,
@@ -96,7 +89,9 @@ export async function GET(request: Request) {
       } catch (feedError) {
         console.error(`Failed to parse feed ${feed.url}:`, feedError);
       }
-    }
+    };
+
+    await Promise.all(RSS_FEEDS.map(fetchFeed));
 
     if (results.length > 0) {
       const notification = new NotificationModel({

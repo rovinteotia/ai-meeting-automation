@@ -5,10 +5,10 @@ import { getPendingJobCount } from "@/features/meetings/server/sync-queue-status
 import { processQueueJob } from "@/features/meetings/server/weekly-sync-queue-processor";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
 
-export const maxDuration = 300;
+export const maxDuration = 60;
 const MAX_CHAIN_DEPTH = 50;
 const BATCH_SIZE = 5;
-const MAX_BUDGET_MS = 240_000;
+const MAX_BUDGET_MS = 45_000;
 
 export async function POST() {
   const headersList = await headers();
@@ -39,28 +39,18 @@ export async function POST() {
   }
 
   const startTime = Date.now();
-  const results: Array<{ jobId: string; pageTitle: string; status: string }> = [];
+  const results: Array<{ jobId: string; pageTitle: string; status: string }> = await Promise.all(
+    jobs.map(async (job) => {
+      // Use the access token stored at enqueue time — no Supabase account lookup needed.
+      if (!job.access_token) {
+        await failSyncJob(job.id, "No access token was stored with this job. Re-trigger sync from the browser.");
+        return { jobId: job.id, pageTitle: job.page_title, status: "failed_no_token" };
+      }
 
-  for (const job of jobs) {
-    if (Date.now() - startTime > MAX_BUDGET_MS) {
-      logWeeklySyncEvent("Time budget exceeded, yielding remaining jobs", {
-        chainDepth,
-        jobId: job.id,
-        elapsed: Date.now() - startTime,
-      });
-      break;
-    }
-
-    // Use the access token stored at enqueue time — no Supabase account lookup needed.
-    if (!job.access_token) {
-      await failSyncJob(job.id, "No access token was stored with this job. Re-trigger sync from the browser.");
-      results.push({ jobId: job.id, pageTitle: job.page_title, status: "failed_no_token" });
-      continue;
-    }
-
-    const result = await processQueueJob(job.access_token, job);
-    results.push({ jobId: job.id, pageTitle: job.page_title, status: result.status });
-  }
+      const result = await processQueueJob(job.access_token, job);
+      return { jobId: job.id, pageTitle: job.page_title, status: result.status };
+    })
+  );
 
   const remaining = await getPendingJobCount();
 
