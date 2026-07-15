@@ -11,6 +11,8 @@ export interface ITechBlogFeed extends Document {
   reviewer?: string;
   summary?: string;
   ai_score?: number;
+  is_trending?: boolean;
+  source_type?: "blog" | "youtube" | "twitter";
   published_at: Date;
   created_at: Date;
 }
@@ -24,6 +26,8 @@ const TechBlogFeedSchema: Schema = new Schema({
   reviewer: { type: String },
   summary: { type: String },
   ai_score: { type: Number },
+  is_trending: { type: Boolean, default: false },
+  source_type: { type: String, enum: ["blog", "youtube", "twitter"], default: "blog" },
   published_at: { type: Date, required: true },
   created_at: { type: Date, default: getISTDate },
 });

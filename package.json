@@ -10,7 +10,11 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "cron:weekly": "node scripts/weekly-cron.mjs"
+    "cron:weekly": "node scripts/weekly-cron.mjs",
+    "sync:youtube": "npx tsx scripts/sync-youtube-feeds.ts",
+    "sync:twitter": "npx tsx scripts/sync-twitter-feeds.ts",
+    "check:feeds": "npx tsx scripts/check-feeds.ts",
+    "backfill:images": "npx tsx scripts/backfill-images.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^1.0.0",

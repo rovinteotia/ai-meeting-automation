@@ -33,12 +33,49 @@ export function SelfEvaluationChat({
   const { messages, input, handleInputChange, handleSubmit, isLoading, error, setMessages } =
     useChat({
       api: "/api/chat",
-      streamProtocol: "text", // CRITICAL — must be "text"
+      streamProtocol: "text",
       body: {
         sessionId,
         userEmail,
       },
+      fetch: async (url, init) => {
+        if (!init?.body) return fetch(url, init);
+        try {
+          const parsed = JSON.parse(init.body as string);
+          if (parsed.messages && Array.isArray(parsed.messages)) {
+            parsed.messages = parsed.messages.map((m: { role: string; content: unknown; attachments?: unknown }) => {
+              const { attachments: _a, ...rest } = m;
+              if (typeof rest.content === "string") return rest;
+              if (Array.isArray(rest.content)) {
+                return {
+                  ...rest,
+                  content: rest.content
+                    .filter((p: { type: string; text?: string }) => p.type === "text" && p.text)
+                    .map((p: { type: string; text: string }) => p.text)
+                    .join("\n"),
+                };
+              }
+              return rest;
+            });
+          }
+          init.body = JSON.stringify(parsed);
+        } catch {
+          // not JSON, pass through
+        }
+        return fetch(url, init);
+      },
     });
+
+  const handlePaste = (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith("image/")) {
+        e.preventDefault();
+        return;
+      }
+    }
+  };
 
   // Load welcome message on first mount
   const loadInitialPrompt = () => {
@@ -104,7 +141,13 @@ export function SelfEvaluationChat({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId, messages }),
     })
-      .then((res) => res.json())
+      .then(async (res) => {
+        const text = await res.text();
+        if (!text) {
+          throw new Error("Empty response from server");
+        }
+        return JSON.parse(text) as AnalysisResult;
+      })
       .then((data: AnalysisResult) => onAnalysisComplete?.(data))
       .catch((err) => console.error("Analysis failed:", err))
       .finally(() => onAnalysisEnd?.());
@@ -187,6 +230,7 @@ export function SelfEvaluationChat({
           <input
             value={input ?? ""}
             onChange={handleInputChange}
+            onPaste={handlePaste}
             placeholder={analysisTriggered ? "Session complete." : "Type your response..."}
             className="w-full border rounded-full pl-4 pr-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50"
             disabled={isLoading || analysisTriggered}

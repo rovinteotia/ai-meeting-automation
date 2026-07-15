@@ -19,6 +19,8 @@ export function EvaluationPage({ userEmail }: EvaluationPageProps) {
     setStrengths(data.strengths);
     setWeaknesses(data.weaknesses);
     setSkills(data.skills);
+    // Notify other components that new skills are available
+    window.dispatchEvent(new CustomEvent('evaluationComplete'));
   };
 
   return (

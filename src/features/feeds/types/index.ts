@@ -9,6 +9,10 @@ export interface BlogFeed {
   reviewer: string | null;
   summary: string | null;
   ai_score: number;
+  is_trending?: boolean;
+  source_type?: "blog" | "youtube" | "twitter";
   published_at: string | null;
   created_at: string;
+  isTrending?: boolean;
+  isSkillMatch?: boolean;
 }

@@ -1,0 +1,374 @@
+[
+  {
+    "company": "OpenAI",
+    "channel_id": "https://www.youtube.com/@OpenAI"
+  },
+  {
+    "company": "AWS",
+    "channel_id": "https://www.youtube.com/@AmazonWebServices"
+  },
+  {
+    "company": "GitHub",
+    "channel_id": "https://www.youtube.com/@GitHub"
+  },
+  {
+    "company": "Cloudflare",
+    "channel_id": "https://www.youtube.com/@Cloudflare"
+  },
+  {
+    "company": "Twilio",
+    "channel_id": "https://www.youtube.com/@Twilio"
+  },
+  {
+    "company": "DigitalOcean",
+    "channel_id": "https://www.youtube.com/@DigitalOcean"
+  },
+  {
+    "company": "Atlassian",
+    "channel_id": "https://www.youtube.com/@Atlassian"
+  },
+  {
+    "company": "Slack Engineering",
+    "channel_id": "https://www.youtube.com/@SlackHQ"
+  },
+  {
+    "company": "Figma",
+    "channel_id": "https://www.youtube.com/@Figma"
+  },
+  {
+    "company": "Notion",
+    "channel_id": "https://www.youtube.com/@Notion"
+  },
+  {
+    "company": "Asana",
+    "channel_id": "https://www.youtube.com/@Asana"
+  },
+  {
+    "company": "Trello",
+    "channel_id": "https://www.youtube.com/@Trello"
+  },
+  {
+    "company": "Zapier",
+    "channel_id": "https://www.youtube.com/@Zapier"
+  },
+  {
+    "company": "Airtable",
+    "channel_id": "https://www.youtube.com/@AirtableApp"
+  },
+  {
+    "company": "Canva",
+    "channel_id": "https://www.youtube.com/@canva"
+  },
+  {
+    "company": "JetBrains",
+    "channel_id": "https://www.youtube.com/@JetBrainsTV"
+  },
+  {
+    "company": "Vercel",
+    "channel_id": "https://www.youtube.com/@VercelHQ"
+  },
+  {
+    "company": "NVIDIA",
+    "channel_id": "https://www.youtube.com/@NVIDIA"
+  },
+  {
+    "company": "MongoDB",
+    "channel_id": "https://www.youtube.com/@MongoDB"
+  },
+  {
+    "company": "Redis",
+    "channel_id": "https://www.youtube.com/@RedisInc"
+  },
+  {
+    "company": "Postman",
+    "channel_id": "https://www.youtube.com/@postman"
+  },
+  {
+    "company": "Elastic",
+    "channel_id": "https://www.youtube.com/@Elastic"
+  },
+  {
+    "company": "HashiCorp",
+    "channel_id": "https://www.youtube.com/@HashiCorp"
+  },
+  {
+    "company": "JFrog",
+    "channel_id": "https://www.youtube.com/@JFrogInc"
+  },
+  {
+    "company": "Neo4j",
+    "channel_id": "https://www.youtube.com/@Neo4j"
+  },
+  {
+    "company": "PlanetScale",
+    "channel_id": "https://www.youtube.com/@PlanetScale"
+  },
+  {
+    "company": "VMware",
+    "channel_id": "https://www.youtube.com/@VMware"
+  },
+  {
+    "company": "Cisco",
+    "channel_id": "https://www.youtube.com/@Cisco"
+  },
+  {
+    "company": "Google Developers",
+    "channel_id": "https://www.youtube.com/@GoogleDevelopers"
+  },
+  {
+    "company": "Android Developers",
+    "channel_id": "https://www.youtube.com/@AndroidDevelopers"
+  },
+  {
+    "company": "Microsoft Research",
+    "channel_id": "https://www.youtube.com/@MicrosoftResearch"
+  },
+  {
+    "company": "Visual Studio Code",
+    "channel_id": "https://www.youtube.com/@code"
+  },
+  {
+    "company": "TensorFlow",
+    "channel_id": "https://www.youtube.com/@TensorFlow"
+  },
+  {
+    "company": "Hugging Face",
+    "channel_id": "https://www.youtube.com/@HuggingFace"
+  },
+  {
+    "company": "Together AI",
+    "channel_id": "https://www.youtube.com/@togetherdotai"
+  },
+  {
+    "company": "Kubernetes",
+    "channel_id": "https://www.youtube.com/@KubernetesCommunity"
+  },
+  {
+    "company": "Linux Foundation",
+    "channel_id": "https://www.youtube.com/@LinuxfoundationOrg"
+  },
+  {
+    "company": "Red Hat",
+    "channel_id": "https://www.youtube.com/@RedHat"
+  },
+  {
+    "company": "SUSE",
+    "channel_id": "https://www.youtube.com/@SUSE"
+  },
+  {
+    "company": "MariaDB",
+    "channel_id": "https://www.youtube.com/@MariaDB"
+  },
+  {
+    "company": "Apache Livy",
+    "channel_id": "https://www.youtube.com/@communityovercode"
+  },
+  {
+    "company": "Go",
+    "channel_id": "https://www.youtube.com/@golang"
+  },
+  {
+    "company": "Rust",
+    "channel_id": "https://www.youtube.com/@RustVideos"
+  },
+  {
+    "company": "Node.js",
+    "channel_id": "https://www.youtube.com/@nodejs-foundation"
+  },
+  {
+    "company": "Stripe Engineering",
+    "channel_id": "https://www.youtube.com/@stripe"
+  },
+  {
+    "company": "Azure",
+    "channel_id": "https://www.youtube.com/@MicrosoftAzure"
+  },
+  {
+    "company": "Bazel",
+    "channel_id": "https://www.youtube.com/@BazelCon"
+  },
+  {
+    "company": "CNCF",
+    "channel_id": "https://www.youtube.com/@cncf"
+  },
+  {
+    "company": "Camunda",
+    "channel_id": "https://www.youtube.com/@CamundaTeam"
+  },
+  {
+    "company": "Chromium",
+    "channel_id": "https://www.youtube.com/@ChromeDevs"
+  },
+  {
+    "company": "CircleCI",
+    "channel_id": "https://www.youtube.com/@CircleCI-Videos"
+  },
+  {
+    "company": "CouchDB",
+    "channel_id": "https://www.youtube.com/@CouchDB"
+  },
+  {
+    "company": "Dagster",
+    "channel_id": "https://www.youtube.com/@dagsterio"
+  },
+  {
+    "company": "Discord",
+    "channel_id": "https://www.youtube.com/@Discord"
+  },
+  {
+    "company": "DuckDB",
+    "channel_id": "https://www.youtube.com/@DuckDB"
+  },
+  {
+    "company": "Fly.io",
+    "channel_id": "https://www.youtube.com/@Flydotio"
+  },
+  {
+    "company": "GitLab",
+    "channel_id": "https://www.youtube.com/@GitLab"
+  },
+  {
+    "company": "Groundcover",
+    "channel_id": "https://www.youtube.com/@groundcover-com"
+  },
+  {
+    "company": "Harness",
+    "channel_id": "https://www.youtube.com/@Harnessio"
+  },
+  {
+    "company": "Helm",
+    "channel_id": "https://www.youtube.com/@helmwms"
+  },
+  {
+    "company": "Heroku",
+    "channel_id": "https://www.youtube.com/@HerokuOfficial"
+  },
+  {
+    "company": "Humanitec",
+    "channel_id": "https://www.youtube.com/@Humanitec"
+  },
+  {
+    "company": "InfluxData",
+    "channel_id": "https://www.youtube.com/@InfluxData"
+  },
+  {
+    "company": "Istio",
+    "channel_id": "https://www.youtube.com/@Istio"
+  },
+  {
+    "company": "Linode",
+    "channel_id": "https://www.youtube.com/@linodepartners"
+  },
+  {
+    "company": "LogRocket",
+    "channel_id": "https://www.youtube.com/@LogRocket"
+  },
+  {
+    "company": "MLflow",
+    "channel_id": "https://www.youtube.com/@mlflowoss"
+  },
+  {
+    "company": "Mirantis",
+    "channel_id": "https://www.youtube.com/@MirantisUS"
+  },
+  {
+    "company": "Mozilla Hacks",
+    "channel_id": "https://www.youtube.com/@firefox"
+  },
+  {
+    "company": "Nango",
+    "channel_id": "https://www.youtube.com/@nango2561"
+  },
+  {
+    "company": "Neon",
+    "channel_id": "https://www.youtube.com/@Neondatabase"
+  },
+  {
+    "company": "Nuxt",
+    "channel_id": "https://www.youtube.com/@Nuxt"
+  },
+  {
+    "company": "Percona",
+    "channel_id": "https://www.youtube.com/@Percona"
+  },
+  {
+    "company": "Prisma",
+    "channel_id": "https://www.youtube.com/@PrismaData"
+  },
+  {
+    "company": "Pulumi",
+    "channel_id": "https://www.youtube.com/@PulumiTV"
+  },
+  {
+    "company": "Redpanda",
+    "channel_id": "https://www.youtube.com/@RedpandaData"
+  },
+  {
+    "company": "Remix",
+    "channel_id": "https://www.youtube.com/@Remix-Run"
+  },
+  {
+    "company": "Resend",
+    "channel_id": "https://www.youtube.com/@resendlabs"
+  },
+  {
+    "company": "RunPod",
+    "channel_id": "https://www.youtube.com/@Runpodio"
+  },
+  {
+    "company": "ScyllaDB",
+    "channel_id": "https://www.youtube.com/@ScyllaDB"
+  },
+  {
+    "company": "Sentry",
+    "channel_id": "https://www.youtube.com/@Sentry-monitoring"
+  },
+  {
+    "company": "SingleStore",
+    "channel_id": "https://www.youtube.com/@SingleStore"
+  },
+  {
+    "company": "Snyk",
+    "channel_id": "https://www.youtube.com/@SnykSec"
+  },
+  {
+    "company": "SonarSource",
+    "channel_id": "https://www.youtube.com/@SonarSource"
+  },
+  {
+    "company": "Sourcegraph",
+    "channel_id": "https://www.youtube.com/@Sourcegraph"
+  },
+  {
+    "company": "Spotify Engineering",
+    "channel_id": "https://www.youtube.com/@Spotify"
+  },
+  {
+    "company": "Spring",
+    "channel_id": "https://www.youtube.com/@SpringSourceDev"
+  },
+  {
+    "company": "StarRocks",
+    "channel_id": "https://www.youtube.com/@StarRocks"
+  },
+  {
+    "company": "Teleport",
+    "channel_id": "https://www.youtube.com/@goteleport"
+  },
+  {
+    "company": "Tinybird",
+    "channel_id": "https://www.youtube.com/@Tinybirdco"
+  },
+  {
+    "company": "Trino",
+    "channel_id": "https://www.youtube.com/@TrinoDB"
+  },
+  {
+    "company": "Docker",
+    "channel_id": "https://www.youtube.com/@DockerInc"
+  },
+  {
+    "company": "Google AI",
+    "channel_id": "https://www.youtube.com/@Google"
+  }
+]
