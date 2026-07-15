@@ -29,6 +29,7 @@ export default async function DevelopmentPlanPage() {
 
   const strengths = latestEval?.strengths ?? [];
   const weaknesses = latestEval?.weaknesses ?? [];
+  const skills = latestEval?.skills ?? [];
 
   // Fetch saved courses
   const courses = await UserCourseModel.find({ user_email: session.user.email })
@@ -46,6 +47,7 @@ export default async function DevelopmentPlanPage() {
     <DevelopmentPlanView
       strengths={strengths}
       weaknesses={weaknesses}
+      skills={skills}
       initialSavedCourses={savedCourses}
     />
   );

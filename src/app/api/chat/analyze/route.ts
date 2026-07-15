@@ -42,11 +42,14 @@ export async function POST(req: Request): Promise<Response> {
     existing.strengths &&
     existing.strengths.length > 0 &&
     existing.weaknesses &&
-    existing.weaknesses.length > 0
+    existing.weaknesses.length > 0 &&
+    existing.skills &&
+    existing.skills.length > 0
   ) {
     return Response.json({
       strengths: existing.strengths,
       weaknesses: existing.weaknesses,
+      skills: existing.skills,
     });
   }
 
@@ -78,9 +81,9 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
 
-  const { strengths, weaknesses } = JSON.parse(jsonMatch[0]) as AnalysisResult;
+  const { strengths, weaknesses, skills } = JSON.parse(jsonMatch[0]) as AnalysisResult;
 
-  if (!Array.isArray(strengths) || !Array.isArray(weaknesses)) {
+  if (!Array.isArray(strengths) || !Array.isArray(weaknesses) || !Array.isArray(skills)) {
     return Response.json(
       { error: "Invalid analysis format" },
       { status: 500 }
@@ -89,9 +92,9 @@ export async function POST(req: Request): Promise<Response> {
 
   await ChatSession.findOneAndUpdate(
     { session_id: sessionId, user_email: userEmail },
-    { $set: { strengths, weaknesses, messages: chatMessages } },
+    { $set: { strengths, weaknesses, skills, messages: chatMessages } },
     { upsert: true, new: true }
   );
 
-  return Response.json({ strengths, weaknesses });
+  return Response.json({ strengths, weaknesses, skills });
 }

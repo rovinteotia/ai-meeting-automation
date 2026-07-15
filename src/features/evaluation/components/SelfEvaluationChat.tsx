@@ -63,6 +63,7 @@ export function SelfEvaluationChat({
               onAnalysisComplete?.({
                 strengths: latestAnalyzed.strengths!,
                 weaknesses: latestAnalyzed.weaknesses!,
+                skills: latestAnalyzed.skills || [],
               });
             }
           }
@@ -133,7 +134,7 @@ export function SelfEvaluationChat({
     setMessages(log.messages.map((m, i) => ({ id: `msg-${i}`, ...m })));
     setIsHistoryOpen(false);
     if ((log.strengths?.length ?? 0) > 0) {
-      onAnalysisComplete?.({ strengths: log.strengths!, weaknesses: log.weaknesses! });
+      onAnalysisComplete?.({ strengths: log.strengths!, weaknesses: log.weaknesses!, skills: log.skills || [] });
       setAnalysisTriggered(true);
     } else {
       setAnalysisTriggered(false);

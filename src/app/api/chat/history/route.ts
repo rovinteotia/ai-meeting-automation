@@ -18,7 +18,7 @@ export async function GET(): Promise<Response> {
     await connectToDatabase();
 
     const logs = await ChatSession.find({ user_email: email })
-      .select("session_id messages strengths weaknesses created_at updated_at")
+      .select("session_id messages strengths weaknesses skills created_at updated_at")
       .sort({ updated_at: -1 })
       .lean();
 

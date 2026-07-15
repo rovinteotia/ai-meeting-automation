@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ClipboardCheck, TrendingUp, AlertTriangle } from "lucide-react";
+import { ClipboardCheck, TrendingUp, AlertTriangle, Award } from "lucide-react";
 import { SelfEvaluationChat } from "@/features/evaluation/components/SelfEvaluationChat";
 import type { AnalysisResult } from "@/types/chat";
 
@@ -12,11 +12,13 @@ interface EvaluationPageProps {
 export function EvaluationPage({ userEmail }: EvaluationPageProps) {
   const [strengths, setStrengths] = useState<string[] | null>(null);
   const [weaknesses, setWeaknesses] = useState<string[] | null>(null);
+  const [skills, setSkills] = useState<string[] | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const handleAnalysisComplete = (data: AnalysisResult) => {
     setStrengths(data.strengths);
     setWeaknesses(data.weaknesses);
+    setSkills(data.skills);
   };
 
   return (
@@ -97,6 +99,21 @@ export function EvaluationPage({ userEmail }: EvaluationPageProps) {
                       ))}
                     </ul>
                   </div>
+
+                  {/* Skills */}
+                  {skills && skills.length > 0 && (
+                    <div>
+                      <h5 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                        <Award className="w-4 h-4 text-blue-500" />
+                        Top Skills
+                      </h5>
+                      <ul className="text-sm text-muted-foreground list-disc pl-5 space-y-1">
+                        {skills.map((skill, i) => (
+                          <li key={i}>{skill}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </>
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center gap-3 text-center px-4 py-8 rounded-xl border border-dashed border-muted-foreground/20 bg-muted/20">

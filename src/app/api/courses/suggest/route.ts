@@ -17,18 +17,19 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { strengths, weaknesses } = (await req.json()) as {
+  const { strengths, weaknesses, skills } = (await req.json()) as {
     strengths: string[];
     weaknesses: string[];
+    skills: string[];
   };
 
-  if (!strengths || !weaknesses || strengths.length === 0 || weaknesses.length === 0) {
-    return Response.json({ error: "Strengths and weaknesses are required" }, { status: 400 });
+  if (!strengths || !weaknesses || !skills || strengths.length === 0 || weaknesses.length === 0) {
+    return Response.json({ error: "Strengths, weaknesses, and skills are required" }, { status: 400 });
   }
 
   const prompts = await getCourseSuggestionPrompt();
 
-  const userMessage = `My strengths are: ${strengths.join(", ")}. My weaknesses are: ${weaknesses.join(", ")}. Please suggest 3-5 unique and varied courses for me to improve. Make sure to provide different recommendations than usual to give me a wide variety of options. (Request ID: ${Math.random().toString(36).substring(7)})`;
+  const userMessage = `My strengths are: ${strengths.join(", ")}. My weaknesses are: ${weaknesses.join(", ")}. My top skills are: ${skills.join(", ")}. Please suggest 3-5 unique and varied courses for me to improve. Make sure to provide different recommendations than usual to give me a wide variety of options. (Request ID: ${Math.random().toString(36).substring(7)})`;
 
   try {
     const result = await generateText({

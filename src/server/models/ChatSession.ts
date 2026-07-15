@@ -8,6 +8,7 @@ export interface IChatSession extends Document {
   messages: ChatMessage[];
   strengths: string[];
   weaknesses: string[];
+  skills: string[];
   created_at: Date;
   updated_at: Date;
 }
@@ -18,6 +19,7 @@ const ChatSessionSchema: Schema = new Schema({
   messages: { type: Array, default: [] },
   strengths: { type: [String], default: [] },
   weaknesses: { type: [String], default: [] },
+  skills: { type: [String], default: [] },
   created_at: { type: Date, default: getISTDate },
   updated_at: { type: Date, default: getISTDate },
 });

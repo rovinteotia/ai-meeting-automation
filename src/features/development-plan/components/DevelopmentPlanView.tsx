@@ -23,10 +23,11 @@ function getCourseSearchUrl(platform: string, title: string): string {
 interface DevelopmentPlanViewProps {
   strengths: string[];
   weaknesses: string[];
+  skills?: string[];
   initialSavedCourses: UserCourse[];
 }
 
-export function DevelopmentPlanView({ strengths, weaknesses, initialSavedCourses }: DevelopmentPlanViewProps) {
+export function DevelopmentPlanView({ strengths, weaknesses, skills = [], initialSavedCourses }: DevelopmentPlanViewProps) {
   const [suggestedCourses, setSuggestedCourses] = useState<CourseSuggestion[]>([]);
   const [savedCourses, setSavedCourses] = useState<UserCourse[]>(initialSavedCourses);
   const [isSuggesting, setIsSuggesting] = useState(false);
@@ -40,7 +41,7 @@ export function DevelopmentPlanView({ strengths, weaknesses, initialSavedCourses
       const res = await fetch("/api/courses/suggest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ strengths, weaknesses }),
+        body: JSON.stringify({ strengths, weaknesses, skills }),
       });
       const data = await res.json();
       if (data.courses) {
@@ -112,6 +113,20 @@ export function DevelopmentPlanView({ strengths, weaknesses, initialSavedCourses
                   ))}
                 </div>
               </div>
+              
+              {skills && skills.length > 0 && (
+                <div>
+                  <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider mb-2">Top Skills</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {skills.map((skill, i) => (
+                      <Badge key={i} variant="secondary" className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider mb-2">Areas for Improvement</h4>
                 <div className="flex flex-wrap gap-2">
