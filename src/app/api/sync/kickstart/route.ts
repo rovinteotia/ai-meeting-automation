@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/features/auth/server/auth-options";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
 import { countStaleSyncJobs, resetStaleSyncJobs } from "@/features/meetings/server/sync-queue-status";
+import { resetStuckWeeklySummaries } from "@/features/meetings/server/weekly-transcript-store";
 
 /**
  * POST /api/sync/kickstart
@@ -23,6 +24,13 @@ export async function POST() {
   if (staleCount > 0) {
     await resetStaleSyncJobs(2);
     logWeeklySyncEvent("Kickstart reset stale sync jobs", { staleCount });
+  }
+
+  // Reset any weekly summaries stuck in no_transcripts/placeholder so the
+  // circuit breaker doesn't block them from being retried on manual syncs.
+  const unblocked = await resetStuckWeeklySummaries(session.user.email);
+  if (unblocked > 0) {
+    logWeeklySyncEvent("Kickstart unblocked stuck weekly summaries", { unblocked, userEmail: session.user.email });
   }
 
   const cronSecret = process.env.CRON_SECRET;

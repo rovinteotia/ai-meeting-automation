@@ -15,25 +15,15 @@ export async function pageNeedsRegeneration(
     const existingRecord = await getWeeklyTranscriptSummaryByKey(userEmail, seriesKey, segment.pageTitle);
 
     if (existingRecord) {
-      if (existingRecord.status === "no_transcripts") {
-        logWeeklySyncEvent("Weekly transcript segment skipped: no transcripts available", {
-          monthLabel: segment.monthLabel,
-          sectionName,
-          seriesKey,
-          pageTitle: segment.pageTitle,
-          pageId: existingRecord.id,
-        });
-        return { needsRegeneration: false };
-      }
-
       const isBroken =
         existingRecord.status === "placeholder" ||
+        existingRecord.status === "no_transcripts" ||
         existingRecord.summary === null ||
         (existingRecord.meeting_count > 0 && existingRecord.meetings_analyzed === 0);
 
       if (isBroken) {
-        if (existingRecord.processing_attempts >= 2) {
-          logWeeklySyncEvent("Weekly transcript segment marked permanently empty (circuit breaker)", {
+        if (existingRecord.processing_attempts >= 10) {
+          logWeeklySyncEvent("Weekly transcript segment marked permanently empty (circuit breaker after 10 attempts)", {
             monthLabel: segment.monthLabel,
             sectionName,
             seriesKey,

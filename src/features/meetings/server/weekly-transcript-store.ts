@@ -118,6 +118,30 @@ export async function upsertWeeklyTranscriptSummary(
   }
 }
 
+/**
+ * Resets all weekly transcript summaries that are stuck in "no_transcripts" or
+ * "placeholder" status for a given user. Called before a manual "Sync All" to
+ * ensure no record is permanently blocked by the circuit breaker.
+ */
+export async function resetStuckWeeklySummaries(userEmail: string): Promise<number> {
+  await connectToDatabase();
+  try {
+    const result = await WeeklyTranscriptSummaryModel.updateMany(
+      {
+        user_email: userEmail,
+        status: { $in: ["no_transcripts", "placeholder"] },
+      },
+      {
+        $set: { processing_attempts: 0 },
+      }
+    );
+    return result.modifiedCount ?? 0;
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
+    throw new Error(`Failed to reset stuck weekly summaries: ${msg}`);
+  }
+}
+
 export {
   getWeeklyTranscriptSummaries,
   getWeeklyTranscriptSummaryByKey,
