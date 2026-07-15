@@ -121,7 +121,7 @@ export async function updateRiskItem(
     const riskItem: any = await RiskItemModel.findOneAndUpdate(
       { id: riskId },
       { $set: updatePayload },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
 
     if (!riskItem) return null;

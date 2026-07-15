@@ -127,7 +127,7 @@ export async function updateTask(
     const task: any = await TaskModel.findOneAndUpdate(
       { id: taskId },
       { $set: updatePayload },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
 
     if (!task) return null;

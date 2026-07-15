@@ -108,7 +108,7 @@ export async function upsertWeeklyTranscriptSummary(
         $set: data,
         $inc: { processing_attempts: 1 }
       },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     ).lean();
 
     return mapToRecord(record);
