@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthSession } from "@/features/auth/server/session";
+import connectToDatabase from "@/lib/mongodb/mongoose";
+import ChatSession from "@/server/models/ChatSession";
 
 export async function GET(): Promise<Response> {
   const session = await getAuthSession();
@@ -12,29 +14,20 @@ export async function GET(): Promise<Response> {
   }
   const email = session.user.email;
 
-  const supabase: any = {
-  from: () => ({
-    select: () => ({ eq: () => ({ maybeSingle: () => ({ data: null, error: null }), order: () => ({ limit: () => ({}) }) }), in: () => ({}) }),
-    upsert: () => ({ data: null, error: null }),
-    delete: () => ({ eq: () => ({ data: null, error: null }) }),
-    insert: () => ({ data: null, error: null }),
-    update: () => ({ eq: () => ({ data: null, error: null }) })
-  })
-};
+  try {
+    await connectToDatabase();
 
-  const { data: logs, error } = await supabase
-    .from("chat_sessions")
-    .select("session_id, messages, strengths, weaknesses, created_at, updated_at")
-    .eq("user_email", email)
-    .order("updated_at", { ascending: false });
+    const logs = await ChatSession.find({ user_email: email })
+      .select("session_id messages strengths weaknesses created_at updated_at")
+      .sort({ updated_at: -1 })
+      .lean();
 
-  if (error) {
+    return NextResponse.json({ logs });
+  } catch (error: any) {
     console.error("History fetch error:", error.message);
     return NextResponse.json(
       { error: "Failed to fetch chat history" },
       { status: 500 }
     );
   }
-
-  return NextResponse.json({ logs });
 }

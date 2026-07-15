@@ -3,6 +3,8 @@ import { generateText } from "ai";
 import { getAnalysisPrompts } from "@/app/actions/getPrompts";
 import { getAuthSession } from "@/features/auth/server/session";
 import type { ChatMessage, AnalysisResult } from "@/types/chat";
+import connectToDatabase from "@/lib/mongodb/mongoose";
+import ChatSession from "@/server/models/ChatSession";
 
 export const maxDuration = 30;
 
@@ -27,23 +29,13 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ error: "sessionId is required" }, { status: 400 });
   }
 
-  const supabase: any = {
-  from: () => ({
-    select: () => ({ eq: () => ({ maybeSingle: () => ({ data: null, error: null }), order: () => ({ limit: () => ({}) }) }), in: () => ({}) }),
-    upsert: () => ({ data: null, error: null }),
-    delete: () => ({ eq: () => ({ data: null, error: null }) }),
-    insert: () => ({ data: null, error: null }),
-    update: () => ({ eq: () => ({ data: null, error: null }) })
-  })
-};
+  await connectToDatabase();
 
   // Check if already analyzed (cache hit)
-  const { data: existing } = await supabase
-    .from("chat_sessions")
-    .select("messages, strengths, weaknesses")
-    .eq("session_id", sessionId)
-    .eq("user_email", userEmail)
-    .single();
+  const existing = await ChatSession.findOne({
+    session_id: sessionId,
+    user_email: userEmail
+  }).lean();
 
   if (
     existing &&
@@ -95,12 +87,11 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
 
-  await supabase
-    .from("chat_sessions")
-    .upsert(
-      { session_id: sessionId, user_email: userEmail, strengths, weaknesses },
-      { onConflict: "session_id" }
-    );
+  await ChatSession.findOneAndUpdate(
+    { session_id: sessionId, user_email: userEmail },
+    { $set: { strengths, weaknesses, messages: chatMessages } },
+    { upsert: true, new: true }
+  );
 
   return Response.json({ strengths, weaknesses });
 }
