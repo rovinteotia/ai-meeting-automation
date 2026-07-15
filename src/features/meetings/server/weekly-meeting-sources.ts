@@ -19,6 +19,7 @@ import {
   type WeeklyTranscriptSource,
 } from "@/features/meetings/server/weekly-transcript-aggregation";
 import { logWeeklySyncEvent } from "@/features/meetings/server/weekly-sync-log";
+import { hasInsightContent } from "@/features/meetings/lib/transcript-insight-normalization";
 import type { TranscriptStatusEntry } from "@/server/models/WeeklyTranscriptSummary";
 
 const ANALYSIS_METADATA = {
@@ -170,22 +171,27 @@ export async function buildMeetingSource(
   const cachedInsight = input.insightByKey.get(meetingKey);
   if (cachedInsight) {
     if (cachedInsight.analysis_status === "failed") {
-      return {
-        source: null,
-        statusEntry: null,
-      };
+      return { source: null, statusEntry: null };
     }
 
-    return {
-      source: {
-        meetingKey,
-        subject: meeting.subject,
-        startTime: meeting.start.dateTime,
-        endTime: meeting.end.dateTime,
-        insight: toMeetingTranscriptInsight(cachedInsight),
-      },
-      statusEntry: { subject: meeting.subject, status: "cached" },
-    };
+    const insight = toMeetingTranscriptInsight(cachedInsight);
+    if (!hasInsightContent(insight)) {
+      // Cached record exists but has no actual content — stale or truncated entry.
+      // Remove it from the cache map and fall through to re-analyze from the transcript.
+      input.insightByKey.delete(meetingKey);
+      logWeeklySyncEvent("Weekly cached insight was empty — falling back to re-analysis", {
+        seriesKey: input.seriesKey,
+        sectionName: input.sectionName,
+        segmentTitle: input.segmentTitle,
+        meetingSubject: meeting.subject,
+        analysis_status: cachedInsight.analysis_status,
+      });
+    } else {
+      return {
+        source: { meetingKey, subject: meeting.subject, startTime: meeting.start.dateTime, endTime: meeting.end.dateTime, insight },
+        statusEntry: { subject: meeting.subject, status: "cached" },
+      };
+    }
   }
 
   try {

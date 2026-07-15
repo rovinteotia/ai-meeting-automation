@@ -129,7 +129,11 @@ export async function resetStuckWeeklySummaries(userEmail: string): Promise<numb
     const result = await WeeklyTranscriptSummaryModel.updateMany(
       {
         user_email: userEmail,
-        status: { $in: ["no_transcripts", "placeholder"] },
+        $or: [
+          { status: { $in: ["no_transcripts", "placeholder"] } },
+          // "published" but with no actual analyzed meetings = stale cache hit
+          { status: "published", meetings_analyzed: 0 },
+        ],
       },
       {
         $set: { processing_attempts: 0 },
