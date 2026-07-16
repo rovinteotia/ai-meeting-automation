@@ -66,7 +66,7 @@ async function main() {
       console.error(`Failed: ${feed.title?.substring(0, 50)} — ${err}`);
     }
 
-    await sleep(5000);
+    await sleep(8000);
   }
 
   console.log(`\nDone: ${done} processed, ${failed} failed`);
