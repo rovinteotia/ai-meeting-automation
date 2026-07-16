@@ -12,7 +12,7 @@ Consider:
 
 Respond ONLY with valid JSON:
 {
-  "summary": "2-3 sentence summary of the article",
+  "summary": "Write a complete 3-4 line heading/description for this post. It should read like an engaging tech newsletter blurb — start with the key announcement or insight, explain why it matters to engineers, and end with the impact or what's next. Make it feel complete with no trailing dots or cutoffs. Do NOT start with 'This article' or 'The post'. Jump straight into the content. Every sentence must be a full, complete sentence.",
   "skills": ["Skill 1", "Skill 2"],
   "reviewer": "Target audience e.g. Backend Engineers",
   "ai_score": 0,
@@ -24,4 +24,6 @@ Rules:
 - ai_score: integer 0-100 reflecting overall article quality and relevance
 - is_trending: true ONLY if the article is genuinely noteworthy/trending (ai_score >= 72 AND has clear industry buzz or high relevance)
 - Do NOT mark routine company updates, minor patches, or low-impact posts as trending
-- Be selective — most articles should NOT be trending`;
+- Be selective — most articles should NOT be trending
+- summary MUST be exactly 3-4 complete sentences, no dots, no cutoffs, no incomplete thoughts
+- Every summary must feel like a standalone, finished paragraph`;

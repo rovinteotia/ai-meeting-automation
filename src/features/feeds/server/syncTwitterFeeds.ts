@@ -154,14 +154,13 @@ async function syncSingleCompany(
       const title = cleanTweetContent(
         item.contentSnippet || item.title || "Tweet"
       );
-      const summary = title.length > 100 ? title.substring(0, 100) + "..." : title;
 
       const publishDate = item.pubDate
         ? new Date(item.pubDate)
         : new Date();
 
       const newFeed = new TechBlogFeedModel({
-        title: summary,
+        title,
         url: tweetUrl,
         company: company.name,
         image_url: image || `https://ui-avatars.com/api/?name=${encodeURIComponent(company.name)}&background=1DA1F2&color=fff&size=400`,
@@ -176,7 +175,7 @@ async function syncSingleCompany(
         newTweets++;
 
         const aiResult = await analyzeFeedArticle({
-        title: summary,
+        title,
         company: company.name,
         url: tweetUrl,
         contentSnippet: title,

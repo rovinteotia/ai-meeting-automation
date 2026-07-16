@@ -5,7 +5,7 @@ export async function backfillUnanalyzedFeeds(limit = 5) {
   const staleFeeds = await TechBlogFeedModel.find({
     $or: [
       { is_trending: { $exists: false } },
-      { ai_score: 75 },
+      { ai_score: { $lte: 50 } },
     ],
   })
     .sort({ published_at: -1 })

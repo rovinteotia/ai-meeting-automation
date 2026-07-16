@@ -14,7 +14,8 @@
     "sync:youtube": "npx tsx scripts/sync-youtube-feeds.ts",
     "sync:twitter": "npx tsx scripts/sync-twitter-feeds.ts",
     "check:feeds": "npx tsx scripts/check-feeds.ts",
-    "backfill:images": "npx tsx scripts/backfill-images.ts"
+    "backfill:images": "npx tsx scripts/backfill-images.ts",
+    "reanalyze:feeds": "npx tsx scripts/reanalyze-feeds.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^1.0.0",
